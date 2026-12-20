@@ -22,6 +22,7 @@ from .news import headlines
 from .programs import compile_rules
 from .history import FILE as HISTORY
 from .horizon import Horizon
+from .talents import SETTINGS
 
 WEB = ROOT / "web"
 
@@ -32,6 +33,8 @@ def load(path):
 
 def schema():
     return dict(rules={k: dict(**asdict(item), url=item.url) for k, item in RULES.items()},
+                agentSettings={k:dict(min=a, max=b, initial=getattr(Experiment(),k))
+                               for k,(a,b) in SETTINGS.items()},
                 history=load(ACTIVE.laws/"session-2025.json"), rentHistory=load(HISTORY),
                 base=asdict(BASE), presets=PACKAGES, wage_source=WAGE_SOURCE,
                 statutes=load(ACTIVE.laws / "statutes.json"), acs=load(ACTIVE.people / "acs.json"),
@@ -43,7 +46,7 @@ def extras(summary):
     out = {}
     if (DEFAULT / "menu.json").exists():
         out["menu"] = load(DEFAULT / "menu.json")
-    for folder in (DEFAULT, DEFAULT.parent / "sharing"):
+    for folder in (DEFAULT, DEFAULT.parent / "sharing", DEFAULT.parent / "agents"):
         path = folder / "uncertainty.json"
         if path.exists():
             data = load(path)
@@ -63,13 +66,13 @@ def html(boot=None):
 
     def combine(*files):
         return "\n".join((WEB/f).read_text(encoding="utf-8") for f in files)
-    return (template.replace("/*THEME*/", combine("style.css","atlas.css","explore.css","workbench.css","reports.css","fonts/inter.css","interface.css","benefits.css"))
+    return (template.replace("/*THEME*/", combine("style.css","atlas.css","explore.css","workbench.css","reports.css","fonts/inter.css","interface.css","benefits.css","agents.css"))
             .replace("/*GEO*/null", combine("map.json").replace("<", "\\u003c"))
             .replace("/*DATA*/null", payload)
             .replace("/*MODELS*/null", json.dumps(models).replace("<", "\\u003c"))
             .replace("/*APP*/", combine("lab.js","institutions.js","economy.js","surveys.js","assistant.js",
                                        "explore.js","designer.js","geography.js","workbench.js","council.js","session.js",
-                                       "reports.js","cohorts.js","models.js","interface.js","benefits.js","audit.js","horizon.js","atlas.js")))
+                                       "reports.js","cohorts.js","models.js","interface.js","benefits.js","audit.js","horizon.js","agents.js","atlas.js")))
 
 
 def make_report(paired, destination, *, authority_copy=None, start_view=None):
@@ -94,6 +97,8 @@ def report():
                 authority_copy=DEFAULT/"authority.html")
     make_report(simulate(Experiment(behavior_model=1, ownership_model=1, payout=50),
                          BASE.amend(dict(sharing=2000))), DEFAULT/"benefits.html", start_view="benefits")
+    make_report(simulate(Experiment(behavior_model=1, agent_model=1),
+                         BASE.amend(PACKAGES["Workers and tenants"])), DEFAULT/"agents.html", start_view="agents")
 
 
 class Service:
@@ -186,7 +191,7 @@ class Service:
         if route == "/api/start":
             with self.lock:
                 if self.initial is None:
-                    self.baseline = simulate(Experiment(start=1), baseline_only=True)
+                    self.baseline = simulate(Experiment(start=1, agent_model=1, behavior_model=1), baseline_only=True)
                     result = summarize(self.baseline)
                     self.initial = dict(result=result, serial=0, window=summary_window(self.baseline,1,12))
                 return dict(**self.schema, **self.initial,rate=self.rate,**extras(self.initial["result"]))

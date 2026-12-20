@@ -8,6 +8,7 @@ from .inputs import DATA, TENURE, TIERS
 from .markets import Random, total_by
 from .behavior import Memory
 from .ownership import Register, register
+from .talents import PersonalAgents, SETTINGS
 
 
 @dataclass(frozen=True)
@@ -25,8 +26,20 @@ class Experiment:
     behavior_model: int = 0
     ownership_model: int = 0
     payout: int = 0
+    agent_model: int = 0
+    practice_access: int = 60
+    learning_chance: int = 50
+    contact_chance: int = 40
+    task_chance: int = 55
+    review_access: int = 30
+    promotion_chance: int = 20
+    agent_draw: int = 0
 
     def __post_init__(self):
+        for key, (low, high) in SETTINGS.items():
+            value = getattr(self, key)
+            if type(value) is not int or not low <= value <= high:
+                raise ValueError(f"{key} must be an integer from {low} to {high}")
         if not (100 <= self.households <= 50_000 and 0 <= self.seed < 2**63
                 and 1 <= self.start <= 12 and 65 <= self.job_supply <= 145
                 and 100 <= self.rental_supply <= 155 and 2 <= self.units_per_owner <= 100
@@ -45,6 +58,7 @@ class World:
     firms_at_start: int
     register: Register
     memory: Memory
+    agents: PersonalAgents | None = None
 
 
 def population(cfg):

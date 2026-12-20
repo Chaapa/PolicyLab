@@ -25,6 +25,9 @@ def opening(panel, n):
                        panel.firms.loc[panel.firms.month==12,"capital"].clip(lower=0).sum(),
                        ledger.treasury.sum(),ledger.closed.iat[-1],short,ledger.jobs.iat[-1],
                        ledger.profit_pay.sum(),max(ledger.residual.abs().max(),ledger.household_error.max()))
+    for key in ("lessons", "promotions", "reviews"):
+        if key in ledger:
+            totals[key] = int(ledger[key].sum())
     return margin,totals
 
 
@@ -36,15 +39,19 @@ def advance(world, cfg, rule, program, year):
     margin=np.zeros(cfg.households,dtype=np.int64)
     short=np.zeros(cfg.households,dtype=bool)
     treasury=payments=error=0
+    activity = dict(lessons=0, promotions=0, reviews=0) if cfg.agent_model else {}
     for m in range(1,13):
         h,f,_,led=settle(world,cfg,rule,m,program,year=year)
         margin+=h.margin.to_numpy()
         short|=h.missed.to_numpy()
         treasury+=led["treasury"]
         payments+=led["profit_pay"]
+        for key in activity:
+            activity[key] += led[key]
         error=max(error,abs(led["residual"]),led["household_error"])
-    return margin,year_totals(margin,h,f.capital.clip(lower=0).sum(),treasury,
-                              led["closed"],short,led["jobs"],payments,error)
+    totals = year_totals(margin,h,f.capital.clip(lower=0).sum(),treasury,
+                         led["closed"],short,led["jobs"],payments,error)
+    return margin, dict(**totals, **activity)
 
 
 class Horizon:

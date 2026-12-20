@@ -1,9 +1,9 @@
 // A horizon always belongs to the completed run, never an edited draft.
 const pathMetrics={mean:'Mean left per home',median:'Median left per home',short:'Homes in shortfall',jobs:'Jobs filled',debt:'Unpaid debt',funds:'Net household funds',above:'Homes above costs',capital:'Operating capital',closed:'Closed companies',profit_pay:'Employee profit share',treasury:'State balance'}
 let pathKey='mean', pathLength=5, pathRows=[], pathToken=0, pathWorking=false, pathRun=null
-const amountPath=(x,key=pathKey)=>['short','jobs','above','closed'].includes(key)?fmt(x):benefitCash(x)
+const amountPath=(x,key=pathKey)=>['short','jobs','above','closed','promotions','reviews','lessons'].includes(key)?fmt(x):benefitCash(x)
 function bindPath(){
- if(pathRun!==run){
+ if(pathRun!==run){const extra={lessons:'Skills improved',reviews:'Promotion checks',promotions:'Promotions awarded'};for(const k in extra){if(run.agents)pathMetrics[k]=extra[k];else delete pathMetrics[k]} if(!pathMetrics[pathKey])pathKey='mean'
   pathToken++;pathWorking=false;pathRun=run
   pathRows=fixed?data.horizon:[]
   pathLength=5
@@ -49,18 +49,18 @@ function pathChart(rows){
 }
 function exportPath(){
  const keys=Object.keys(pathMetrics)
- const headers=['year','path','homes','seed',...keys.map(k=>['short','jobs','above','closed'].includes(k)?k:k+'_USD'),'ledger_error_cents','gained','lost','cumulative_gained','cumulative_lost','cumulative_mean_change_USD']
+ const headers=['year','path','homes','seed',...keys.map(k=>['short','jobs','above','closed','promotions','reviews','lessons'].includes(k)?k:k+'_USD'),'ledger_error_cents','gained','lost','cumulative_gained','cumulative_lost','cumulative_mean_change_USD']
  const rows=[headers]
  for(const r of pathRows.slice(0,pathLength))for(const i of (comparing()?[0,1]:[0])){
   const d=r.paths[i]
-  rows.push([r.year,i?'proposal':'baseline',run.config.households,run.config.seed,...keys.map(k=>['short','jobs','above','closed'].includes(k)?d[k]:d[k]/100),d.error,...(i?[r.gained,r.lost,r.cumulative_gain,r.cumulative_loss,r.cumulative_mean/100]:['','','','',''])])
+  rows.push([r.year,i?'proposal':'baseline',run.config.households,run.config.seed,...keys.map(k=>['short','jobs','above','closed','promotions','reviews','lessons'].includes(k)?d[k]:d[k]/100),d.error,...(i?[r.gained,r.lost,r.cumulative_gain,r.cumulative_loss,r.cumulative_mean/100]:['','','','',''])])
  }
  saveCSV('Colorado-annual-paths.csv',rows)
 }
 function pathView(){
  bindPath()
  const rows=pathRows.slice(0,pathLength),last=rows.at(-1),comp=comparing()
- const value=v=>['short','jobs','above','closed'].includes(pathKey)?fmt(v):money(v,2)
+ const value=v=>['short','jobs','above','closed','promotions','reviews','lessons'].includes(pathKey)?fmt(v):money(v,2)
  const rerun=`<label>Horizon <select aria-label="Years to simulate" ${pathWorking?'disabled':''} onchange="pathLength=+this.value;pathView()">${options({2:'2 years',5:'5 years',10:'10 years',25:'25 years',50:'50 years'},pathLength)}</select></label>`
  const action=pathWorking?`<button onclick="pathToken++;pathWorking=false;pathView()">Stop after this year</button>`:rows.length<pathLength?`<button class="primary" onclick="calculatePath()">${rows.length?'Continue':'Simulate'} to ${2025+pathLength}</button>`:''
  $('#stage').innerHTML=`<div class="pageTitle"><div class="spread"><h1>Long run</h1>${comparisonModes()}</div><p class="subtitle">Follow the same ${fmt(run.config.households)} households, employers and rental portfolios beyond 2026. Each year starts with the previous December’s balances.</p></div>${changesSummary()}

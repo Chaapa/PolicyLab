@@ -27,9 +27,51 @@ async function inspect(name) {
     }
   }
   await run(script)
-  assert.equal(run('comparing()'), ['report','benefits'].includes(name))
+  assert.equal(run('comparing()'), ['report','benefits','agents'].includes(name))
+  if(name==='agents'){
+    assert.equal(run('personId'),18000)
+    assert.equal(run('personMonth'),3)
+    assert.match(stage(),/Career outcomes by starting skill/)
+    assert.match(stage(),/40\.04% chance/)
+    assert.match(stage(),/Test different skills/)
+    assert.match(run("agentAnswer('сколько работников получили повышение по службе?')"),/Получили повышение/)
+    assert.match(run("agentAnswer('how many promotions?')"),/Total promotions/)
+    assert.ok(run(`Object.values(data.examples).every(info=>info.members.every(p=>info.decisions.every(side=>
+      side[p.person].every(r=>Object.entries(skillFactors(p,r)).every(([key,parts])=>
+        (!p.focal && ['task_chance','promotion_chance'].includes(key))||
+        previewChance(key,parts)===r[key.replace('_chance','_bp')])))))`))
+    for (const [k,v] of Object.entries(run('({...currentPerson(),...personRow(personId,personMonth)})')))
+      element('#try_'+k).value=v
+    verify("skillExperiment()")
+    assert.match(element('#skillPreview').innerHTML,/26\.43% · Pass/)
+    element('#try_craft').value=0
+    verify("previewSkills()")
+    assert.match(element('#skillPreview').innerHTML,/26\.43% · Miss/)
+    assert.equal(run('personRow(personId,personMonth).craft'),72)
+    verify("let exportText;saveText=(n,t)=>exportText=t;exportAgent()")
+    assert.equal(run('exportText').trim().split(/\r?\n/).length,25)
+    assert.match(run('exportText'),/promotion_bp/)
+    await run('agentToJournal()')
+    assert.match(element('#case').innerHTML,/Skills & chances/)
+    verify('fromJournal(chosen,caseMonth)')
+    for(const label of run('sampleList()')){
+      verify("loadSample("+JSON.stringify(label)+")")
+      assert.match(stage(),/Resident #/)
+      assert.equal(run('personId'),run('run.agents.examples['+JSON.stringify(label)+'].person'))
+    }
+    verify('agentSettings()')
+    assert.match(element('#modal').innerHTML,/Personal draw/)
+    verify("go(19);pathKey='promotions';pathView()")
+    verify('baselineView=true;go(20)')
+    assert.match(stage(),/Career outcomes by starting skill/)
+    console.log('agents · person histories, odds, skill preview, raises, journal, questions and CSV checked')
+    return
+  }
   if(name==='benefits'){
     assert.match(stage(),/Who benefits\?/)
+    verify("go(20)")
+    assert.match(stage(),/Personal skill checks are off/)
+    verify("go(17)")
     assert.ok(run('run.policy.sharing===2000 && run.config.payout===50 && run.config.behavior_model===1'))
     assert.ok(run('scopeData.beneficiaries.total.paths[1].profit_pay>0'))
     assert.equal(run('rolePreview().reduce((s,r)=>s+r.homes,0)'),10000)
@@ -185,7 +227,7 @@ async function inspect(name) {
   }
   console.log(name + ' · all saved intervals and views checked')
 }
-inspect('overview').then(() => inspect('report')).then(() => inspect('authority')).then(()=>inspect('benefits')).catch(e => {
+inspect('overview').then(() => inspect('report')).then(() => inspect('authority')).then(()=>inspect('benefits')).then(()=>inspect('agents')).catch(e => {
   console.error(e.message.slice(0, 350))
   process.exitCode = 1
 })

@@ -1,5 +1,5 @@
 let conversation=[],reading=false
-const askSamples=['Кому это выгодно?','Кто выигрывает по доходу?','У кого сосредоточен капитал?','Кто получает больше — работники или компании?','Как изменилась покупательная способность?', 'Какова стабильность системы?', 'Почему люди проиграли?', 'How much did the state collect?','Кто выигрывает по возрасту?']
+const askSamples=['Кому это выгодно?','Сколько работников получили повышение по службе?','Кто выигрывает по доходу?','У кого сосредоточен капитал?','Кто получает больше — работники или компании?','Как изменилась покупательная способность?', 'Какова стабильность системы?', 'Почему люди проиграли?', 'How much did the state collect?','Кто выигрывает по возрасту?']
 function assistantView(){
  $('#stage').innerHTML=contextTop('Ask about results','Read the last completed run. Questions leave your laws and simulation untouched. Flow amounts are totals for the selected period.',false)+
  `<section class="card"><div class="spread"><h2>Ask a question</h2><button class="hintBtn" onclick="go(14)">${esc(agentModels.analysis||deskModes.analysis[agentMode.analysis])} ⓘ</button></div>
@@ -24,6 +24,12 @@ function answerQuestion(q){
  const ru=/[а-яё]/i.test(q),t=(en,r)=>ru?r:en
  const compare=comparing(),s=scopeData.all.stats.margin,h=scopeData.holdings[branch()]
  const signed=v=>(v>0?'+':'')+money(v,2)
+ if(/карьер|повышени[еяй].*(служб|должн)|получил[аи]? повышени[ея]([?!.]|$)|promot|career/.test(q)){
+  if(!run.agents)return t('Open Agents and enable personal skill checks to simulate promotions.','Откройте Agents и включите индивидуальные навыки для расчёта повышений.')
+  const a=run.agents.paths[branch()],test=a.checks.promotion
+  const rules=branch()?t('Proposal','Предложение'):t('Current rules','Текущие правила')
+  return rules+t(' · full year 2026. Workers promoted ',' · весь 2026 год. Получили повышение ')+fmt(a.advanced)+t('. Total promotions ','. Всего повышений ')+fmt(a.awards)+t('. Passed checks ','. Успешных проверок ')+fmt(test.successes)+t(' out of ',' из ')+fmt(test.trials)+t('. Promotion slots are limited. See Agents for individual odds and rolls.','. Число мест ограничено. В Agents видны шансы и результаты каждого работника.')
+ }
  if(/^(who benefits|who gains|who wins|кому (это )?выгодно|кто (от этого )?(выиграет|выигрывает|выиграл))[\s?!.]*$|по ролям|by (economic )?role/.test(q))return roleAnswer(compare,t)
  const amount=k=>compare?money(flow(k,0))+' → '+money(flow(k,1))+' ('+signed(flow(k,1)-flow(k,0))+')':money(flow(k,0))
  if(/profit.shar|owner pay|выплат.*владельц|дел[ияи].*прибыл|прибыл.*работник|дол[яю].*прибыл/.test(q))return t('Employee profit share ','Работники получили из прибыли ')+amount('profit_pay')+t('. Cash distributed to business and rental owners ','. Владельцы компаний и арендного жилья получили ')+amount('owner_pay')+t('. The remaining profit stays in the businesses. See Who benefits? for the breakdown.','. Остаток прибыли остаётся в бизнесе. Разбивка по группам доступна в Who benefits?.')

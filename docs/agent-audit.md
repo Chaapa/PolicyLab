@@ -1,5 +1,7 @@
 # Who benefits in the Colorado experiment?
 
+This saved profit-sharing experiment uses the 0.10 settings with personal checks off. For 0.11, see the [individual agent rules and validation](probabilistic-agents.md) and the [interactive agent example](../runs/colorado/agents.html).
+
 Open the [saved comparison](../runs/colorado/benefits.html) to follow the same households under two sets of rules. The unit on this screen is a household. **Groups** uses residents, so its counts differ. The wider [Colorado model](state-model.md) explains the survey inputs, reference rules and market mechanisms.
 
 ## A worked example

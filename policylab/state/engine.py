@@ -13,6 +13,7 @@ from .markets import Random, goods, payment, total_by, workforce
 from .policy import BASE, Policy, check_edition
 from .programs import amount, compile_rules, household_rules
 from .ownership import distribute
+from .talents import PersonalAgents
 
 
 def books(world, rng, rule, work, jobs, capacity, bid, goods_data, sales, price, rules=None, month=1):
@@ -24,6 +25,8 @@ def books(world, rng, rule, work, jobs, capacity, bid, goods_data, sales, price,
     # External buyers pay for productive hours. Retail customers spend a
     # smaller share locally, so payroll, shop choice and future openings interact.
     productivity = (f.base_wage[h.job] * 103 + h.skill * 6) // 100
+    if world.agents is not None:
+        productivity += payment(productivity, work["task_output_bp"])
     external = total_by(h.job, work["hours"] * productivity, n)
     external = payment(external, 9400 + rng.get(f.id, "export shock", 1201))
     revenue = total_by(goods_data["shop"], goods_data["shopping"], n)
@@ -67,7 +70,11 @@ def settle(world, cfg, rule, month, rules=None, *, year=2026):
     rng = Random(cfg.seed, month, year)
     start_cash, old_debt, old_escrow = h.cash.copy(), h.bills + h.rent_due + h.fees, h.deposit.copy()
     plan = world.memory.plan(h, cfg.behavior_model)
+    if world.agents is not None:
+        world.agents.begin(world, cfg, rng)
     work, jobs, capacity, bid = workforce(world, cfg, rule, rng, f.staff, plan)
+    if world.agents is not None:
+        world.agents.perform(world, cfg, rng, work)
     gross = work["wages"] + h.other
     child_payment = h.kids * rule.child * 100
     dividend = h.size * rule.dividend * 100
@@ -107,6 +114,10 @@ def settle(world, cfg, rule, month, rules=None, *, year=2026):
     h.cash += settlement
     debt = h.bills + h.rent_due + h.fees
     missed = (debt > 0) | (shopping["unmet"] > 0)
+    agent_counts = {}
+    if world.agents is not None:
+        agent_counts = world.agents.finish(world, cfg, rng, work, firms)
+        work["personal_continuity"] = plan.continuity + world.agents.loyalty
     world.memory.record(h, work, missed)
     bill_cost = new_bills + housing["rent"] + housing["fee"]
     basket = shopping["shopping"] + shopping["sales_tax"] + shopping["unmet"]
@@ -140,7 +151,7 @@ def settle(world, cfg, rule, month, rules=None, *, year=2026):
         shock=shock, ordinary=h.essentials, bills_paid=paid, other_due=h.bills,
         cash=h.cash, debt=debt, missed=missed, **allocation, **vars(plan),
         margin=margin, equity=h.cash+h.deposit-debt))
-    ledger = dict(month=month, households=household_change, companies=firms_change,
+    ledger = dict(month=month, **agent_counts, households=household_change, companies=firms_change,
                   company_profit=int(firms["profit"].sum()), rental_profit=int(owners["profit"].sum()),
                   owner_pay=int(allocation["owner_pay"].sum()),
                   profit_pay=int(work["profit_pay"].sum()),
@@ -170,6 +181,7 @@ class Panel:
     firms: pd.DataFrame
     landlords: pd.DataFrame
     ledger: pd.DataFrame
+    personal: pd.DataFrame | None = None
 
 
 @dataclass
@@ -190,13 +202,14 @@ class Run:
         return indices(self)
 
 
-def assemble(rows):
+def assemble(rows, decisions=()):
     a, b, c, d = zip(*rows)
     households = pd.concat(a,ignore_index=True)
     for key in households:
         if key.startswith("extra_"):
             households[key] = households[key].fillna(0).astype(np.int64)
-    return Panel(households, pd.concat(b,ignore_index=True), pd.concat(c,ignore_index=True), pd.DataFrame(d))
+    return Panel(households, pd.concat(b,ignore_index=True), pd.concat(c,ignore_index=True), pd.DataFrame(d),
+                 pd.concat(decisions, ignore_index=True) if decisions else None)
 
 
 def simulate(cfg=Experiment(), policy=BASE, verify=True, progress=None, *, baseline_only=False, program=""):
@@ -208,14 +221,22 @@ def simulate(cfg=Experiment(), policy=BASE, verify=True, progress=None, *, basel
     common = create(cfg)
     people = profiles(common.h)
     population = residents(common.h, cfg.seed)
+    if cfg.agent_model:
+        common.agents = PersonalAgents(common.h, population, cfg.seed)
     common.h.seniors = np.bincount(population.home[population.senior], minlength=cfg.households+1)[1:]
     history = []
+    decisions = []
+    def month_end(world, events, records, rule, month, program=None):
+        events.append(settle(world, cfg, rule, month, program))
+        if world.agents is not None:
+            records.append(world.agents.records)
+            world.agents.records = None
     def tick(phase, month, event):
         if progress:
             ledger = event[-1]
             progress(phase, month, {k:ledger[k] for k in ("jobs","contracts","purchases","closed","payroll")})
     for month in range(1, cfg.start):
-        history.append(settle(common, cfg, BASE, month))
+        month_end(common, history, decisions, BASE, month)
         tick("Shared history", month, history[-1])
     branches, ending_worlds = [], []
     for rule in ((BASE,) if baseline_only else (BASE, policy)):
@@ -226,9 +247,10 @@ def simulate(cfg=Experiment(), policy=BASE, verify=True, progress=None, *, basel
             agents.f.profit_ytd[:] = 0
             agents.f.tax_ytd[:] = 0
         events = history.copy()
+        records = decisions.copy()
         for month in range(cfg.start, 13):
-            events.append(settle(agents, cfg, rule, month, rules if branches else None))
+            month_end(agents, events, records, rule, month, rules if branches else None)
             tick("Baseline" if not branches else "Proposed bill", month, events[-1])
-        branches.append(assemble(events))
+        branches.append(assemble(events, records))
         ending_worlds.append(agents)
     return Run(cfg, policy, people, branches[0], branches[-1], population, program.strip(), tuple(ending_worlds))

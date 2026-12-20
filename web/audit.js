@@ -1,9 +1,9 @@
 function agentRecord(h,x,y){
  const positions=caseData.positions||[], adaptive=run.config.behavior_model
  const cols=[['months_seeking','Prior months seeking work'],['months_at_job','Prior months at the same job'],['months_short','Prior shortfall streak'],['reservation','Minimum acceptable offer · per hour'],['continuity','Staying bonus in decision · per hour'],['price_priority','Shopping distance discount · %']]
- const rows=cols.map(([key,label])=>rowNumbers(label,x[key],y[key],['reservation','continuity'].includes(key)))
+ const rows=cols.map(([key,label])=>rowNumbers(label,...[x,y].map(r=>key==='continuity'?(r.personal_continuity??r[key]):r[key]),['reservation','continuity'].includes(key)))
  const capital=['company_result','rental_result','owner_pay','company_capital']
- return `<section class="card incAgent"><div class="spread"><h2>${months[x.month-1]} · Decisions and ownership</h2><button class="link" onclick="go(17)">Who benefits? →</button></div>
+ return `<section class="card incAgent"><div class="spread"><h2>${months[x.month-1]} · Decisions and ownership</h2>${run.agents?`<button class="link" onclick="fromJournal(${h.id},${x.month})">Skills & chances →</button>`:''}<button class="link" onclick="go(17)">Who benefits? →</button></div>
  <div class="incLedgers"><div><h3>${adaptive?'Adaptive memory':'Fixed preferences'}</h3>
  ${h.labor==='Outside modeled jobs'?'<p>No worker in this household competes for local jobs.</p>':''}
  ${numbersTable('At the start of the month',h.labor==='Outside modeled jobs'?[rows[2],rows[5]]:rows)}

@@ -8,6 +8,7 @@ from .policy import BASE
 from .welfare import incidence
 from .periods import monthly_outcomes
 from .beneficiaries import example_ids
+from .personal import agent_summary, personal_journal
 
 GROUPS = ["income", "tenure", "labor", "family", "liquidity", "district"]
 OUTCOMES = {"margin": 1, "disposable": 1, "equity": 1, "employed": 1, "missed": -1, "temp": -1,
@@ -127,7 +128,11 @@ def summarize(run):
             sub = diff[indicator].margin.sort_values(kind="stable")
             examples[label] = int(sub.index[len(sub)//2])
     examples.update(example_ids(run.people))
+    agents = agent_summary(run)
+    if agents:
+        examples.update({label: row["home"] for label,row in agents["examples"].items()})
     return dict(config=asdict(cfg), program=run.program, policy=asdict(run.policy), baseline=asdict(BASE),
+                agents=agents,
                 groups=distribution(meta, a, b, 13-cfg.start), actors=actors(run), examples=examples,
                 society=incidence(run, a, b),
                 new_short=int((diff.ever_short > 0).sum()), avoided=int((diff.ever_short < 0).sum()),
@@ -177,4 +182,5 @@ def trace(run, hid):
                  for r in businesses.itertuples() if hid in (r.lead_home,r.partner_home)]
     positions += [dict(kind="Rental operator", id=int(r.id)+1, percent=100, units=int(r.units))
                   for r in units.itertuples() if r.lead_home==hid]
-    return dict(profile=profile, members=members, paths=paths, positions=positions)
+    return dict(profile=profile, members=members, paths=paths, positions=positions,
+                decisions=personal_journal(run,hid))

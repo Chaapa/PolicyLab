@@ -112,17 +112,26 @@ def workforce(world, cfg, rule, rng, seats, plan=None):
     previous = h.job
     proposals = np.where(proposals == previous[:, None], -1, proposals)
     proposals = np.column_stack((previous, proposals))
+    agents = world.agents
+    if agents is not None:
+        lead = agents.referral
+        fresh = (lead >= 0) & (proposals != lead[:, None]).all(axis=1) & (capacity[lead] > 0)
+        proposals = np.column_stack((proposals, np.where(fresh, lead, -1)))
     incumbent = (proposals == previous[:, None]) & (proposals >= 0)
     dist = (np.abs(h.place[:, None] - f.place[proposals]) % 23) * 6
     plan = plan or world.memory.plan(h, cfg.behavior_model)
     value_to_worker = bid[proposals] - dist + plan.continuity[:, None] * incumbent - plan.reservation[:, None]
+    skill = h.skill
+    if agents is not None:
+        value_to_worker += payment(bid[proposals], agents.premium[:, None]) + agents.loyalty[:, None]*incumbent
+        skill = h.skill + agents.ranking
     value_to_worker = np.where(h.worker[:, None], value_to_worker, -1)
     tie = rng.get(ids, "interview", 10000)
-    employer_rank = 1_000_000 * incumbent + 10 * h.skill[:, None] + tie[:, None] - dist
+    employer_rank = 1_000_000 * incumbent + 10 * skill[:, None] + tie[:, None] - dist
     if cfg.hiring_model == 1:  # Same applicant draw at every firm, without incumbent advantage.
         employer_rank = np.broadcast_to(tie[:, None], proposals.shape)
     elif cfg.hiring_model == 2:
-        employer_rank = h.skill[:, None] * 100_000 + tie[:, None] - dist
+        employer_rank = skill[:, None] * 100_000 + tie[:, None] - dist
     jobs = match(ids, proposals, value_to_worker, employer_rank, capacity)
     chosen = jobs.partner
     on = chosen >= 0
@@ -130,6 +139,10 @@ def workforce(world, cfg, rule, rng, seats, plan=None):
     h.leave_credit[moved] = 0
     h.leave_taken[moved] = 0
     wage = np.where(on, bid[chosen], 0)
+    individual = {}
+    if agents is not None:
+        individual = dict(offer_rate=wage, referral_used=fresh & (chosen == lead))
+        wage = wage + payment(wage, agents.premium)
     ill = (rng.get(ids, "illness", 100) < 16) * (8 + 8 * rng.get(ids, "duration", 4))
     scheduled = np.where(on, h.hours, 0)
     absent = np.minimum(scheduled, ill)
@@ -145,7 +158,7 @@ def workforce(world, cfg, rule, rng, seats, plan=None):
     return dict(job=chosen, employed=on, wage=wage, hours=worked, absent=absent, leave=paid_leave,
                 wages=pay, emp_fee=employee_fee, firm_fee=employer_fee,
                 first_employer=jobs.preferred, applications=jobs.attempts,
-                job_options=jobs.eligible, moved=moved), jobs, capacity, bid
+                job_options=jobs.eligible, moved=moved, **individual), jobs, capacity, bid
 
 
 def goods(world, rng, funds, rule, staff, bid, model=0, plan=None):
@@ -153,7 +166,9 @@ def goods(world, rng, funds, rule, staff, bid, model=0, plan=None):
     ids = h.id
     price = np.maximum(15_000, f.price + (bid - f.base_wage) * 6)
     capacity = (staff * 28 + 5) // 10
-    offers = options(h.region, f.region, ids, rng, "shops", 6)
+    offers = options(h.region, f.region, ids, rng, "shops", 8 if world.agents is not None else 6)
+    if world.agents is not None:
+        offers[~world.agents.scout, 6:] = -1
     gross = price + payment(price, rule.sales)
     travel = np.abs(h.place[:, None] - f.place[offers]) * 42
     distance_cost = travel if plan is None else travel*(100-plan.price_priority[:,None])//100

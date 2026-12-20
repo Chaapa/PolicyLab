@@ -10,6 +10,7 @@ const symbols={
   9:'M10 3a9 9 0 1 0 11 11H10z M14 2v8h8a9.5 9.5 0 0 0-8-8z',
   8:'M11 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-6 M10 15l-2 .5.6-3L18 3a2.1 2.1 0 0 1 3 3l-9.5 9.3z M16 5l3 3',
   7:'M12 3 2 8h20z M3 21h18M5 18h14M6 11v4.5M10 11v4.5M14 11v4.5M18 11v4.5',
+  20:'M9 12a4 4 0 1 0 0-8 4 4 0 1 0 0 8 M2 21v-1a6 6 0 0 1 6-5h2a6 6 0 0 1 6 5v1 M16 9l2 2 4-5',
   3:'M12 6C9 4 6 4 2 5v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1v14',
   4:'M5 3h14v18H5z M3 7h4M3 12h4M3 17h4M10 8h5M10 12h5',
   10:'M8 18H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-6l-5 4z M8 9h8 M8 13h5',
@@ -38,10 +39,10 @@ function icon(name,size=18){
  return `<svg class="uiIcon" width="${size}" height="${size}" viewBox="0 0 24 24" fill="${name==='play'?'currentColor':'none'}" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${symbols[name]||symbols.dot}"/></svg>`
 }
 const coloradoFlag='<svg viewBox="0 0 36 24" width="25" height="17" aria-hidden="true" class="stateFlag"><path fill="#28499a" d="M0 0h36v24H0z"/><path fill="#fff" d="M0 8h36v8H0z"/><path fill="#cb3446" d="M22 8a9 9 0 1 0 0 8h-8V8z"/><circle cx="14" cy="12" r="4.3" fill="#ffc44b"/></svg>'
-const menuPages={5:'Overview',17:'Who benefits?',18:'History check',19:'Long run',1:'Trends',15:'Reports',6:'Groups',9:'Ownership',8:'Change law',7:'Power',3:'Laws',4:'Journal',10:'Ask',14:'Models'}
+const menuPages={5:'Overview',20:'Agents',17:'Who benefits?',18:'History check',19:'Long run',1:'Trends',15:'Reports',6:'Groups',9:'Ownership',8:'Change law',7:'Power',3:'Laws',4:'Journal',10:'Ask',14:'Models'}
 const currentSection=()=>({0:6,2:7,11:6,12:5,13:14,16:6}[page]??page)
 function menuLinks(compact=false){
- const categories=[['Analysis',[5,17,15,6,1,9,19]],['Policy',[...(fixed?[]:[8]),7,3,4]],['Tools',[...(fixed?[]:[10]),14,18]]]
+ const categories=[['Analysis',[5,17,20,15,6,1,9,19]],['Policy',[...(fixed?[]:[8]),7,3,4]],['Tools',[...(fixed?[]:[10]),14,18]]]
  const close=compact?"$('#modal').close();":''
  return categories.map(([group,items])=>`<div class="navSet"><div class="navGroup">${group}</div>${items.map(i=>`<button class="sectionLink" ${i===currentSection()?'aria-current="page"':''} onclick="${close}${i===7?"powerSwitch('map')":'go('+i+')'}">${icon(i,19)}<span>${menuPages[i]}</span></button>`).join('')}</div>`).join('')
 }

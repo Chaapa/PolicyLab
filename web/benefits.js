@@ -138,7 +138,7 @@ async function trySharing(){
  if(!canTrySharing()||busy)return
  const previous={draft,config}
  draft={...data.base,sharing:2000}
- config={...run.config,start:4,behavior_model:1,ownership_model:1,payout:50}
+ config={...run.config,start:4,agent_model:0,behavior_model:1,ownership_model:1,payout:50}
  await launch(false)
  if(data.serial===0){
   draft=previous.draft;config=previous.config;rail()
@@ -152,7 +152,7 @@ function benefitView(){
  const owners=b.groups.roles.filter(g=>g.label==='Owner only'||g.label==='Worker and owner').reduce((n,g)=>n+g.homes,0)
  $('#stage').innerHTML=contextTop('Who benefits?','Compare household budgets with what the same households own. Choose a group to follow the money.',false)+
  `${canTrySharing()?`<section class="card incTrial"><div><h2>What if employees shared the profits?</h2>
- <p>From April, split 20% of positive after-tax profit among employees. Both paths use adaptive decisions, ownership weighted by starting cash and a 50% owner payout target.</p></div>
+ <p>From April, split 20% of positive after-tax profit among employees. This 0.10 example turns off personal skill checks. Both paths use adaptive decisions, ownership weighted by starting cash and a 50% owner payout target.</p></div>
  <button class="primary" onclick="trySharing()">Run profit-sharing example ${icon('arrow',15)}</button></section>`:''}
  <div class="incLayout">${benefitPlot(rows,focus)}${benefitSummary(focus,b.total)}</div>
  ${benefitLedger(focus)}

@@ -51,6 +51,9 @@ def main():
             invoke("-m", "policylab", "state", "--bill", "bills/profit-sharing.json",
                    "--ownership-model", "1", "--behavior-model", "1", "--payout", "50",
                    "--years", "5", "--seeds", "10", "--out", "runs/sharing")
+            invoke("-m", "policylab", "state", "--agent-model", "1", "--behavior-model", "1",
+                   "--years", "5", "--seeds", "10", "--out", "runs/agents")
+            invoke("-m", "tools.repeat_agents")
             invoke("-m", "policylab.state.server", "--report")
         else:
             invoke("-m", "policylab", "demo", "--households", "10000", "--seed", "42", "--out", "runs/demo")

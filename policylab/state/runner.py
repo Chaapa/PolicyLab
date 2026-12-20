@@ -17,6 +17,7 @@ from .engine import simulate
 from .library import ROOT, digest, write_json
 from .regions import ACTIVE, select
 from .policy import BASE, PACKAGES, RULES
+from .talents import SETTINGS
 
 DEFAULT = ROOT / "runs" / "colorado"
 
@@ -55,6 +56,8 @@ def save(cfg, policy, output=DEFAULT, program='', years=1):
                   for side, path in zip(("baseline","proposal"), row["paths"])]
                  ).to_csv(output / "beneficiaries.csv", index=False)
     for name, branch in [("baseline", paired.base), ("bill", paired.law)]:
+        if branch.personal is not None:
+            branch.personal.to_parquet(output / f"{name}_personal.parquet", compression="zstd", index=False)
         for field in ("households", "firms", "landlords"):
             getattr(branch, field).to_parquet(output / f"{name}_{field}.parquet",
                                               compression="zstd", index=False)
@@ -146,6 +149,9 @@ def main(args=None):
     cli.add_argument("--behavior-model", type=int, choices=(0,1), default=0)
     cli.add_argument("--ownership-model", type=int, choices=(0,1,2), default=0)
     cli.add_argument("--payout", type=int, default=0)
+    for key, (low, high) in SETTINGS.items():
+        cli.add_argument("--"+key.replace("_","-"), type=int, default=getattr(Experiment,key),
+                         metavar=f"{low}..{high}")
     cli.add_argument("--program", type=Path, help="Monthly formula file. Uses baseline unless paired with --bill.")
     cli.add_argument("--menu", action="store_true")
     cli.add_argument("--seeds", type=int, default=1)
@@ -160,7 +166,8 @@ def main(args=None):
         changes,program,args.start=proposal["changes"],proposal["program"],proposal["start"]
     cfg = Experiment(args.households, args.seed, args.start, args.job_supply, args.rental_supply,
                      args.units_per_owner, args.upkeep, args.hiring_model,args.shop_model,args.lease_model,
-                     args.behavior_model, args.ownership_model, args.payout)
+                     args.behavior_model, args.ownership_model, args.payout,
+                     **{key: getattr(args,key) for key in SETTINGS})
     policy = BASE.amend(changes)
     save(cfg, policy, args.out, program, args.years)
     if args.menu:

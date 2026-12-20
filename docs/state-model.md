@@ -1,5 +1,7 @@
 # PolicyLab • Colorado 2026
 
+The live app starts with [probabilistic agents](probabilistic-agents.md) and adaptive household behavior. These add learning, referrals, task performance and limited career advancement to the markets described here. The CLI keeps the reference economy by default for comparisons with the original reports.
+
 See the [atlas guide](atlas.md) for survey comparisons, residents, institutional decisions and text proposals.
 
 The [agent and accounting audit](agent-audit.md) follows the decisions, employee payments, owner distributions and annual rollovers in the [saved profit-sharing comparison](../runs/colorado/benefits.html).

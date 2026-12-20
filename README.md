@@ -1,8 +1,16 @@
 # PolicyLab
 
-## PolicyLab 0.10 • Colorado policy simulation
+## PolicyLab 0.11 • Colorado policy simulation
 
 Double-click **Start-PolicyLab.cmd** on Windows with 64-bit Python 3.12. The launcher creates a local environment from bundled wheels when needed and opens [PolicyLab](http://127.0.0.1:8518/). It uses another available loopback port if this port is busy. The first launch builds a search index from the bundled Colorado archive. Keep the terminal open while using the app. Stop it with Ctrl+C.
+
+**Agents** · [Open the live model](http://127.0.0.1:8518/#agents) · [Explore a saved year offline](runs/colorado/agents.html) · [Read the probability rules](docs/probabilistic-agents.md) · [Compare ten draws with the same people](runs/agents/personal_draws.csv)
+
+1. Select **Promotion and raise**. Open **Promotion check** in March for resident #18000. Move to April to see how the new level affects pay.
+2. Select March again and open **Test different skills**. Lower **Craft** to see how the same roll can miss. This preview leaves the journal unchanged.
+3. In the live app, choose **Draw again** to replay the same population. Compare the worker’s annual pay, then use **Chance settings** to adjust the six probabilities or return to draw 0.
+
+The app opens with personal skills and adaptive household behavior enabled. All residents can learn and reach a peer. One adult per participating household competes for local work. The probabilities, learning rules and raises are assumptions for experiments. The command line keeps the reference settings by default. Use `--agent-model 1 --behavior-model 1` to activate both features.
 
 **Who benefits?** · [Run the example in the app](http://127.0.0.1:8518/#benefits) · [Explore the saved profit-sharing experiment](runs/colorado/benefits.html) · [Read the agent and accounting audit](docs/agent-audit.md)
 
@@ -25,7 +33,7 @@ Use **Measure → Shares and living standards** to compare group shares, househo
 7. In **Power**, follow a participant’s **Connections** or open the **Full map** of 20 participants and 27 relationships. Choose a step in the manual vote to see what happened there. Try **Vote & odds**, **Court & cases** or **News**. Compare your support assumptions with a [2025 topic replay](docs/atlas.md#authority-vetoes-and-competing-interests). Run a single outcome to determine whether the economic rule applies. **Rank options** scores proposals under your own priorities.
 8. In **Laws**, search for 38-12-904 to inspect a statutory provision. In **Models**, choose a ranking rule for each of the three markets and click **Run new baseline** or **Run with draft**. Select a built-in drafter, reviewer or analyst mode without installing anything. Installed Ollama models can be selected individually. **Settings** opens **Population & supply** to change household count, job supply, rental supply, owner portfolio size, rental costs or random seed. Rebuilding the current economy replaces the comparison and keeps the draft.
 
-The four interactive offline files, `authority.html`, `overview.html`, `benefits.html` and `report.html`, include saved month, quarter, half-year and year-to-date views. The authority map opens the same baseline as the overview. The printable economic reports use the same presentation as the app and require no server. Launch the local app for custom groups, custom periods, all journals, full-text search and new simulations. The server keeps an isolated opening baseline and the latest active experiment in memory. Reloading clears questions and unsaved edits. Another tab running an experiment can replace the active comparison.
+The five interactive offline files, `agents.html`, `authority.html`, `overview.html`, `benefits.html` and `report.html`, include saved month, quarter, half-year and year-to-date views. The authority map opens the same baseline as the overview. The printable economic reports use the same presentation as the app and require no server. Launch the local app for custom groups, custom periods, all journals, full-text search and new simulations. The server keeps an isolated opening baseline and the latest active experiment in memory. Reloading clears questions and unsaved edits. Another tab running an experiment can replace the active comparison.
 
 
 The app and exported reports use a locally bundled copy of [Inter via Fontsource](https://fontsource.org/fonts/inter) under the [SIL Open Font License](web/fonts/Inter-LICENSE.txt). The landscape, icons and charts are inline SVG.
@@ -34,10 +42,12 @@ The authority map bundles [Source Serif 4](https://fontsource.org/fonts/source-s
 
 ### Rebuild or extend an experiment
 
-Run the first command in the extracted folder for the reference run, nine bills, a no-change control, 30 paired draws of the default bill, 10 paired draws of the profit-sharing bill, two five-year paths, the historical rent check, interactive reports and Python tests. The remaining commands show independent experiments with an installed environment. Optional Node.js checks include `node tests/geography.cjs` for multi-selection, `node tests/views.cjs` for the offline views and `node tests/decisions.cjs` for voting rules. Run `node tests/council.cjs` for the simulations of passage, review and historical outcomes. After building the reference run and its interactive snapshots, use `node tools/export_reports.cjs` with the local Python environment to regenerate the two printable examples and CSV files.
+Run the first command in the extracted folder for the reference run, nine bills, a no-change control, 30 paired draws of the default bill, 10 paired draws each of the profit-sharing and individual agent experiments, 10 personal draws with fixed residents, three five-year comparisons, the historical rent check, interactive reports and Python tests. The remaining commands show independent experiments with an installed environment. Optional Node.js checks include `node tests/geography.cjs` for multi-selection, `node tests/views.cjs` for the offline views and `node tests/decisions.cjs` for voting rules. Run `node tests/council.cjs` for the simulations of passage, review and historical outcomes. After building the reference run and its interactive snapshots, use `node tools/export_reports.cjs` with the local Python environment to regenerate the two printable examples and CSV files.
 
 ```powershell
 py -3.12 reproduce.py --state
+.\.venv\Scripts\python.exe -m policylab state --agent-model 1 --behavior-model 1 --agent-draw 0 --years 5 --seeds 10 --out runs/agents
+.\.venv\Scripts\python.exe -m tools.repeat_agents
 .\.venv\Scripts\python.exe -m policylab state --bill bills/profit-sharing.json --behavior-model 1 --ownership-model 1 --payout 50 --years 5 --seeds 10 --out runs/sharing
 .\.venv\Scripts\python.exe -m policylab.state.history
 .\.venv\Scripts\python.exe -m policylab state --bill bills/worker-tenant.json --start 7 --seed 123 --out runs/july
@@ -49,7 +59,7 @@ py -3.12 reproduce.py --state
 
 The bundled source covers the [2026 Colorado Revised Statutes and Constitution](https://content.leg.colorado.gov/agencies/office-legislative-legal-services/2026-crs-titles-download). Ten instruments encode selected legal effects and seven additional instruments model proposals. Other sections are searchable references. Synthetic households draw on [2024 Census ACS public use microdata](https://www.census.gov/programs-surveys/acs/microdata/access.2024.html). The [historical check](docs/agent-audit.md#rental-history) measures errors for contract rents in two years. Other outcomes remain unvalidated. Treat the results as conditional scenarios.
 
-On Windows, maintainers can run `py -3.12 tools/build_release.py --smoke` with Node.js available after rebuilding the reference reports. This assembles the offline ZIP, verifies the inputs against both simulation manifests, then builds an isolated environment and search index and runs the Python and browser-view tests from that copy.
+On Windows, maintainers can run `py -3.12 tools/build_release.py --smoke` with Node.js available after rebuilding the reference reports. This assembles the offline ZIP, verifies the inputs against all three simulation manifests, then builds an isolated environment and search index and runs the Python and browser-view tests from that copy.
 
 ---
 

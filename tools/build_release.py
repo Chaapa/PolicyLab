@@ -10,7 +10,7 @@ from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile
 
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "PolicyLab-0.10-Windows.zip"
+OUT = ROOT / "PolicyLab-0.11-Windows.zip"
 CO = Path("data/regions/US/CO")
 SOURCES = {
     "policylab": {".py", ".csv", ".css"},
@@ -25,7 +25,7 @@ baseline_ledger.csv baseline_outcomes.parquet beneficiaries.csv beneficiaries.js
 bill_households.parquet bill_landlords.parquet bill_ledger.csv bill_outcomes.parquet examples.json
 groups.csv horizon.json manifest.json performance.json residents.csv seeds.csv summary.json
 synthetic_households.parquet synthetic_residents.parquet uncertainty.json"""
-REPORTS = """authority.html benefits.html overview.html report.html economic-outlook.csv
+REPORTS = """authority.html agents.html benefits.html overview.html report.html economic-outlook.csv
 economic-outlook.html menu.csv menu.json policy-impact-group.csv policy-impact.csv policy-impact.html"""
 DEMO = """annual.parquet balances.parquet before_cap.json before_cap.parquet before_repeal.json
 before_repeal.parquet contracts.parquet events.parquet firms.parquet groups.parquet households.parquet
@@ -52,7 +52,8 @@ def contents():
                  "population/history/rent-check.json"):
         yield ROOT / CO / name
     for folder, names in (("demo", DEMO), ("diagnostics", "draws.csv monte_carlo.csv settings.json"),
-                          ("colorado", RUN + " " + REPORTS), ("sharing", RUN)):
+                          ("colorado", RUN + " " + REPORTS), ("sharing", RUN),
+                          ("agents", RUN + " baseline_personal.parquet bill_personal.parquet personal_draws.csv")):
         for name in names.split():
             yield ROOT / "runs" / folder / name
 
@@ -63,7 +64,7 @@ def digest(path):
 
 
 def verify_runs(files):
-    for folder in ("colorado", "sharing"):
+    for folder in ("colorado", "sharing", "agents"):
         run = ROOT / "runs" / folder
         meta = json.loads((run / "manifest.json").read_text(encoding="utf-8"))
         for name, sha in meta["hashes"].items():

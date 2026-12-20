@@ -133,6 +133,7 @@ function draw(){
  if(page===17)benefitView()
  if(page===18)historyCheck()
  if(page===19)pathView()
+ if(page===20)agentsView()
 }
 function segmentChart(){
  const measures={jobs:'Jobs filled',short:'Households short',homeless_temp:'Temporary housing',closed:'Firms closed',rent_late:'Rent overdue',openings:'Job slots'}
@@ -396,7 +397,7 @@ function journal(){
  if(!samples[chosen])samples[chosen]='Household #'+chosen
  $('#stage').innerHTML=contextTop('Household journal','Follow a single simulated family from job applications and leases to monthly payments. Each number is a record ID within this population.',false)+`
  <div class="card"><div class="spread"><h2>Choose a household</h2><button class="hintBtn" onclick="guideBook()">What do the numbers mean? ⓘ</button></div>
- <p class="space">${comparing()?'Examples are the middle household by change in money left among cases with the listed outcome from implementation through December.':'The first example is a sample record. Choose any ID in the current population.'} One ID follows the same household in both paths. Select a month below to inspect its ledger.</p>
+ <p class="space">${comparing()?'Budget examples use the middle household by change. Role and skill examples use the first matching record.':'The first example is a sample record. Choose any ID in the current population.'} One ID follows the same household in both paths. Select a month below to inspect its ledger.</p>
  <form class="wrap" onsubmit="event.preventDefault();readCase(Number($('#hid').value))">
  <select id="cases" aria-label="Example household" onchange="readCase(Number(this.value))">${options(samples,chosen)}</select>
  ${fixed?'':`<label>Household <input id="hid" style="width:92px" type="number" min="1" max="${run.config.households}" required value="${chosen}"></label><button class="primary compact">Open ID</button>`}

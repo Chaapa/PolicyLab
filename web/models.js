@@ -12,6 +12,7 @@ const modelNotes={
  analysis:{answer:'Read the selected period, policy and measure from the last run.',audit:'Explain the chosen indicator using the current inputs. Other questions include margin and treasury calculations.',brief:'Add the selected month’s price, purchasing power and stability summary to answers.'}
 }
 const marketOptions={
+ agent_model:['Individuals','Personal skills',{0:'Reference economy',1:'Probabilistic agents'},['Use the original market rules without individual skill checks.','Each resident has skills and a peer. Learning, task results and limited promotions change future opportunities and pay.']],
  behavior_model:['Households','Decision strategy',{0:'Fixed preferences',1:'Adaptive memory'},['Keep the same wage threshold and continuity bonus through the year.','Unemployment and recent shortfalls lower the wage threshold. Tenure increases loyalty. A missed need shifts the default shopping rule toward price.']],
  ownership_model:['Ownership','Ownership allocation',{0:'Equal draw',1:'Weighted by cash',2:'Top tenth by cash'},['Every household has the same chance per draw. The register keeps owners fixed across both paths.','Draw owners in proportion to opening cash in whole dollars plus one.','Draw only from the tenth of homes with the most starting cash. This is a concentration stress test.']],
  payout:['Owner payments','Profit payout',{0:'Retain all',25:'Pay 25%',50:'Pay 50%',75:'Pay 75%',100:'Pay 100%'},Object.fromEntries([0,25,50,75,100].map(v=>[v,v?'Distribute '+v+'% of positive monthly profits after purchases, limited by available funds. Owners can spend the payment next month.':'Keep all profits in each business. Ownership alone does not increase spendable income.']))],
@@ -24,7 +25,7 @@ function setMarketMode(k,v){
  marketDraft[k]=Number(v);modelsPage()
 }
 function restoreMarkets(){
- marketDraft=Object.fromEntries(Object.keys(marketOptions).map(k=>[k,0]));modelsPage()
+ marketDraft=Object.fromEntries(Object.keys(marketOptions).map(k=>[k,Number(k==='agent_model'||k==='behavior_model')]));modelsPage()
 }
 async function runMarkets(base){
  if(busy||fixed||(!base&&(!draftCount()||pendingText)))return
@@ -51,11 +52,11 @@ function modelsPage(){
  const href={draft:'go(8)',court:"powerSwitch('court')",analysis:'go(10)'}
  const links={draft:'Change law',court:'Court & cases',analysis:'Ask'}
  $('#stage').innerHTML=head('Models & agents','Change how people compete for work, shops and homes. Choose a separate assistant for each policy task.')+
- `<section class="card modelDeck"><div class="spread"><div><div class="eyebrow">01 / Economic behavior</div><h2>Market decisions</h2></div>${badge(fmt(run.config.households)+' homes · Seed '+run.config.seed,true)}</div>
+ `<section class="card modelDeck"><div class="spread"><div><div class="eyebrow">01 / Economic behavior</div><h2>Market decisions</h2><button class="link" onclick="go(20)">Agent profiles & chances →</button></div>${badge(fmt(run.config.households)+' homes · Seed '+run.config.seed,true)}</div>
  <p>The economic choices below apply to both paths on the next run. The same population faces the same draws.</p>
  ${Object.entries(marketOptions).map(([k,[who,label,opts,descriptions]])=>{
  const v=marketDraft[k],current=run.config[k]||0
- return `<div class="marketRow"><div><h3>${icon({hiring_model:'work',shop_model:'shop',lease_model:'home',ownership_model:'scale',payout:'wallet',behavior_model:6}[k])} ${who}</h3><div class="liveModel">Current · ${opts[current]}</div></div><div><select aria-label="${label} model" ${fixed?'disabled':''} onchange="setMarketMode('${k}',this.value)">${options(opts,v)}</select><p>${descriptions[v]}</p></div></div>`
+ return `<div class="marketRow"><div><h3>${icon({agent_model:20,hiring_model:'work',shop_model:'shop',lease_model:'home',ownership_model:'scale',payout:'wallet',behavior_model:6}[k])} ${who}</h3><div class="liveModel">Current · ${opts[current]}</div></div><div><select aria-label="${label} model" ${fixed?'disabled':''} onchange="setMarketMode('${k}',this.value)">${options(opts,v)}</select><p>${descriptions[v]}</p></div></div>`
  }).join('')}
  ${fixed?'<p>Open the live application to change behavior.</p>':`<div class="spread"><div class="wrap"><button class="link" onclick="restoreMarkets()">Use defaults</button><button class="link" onclick="go(13)">Population & supply</button></div>
  <div class="wrap"><button class="${!draftCount()?'primary':''}" onclick="runMarkets(true)">Run new baseline</button>${draftCount()&&!pendingText?'<button class="primary" onclick="runMarkets(false)">Run with draft →</button>':''}</div></div>
