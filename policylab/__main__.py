@@ -6,6 +6,10 @@ from .rules import Config, SYNTHETIC, Scenario
 
 
 def main():
+    import sys
+    if sys.argv[1:2] == ["state"]:
+        from .state.runner import main as state
+        return state(sys.argv[2:])
     parser = argparse.ArgumentParser(prog="python -m policylab", description=SYNTHETIC)
     commands = parser.add_subparsers(dest="command", required=True)
     for name in ("demo", "diagnostics"):

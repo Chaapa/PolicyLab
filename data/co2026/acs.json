@@ -1,0 +1,32 @@
+{
+  "cells": 64,
+  "cells_sha256": "f8ff070c0a66c4559a3db0d15649e91d33b4ca79937b21f2cbe81ce291e0355a",
+  "edition": "2024 ACS 1-year PUMS, Colorado, state 08",
+  "excluded_vacant": 1388,
+  "group_quarters": 3538,
+  "households": 25377,
+  "people_in_housing": 59289,
+  "prepared_utc": "2026-12-15T15:27:59.320994+00:00",
+  "raw_housing_rows": 30303,
+  "raw_person_rows": 62827,
+  "renter_pct": 32.94112476047306,
+  "smallest_cell": 22,
+  "sources": {
+    "crs2026-htm.zip": {
+      "sha256": "3445412303f7d3c07d20de0bee5c36ae8424dab948a046fd392ec1db6330915e",
+      "url": "https://olls.info/crs/crs2026-htm.zip"
+    },
+    "csv_hco.zip": {
+      "sha256": "f6a433765c4f3bf91d5e16e189f98bd9a17f282bfdf8129bcaa9119a32639045",
+      "url": "https://www2.census.gov/programs-surveys/acs/data/pums/2024/1-Year/csv_hco.zip"
+    },
+    "csv_pco.zip": {
+      "sha256": "1993da2baad5777d6b2bdfd05220b0845046fffc5d1fc4cc0b809aae471d6ce7",
+      "url": "https://www2.census.gov/programs-surveys/acs/data/pums/2024/1-Year/csv_pco.zip"
+    }
+  },
+  "weighted_households": 2479888,
+  "weighted_mean_income": 130989.68521760963,
+  "with_children_pct": 26.76483776686689,
+  "worker_pct": 60.06178504835702
+}

@@ -6,3 +6,6 @@ runs/
 *.pyc
 .wheels/
 *.zip
+data/co2026/*.sqlite
+data/co2026/*.building
+data/co2026/*.pending

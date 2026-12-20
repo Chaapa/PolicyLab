@@ -1,0 +1,161 @@
+"""One monthly settlement. No behavior looks ahead to a later policy or draw."""
+from copy import deepcopy
+from dataclasses import dataclass
+
+import numpy as np
+import pandas as pd
+
+from .agents import Experiment, create, enter, profiles
+from .housing import settle_housing
+from .markets import Random, goods, payment, total_by, workforce
+from .policy import BASE, Policy, check_edition
+
+
+def books(world, rng, rule, work, jobs, capacity, bid, goods_data, sales, price):
+    h, f = world.h, world.f
+    n = len(f.id)
+    staff = jobs.filled
+    payroll = total_by(h.job, work["wages"], n)
+    contribution = total_by(h.job, work["firm_fee"], n)
+    # External buyers pay for productive hours. Retail customers spend a
+    # smaller share locally, so payroll, shop choice and future openings interact.
+    productivity = (f.base_wage[h.job] * 103 + h.skill * 6) // 100
+    external = total_by(h.job, work["hours"] * productivity, n)
+    external = payment(external, 9400 + rng.get(f.id, "export shock", 1201))
+    revenue = total_by(goods_data["shop"], goods_data["shopping"], n)
+    variable = sales.filled * 15_000
+    overhead = (~f.closed) * f.staff * 22_000
+    subsidy = (f.staff < 10) * staff * rule.hiring * 100
+    gross = external + revenue + subsidy - variable - overhead - payroll - contribution
+    f.profit_ytd += gross
+    tax_due = payment(np.maximum(f.profit_ytd, 0), rule.business)
+    tax = tax_due - f.tax_ytd
+    f.tax_ytd = tax_due
+    profit = gross - tax
+    f.capital += profit
+    f.feedback = np.clip(gross // f.staff, -140000, 32_000)
+    closing = (f.capital <= 0) & ~f.closed
+    was_open = ~f.closed
+    f.closed |= closing
+    return dict(id=f.id, original_staff=f.staff, small=f.staff < 10, entrant=f.entrant,
+                region=f.region, open=was_open, closed_now=closing, closed=f.closed.copy(),
+                vacancies=capacity, applicants=jobs.applicants, filled=staff, hourly=bid,
+                payroll=payroll, contribution=contribution, subsidy=subsidy,
+                price=price, transactions=sales.filled, customer_bids=sales.applicants,
+                revenue=revenue, exports=external, inputs=variable, fixed=overhead,
+                taxable_profit=gross, corporate_tax=tax, profit=profit, capital=f.capital.copy())
+
+
+def settle(world, cfg, rule, month):
+    h, f = world.h, world.f
+    rng = Random(cfg.seed, month)
+    start_cash, old_debt, old_escrow = h.cash.copy(), h.bills + h.rent_due + h.fees, h.deposit.copy()
+    work, jobs, capacity, bid = workforce(world, cfg, rule, rng, f.staff)
+    gross = work["wages"] + h.other
+    child_payment = h.kids * rule.child * 100
+    # Monthly taxable base proxy. Changes are prospective and keep prior payments intact.
+    taxable = np.maximum(0, gross - 130_000 * (h.size - h.kids))
+    income_tax = payment(taxable, rule.income)
+    h.income_ytd += taxable
+    h.tax_ytd += income_tax
+    net = gross + child_payment - income_tax - work["emp_fee"]
+    cash = start_cash + net
+    housing, owners, cash = settle_housing(world, rng, rule, cash, gross)
+    shock = (rng.get(h.id, "surprise", 100) < 11) * (12000 + rng.get(h.id, "bill", 63000))
+    new_bills = h.essentials + shock + housing["outside_home"]
+    due = new_bills + h.bills
+    paid = np.minimum(cash, due)
+    h.bills = due - paid
+    cash -= paid
+    shopping, sales, price = goods(world, rng, cash, rule, jobs.filled, bid)
+    h.cash = cash - shopping["shopping"] - shopping["sales_tax"]
+    firms = books(world, rng, rule, work, jobs, capacity, bid, shopping, sales, price)
+    debt = h.bills + h.rent_due + h.fees
+    bill_cost = new_bills + housing["rent"] + housing["fee"]
+    basket = shopping["shopping"] + shopping["sales_tax"] + shopping["unmet"]
+    margin = net - bill_cost - basket
+    # Reconstruct the economic margin from changes in stocks independently.
+    residual = ((h.cash + h.deposit - debt) - (start_cash + old_escrow - old_debt)
+                - shopping["unmet"] - margin)
+    if np.any(residual) or np.any(h.cash < 0) or np.any(h.bills < 0):
+        raise ArithmeticError("Household budget failed")
+    if (firms["payroll"].sum() != work["wages"].sum()
+            or firms["revenue"].sum() != shopping["shopping"].sum()
+            or firms["transactions"].sum() != (shopping["shop"] >= 0).sum()
+            or firms["filled"].sum() != work["employed"].sum()):
+        raise ArithmeticError("Counterparty mismatch")
+    state = int(income_tax.sum() + shopping["sales_tax"].sum() + firms["corporate_tax"].sum()
+                - child_payment.sum() - firms["subsidy"].sum())
+    leave_fund = int(work["emp_fee"].sum() + firms["contribution"].sum())
+    external = int(paid.sum() + firms["fixed"].sum() + firms["inputs"].sum()
+                   + owners["upkeep"].sum() - firms["exports"].sum() - h.other.sum())
+    household_change = int((h.cash - start_cash).sum())
+    firms_change = int(firms["profit"].sum())
+    owner_change = int(owners["profit"].sum())
+    escrow_change = int(owners["escrow_delta"].sum())
+    sector = (household_change + firms_change + owner_change + escrow_change + state
+              + leave_fund + external)
+    if sector:
+        raise ArithmeticError(f"Unmatched sector cash flows of {sector} cents")
+    events = pd.DataFrame(dict(id=h.id, month=month, **work, **housing, **shopping,
+        opening=start_cash, other_income=h.other, child_payment=child_payment, tax=income_tax,
+        disposable=net, shock=shock, ordinary=h.essentials, bills_paid=paid, other_due=h.bills,
+        cash=h.cash, debt=debt, missed=(debt > 0) | (shopping["unmet"] > 0),
+        margin=margin, equity=h.cash+h.deposit-debt))
+    ledger = dict(month=month, households=household_change, companies=firms_change,
+                  landlords=owner_change, deposits=escrow_change, treasury=state, leave_fund=leave_fund,
+                  external=external, residual=sector, household_error=int(np.abs(residual).max()),
+                  income_tax=int(income_tax.sum()), sales_tax=int(shopping["sales_tax"].sum()),
+                  corporate_tax=int(firms["corporate_tax"].sum()), child_outlay=int(child_payment.sum()),
+                  credits=int(firms["subsidy"].sum()), payroll=int(work["wages"].sum()),
+                  jobs=int(work["employed"].sum()), openings=int(capacity.sum()),
+                  searching=int((h.worker & ~work["employed"]).sum()),
+                  outbid=int(((jobs.eligible > 0) & ~work["employed"]).sum()),
+                  homeless_temp=int(housing["temp"].sum()), closed=int(f.closed.sum()),
+                  contracts=int(owners["signed"].sum()), basket_missed=int((shopping["shop"] < 0).sum()),
+                  short=int(events.missed.sum()), rent_late=int((events.rent_due > 0).sum()),
+                  debt=int(debt.sum()), net=int(margin.sum()), cash_min=int(h.cash.min()))
+    return events, pd.DataFrame(firms).assign(month=month), pd.DataFrame(owners).assign(month=month), ledger
+
+
+@dataclass
+class Panel:
+    households: pd.DataFrame
+    firms: pd.DataFrame
+    landlords: pd.DataFrame
+    ledger: pd.DataFrame
+
+
+@dataclass
+class Run:
+    cfg: Experiment
+    policy: Policy
+    people: pd.DataFrame
+    base: Panel
+    law: Panel
+
+
+def assemble(rows):
+    a, b, c, d = zip(*rows)
+    return Panel(*(pd.concat(x, ignore_index=True) for x in (a, b, c)), pd.DataFrame(d))
+
+
+def simulate(cfg=Experiment(), policy=BASE, verify=True):
+    if verify:
+        check_edition()
+    common = create(cfg)
+    people = profiles(common.h)
+    history = [settle(common, cfg, BASE, month) for month in range(1, cfg.start)]
+    branches = []
+    for rule in (BASE, policy):
+        agents = deepcopy(common)
+        enter(agents, rule.entry, cfg.seed)
+        if rule.business != BASE.business:
+            # Separate tax periods prevent a mid-year amendment repricing prior profit.
+            agents.f.profit_ytd[:] = 0
+            agents.f.tax_ytd[:] = 0
+        events = history.copy()
+        for month in range(cfg.start, 13):
+            events.append(settle(agents, cfg, rule, month))
+        branches.append(assemble(events))
+    return Run(cfg, policy, people, *branches)

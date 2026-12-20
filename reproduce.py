@@ -11,11 +11,13 @@ ROOT = Path(__file__).resolve().parent
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Reproduce the PolicyLab synthetic demo")
+    parser = argparse.ArgumentParser(description="Reproduce the PolicyLab state or credit experiment")
     parser.add_argument("--env", type=Path, default=ROOT / ".venv")
     parser.add_argument("--online", action="store_true", help="Allow installing dependencies from PyPI")
     parser.add_argument("--app", action="store_true", help="Serve the verified local run")
-    parser.add_argument("--port", type=int, default=8517)
+    parser.add_argument("--port", type=int)
+    parser.add_argument("--state", action="store_true", help="Run the Colorado economy")
+    parser.add_argument("--quick", action="store_true", help="Start the viewer without rebuilding reports")
     options = parser.parse_args()
     os.chdir(ROOT)
     windows = os.name == "nt"
@@ -42,18 +44,26 @@ def main():
         invoke("-m", "pip", "install", "--disable-pip-version-check", "--only-binary=:all:",
                *source, "-r", requirements)
 
-    invoke("-m", "policylab", "demo", "--households", "10000", "--seed", "42", "--out", "runs/demo")
-    invoke("-m", "pytest", "-q")
+    if not options.quick:
+        if options.state:
+            invoke("-m", "policylab", "state", "--menu", "--seeds", "30")
+            invoke("-m", "policylab.state.server", "--report")
+        else:
+            invoke("-m", "policylab", "demo", "--households", "10000", "--seed", "42", "--out", "runs/demo")
+        invoke("-m", "pytest", "-q")
     if options.app:
-        port = options.port
+        port = options.port or (8518 if options.state else 8517)
         with socket.socket() as test:
             try:
                 test.bind(("127.0.0.1", port))
             except OSError:
                 test.bind(("127.0.0.1", 0))
                 port = test.getsockname()[1]
-        invoke("-m", "streamlit", "run", "app.py", "--server.address", "127.0.0.1",
-               "--server.port", str(port), "--server.headless", "false")
+        if options.state:
+            invoke("-m", "policylab.state.server", "--port", str(port), "--open")
+        else:
+            invoke("-m", "streamlit", "run", "app.py", "--server.address", "127.0.0.1",
+                   "--server.port", str(port), "--server.headless", "false")
 
 
 if __name__ == "__main__":

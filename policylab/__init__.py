@@ -1,2 +1,2 @@
-"""PolicyLab. A paired synthetic experiment in household liquidity."""
-__version__ = "0.1.0"
+"""PolicyLab. Paired agent simulations of markets and policy changes."""
+__version__ = "0.2.0"

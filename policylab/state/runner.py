@@ -1,0 +1,128 @@
+"""Local command line, durable paired journals and sensitivity runs."""
+import argparse
+from dataclasses import asdict, replace
+import json
+from pathlib import Path
+import time
+
+import pandas as pd
+
+from ..experiments import measure
+from .agents import Experiment
+from .analysis import measures, summarize, trace
+from .engine import simulate
+from .library import DATA, ROOT, digest, write_json
+from .policy import BASE, PACKAGES, RULES
+
+DEFAULT = ROOT / "runs" / "colorado"
+
+
+def flat_tables(summary):
+    rows = []
+    for group in summary["groups"]:
+        record = {k: group[k] for k in ("field", "group", "n")}
+        for key in ("margin", "disposable", "employed", "missed", "debt", "temp", "equity"):
+            rows.append(dict(**record, outcome=key, **{k: v for k, v in group[key].items() if k != "material"}))
+    return pd.DataFrame(rows)
+
+
+def save(cfg, policy, output=DEFAULT):
+    t = time.perf_counter()
+    output.mkdir(parents=True, exist_ok=True)
+    paired = simulate(cfg, policy)
+    result = summarize(paired)
+    write_json(output / "summary.json", result)
+    flat_tables(result).to_csv(output / "groups.csv", index=False)
+    paired.people.to_parquet(output / "synthetic_households.parquet", index=False)
+    for name, branch in [("baseline", paired.base), ("bill", paired.law)]:
+        for field in ("households", "firms", "landlords"):
+            getattr(branch, field).to_parquet(output / f"{name}_{field}.parquet",
+                                              compression="zstd", index=False)
+        branch.ledger.to_csv(output / f"{name}_ledger.csv", index=False)
+        measures(branch, cfg.start).to_parquet(output / f"{name}_outcomes.parquet")
+    write_json(output / "examples.json", {label: trace(paired, hid) for label, hid in result["examples"].items()})
+    files = [*sorted(Path(__file__).parent.glob("*.py")), DATA/"cells.csv", DATA/"statutes.json",
+             DATA/"acs.json", Path(__file__).parents[1]/"population.py"]
+    manifest = dict(status="Synthetic agents, survey-informed inputs, simplified statutory channels",
+                    currency="USD cents unless field explicitly names another unit",
+                    config=asdict(cfg), baseline=asdict(BASE), bill=asdict(policy),
+                    sources={k: asdict(r) for k, r in RULES.items()},
+                    hashes={str(p.relative_to(ROOT)): digest(p) for p in files})
+    write_json(output / "manifest.json", manifest)
+    info = dict(seconds=round(time.perf_counter()-t, 3), peak_rss_mib=round(measure()/2**20, 1))
+    write_json(output / "performance.json", info)
+    print("Paired households", cfg.households, "· won / lost / equal", *(result["groups"][0]["margin"][k]
+          for k in ("won", "lost", "tied")), "· maximum residual", result["max_error"], info, flush=True)
+    return result
+
+
+def compare_packages(cfg, output):
+    output.mkdir(parents=True, exist_ok=True)
+    rows = []
+    for name, changes in PACKAGES.items():
+        s = summarize(simulate(cfg, BASE.amend(changes)))
+        base, law = s["baseline_totals"], s["policy_totals"]
+        by = {g["group"]: g for g in s["groups"]}
+        win = by["All households"]["margin"]
+        if "Renter" not in by or "Under $35k" not in by:
+            raise ValueError("The menu needs a larger population with renters and low-income households")
+        row = dict(name=name, won=win["won"], lost=win["lost"], tied=win["tied"],
+                   household=win["change"]/100, renters=by["Renter"]["margin"]["change"]/100,
+                   low_income=by["Under $35k"]["margin"]["change"]/100,
+                   landlords=(law["landlords"]-base["landlords"])/100,
+                   companies=(law["companies"]-base["companies"])/100,
+                   treasury=(law["treasury"]-base["treasury"])/100,
+                   jobs=law["jobs"]-base["jobs"], short=law["short"]-base["short"])
+        rows.append(row)
+        print(name, row["won"], row["lost"], flush=True)
+    write_json(output / "menu.json", dict(config=asdict(cfg), values=rows, packages=PACKAGES))
+    pd.DataFrame(rows).to_csv(output / "menu.csv", index=False)
+
+
+def repeat(cfg, policy, count, output):
+    output.mkdir(parents=True, exist_ok=True)
+    rows = []
+    for i in range(count):
+        setting = replace(cfg, seed=cfg.seed+i)
+        s = summarize(simulate(setting, policy))
+        a, b = s["baseline_totals"], s["policy_totals"]
+        group = s["groups"][0]["margin"]
+        rows.append(dict(seed=setting.seed, won=group["won"], lost=group["lost"], tied=group["tied"],
+                         avg_usd=group["change"]/100, jobs=b["jobs"]-a["jobs"],
+                         temporary=b["temporary"]-a["temporary"], short=b["short"]-a["short"],
+                         firms=b["firms"]-a["firms"], max_error=s["max_error"]))
+        if (i+1) % 5 == 0:
+            print("Paired runs completed", i+1, flush=True)
+    frame = pd.DataFrame(rows)
+    frame.to_csv(output / "seeds.csv", index=False)
+    stats = frame.drop(columns=["seed"]).agg(["mean", "std", "sem", "min", "max"])
+    write_json(output / "uncertainty.json", dict(config=asdict(cfg), bill=asdict(policy),
+               seeds=count, measures=stats.to_dict(), scope="Monte Carlo variability only"))
+    print(stats.to_string())
+
+
+def main(args=None):
+    cli = argparse.ArgumentParser(prog="python -m policylab state")
+    cli.add_argument("--package", choices=PACKAGES, default="Workers and tenants")
+    cli.add_argument("--bill", type=Path, help="Local JSON object of instrument names and values")
+    cli.add_argument("--households", type=int, default=10_000)
+    cli.add_argument("--seed", type=int, default=42)
+    cli.add_argument("--start", type=int, default=4)
+    cli.add_argument("--job-supply", type=int, default=100)
+    cli.add_argument("--rental-supply", type=int, default=105)
+    cli.add_argument("--out", type=Path, default=DEFAULT)
+    cli.add_argument("--menu", action="store_true")
+    cli.add_argument("--seeds", type=int, default=1)
+    args = cli.parse_args(args)
+    cfg = Experiment(args.households, args.seed, args.start, args.job_supply, args.rental_supply)
+    changes = json.loads(args.bill.read_text(encoding="utf-8-sig")) if args.bill else PACKAGES[args.package]
+    policy = BASE.amend(changes)
+    save(cfg, policy, args.out)
+    if args.menu:
+        compare_packages(cfg, args.out)
+    if args.seeds > 1:
+        repeat(cfg, policy, args.seeds, args.out)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,389 @@
+{
+  "archive": "https://olls.info/crs/crs2026-htm.zip",
+  "constitution": true,
+  "documents": [
+    {
+      "blocks": 433,
+      "book": "00",
+      "headings": 399,
+      "sha256": "090fd9ccd76734ad21b3781f01a5556cfacfce039c21b134af8a0f9d74ff4d98",
+      "title": "Colorado Constitution",
+      "url": "https://olls.info/crs/crs2026-title-00.htm"
+    },
+    {
+      "blocks": 879,
+      "book": "01",
+      "headings": 878,
+      "sha256": "7d2bf6159d788380aeab064e12b49a4e0fc81af3bbb7808d40a365d3c39a1942",
+      "title": "Title 1 - Elections",
+      "url": "https://olls.info/crs/crs2026-title-01.htm"
+    },
+    {
+      "blocks": 321,
+      "book": "02",
+      "headings": 320,
+      "sha256": "42e72bc6e00cce5ee4dec2e6b95fd1a28b08da95fa1fbc7051016a6c3e33fc52",
+      "title": "Title 2 - Legislative",
+      "url": "https://olls.info/crs/crs2026-title-02.htm"
+    },
+    {
+      "blocks": 45,
+      "book": "03",
+      "headings": 44,
+      "sha256": "d7b050ddaaba12023c05d6b47fc01a015bdb5559e4350e8c376f00b8449d286c",
+      "title": "Title 3 - United States",
+      "url": "https://olls.info/crs/crs2026-title-03.htm"
+    },
+    {
+      "blocks": 674,
+      "book": "04",
+      "headings": 673,
+      "sha256": "382b18c9964f84ae094697665bd177e324b2dcd974e34d7264408b3c406adf88",
+      "title": "Title 4 - Uniform Commercial Code",
+      "url": "https://olls.info/crs/crs2026-title-04.htm"
+    },
+    {
+      "blocks": 413,
+      "book": "05",
+      "headings": 412,
+      "sha256": "53529732a864daaa64254c744235c834ee82f82695aad9717234766e86eda76f",
+      "title": "Title 5 - Consumer Credit Code",
+      "url": "https://olls.info/crs/crs2026-title-05.htm"
+    },
+    {
+      "blocks": 473,
+      "book": "06",
+      "headings": 463,
+      "sha256": "c2019a08bc8ece69a2a12816232916e7adbc448f0c8e426f66ca92d64278904a",
+      "title": "Title 6 - Consumer and Commercial Affairs",
+      "url": "https://olls.info/crs/crs2026-title-06.htm"
+    },
+    {
+      "blocks": 1200,
+      "book": "07",
+      "headings": 1199,
+      "sha256": "845f205c263480fd1b261d39895062ffe6c312f66b5b53155f4664eec48b07fc",
+      "title": "Title 7 - Corporations and Associations",
+      "url": "https://olls.info/crs/crs2026-title-07.htm"
+    },
+    {
+      "blocks": 1063,
+      "book": "08",
+      "headings": 1061,
+      "sha256": "80be0b305002b6f76bd65e1225c1cc0a20793a40d2e9e636279d943e5cf2d6be",
+      "title": "Title 8 - Labor and Industry",
+      "url": "https://olls.info/crs/crs2026-title-08.htm"
+    },
+    {
+      "blocks": 108,
+      "book": "09",
+      "headings": 107,
+      "sha256": "5ccbd476dd02d63ae4cf22e668e2f4bf23ad3d961c2b1bfba2b15ed7981da83e",
+      "title": "Title 9 - Safety - Industrial and Commercial",
+      "url": "https://olls.info/crs/crs2026-title-09.htm"
+    },
+    {
+      "blocks": 1367,
+      "book": "10",
+      "headings": 1365,
+      "sha256": "d7df3e68e7c9ffbafb653dd7362f18da25fefe310e956d3292ea44dbbfce6f2a",
+      "title": "Title 10 - Insurance",
+      "url": "https://olls.info/crs/crs2026-title-10.htm"
+    },
+    {
+      "blocks": 740,
+      "book": "11",
+      "headings": 739,
+      "sha256": "43597125be3114f92217f1f808acee4f0ca418e9064c07b8a39efbd8f4444ba2",
+      "title": "Title 11 - Financial Institutions",
+      "url": "https://olls.info/crs/crs2026-title-11.htm"
+    },
+    {
+      "blocks": 1297,
+      "book": "12",
+      "headings": 1295,
+      "sha256": "a39cecc4b4fa95a5b482a1fc796b8cde7de4f1dd3b5b9f3a16adad0eb978ef6a",
+      "title": "Title 12 - Professions and Occupations",
+      "url": "https://olls.info/crs/crs2026-title-12.htm"
+    },
+    {
+      "blocks": 1281,
+      "book": "13",
+      "headings": 1280,
+      "sha256": "16a31770d5018a405ed16e685c94adf71ddd74e6a50156a0919466125dd6c8a5",
+      "title": "Title 13 - Courts and Court Procedure",
+      "url": "https://olls.info/crs/crs2026-title-13.htm"
+    },
+    {
+      "blocks": 358,
+      "book": "14",
+      "headings": 339,
+      "sha256": "3ba38ff011ef32b30b98973a2ec27508b29f852552e16ee1e2833a7847b44742",
+      "title": "Title 14 - Domestic Matters",
+      "url": "https://olls.info/crs/crs2026-title-14.htm"
+    },
+    {
+      "blocks": 1109,
+      "book": "15",
+      "headings": 1108,
+      "sha256": "90436e1ade479aa34a60b61ed56d97b252ac2b9bcf7d01eee23694b8f4aa3cef",
+      "title": "Title 15 - Probate, Trusts, and Fiduciaries",
+      "url": "https://olls.info/crs/crs2026-title-15.htm"
+    },
+    {
+      "blocks": 613,
+      "book": "16",
+      "headings": 612,
+      "sha256": "06679ccd0bc257521b18d551a3cdc3ed2424a5f6ac8c350795218002d246e905",
+      "title": "Title 16 - Criminal Proceedings",
+      "url": "https://olls.info/crs/crs2026-title-16.htm"
+    },
+    {
+      "blocks": 421,
+      "book": "17",
+      "headings": 420,
+      "sha256": "a11edfe53c89615ea4f6d9ef3b2b5093ff7d294f050b80e4f1cf02bb73ff7856",
+      "title": "Title 17 - Corrections",
+      "url": "https://olls.info/crs/crs2026-title-17.htm"
+    },
+    {
+      "blocks": 963,
+      "book": "18",
+      "headings": 961,
+      "sha256": "15820bd99e6cad746fe9421112e47e1df6ca16bae6ed39bded73ced02306af25",
+      "title": "Title 18 - Criminal Code",
+      "url": "https://olls.info/crs/crs2026-title-18.htm"
+    },
+    {
+      "blocks": 518,
+      "book": "19",
+      "headings": 517,
+      "sha256": "1cc57f4f423f616b5dd9ce11a76171f7783ca017c94ca6186340d7a4bdafd969",
+      "title": "Title 19 - Children's Code",
+      "url": "https://olls.info/crs/crs2026-title-19.htm"
+    },
+    {
+      "blocks": 35,
+      "book": "20",
+      "headings": 34,
+      "sha256": "31575fdb00e42e70784345470027dce74b6a1e688c353b7a7ce934537ea843bb",
+      "title": "Title 20 - District Attorneys",
+      "url": "https://olls.info/crs/crs2026-title-20.htm"
+    },
+    {
+      "blocks": 18,
+      "book": "21",
+      "headings": 17,
+      "sha256": "dfe7dc9f4c13e010fd7e963d2e341859f96063d75cabe79cf0faf61f6b5d76cf",
+      "title": "Title 21 - State Public Defender",
+      "url": "https://olls.info/crs/crs2026-title-21.htm"
+    },
+    {
+      "blocks": 1373,
+      "book": "22",
+      "headings": 1372,
+      "sha256": "8df9492e24d115427e01348e8ef5a09032d960b6b821e6a98cd6619415abfda8",
+      "title": "Title 22 - Education",
+      "url": "https://olls.info/crs/crs2026-title-22.htm"
+    },
+    {
+      "blocks": 1136,
+      "book": "23",
+      "headings": 1135,
+      "sha256": "6279b2fa64e91295e872721072e833479cdf98a71d637b43d2bee6e7d20924a3",
+      "title": "Title 23 - Postsecondary Education",
+      "url": "https://olls.info/crs/crs2026-title-23.htm"
+    },
+    {
+      "blocks": 3502,
+      "book": "24",
+      "headings": 3495,
+      "sha256": "19afb8ccf61a13d62f45a8cbb6ccd5e2800bd76684fe40bd07da78cc3005b1fc",
+      "title": "Title 24 - Government - State",
+      "url": "https://olls.info/crs/crs2026-title-24.htm"
+    },
+    {
+      "blocks": 1751,
+      "book": "25",
+      "headings": 1749,
+      "sha256": "4adfbf57e044b652bd1500da17f75a4aaaecf7726e3beabf41aad660db76bc31",
+      "title": "Title 25 - Public Health and Environment",
+      "url": "https://olls.info/crs/crs2026-title-25.htm"
+    },
+    {
+      "blocks": 559,
+      "book": "25.5",
+      "headings": 558,
+      "sha256": "1336afb2143ce40607f6c07272b8b829ba900fb64b7ea10be0947b6279ab437d",
+      "title": "Title 25.5 - Health Care Policy and Financing",
+      "url": "https://olls.info/crs/crs2026-title-25.5.htm"
+    },
+    {
+      "blocks": 530,
+      "book": "26",
+      "headings": 529,
+      "sha256": "1bd63ca7d72edf6bd8c2965ebd461570fded37aa6e1e11b82ac12abd08c66f4e",
+      "title": "Title 26 - Human Services Code",
+      "url": "https://olls.info/crs/crs2026-title-26.htm"
+    },
+    {
+      "blocks": 178,
+      "book": "26.5",
+      "headings": 177,
+      "sha256": "5bff522013329d3e8939182820478a36b31736274046f83098ec3d57fc144f61",
+      "title": "Title 26.5 - Early Childhood Programs and Services",
+      "url": "https://olls.info/crs/crs2026-title-26.5.htm"
+    },
+    {
+      "blocks": 391,
+      "book": "27",
+      "headings": 390,
+      "sha256": "724d1d9eb8abbb04618196312940fc9d92e5365165ef81e2ee627585e70b2b16",
+      "title": "Title 27 - Behavioral Health",
+      "url": "https://olls.info/crs/crs2026-title-27.htm"
+    },
+    {
+      "blocks": 279,
+      "book": "28",
+      "headings": 278,
+      "sha256": "2bf4382d60b47f74d5333a021524d743fad81ed0b756172f4e71b0f70901ed5e",
+      "title": "Title 28 - Military and Veterans",
+      "url": "https://olls.info/crs/crs2026-title-28.htm"
+    },
+    {
+      "blocks": 668,
+      "book": "29",
+      "headings": 667,
+      "sha256": "c36a3245f4dbfd73da742433e2bb896c3c08ad42f52cf81138bbbaef156079a9",
+      "title": "Title 29 - Government - Local",
+      "url": "https://olls.info/crs/crs2026-title-29.htm"
+    },
+    {
+      "blocks": 838,
+      "book": "30",
+      "headings": 837,
+      "sha256": "81616d899d271b7d54e6a82a8b62a34178450dd9912a0158b174bad2f7e30f83",
+      "title": "Title 30 - Government - County",
+      "url": "https://olls.info/crs/crs2026-title-30.htm"
+    },
+    {
+      "blocks": 1095,
+      "book": "31",
+      "headings": 1094,
+      "sha256": "ed029694f96f9e21efe049d0cca33fc9ff83781a8089ea3c2dbe4eac071bd45e",
+      "title": "Title 31 - Government - Municipal",
+      "url": "https://olls.info/crs/crs2026-title-31.htm"
+    },
+    {
+      "blocks": 910,
+      "book": "32",
+      "headings": 909,
+      "sha256": "918f5d05795bfcb2018083033f58f622eb49c7aa9225742ff489141a64e74722",
+      "title": "Title 32 - Special Districts",
+      "url": "https://olls.info/crs/crs2026-title-32.htm"
+    },
+    {
+      "blocks": 372,
+      "book": "33",
+      "headings": 371,
+      "sha256": "541a0887cf3ad9bb97444ab9d28e935df1e216f705e15cd3509175ce1ce3213a",
+      "title": "Title 33 - Parks and Wildlife",
+      "url": "https://olls.info/crs/crs2026-title-33.htm"
+    },
+    {
+      "blocks": 329,
+      "book": "34",
+      "headings": 328,
+      "sha256": "12a3c9d930860d859c958d34867ca771f919b266512bb08bfb03c4d56b70055f",
+      "title": "Title 34 - Mineral Resources",
+      "url": "https://olls.info/crs/crs2026-title-34.htm"
+    },
+    {
+      "blocks": 1118,
+      "book": "35",
+      "headings": 1117,
+      "sha256": "4f9f4a0a147dccf8aea5d00597ccf84d9f52ad0d5e8306ead12f95d798ed4b10",
+      "title": "Title 35 - Agriculture",
+      "url": "https://olls.info/crs/crs2026-title-35.htm"
+    },
+    {
+      "blocks": 175,
+      "book": "36",
+      "headings": 174,
+      "sha256": "7797f2d13c34edcdb6140da24c3f77ac471b6d1851e2d34e37ba3cb0438d3134",
+      "title": "Title 36 - Natural Resources - General",
+      "url": "https://olls.info/crs/crs2026-title-36.htm"
+    },
+    {
+      "blocks": 1230,
+      "book": "37",
+      "headings": 1228,
+      "sha256": "76a1a5c78fa49bf5ae828337dd3df6cc80eca0e62bc4d090b441835f92991358",
+      "title": "Title 37 - Water and Irrigation",
+      "url": "https://olls.info/crs/crs2026-title-37.htm"
+    },
+    {
+      "blocks": 1208,
+      "book": "38",
+      "headings": 1207,
+      "sha256": "51572d2e57c79c87327b8a4b7bf68dc530a927cb31410560fa4700fdd7e2dc33",
+      "title": "Title 38 - Property - Real and Personal",
+      "url": "https://olls.info/crs/crs2026-title-38.htm"
+    },
+    {
+      "blocks": 1143,
+      "book": "39",
+      "headings": 1140,
+      "sha256": "50036ea3c7581c7455e59eedede23cca5fe67eb4f7b8694528d6d646a2de8166",
+      "title": "Title 39 - Taxation",
+      "url": "https://olls.info/crs/crs2026-title-39.htm"
+    },
+    {
+      "blocks": 596,
+      "book": "40",
+      "headings": 595,
+      "sha256": "2990cd0caff493d6ebf92e806e56e49f6ede8ebe0c731dec92ce710d3dd8ba3b",
+      "title": "Title 40 - Utilities",
+      "url": "https://olls.info/crs/crs2026-title-40.htm"
+    },
+    {
+      "blocks": 47,
+      "book": "41",
+      "headings": 46,
+      "sha256": "a1b9db4a5b28ab3179f9aa71bba4395fd43033e4eced93d7ab00d64743a2f211",
+      "title": "Title 41 - Aeronautics: Aircraft and Airports",
+      "url": "https://olls.info/crs/crs2026-title-41.htm"
+    },
+    {
+      "blocks": 839,
+      "book": "42",
+      "headings": 836,
+      "sha256": "f6625231056db080e95f3a18a10dcf4e1f7d441f0a20123c91973bfd0def6b05",
+      "title": "Title 42 - Vehicles and Traffic",
+      "url": "https://olls.info/crs/crs2026-title-42.htm"
+    },
+    {
+      "blocks": 493,
+      "book": "43",
+      "headings": 492,
+      "sha256": "c889d62abd220d73b762b85b579f70d7420eb9b47da0aec865192454db53ae60",
+      "title": "Title 43 - Transportation",
+      "url": "https://olls.info/crs/crs2026-title-43.htm"
+    },
+    {
+      "blocks": 531,
+      "book": "44",
+      "headings": 530,
+      "sha256": "c5097b672d8520a9ef68a1e512efbf1859a27ad6bab6812af51bea395598f7d2",
+      "title": "Title 44 - Revenue - Regulation of Activities",
+      "url": "https://olls.info/crs/crs2026-title-44.htm"
+    }
+  ],
+  "headings": 35497,
+  "index_in_archive": true,
+  "indexed_utc": "2026-12-15T15:09:11.108265+00:00",
+  "scope": "2026 Second Regular Session · Colorado Revised Statutes and Constitution",
+  "sha256": "3445412303f7d3c07d20de0bee5c36ae8424dab948a046fd392ec1db6330915e",
+  "source": "https://content.leg.colorado.gov/agencies/office-legislative-legal-services/2026-crs-titles-download",
+  "titles": 46
+}

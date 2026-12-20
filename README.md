@@ -1,12 +1,42 @@
 # PolicyLab
 
+## Colorado agent simulator
+
+Double-click **Start-PolicyLab.cmd** on Windows with 64-bit Python 3.12. The launcher creates a local environment from bundled wheels when needed and opens [PolicyLab](http://127.0.0.1:8518/). It uses another available loopback port if this port is busy. The first launch builds a search index from the bundled Colorado archive. Keep the terminal open while using the app. Stop it with Ctrl+C.
+
+[Read the offline report](runs/colorado/report.html) · [Compare packages](runs/colorado/menu.csv) · [See the model, assumptions and sources](docs/state-model.md)
+
+1. In **Impact**, switch between **Baseline advantage**, **Access gaps** and **Bill impact**. Select a group definition and an outcome. A household may gain income but lose months of work.
+2. Select a package or use **Reset** to start with the baseline. In **Law library**, search for `38-12-904`, open the section and choose **Edit this parameter**. Change the ceiling from 200 to 150 for an experiment on rental screening. Press **Run simulation**. **Save bill** and **Load bill** use [small JSON files](bills/worker-tenant.json) containing changes only.
+3. Use **Markets** to play the monthly competition. In **Agent journal**, select a case and month. If an applicant missed a preferred offer, select a recipient ID to follow the other side of the contest.
+4. In **Policy contest**, change whose objectives matter. A custom result joins the comparison when its population, timing and supply settings match the reference runs. These are hypothetical weights.
+
+The offline report includes example journals and interactive comparisons. The local server supports new simulations, all household journals and full-text search. Keep one active run per server. Reloading the app starts the default experiment.
+
+### Rebuild or extend an experiment
+
+Run the first command in the extracted folder for the reference run, seven bills, a no-change control, 30 paired draws of the default bill, HTML report and all tests. The remaining commands show independent experiments with an installed environment.
+
+```powershell
+py -3.12 reproduce.py --state
+.\.venv\Scripts\python.exe -m policylab state --bill bills/worker-tenant.json --start 7 --seed 123 --out runs/july
+.\.venv\Scripts\python.exe -m policylab state --package "Tenant protection" --seeds 5 --out runs/tenants
+.\.venv\Scripts\python.exe -m policylab.state.server --port 8518 --open
+```
+
+The bundled source covers the [2026 Colorado Revised Statutes and Constitution](https://content.leg.colorado.gov/agencies/office-legislative-legal-services/2026-crs-titles-download). Ten instruments encode selected legal effects and four additional instruments model proposals. Other sections are searchable references. Synthetic households draw on [2024 Census ACS public use microdata](https://www.census.gov/programs-surveys/acs/microdata/access.2024.html). Simulated behavior has no historical validation. Treat the results as conditional scenarios.
+
+---
+
+## Earlier credit experiment
+
 **Synthetic demo** · United States policy experiment · January 2018 to December 2019
 
 What happens to household bills when credit becomes cheaper and lenders can change products? This local experiment follows the same households under four rules. All profiles, contract terms, shocks and decisions are synthetic. There are no bank records, API calls or historical estimates of policy impact.
 
 ## Start here
 
-Open [the standalone report](runs/demo/report.html) in a browser. It works offline and lets you switch scenarios and expand household amounts. For the interactive viewer on Windows, double-click **Start-PolicyLab.cmd**. The launcher rebuilds the default run, runs the tests and starts a loopback-only server. Stop it with Ctrl+C in the launcher window.
+Open [the standalone report](runs/demo/report.html) in a browser. It works offline and lets you switch scenarios and expand household amounts. For the credit viewer on Windows, double-click **Start-Credit-Demo.cmd**. The launcher rebuilds the credit run, runs the tests and starts a loopback-only server. Stop it with Ctrl+C in the launcher window.
 
 To reproduce the run and tests in one command from this folder, use 64-bit Python 3.12 on Windows.
 
@@ -62,4 +92,4 @@ Inspect **H405 in October 2019**. Opening cash of $6.83 plus wages of $1,732.50,
 | [Model card](docs/model-card.md) and [evidence register](docs/evidence.csv) | Assumptions, source status and research boundaries |
 | [Outputs and replay](docs/outputs.md) and [tests](tests) | Audit instructions, fields and executable checks |
 
-Colorado calibration, empirical evaluation, other markets and intergenerational projections require separate work. The legal adapter remains inactive.
+Historical calibration of the credit experiment and intergenerational projections remain separate work. Its historical legal adapter is inactive. The 2026 Colorado simulation runs independently.
