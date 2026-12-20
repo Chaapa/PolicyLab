@@ -9,3 +9,6 @@ runs/
 data/co2026/*.sqlite
 data/co2026/*.building
 data/co2026/*.pending
+data/regions/*/*/laws/*.sqlite
+data/regions/*/*/laws/*.building
+data/regions/*/*/*/*.pending

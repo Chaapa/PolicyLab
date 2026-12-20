@@ -12,8 +12,9 @@ import re
 import sqlite3
 import zipfile
 
-ROOT = Path(__file__).resolve().parents[2]
-DATA = ROOT / "data" / "co2026"
+from .regions import ACTIVE, ROOT
+
+DATA = ACTIVE.laws
 LANDING = "https://content.leg.colorado.gov/agencies/office-legislative-legal-services/2026-crs-titles-download"
 ORIGIN = "https://olls.info/crs/"
 ARCHIVE = "crs2026-htm.zip"

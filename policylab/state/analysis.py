@@ -5,6 +5,7 @@ import pandas as pd
 
 from .inputs import TIERS
 from .policy import BASE
+from .welfare import incidence
 
 GROUPS = ["income", "tenure", "labor", "family", "liquidity", "district"]
 OUTCOMES = {"margin": 1, "disposable": 1, "equity": 1, "employed": 1, "missed": -1, "temp": -1,
@@ -16,7 +17,8 @@ def measures(panel, start):
     selected = h[h.month >= start]
     grouped = selected.groupby("id", sort=True)
     total = grouped[["margin", "disposable", "employed", "missed", "temp", "seeking", "leave",
-                     "wages", "rent", "fee", "child_payment", "tax", "sales_tax", "unmet"]].sum()
+                     "wages", "rent", "fee", "child_payment", "tax", "sales_tax", "unmet", "benefits",
+                     "emp_fee","dividend","senior_payment"]].sum()
     total["ever_short"] = (total.missed > 0).astype(int)
     total["lease_won"] = (selected.lease_outcome == 1).groupby(selected.id).sum()
     total["first_job"] = ((selected.job >= 0) & (selected.job == selected.first_employer)).groupby(selected.id).sum()
@@ -100,7 +102,9 @@ def sector(panel, start):
         lease_denied=int((seeking.lease_outcome > 1).sum()),
         by_reason={str(i): int((seeking.lease_outcome == i).sum()) for i in range(1, 6)},
         **{key: int(totals[key]) for key in ["treasury", "leave_fund", "companies", "landlords",
-            "income_tax", "sales_tax", "corporate_tax", "credits", "child_outlay", "payroll", "net"]})
+            "income_tax", "sales_tax", "corporate_tax", "credits", "child_outlay", "payroll", "net",
+            "benefits","resident_outlay","senior_outlay","consumption","exports","inputs","disposable",
+            "rent_collected","worked","purchases","households","external","deposits"]})
 
 
 def summarize(run):
@@ -121,6 +125,7 @@ def summarize(run):
             examples[label] = int(sub.index[len(sub)//2])
     return dict(config=asdict(cfg), policy=asdict(run.policy), baseline=asdict(BASE),
                 groups=distribution(meta, a, b, 13-cfg.start), actors=actors(run), examples=examples,
+                society=incidence(run, a, b),
                 new_short=int((diff.ever_short > 0).sum()), avoided=int((diff.ever_short < 0).sum()),
                 higher_pay_lost_work=int(((diff.wages > 0) & (diff.employed < 0)).sum()),
                 labor_pool=int((meta.labor != "Outside modeled jobs").sum()),
@@ -160,4 +165,5 @@ def trace(run, hid):
                 row["rivals"].append(dict(kind="lease", target=row["first_landlord"],
                                           count=len(signed), ids=signed.head(3).tolist()))
         paths.append(rows)
-    return dict(profile=profile, paths=paths)
+    members=run.residents.loc[run.residents.home==hid].to_dict("records")
+    return dict(profile=profile, members=members, paths=paths)

@@ -7,10 +7,16 @@ import zipfile
 import numpy as np
 import pandas as pd
 
-from .library import ARCHIVE, DATA, ORIGIN, build_index, digest, write_json
+from .library import ARCHIVE, ORIGIN, build_index, digest, write_json
+from .regions import ACTIVE
+from .demography import prepare
+from . import surveys
+
+DATA = ACTIVE.people
 
 CENSUS = "https://www2.census.gov/programs-surveys/acs/data/pums/2024/1-Year/"
-SOURCES = {ARCHIVE: ORIGIN + ARCHIVE, **{f"csv_{k}co.zip": CENSUS + f"csv_{k}co.zip" for k in "hp"}}
+SOURCES = {ARCHIVE: ORIGIN + ARCHIVE, surveys.ARCHIVE:surveys.CHAS,
+           **{f"csv_{k}co.zip": CENSUS + f"csv_{k}co.zip" for k in "hp"}}
 TIERS = ["Under $35k", "$35–70k", "$70–120k", "$120–200k", "$200k+"]
 TENURE = {1: "Mortgage", 2: "Owned outright", 3: "Renter", 4: "Rent free"}
 
@@ -25,7 +31,8 @@ def extract(folder=DATA):
                 return frame
 
     housing = load("h", "STATE SERIALNO TYPEHUGQ WGTP NP TEN HINCP ADJINC ADJHSG RNTP SMOCP")
-    people = load("p", "STATE SERIALNO SPORDER AGEP ESR COW WAGP WKHP ADJINC")
+    people = load("p", "STATE SERIALNO SPORDER AGEP ESR COW WAGP WKHP ADJINC SEX RAC1P HISP SCHL DIS PWGTP "
+                  + " ".join(f"PWGTP{i}" for i in range(1,81)))
     occupied = housing.TYPEHUGQ.eq(1) & housing.NP.gt(0) & housing.WGTP.gt(0)
     h = housing[occupied].set_index("SERIALNO", verify_integrity=True).copy()
     p = people[people.SERIALNO.isin(h.index)].copy()
@@ -64,7 +71,9 @@ def extract(folder=DATA):
         else:
             h.loc[collapse, field] = 0
     rows = []
+    source_cells = {}
     for _, group in h.groupby(keys):
+        source_cells.update(dict.fromkeys(group.index, len(rows)))
         w = group.WGTP
         item = {name: round(float(np.average(group[name], weights=w)), 5)
                 for name in fields + ["worker", "kids"]}
@@ -79,9 +88,13 @@ def extract(folder=DATA):
     if cells.records.min() < 20 or cells.weight.sum() != h.WGTP.sum():
         raise ValueError("Invalid cell coverage")
     cells.to_csv(folder / "cells.csv", float_format="%.6f", index=False)
+    prepare(p, employee, source_cells, folder)
+    surveys.prepare_chas(folder)
     report = dict(edition="2024 ACS 1-year PUMS, Colorado, state 08",
                   prepared_utc=datetime.now(timezone.utc).isoformat(),
-                  sources={f: {"url": url, "sha256": digest(folder / f)} for f, url in SOURCES.items()},
+                  sources={f: {"url": url, "sha256": digest(folder / f)} for f, url in SOURCES.items() if f.startswith("csv_")},
+                  person_model_sha256=digest(folder/"person-model.json"),
+                  evidence_sha256=digest(folder/"evidence.json"),
                   raw_housing_rows=len(housing), raw_person_rows=len(people), households=len(h),
                   people_in_housing=len(p), group_quarters=int((housing.TYPEHUGQ != 1).sum()),
                   excluded_vacant=int((housing.TYPEHUGQ.eq(1) & housing.NP.eq(0)).sum()),
@@ -99,7 +112,8 @@ def fetch():
     import requests
     DATA.mkdir(parents=True, exist_ok=True)
     for name, url in SOURCES.items():
-        dest = DATA / name
+        dest = (ACTIVE.laws if name == ARCHIVE else DATA) / name
+        dest.parent.mkdir(parents=True, exist_ok=True)
         if dest.exists():
             continue
         r = requests.get(url, timeout=120)

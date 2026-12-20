@@ -61,6 +61,10 @@ RULES = {
         "New state payment per dependent child. Financed by the change in the public balance."),
     "hiring": Instrument("Small employer payroll credit", "Budget", "", "USD/worker/month", 0, 1500,
         "New monthly payment for each filled position at employers with fewer than ten reference staff."),
+    "dividend": Instrument("Resident dividend", "Budget", "", "USD/resident/month", 0, 3000,
+        "State-funded monthly payment for every resident, including children."),
+    "senior": Instrument("Senior allowance", "Budget", "", "USD/senior/month", 0, 3000,
+        "State-funded monthly payment for each person aged 65 or older."),
     "entry": Instrument("Additional retail competitors", "Competition", "", "% of initial firms", 0, 100,
         "New employers and shops financed externally at the policy start date. A competition experiment."),
 }
@@ -82,6 +86,8 @@ class Policy:
     rent_growth: int = 10_000
     child: int = 0
     hiring: int = 0
+    dividend: int = 0
+    senior: int = 0
     entry: int = 0
 
     def __post_init__(self):
@@ -106,6 +112,8 @@ PACKAGES = {
     "Family budget": dict(child=250, premium=110, sick=80, income=550),
     "Small business support": dict(hiring=350, business=350),
     "Market entry": dict(entry=20),
+    "Resident dividend": dict(dividend=75, income=580),
+    "Senior support": dict(senior=250, business=550),
     "No change": {},
 }
 

@@ -6,6 +6,7 @@ import numpy as np
 import pandas as pd
 
 from .agents import Experiment, create, enter, profiles
+from .demography import residents
 from .housing import settle_housing
 from .markets import Random, goods, payment, total_by, workforce
 from .policy import BASE, Policy, check_edition
@@ -53,12 +54,15 @@ def settle(world, cfg, rule, month):
     work, jobs, capacity, bid = workforce(world, cfg, rule, rng, f.staff)
     gross = work["wages"] + h.other
     child_payment = h.kids * rule.child * 100
+    dividend = h.size * rule.dividend * 100
+    senior_payment = h.seniors * rule.senior * 100
+    benefits = child_payment + dividend + senior_payment
     # Monthly taxable base proxy. Changes are prospective and keep prior payments intact.
     taxable = np.maximum(0, gross - 130_000 * (h.size - h.kids))
     income_tax = payment(taxable, rule.income)
     h.income_ytd += taxable
     h.tax_ytd += income_tax
-    net = gross + child_payment - income_tax - work["emp_fee"]
+    net = gross + benefits - income_tax - work["emp_fee"]
     cash = start_cash + net
     housing, owners, cash = settle_housing(world, rng, rule, cash, gross)
     shock = (rng.get(h.id, "surprise", 100) < 11) * (12000 + rng.get(h.id, "bill", 63000))
@@ -85,7 +89,7 @@ def settle(world, cfg, rule, month):
             or firms["filled"].sum() != work["employed"].sum()):
         raise ArithmeticError("Counterparty mismatch")
     state = int(income_tax.sum() + shopping["sales_tax"].sum() + firms["corporate_tax"].sum()
-                - child_payment.sum() - firms["subsidy"].sum())
+                - benefits.sum() - firms["subsidy"].sum())
     leave_fund = int(work["emp_fee"].sum() + firms["contribution"].sum())
     external = int(paid.sum() + firms["fixed"].sum() + firms["inputs"].sum()
                    + owners["upkeep"].sum() - firms["exports"].sum() - h.other.sum())
@@ -99,7 +103,8 @@ def settle(world, cfg, rule, month):
         raise ArithmeticError(f"Unmatched sector cash flows of {sector} cents")
     events = pd.DataFrame(dict(id=h.id, month=month, **work, **housing, **shopping,
         opening=start_cash, other_income=h.other, child_payment=child_payment, tax=income_tax,
-        disposable=net, shock=shock, ordinary=h.essentials, bills_paid=paid, other_due=h.bills,
+        disposable=net, dividend=dividend, senior_payment=senior_payment, benefits=benefits,
+        shock=shock, ordinary=h.essentials, bills_paid=paid, other_due=h.bills,
         cash=h.cash, debt=debt, missed=(debt > 0) | (shopping["unmet"] > 0),
         margin=margin, equity=h.cash+h.deposit-debt))
     ledger = dict(month=month, households=household_change, companies=firms_change,
@@ -107,6 +112,11 @@ def settle(world, cfg, rule, month):
                   external=external, residual=sector, household_error=int(np.abs(residual).max()),
                   income_tax=int(income_tax.sum()), sales_tax=int(shopping["sales_tax"].sum()),
                   corporate_tax=int(firms["corporate_tax"].sum()), child_outlay=int(child_payment.sum()),
+                  resident_outlay=int(dividend.sum()), senior_outlay=int(senior_payment.sum()),
+                  benefits=int(benefits.sum()), consumption=int(shopping["shopping"].sum()),
+                  disposable=int(net.sum()), rent_collected=int(owners["collected"].sum()),
+                  exports=int(firms["exports"].sum()), inputs=int(firms["inputs"].sum()),
+                  worked=int(work["hours"].sum()), purchases=int((shopping["shop"] >= 0).sum()),
                   credits=int(firms["subsidy"].sum()), payroll=int(work["wages"].sum()),
                   jobs=int(work["employed"].sum()), openings=int(capacity.sum()),
                   searching=int((h.worker & ~work["employed"]).sum()),
@@ -133,6 +143,7 @@ class Run:
     people: pd.DataFrame
     base: Panel
     law: Panel
+    residents: pd.DataFrame
 
 
 def assemble(rows):
@@ -140,12 +151,21 @@ def assemble(rows):
     return Panel(*(pd.concat(x, ignore_index=True) for x in (a, b, c)), pd.DataFrame(d))
 
 
-def simulate(cfg=Experiment(), policy=BASE, verify=True):
+def simulate(cfg=Experiment(), policy=BASE, verify=True, progress=None):
     if verify:
         check_edition()
     common = create(cfg)
     people = profiles(common.h)
-    history = [settle(common, cfg, BASE, month) for month in range(1, cfg.start)]
+    population = residents(common.h, cfg.seed)
+    common.h.seniors = np.bincount(population.home[population.senior], minlength=cfg.households+1)[1:]
+    history = []
+    def tick(phase, month, event):
+        if progress:
+            ledger = event[-1]
+            progress(phase, month, {k:ledger[k] for k in ("jobs","contracts","purchases","closed","payroll")})
+    for month in range(1, cfg.start):
+        history.append(settle(common, cfg, BASE, month))
+        tick("Shared history", month, history[-1])
     branches = []
     for rule in (BASE, policy):
         agents = deepcopy(common)
@@ -157,5 +177,6 @@ def simulate(cfg=Experiment(), policy=BASE, verify=True):
         events = history.copy()
         for month in range(cfg.start, 13):
             events.append(settle(agents, cfg, rule, month))
+            tick("Baseline" if not branches else "Proposed bill", month, events[-1])
         branches.append(assemble(events))
-    return Run(cfg, policy, people, *branches)
+    return Run(cfg, policy, people, *branches, population)

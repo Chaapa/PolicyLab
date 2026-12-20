@@ -3,14 +3,14 @@ const $=s=>document.querySelector(s), money=(v,d=0)=>new Intl.NumberFormat('en-U
 const fmt=n=>Number(n).toLocaleString('en-US',{maximumFractionDigits:1}), pct=n=>n==null?'—':fmt(n)+'%'
 const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;")
 const months='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')
-const tabs=['Impact','Markets','Policy contest','Law library','Agent journal']
+const tabs=['Households','Markets','Priorities','Law library','Agent journal','Economy','People','Power','Ask & draft']
 const groups={income:'Income',tenure:'Housing',labor:'Work',family:'Children',liquidity:'Savings',district:'District'}
 const outcomes={margin:'Budget margin',disposable:'Take-home income',equity:'Closing net funds',employed:'Months employed',missed:'Shortfall months',temp:'Temporary stays',debt:'Closing debt'}
 const leaseReasons=['Continuing lease or owner','Lease secured','No vacancy found','Income screen','Deposit too high','Lost the lottery']
 const fixed=initialData!==null
 let data,run,config,draft,preset='Workers and tenants',page=0,field='income',metric='margin',material=false
 let view='changes',busy=false,month=12,timer=null,chosen=0,caseData=null,caseMonth=4,caseSerial=0,query='',book='',showAll=false
-let menu=null,weights=[1,1,1,1,1],series='jobs'
+let menu=null,weights=[1,1,1,1,1,1],series='jobs'
 const selected=(a,b)=>a===b?'selected':''
 const options=(o,v)=>Object.entries(o).map(([k,t])=>`<option value="${esc(k)}" ${selected(k,String(v))}>${esc(t)}</option>`).join('')
 const optList=(values,v)=>options(Object.fromEntries(values.map(t=>[t,t])),v)
@@ -89,16 +89,18 @@ function edit(k,node){
  preset=packageName(draft)
  $('#package').innerHTML=optList(Object.keys(data.presets),preset)+(preset==='Custom bill'?'<option disabled selected>Custom bill</option>':'')
  node.classList.toggle('changed',draft[k]!==data.base[k])
+ if(page===7)updateDecision()
  $('#pending').textContent='Edit pending · run to compare'
 }
 function selectPackage(title){
- preset=title;draft={...data.base,...data.presets[title]};rail(true)
+ preset=title;draft={...data.base,...data.presets[title]};rail(true);if(page===7)updateDecision()
 }
 function rail(pending=false){
  const touched=Object.keys(changes(draft))
  const cfgField=(key,name,min,max)=>`<div class="line"><label for="cfg-${key}">${name}</label><input id="cfg-${key}" type="number" min="${min}" max="${max}" value="${config[key]}" onchange="config.${key}=Number(this.value)"></div>`
  $('#rail').innerHTML=`<div class="control"><button class="mobile" onclick="$('#rail').classList.toggle('expanded')">Edit bill & settings</button>
  <div class="spread"><div class="eyebrow">Bill designer</div><button class="link small" onclick="selectPackage('No change')">Reset</button></div>
+ ${fixed?'':'<button class="draftBtn" onclick="go(8)">＋ Write a bill or ask a question</button>'}
  <label>Proposed package<select id="package" onchange="selectPackage(this.value)">${optList(Object.keys(data.presets),preset)}${preset==='Custom bill'?'<option disabled selected>Custom bill</option>':''}</select></label>
  <div class="line" style="margin:0"><label for="start">Takes effect</label><select id="start" onchange="config.start=Number(this.value)">${options(Object.fromEntries(months.map((m,i)=>[i+1,m+' 2026'])),config.start)}</select></div>
  <div><h3>Proposed changes</h3>${touched.map(controlLine).join('')||'<p class="small spacer">Both paths use the same rules. Choose an instrument below.</p>'}</div>
@@ -112,6 +114,7 @@ function rail(pending=false){
  </div><div class="runbar"><button id="submit" class="primary" onclick="launch()" ${busy||fixed?'disabled':''}>${fixed?'Offline report':busy?'Matching agents…':'Run simulation  →'}</button>
  <div class="small" id="pending">${fixed?'Start the local app to edit laws.':pending?'Edit pending · run to compare':fmt(run.config.households)+' households · seed '+run.config.seed}</div></div>`
  if(fixed)document.querySelectorAll('#rail input,#rail select,#rail button:not(.mobile):not(#methodsLink)').forEach(e=>e.disabled=true)
+ else setupEstimate()
 }
 async function launch(){
  if(fixed||busy)return
@@ -119,7 +122,8 @@ async function launch(){
   if(!el.value.length||!el.checkValidity()){el.closest('details')?.setAttribute('open','');el.reportValidity();return}
  }
  stop();busy=true
- const payload={config:{...config},changes:changes(draft)}
+ const payload={region:'US-CO',config:{...config},changes:changes(draft)}
+ const finishProgress=startProgress()
  $('#submit').disabled=true;$('#submit').textContent='Matching agents…'
  document.querySelectorAll('#rail input,#rail select,#rail button:not(.mobile)').forEach(e=>e.disabled=true)
  $('#pending').textContent='Jobs → leases → purchases → accounts'
@@ -127,25 +131,30 @@ async function launch(){
  const next=await request('run',payload)
  data={...data,...next,uncertainty:next.uncertainty||null};run=next.result
  chosen=0;caseData=null;caseSerial++;month=12;draft={...run.policy};config={...run.config}
- $('#rail').classList.remove('expanded');go(0)
- toast('Run complete · largest ledger error '+money(run.max_error,2))
+ preset=packageName(draft)
+ $('#rail').classList.remove('expanded');go(5)
+ toast('Run complete · '+next.elapsed+' s · ledger error '+money(run.max_error,2))
  }catch(err){toast(err.message)}
- finally{busy=false;rail()}
+ finally{finishProgress();busy=false;rail()}
 }
 function head(title,sub){
  return `<div class="head"><div class="eyebrow">Colorado &nbsp; / &nbsp; 2026 &nbsp; · &nbsp; Model estimates</div><h1>${title}</h1><p>${sub}</p></div>`
 }
 function go(next){
  stop();page=next
- $('#nav').innerHTML=tabs.map((s,i)=>`<button class="${page===i?'current':''}" onclick="go(${i})">${s}</button>`).join('')
  scrollTo(0,0);draw()
 }
 function draw(){
+ renderNavigation()
  if(page===0)impact()
  if(page===1)markets()
  if(page===2)contest()
  if(page===3)library()
  if(page===4)journal()
+ if(page===5)economy()
+ if(page===6)populationView()
+ if(page===7)institutions()
+ if(page===8)assistantView()
 }
 function segmentChart(){
  const measures={jobs:'Jobs filled',short:'Households short',homeless_temp:'Temporary housing',closed:'Firms closed',rent_late:'Rent overdue',openings:'Job slots'}
@@ -210,7 +219,7 @@ function impact(){
  return `<tr><td><b>${r.group}</b></td><td>${fmt(r.n)}</td><td>${nfmt(v.base,mon)}</td><td>${nfmt(v.law,mon)}</td><td>${delta(v.change,mon,good)}</td><td>${delta(v.median,mon,good)}</td><td class="barcell">${bar(q)}</td><td class="up">${fmt(q.won)}</td><td class="down">${fmt(q.lost)}</td></tr>`
  }).join(''))
  const startTable=table(['Group','Monthly margin¹','Job access','First choice','Lease success','Any shortfall','Mean debt'],cur.map(r=>`<tr><td><b>${r.group}</b></td><td>${money(r.base.buffer)}</td><td>${pct(r.base.accepted_pct)}</td><td>${pct(r.base.first_pct)}</td><td>${pct(r.base.lease_pct)}</td><td>${pct(r.base.short_pct)}</td><td>${money(r.base.debt)}</td></tr>`).join(''))
- $('#stage').innerHTML=head('Who gains, who loses?',`<b>${selectedName}</b> · ${months[c.start-1]}–Dec 2026 · ${fmt(c.households)} matched households · <button class="link" onclick="terms()">View proposed changes</button>`)+`
+ $('#stage').innerHTML=peopleLinks()+head('Who gains, who loses?',`<b>${selectedName}</b> · ${months[c.start-1]}–Dec 2026 · ${fmt(c.households)} matched households · <button class="link" onclick="terms()">View proposed changes</button>`)+`
  <div class="duo"><section class="card"><div class="spread"><h3>Household outcomes</h3><select aria-label="Outcome" class="compact" onchange="metric=this.value;impact()">${options(outcomes,metric)}</select></div>
  <div class="statline">${stats.map(([k,t,cls])=>`<div><span class="small"><i class="dot ${cls}"></i>${t}</span><div class="big">${fmt(d[k])}</div><small>${pct(d[k]*100/c.households)}</small></div>`).join('')}</div>
  ${bar(d,true)}<div class="spread"><small>${mon?'Change per household':'Months per household'} · ${delta(s[metric].change,mon,good)}</small>${mon?`<label class="small"><input type="checkbox" ${material?'checked':''} onchange="material=this.checked;impact()"> Count only ≥ $100</label>`:''}</div>
@@ -262,24 +271,24 @@ function markets(){
  ${rows(Object.fromEntries(leaseReasons.slice(1).map((v,i)=>[i+1,v])),x.by_reason,y.by_reason,false)}
  <p>December retail concentration (HHI) · ${x.retail_hhi??'—'} → ${y.retail_hhi??'—'} on a 0–10,000 scale. All districts pooled. This is a market share measure.</p></section>
  <div class="cols"><section class="card"><h3>Public flows · ${months[month-1]}</h3>
- ${rows({income_tax:'Income tax',sales_tax:'Sales tax',corporate_tax:'Corporate tax',child_outlay:'Child benefit',credits:'Payroll credit',treasury:'Net treasury',leave_fund:'Leave premiums'},a,b,true)}
+ ${rows({income_tax:'Income tax',sales_tax:'Sales tax',corporate_tax:'Corporate tax',child_outlay:'Child benefit',senior_outlay:'Senior payments',resident_outlay:'Resident dividend',credits:'Payroll credit',treasury:'Net treasury',leave_fund:'Leave premiums'},a,b,true)}
  <p>Only modeled public cash flows enter the balance. A negative change requires funding or lower spending elsewhere.</p></section>
  <section class="card"><h3>Flow reconciliation · ${months[month-1]}</h3>
  ${table(['Sector','Baseline','With bill'],absSector.map(([k,t])=>`<tr><td>${t}</td><td>${money(a[k],2)}</td><td>${money(b[k],2)}</td></tr>`).join(''))}</section></div>${footer()}`
 }
-const goals=[['household','All households'],['low_income','Lower incomes'],['landlords','Landlords'],['companies','Companies'],['treasury','State budget']]
+const goals=[['household','All households'],['low_income','Lower incomes'],['landlords','Landlords'],['companies','Companies'],['treasury','State budget'],['workers','Worker pay']]
 function contest(){
  menu=data.menu?{...data.menu,values:[...data.menu.values]}:null
  const matched=menu&&Object.keys(menu.config).every(k=>menu.config[k]===run.config[k])
  if(matched&&packageName(run.policy)==='Custom bill'){
  const h=run.groups[0].margin,l=run.groups.find(g=>g.group==='Under $35k').margin
  const a=run.baseline_totals,b=run.policy_totals
- menu.values.push({name:'Custom bill',won:h.won,lost:h.lost,household:h.change/100,low_income:l.change/100,landlords:(b.landlords-a.landlords)/100,companies:(b.companies-a.companies)/100,treasury:(b.treasury-a.treasury)/100,jobs:b.jobs-a.jobs})
+ menu.values.push({name:'Custom bill',won:h.won,lost:h.lost,household:h.change/100,low_income:l.change/100,landlords:(b.landlords-a.landlords)/100,companies:(b.companies-a.companies)/100,treasury:(b.treasury-a.treasury)/100,workers:(b.payroll-a.payroll)/100,jobs:b.jobs-a.jobs})
  }
  const note=menu?`${fmt(menu.config.households)} matched households · ${menu.values.length} options including the status quo · seed ${menu.config.seed} · ${months[menu.config.start-1]} start. ${matched?'Includes the last completed run.':'Reference menu only. Restore its population, supply and timing to include a custom bill.'}`:'No comparable reference menu loaded.'
- $('#stage').innerHTML=head('Whose priorities decide?',note)+`
+ $('#stage').innerHTML=powerLinks()+head('Whose priorities decide?',note)+`
  <div class="note warn space">Illustrative decision rule. You set the weights. This exercise cannot infer lobbying or political power from who benefits economically.</div>
- <section class="card"><div class="spread"><h2>Priority weights</h2><button class="compact" onclick="weights=[1,1,1,1,1];contest()">Equal criteria</button></div>
+ <section class="card"><div class="spread"><h2>Priority weights</h2><button class="compact" onclick="weights=[1,1,1,1,1,1];contest()">Equal criteria</button></div>
  <div class="panel-menu weights space">${goals.map(([key,label],i)=>`<div class="line"><label for="w${i}">${label}</label><input id="w${i}" type="range" min="0" max="10" step=".1" value="${weights[i]}" oninput="weights[${i}]=Number(this.value);rank()"><b id="weight${i}"></b></div>`).join('')}</div>
  <p>Each objective is rescaled from 0 to 100 across this menu. Higher values are preferred. The score is a weighted mean. Giving extra weight to lower incomes counts them again by design.</p></section>
  <div id="ranking"></div>${footer()}`
@@ -299,7 +308,7 @@ function rank(){
  }
  const results=sorted(weights)
  if(!results.length){box.innerHTML='<div class="card">Set at least one weight above zero.</div>';return}
- const equal=sorted([1,1,1,1,1])[0], current=results[0]
+ const equal=sorted([1,1,1,1,1,1])[0], current=results[0]
  let flip=null
  for(let step=1;step<=100&&!flip;step++){
  for(let i=0;i<weights.length&&!flip;i++)for(const sign of [-1,1]){
@@ -310,12 +319,12 @@ function rank(){
  }}
  box.innerHTML=`<div class="card"><div class="eyebrow">Selected package · ${fmt(current.score)} / 100</div><h2 class="spacer">${current.name}</h2><p>With equal weights · ${equal.name}. Ties follow menu order.</p>
  <div class="note space">${flip||'No single priority can flip the outcome on this grid.'}</div>
- ${table(['Package','Score','Gained','Lost','All / HH','Low / HH','Owners','Companies','State','Jobs Δ'],results.map(v=>`<tr class="${current.name===v.name?'picked':''}"><td>${fixed?esc(v.name):`<button class="link" onclick="useMenu(${vals.findIndex(t=>t.name===v.name)})">${v.name}</button>`}</td><td><b>${fmt(v.score)}</b></td><td>${fmt(v.won)}</td><td>${fmt(v.lost)}</td>${goals.map(([k])=>`<td>${money(v[k]*100)}</td>`).join('')}<td>${delta(v.jobs)}</td></tr>`).join(''))}
+ ${table(['Package','Score','Gained','Lost','All / HH','Low / HH','Owners','Companies','State','Worker pay','Jobs Δ'],results.map(v=>`<tr class="${current.name===v.name?'picked':''}"><td>${fixed?esc(v.name):`<button class="link" onclick="useMenu(${vals.findIndex(t=>t.name===v.name)})">${v.name}</button>`}</td><td><b>${fmt(v.score)}</b></td><td>${fmt(v.won)}</td><td>${fmt(v.lost)}</td>${goals.map(([k])=>`<td>${money(v[k]*100)}</td>`).join('')}<td>${delta(v.jobs)}</td></tr>`).join(''))}
  <p>Changes in USD from baseline. All and low-income households use mean margin per household. Landlords, firms and the state use total cash balances over the comparison window. Jobs are measured in December.</p></div>`
 }
 function useMenu(i){
  if(busy)return
- if(menu.values[i].name==='Custom bill'){go(0);return}
+ if(menu.values[i].name==='Custom bill'){go(5);return}
  config={...menu.config};selectPackage(menu.values[i].name);launch()
 }
 function modal(title,content){
@@ -440,8 +449,8 @@ function showCase(){
  }
  return text
  }
- const ledger={opening:'Opening cash',wages:'Labor earnings',other_income:'External income',child_payment:'Child payments',tax:'Personal tax',emp_fee:'Leave contribution',disposable:'Take-home income',escrow_out:'Deposit refunded',escrow_in:'New deposit',rent:'Lease rent billed',rent_paid:'Rent paid',fee:'New rent fee',prior_fees_paid:'Prior fees paid',outside_home:'Other housing cost',ordinary:'Basic expenses',shock:'Emergency bill',bills_paid:'Non-rent bills paid',shopping:'Retail purchase',sales_tax:'Sales tax',unmet:'Unpurchased basket',cash:'Cash remaining',escrow:'Refundable deposit',debt:'Unpaid balance',equity:'Net funds',margin:'Budget margin'}
- $('#case').innerHTML=`<article class="card"><h2>H${h.id} · ${h.tenure} · ${h.income}</h2><p>${h.labor} · ${h.size} people · ${h.children} children · ${h.district} district</p>
+ const ledger={opening:'Opening cash',wages:'Labor earnings',other_income:'External income',child_payment:'Child payments',dividend:'Resident dividend',senior_payment:'Senior payments',tax:'Personal tax',emp_fee:'Leave contribution',disposable:'Take-home income',escrow_out:'Deposit refunded',escrow_in:'New deposit',rent:'Lease rent billed',rent_paid:'Rent paid',fee:'New rent fee',prior_fees_paid:'Prior fees paid',outside_home:'Other housing cost',ordinary:'Basic expenses',shock:'Emergency bill',bills_paid:'Non-rent bills paid',shopping:'Retail purchase',sales_tax:'Sales tax',unmet:'Unpurchased basket',cash:'Cash remaining',escrow:'Refundable deposit',debt:'Unpaid balance',equity:'Net funds',margin:'Budget margin'}
+ $('#case').innerHTML=`<article class="card"><h2>H${h.id} · ${h.tenure} · ${h.income}</h2><p>${h.labor} · ${h.size} people · ${h.children} children · ${h.district} district</p><details class="residentsInHome"><summary>Residents in this home</summary>${table(['Resident','Age','Sex','Race','Origin','Education','Disability'],caseData.members.map(p=>`<tr><td>P${p.person} ${p.focal?'· job seeker':''}</td>${['age','sex','race','origin','education','disability'].map(k=>'<td>'+esc(p[k])+'</td>').join('')}</tr>`).join(''))}</details>
  ${table(['Month','Base job','Bill job','Base margin','Bill margin','Difference','Shortfall · base / bill'],a.map((r,i)=>`<tr class="${i===m?'picked':''}"><td><button class="link" onclick="caseMonth=${i+1};showCase()">${months[i]}</button></td><td>${job(r)}</td><td>${job(b[i])}</td><td>${money(r.margin,2)}</td><td>${money(b[i].margin,2)}</td><td>${delta(b[i].margin-r.margin,true)}</td><td>${r.missed?'Yes':'No'} / ${b[i].missed?'Yes':'No'}</td></tr>`).join(''))}
  <small>Choose a month to see the competing offers and payments below.</small></article>
  <div class="cols"><div class="card"><h3>${months[m]} · Baseline</h3><p>${narrative(x)}</p></div><div class="card"><h3>${months[m]} · With bill</h3><p>${narrative(y)}</p></div></div>
@@ -449,10 +458,3 @@ function showCase(){
  ${table(['USD','Baseline','With bill','Difference'],Object.entries(ledger).map(([k,t])=>`<tr class="${x[k]===y[k]?'':'picked'}"><td>${t}</td><td>${money(x[k],2)}</td><td>${money(y[k],2)}</td><td>${money(y[k]-x[k],2)}</td></tr>`).join(''))}
  <div class="note">Margin equals take-home income minus housing billed, new late fees, basic expenses, the emergency bill and the required retail basket. Closing net funds equal cash plus escrow minus unpaid balances. Paid amounts may settle prior debt.</div></article>`
 }
-async function init(){
- try{
- data=initialData||await request('start');run=data.result;menu=data.menu||null
- config={...run.config};draft={...run.policy};rail();go(0)
- }catch(e){$('#stage').innerHTML=`<div class="card"><h2>Unable to start the engine</h2><p>${esc(e.message)}</p></div>`}
-}
-init()

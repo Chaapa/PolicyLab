@@ -1,0 +1,62 @@
+{
+  "adults": 9053,
+  "age_missing": 32,
+  "bands": [
+    "18–34",
+    "35–54",
+    "55+"
+  ],
+  "groups": [
+    {
+      "age_weights": [
+        0.46421911412569977,
+        0.3279037542464192,
+        0.20787713162788093
+      ],
+      "employment": 67.51256424596022,
+      "label": "Unreported",
+      "n": 180,
+      "population": 125543,
+      "share": 2.7196637479738306
+    },
+    {
+      "age_weights": [
+        0.3192995690223176,
+        0.3012332819271613,
+        0.37946714905052104
+      ],
+      "employment": 70.1238710899257,
+      "label": "Male",
+      "n": 4054,
+      "population": 2233324,
+      "share": 48.38082928840219
+    },
+    {
+      "age_weights": [
+        0.2944092749204147,
+        0.2884639374680004,
+        0.417126787611585
+      ],
+      "employment": 59.15588815859343,
+      "label": "Female",
+      "n": 4760,
+      "population": 2205809,
+      "share": 47.784775294352514
+    },
+    {
+      "age_weights": [
+        0.7358903815238678,
+        0.22830162885769054,
+        0.03580798961844179
+      ],
+      "employment": 89.6534886332818,
+      "label": "Other gender identity / nonbinary",
+      "n": 59,
+      "population": 51458,
+      "share": 1.1147316692714393
+    }
+  ],
+  "hash": "d97b786792d6b9c845a6779bfa884995c9ba5557323208a2d7305fc0098b8299",
+  "source": "https://www.coloradohealthinstitute.org/sites/default/files/2025-11/2025%20PUF%20Data%20Dictionary.zip",
+  "total": 10922
+}

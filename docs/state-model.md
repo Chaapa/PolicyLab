@@ -1,5 +1,7 @@
 # PolicyLab • Colorado 2026
 
+See the [atlas guide](atlas.md) for survey comparisons, residents, institutional decisions and text proposals.
+
 ## What the simulator compares
 
 A matched run follows two copies of one synthetic population through December 2026. Until the effective month the histories are shared. The engine copies cash, contracts, vacancies, debts, tax accounts, accumulated leave and firm capital. Both branches use the same event draws keyed by seed, entity, month and purpose. A changed allocation can alter the next month's choices. Outcomes can diverge even among households the bill does not target.
@@ -8,13 +10,13 @@ The reference run uses 10,000 households, seed 42, April implementation, job sup
 
 ## Evidence and coverage
 
-The [2026 release by Colorado's Office of Legislative Legal Services](https://content.leg.colorado.gov/agencies/office-legislative-legal-services/2026-crs-titles-download) links to the [all-titles HTML archive](https://olls.info/crs/crs2026-htm.zip). The original ZIP stays intact. The importer checks its SHA-256, CRC, presence of the index, Constitution and all 46 titles including 25.5 and 26.5. [Edition inventory](../data/co2026/statutes.json) records per-document provenance.
+The [2026 release by Colorado's Office of Legislative Legal Services](https://content.leg.colorado.gov/agencies/office-legislative-legal-services/2026-crs-titles-download) links to the [all-titles HTML archive](https://olls.info/crs/crs2026-htm.zip). The original ZIP stays intact. The importer checks its SHA-256, CRC, presence of the index, Constitution and all 46 titles including 25.5 and 26.5. [Edition inventory](../data/regions/US/CO/laws/statutes.json) records per-document provenance.
 
 Local search indexes the text of paragraphs and headings in the titles and Constitution. The parser recognized 35,497 distinct headings within the documents, including historical or repealed provisions. Longer texts span multiple reading blocks. Formatting, tables and editorial context may be incomplete. The heading count measures retrieval coverage. Ten mechanisms below affect transactions. Other text is available for reading. Consult the original source for context. Administrative rules, case law, city ordinances, federal taxes and transfers, litigation, enforcement variation and later amendments are outside this baseline.
 
 The population uses [2024 Colorado ACS 1-year PUMS](https://www.census.gov/programs-surveys/acs/microdata/access.2024.html) and its [variable definitions](https://api.census.gov/data/2024/acs/acs1/pums/variables.html). The importer joins housing and person records, checks unique keys and membership, drops 1,388 vacancies and excludes 3,538 group-quarters records. It retains 25,377 occupied households and 59,289 members. Housing weights sum to 2,479,888. Income and housing costs use the survey adjustment factors. Dollar inputs remain survey-year proxies with no 2026 forecast.
 
-[Sixty-four weighted cells](../data/co2026/cells.csv) summarize income tier, housing tenure, labor eligibility and children. Sparse combinations are pooled. The smallest cell has 22 contributing households. [The preparation record](../data/co2026/acs.json) identifies archive hashes and population statistics. Starting cash, income variation within cells, costs, preferences, employers, landlords, behavior and the three districts are synthetic. Survey household identifiers never enter an experiment. A working household has one focal adult drawn from the eligible pool of private for-profit employees and unemployed adults. All other earnings enter as external income.
+[Sixty-four weighted cells](../data/regions/US/CO/population/cells.csv) summarize income tier, housing tenure, labor eligibility and children. Sparse combinations are pooled. The smallest cell has 22 contributing households. [The preparation record](../data/regions/US/CO/population/acs.json) identifies archive hashes and population statistics. Starting cash, income variation within cells, costs, preferences, employers, landlords, behavior and the three districts are synthetic. Survey household identifiers never enter an experiment. A working household has one focal adult drawn from the eligible pool of private for-profit employees and unemployed adults. All other earnings enter as external income.
 
 ## How to specify a bill
 
@@ -35,6 +37,8 @@ The browser accepts human-readable units. [JSON bills](../bills/worker-tenant.js
 | `rent_growth` | 10000 | Hypothetical renewal cap in basis points. The default exceeds every modeled increase. |
 | `child` | 0 | New state payment in dollars per child per month. |
 | `hiring` | 0 | New monthly state credit in dollars per filled position at firms with fewer than ten reference positions. |
+| `dividend` | 0 | New state payment in dollars per resident per month. |
+| `senior` | 0 | New state payment in dollars per person aged 65 or older per month. |
 | `entry` | 0 | Externally financed entrants as a percentage of the initial number of firms. An experiment in market structure. |
 
 The rules cover selected transactions. Real tax bases, individual eligibility, filing adjustments, exemptions and temporary rates can differ. Housing screening, payroll contributions and sick pay simplify legal coverage. The model assumes full compliance for covered transactions. These parameters cannot determine personal tax liabilities, entitlements or legal compliance.

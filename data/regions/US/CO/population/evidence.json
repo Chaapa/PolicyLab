@@ -1,0 +1,537 @@
+{
+  "adults": 4592300,
+  "groups": {
+    "age": [
+      {
+        "adults": 0,
+        "job": null,
+        "label": "Under 18",
+        "n": 0,
+        "population": 1206298,
+        "wage": null
+      },
+      {
+        "adults": 481615,
+        "job": {
+          "distinguishable": false,
+          "gap": 0.996,
+          "mean": 69.058,
+          "moe90": 1.522,
+          "other": 68.062
+        },
+        "label": "18–24",
+        "n": 3918,
+        "population": 488151,
+        "wage": {
+          "distinguishable": true,
+          "gap": -35533.421,
+          "mean": 21388.665,
+          "moe90": 1295.481,
+          "other": 56922.085
+        }
+      },
+      {
+        "adults": 904538,
+        "job": {
+          "distinguishable": true,
+          "gap": 22.466,
+          "mean": 86.208,
+          "moe90": 0.945,
+          "other": 63.741
+        },
+        "label": "25–34",
+        "n": 8054,
+        "population": 919326,
+        "wage": {
+          "distinguishable": true,
+          "gap": 6537.057,
+          "mean": 58445.0,
+          "moe90": 1446.19,
+          "other": 51907.943
+        }
+      },
+      {
+        "adults": 879415,
+        "job": {
+          "distinguishable": true,
+          "gap": 22.163,
+          "mean": 86.085,
+          "moe90": 1.018,
+          "other": 63.922
+        },
+        "label": "35–44",
+        "n": 8175,
+        "population": 886400,
+        "wage": {
+          "distinguishable": true,
+          "gap": 29075.224,
+          "mean": 76702.921,
+          "moe90": 2418.134,
+          "other": 47627.698
+        }
+      },
+      {
+        "adults": 710482,
+        "job": {
+          "distinguishable": true,
+          "gap": 21.101,
+          "mean": 86.003,
+          "moe90": 0.738,
+          "other": 64.902
+        },
+        "label": "45–54",
+        "n": 7246,
+        "population": 711905,
+        "wage": {
+          "distinguishable": true,
+          "gap": 35041.44,
+          "mean": 82815.661,
+          "moe90": 2692.275,
+          "other": 47774.22
+        }
+      },
+      {
+        "adults": 661335,
+        "job": {
+          "distinguishable": false,
+          "gap": 0.902,
+          "mean": 68.939,
+          "moe90": 1.355,
+          "other": 68.036
+        },
+        "label": "55–64",
+        "n": 7614,
+        "population": 661368,
+        "wage": {
+          "distinguishable": true,
+          "gap": 12585.464,
+          "mean": 63968.574,
+          "moe90": 2163.596,
+          "other": 51383.11
+        }
+      },
+      {
+        "adults": 582857,
+        "job": {
+          "distinguishable": true,
+          "gap": -46.338,
+          "mean": 27.71,
+          "moe90": 1.188,
+          "other": 74.048
+        },
+        "label": "65–74",
+        "n": 7664,
+        "population": 582857,
+        "wage": {
+          "distinguishable": true,
+          "gap": -39321.843,
+          "mean": 18864.442,
+          "moe90": 1641.127,
+          "other": 58186.285
+        }
+      },
+      {
+        "adults": 372058,
+        "job": {
+          "distinguishable": true,
+          "gap": -64.663,
+          "mean": 8.742,
+          "moe90": 0.821,
+          "other": 73.405
+        },
+        "label": "75+",
+        "n": 5104,
+        "population": 372058,
+        "wage": {
+          "distinguishable": true,
+          "gap": -53409.38,
+          "mean": 4113.267,
+          "moe90": 1489.138,
+          "other": 57522.647
+        }
+      }
+    ],
+    "disability": [
+      {
+        "adults": 633983,
+        "job": {
+          "distinguishable": true,
+          "gap": -35.369,
+          "mean": 37.68,
+          "moe90": 1.504,
+          "other": 73.049
+        },
+        "label": "With disability",
+        "n": 7124,
+        "population": 684517,
+        "wage": {
+          "distinguishable": true,
+          "gap": -35833.011,
+          "mean": 22309.398,
+          "moe90": 1593.92,
+          "other": 58142.409
+        }
+      },
+      {
+        "adults": 3958317,
+        "job": {
+          "distinguishable": true,
+          "gap": 35.369,
+          "mean": 73.049,
+          "moe90": 1.504,
+          "other": 37.68
+        },
+        "label": "Without disability",
+        "n": 40651,
+        "population": 5143846,
+        "wage": {
+          "distinguishable": true,
+          "gap": 35833.011,
+          "mean": 58142.409,
+          "moe90": 1593.92,
+          "other": 22309.398
+        }
+      }
+    ],
+    "education": [
+      {
+        "adults": 0,
+        "job": null,
+        "label": "Under 18",
+        "n": 0,
+        "population": 1206298,
+        "wage": null
+      },
+      {
+        "adults": 336192,
+        "job": {
+          "distinguishable": true,
+          "gap": -14.042,
+          "mean": 55.153,
+          "moe90": 1.752,
+          "other": 69.194
+        },
+        "label": "Below high school",
+        "n": 2752,
+        "population": 336717,
+        "wage": {
+          "distinguishable": true,
+          "gap": -32167.122,
+          "mean": 23383.298,
+          "moe90": 1834.006,
+          "other": 55550.42
+        }
+      },
+      {
+        "adults": 934528,
+        "job": {
+          "distinguishable": true,
+          "gap": -9.535,
+          "mean": 60.572,
+          "moe90": 1.131,
+          "other": 70.107
+        },
+        "label": "High school or GED",
+        "n": 9363,
+        "population": 942032,
+        "wage": {
+          "distinguishable": true,
+          "gap": -29094.471,
+          "mean": 30021.759,
+          "moe90": 1320.946,
+          "other": 59116.23
+        }
+      },
+      {
+        "adults": 1254290,
+        "job": {
+          "distinguishable": true,
+          "gap": -2.877,
+          "mean": 66.075,
+          "moe90": 0.991,
+          "other": 68.952
+        },
+        "label": "Some college or associate",
+        "n": 12854,
+        "population": 1263912,
+        "wage": {
+          "distinguishable": true,
+          "gap": -21751.814,
+          "mean": 37384.773,
+          "moe90": 1369.493,
+          "other": 59136.587
+        }
+      },
+      {
+        "adults": 1281825,
+        "job": {
+          "distinguishable": true,
+          "gap": 10.982,
+          "mean": 76.083,
+          "moe90": 0.841,
+          "other": 65.101
+        },
+        "label": "Bachelor’s degree",
+        "n": 13798,
+        "population": 1289038,
+        "wage": {
+          "distinguishable": true,
+          "gap": 24130.923,
+          "mean": 70590.92,
+          "moe90": 1627.708,
+          "other": 46459.997
+        }
+      },
+      {
+        "adults": 785465,
+        "job": {
+          "distinguishable": true,
+          "gap": 6.063,
+          "mean": 73.193,
+          "moe90": 0.932,
+          "other": 67.129
+        },
+        "label": "Graduate degree",
+        "n": 9008,
+        "population": 790366,
+        "wage": {
+          "distinguishable": true,
+          "gap": 44865.239,
+          "mean": 90387.045,
+          "moe90": 2895.074,
+          "other": 45521.806
+        }
+      }
+    ],
+    "origin": [
+      {
+        "adults": 938087,
+        "job": {
+          "distinguishable": true,
+          "gap": 3.878,
+          "mean": 71.252,
+          "moe90": 1.105,
+          "other": 67.374
+        },
+        "label": "Hispanic or Latino",
+        "n": 7190,
+        "population": 1356143,
+        "wage": {
+          "distinguishable": true,
+          "gap": -15950.799,
+          "mean": 40503.07,
+          "moe90": 1568.185,
+          "other": 56453.869
+        }
+      },
+      {
+        "adults": 3654213,
+        "job": {
+          "distinguishable": true,
+          "gap": -3.878,
+          "mean": 67.374,
+          "moe90": 1.105,
+          "other": 71.252
+        },
+        "label": "Not Hispanic or Latino",
+        "n": 40585,
+        "population": 4472220,
+        "wage": {
+          "distinguishable": true,
+          "gap": 15950.799,
+          "mean": 56453.869,
+          "moe90": 1568.185,
+          "other": 40503.07
+        }
+      }
+    ],
+    "race": [
+      {
+        "adults": 3315479,
+        "job": {
+          "distinguishable": true,
+          "gap": -4.273,
+          "mean": 66.978,
+          "moe90": 0.88,
+          "other": 71.251
+        },
+        "label": "White alone",
+        "n": 37062,
+        "population": 4053019,
+        "wage": {
+          "distinguishable": true,
+          "gap": 9491.88,
+          "mean": 55834.614,
+          "moe90": 1516.297,
+          "other": 46342.733
+        }
+      },
+      {
+        "adults": 177491,
+        "job": {
+          "distinguishable": true,
+          "gap": 4.144,
+          "mean": 72.151,
+          "moe90": 2.071,
+          "other": 68.006
+        },
+        "label": "Black alone",
+        "n": 1220,
+        "population": 238290,
+        "wage": {
+          "distinguishable": true,
+          "gap": -9044.057,
+          "mean": 44501.03,
+          "moe90": 3071.908,
+          "other": 53545.087
+        }
+      },
+      {
+        "adults": 55087,
+        "job": {
+          "distinguishable": false,
+          "gap": 2.304,
+          "mean": 70.443,
+          "moe90": 3.89,
+          "other": 68.139
+        },
+        "label": "American Indian or Alaska Native alone",
+        "n": 525,
+        "population": 66630,
+        "wage": {
+          "distinguishable": true,
+          "gap": -12108.279,
+          "mean": 41232.503,
+          "moe90": 4615.759,
+          "other": 53340.782
+        }
+      },
+      {
+        "adults": 165956,
+        "job": {
+          "distinguishable": true,
+          "gap": 2.734,
+          "mean": 70.801,
+          "moe90": 2.092,
+          "other": 68.068
+        },
+        "label": "Asian alone",
+        "n": 1607,
+        "population": 203183,
+        "wage": {
+          "distinguishable": true,
+          "gap": 12173.001,
+          "mean": 64928.631,
+          "moe90": 4434.527,
+          "other": 52755.63
+        }
+      },
+      {
+        "adults": 5920,
+        "job": {
+          "distinguishable": false,
+          "gap": 1.396,
+          "mean": 69.561,
+          "moe90": 11.653,
+          "other": 68.165
+        },
+        "label": "Native Hawaiian or Pacific Islander alone",
+        "n": 53,
+        "population": 7510,
+        "wage": {
+          "distinguishable": true,
+          "gap": -15000.212,
+          "mean": 38214.662,
+          "moe90": 12217.243,
+          "other": 53214.874
+        }
+      },
+      {
+        "adults": 278915,
+        "job": {
+          "distinguishable": true,
+          "gap": 3.822,
+          "mean": 71.756,
+          "moe90": 1.784,
+          "other": 67.934
+        },
+        "label": "Other race alone",
+        "n": 2129,
+        "population": 376160,
+        "wage": {
+          "distinguishable": true,
+          "gap": -15067.365,
+          "mean": 39043.293,
+          "moe90": 2616.067,
+          "other": 54110.659
+        }
+      },
+      {
+        "adults": 593452,
+        "job": {
+          "distinguishable": true,
+          "gap": 3.211,
+          "mean": 70.963,
+          "moe90": 1.534,
+          "other": 67.751
+        },
+        "label": "Two or more races",
+        "n": 5179,
+        "population": 883571,
+        "wage": {
+          "distinguishable": true,
+          "gap": -8628.383,
+          "mean": 45682.18,
+          "moe90": 2342.079,
+          "other": 54310.562
+        }
+      }
+    ],
+    "sex": [
+      {
+        "adults": 2292398,
+        "job": {
+          "distinguishable": true,
+          "gap": 10.257,
+          "mean": 73.303,
+          "moe90": 0.741,
+          "other": 63.046
+        },
+        "label": "Male",
+        "n": 23313,
+        "population": 2940856,
+        "wage": {
+          "distinguishable": true,
+          "gap": 24221.76,
+          "mean": 65326.207,
+          "moe90": 1530.776,
+          "other": 41104.446
+        }
+      },
+      {
+        "adults": 2299902,
+        "job": {
+          "distinguishable": true,
+          "gap": -10.257,
+          "mean": 63.046,
+          "moe90": 0.741,
+          "other": 73.303
+        },
+        "label": "Female",
+        "n": 24462,
+        "population": 2887507,
+        "wage": {
+          "distinguishable": true,
+          "gap": -24221.76,
+          "mean": 41104.446,
+          "moe90": 1530.776,
+          "other": 65326.207
+        }
+      }
+    ]
+  },
+  "population": 5828363,
+  "records": 59289,
+  "replicates": 80,
+  "source": "Colorado ACS 2024 1-year PUMS"
+}

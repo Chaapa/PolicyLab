@@ -1,0 +1,8 @@
+{
+  "code": "US-CO",
+  "name": "Colorado",
+  "year": 2026,
+  "simulation": true,
+  "laws": "laws",
+  "population": "population"
+}

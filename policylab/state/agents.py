@@ -64,7 +64,7 @@ def population(cfg):
     housing = np.rint(col("housing") * (8500 + rng.get(ids, "housing variation", 3001))/100).astype(np.int64)
     reserves = monthly * np.array([0, 15, 30, 55, 80, 130, 180, 280])[rng.get(ids, "reserves", 8)] // 100
     hh = SimpleNamespace(
-        id=ids, size=size, kids=kids, worker=worker, region=region, annual=annual,
+        id=ids, cell=rows.index.to_numpy(), size=size, kids=kids, worker=worker, region=region, annual=annual,
         market=region * 4 + track, skill=skill, hours=hours, place=place,
         reserve_wage=np.minimum(skill * 72 // 100, np.array([1450, 1960, 2880, 3950])[track]),
         other=monthly-wage_part, tenure=tenure, home_cost=housing, cash=reserves,

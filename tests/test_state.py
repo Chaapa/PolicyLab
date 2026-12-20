@@ -49,6 +49,7 @@ def test_source_scope():
 
 
 def test_populations_are_aggregated_and_pinned():
+    from policylab.state.inputs import DATA
     acs = json.loads((DATA/"acs.json").read_text())
     cells = pd.read_csv(DATA/"cells.csv")
     assert digest(DATA/"cells.csv") == acs["cells_sha256"]

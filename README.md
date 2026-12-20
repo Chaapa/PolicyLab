@@ -1,21 +1,23 @@
 # PolicyLab
 
-## Colorado agent simulator
+## PolicyLab 0.3 • Colorado simulation atlas
 
 Double-click **Start-PolicyLab.cmd** on Windows with 64-bit Python 3.12. The launcher creates a local environment from bundled wheels when needed and opens [PolicyLab](http://127.0.0.1:8518/). It uses another available loopback port if this port is busy. The first launch builds a search index from the bundled Colorado archive. Keep the terminal open while using the app. Stop it with Ctrl+C.
 
 [Read the offline report](runs/colorado/report.html) · [Compare packages](runs/colorado/menu.csv) · [See the model, assumptions and sources](docs/state-model.md)
 
-1. In **Impact**, switch between **Baseline advantage**, **Access gaps** and **Bill impact**. Select a group definition and an outcome. A household may gain income but lose months of work.
-2. Select a package or use **Reset** to start with the baseline. In **Law library**, search for `38-12-904`, open the section and choose **Edit this parameter**. Change the ceiling from 200 to 150 for an experiment on rental screening. Press **Run simulation**. **Save bill** and **Load bill** use [small JSON files](bills/worker-tenant.json) containing changes only.
-3. Use **Markets** to play the monthly competition. In **Agent journal**, select a case and month. If an applicant missed a preferred offer, select a recipient ID to follow the other side of the contest.
-4. In **Policy contest**, change whose objectives matter. A custom result joins the comparison when its population, timing and supply settings match the reference runs. These are hypothetical weights.
+1. Select the highlighted **Colorado** area on the map. The world view leads to the US map. Only Colorado is available. The [regional catalog](data/regions/US/CO/region.json) separates [laws](data/regions/US/CO/laws) from [population data](data/regions/US/CO/population).
+2. **Economy** shows simulated production, compensation, business and property income, government funds and inequality. Open **People** for demographic comparisons and direct cash transfers. **Survey evidence** shows observed differences and uncertainty. **Households** retains the earlier detailed budget analysis.
+3. Use **Ask & draft** to ask about the last completed run, or enter a bill such as “Every resident $100, corporate tax 6%”. Review the changes, then run them as a new bill, merge them with a draft or send them through the voting scenario. English and Russian are supported for defined terms. [The guide](docs/atlas.md) lists limits.
+4. In **Power**, change the committee decision, chamber votes and governor's action. Test the veto override or the ballot route. **Run the decision outcome** enforces the simulated outcome. **Run simulation** always assumes the draft takes effect. **Policy contest** compares nine packages plus the status quo under hypothetical priority weights. Custom bills join the menu when the population, timing and supply settings match.
+5. In **Law library**, search for `38-12-904`, open the section and choose **Edit this parameter**. Change the income screen to 150. Use **Reset** before editing to isolate one change. **Save bill** and **Load bill** use [small JSON files](bills/worker-tenant.json) containing changes only.
+6. **Markets** replays competition month by month. **Agent journal** traces a home, its residents, payments and the recipients of preferred offers. Select a recipient ID to follow the other side.
 
-The offline report includes example journals and interactive comparisons. The local server supports new simulations, all household journals and full-text search. Keep one active run per server. Reloading the app starts the default experiment.
+The offline report opens on the economy and includes example journals and interactive comparisons. The local server supports new simulations, all journals and full-text search. Each server keeps its latest result in memory. Reloading clears questions and unsaved edits. Restarting the server opens the reference results.
 
 ### Rebuild or extend an experiment
 
-Run the first command in the extracted folder for the reference run, seven bills, a no-change control, 30 paired draws of the default bill, HTML report and all tests. The remaining commands show independent experiments with an installed environment.
+Run the first command in the extracted folder for the reference run, nine bills, a no-change control, 30 paired draws of the default bill, HTML report and Python tests. The remaining commands show independent experiments with an installed environment. Optional institutional checks use `node tests/decisions.cjs` with Node.js.
 
 ```powershell
 py -3.12 reproduce.py --state
@@ -24,7 +26,7 @@ py -3.12 reproduce.py --state
 .\.venv\Scripts\python.exe -m policylab.state.server --port 8518 --open
 ```
 
-The bundled source covers the [2026 Colorado Revised Statutes and Constitution](https://content.leg.colorado.gov/agencies/office-legislative-legal-services/2026-crs-titles-download). Ten instruments encode selected legal effects and four additional instruments model proposals. Other sections are searchable references. Synthetic households draw on [2024 Census ACS public use microdata](https://www.census.gov/programs-surveys/acs/microdata/access.2024.html). Simulated behavior has no historical validation. Treat the results as conditional scenarios.
+The bundled source covers the [2026 Colorado Revised Statutes and Constitution](https://content.leg.colorado.gov/agencies/office-legislative-legal-services/2026-crs-titles-download). Ten instruments encode selected legal effects and six additional instruments model proposals. Other sections are searchable references. Synthetic households draw on [2024 Census ACS public use microdata](https://www.census.gov/programs-surveys/acs/microdata/access.2024.html). Simulated behavior has no historical validation. Treat the results as conditional scenarios.
 
 ---
 
