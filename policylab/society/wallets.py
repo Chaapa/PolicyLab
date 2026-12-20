@@ -22,6 +22,9 @@ class Wallets:
     def __init__(self,family):
         self.insurance = family.conditions.insurancePool*family.original
         self.pressure = np.zeros(3,dtype=np.int64)
+        self.shutdown = 0
+        self.cohort = np.array([],dtype=int)
+        self.returned = np.array([],dtype=bool)
         self.preferred = Random(family.seed,0,2026)
 
         p = family.p
@@ -209,7 +212,17 @@ class Wallets:
             if not self.placed[j]:
                 j = int(np.argmax(self.carry if self.carry.any() else self.placed))
             example = dict(household=int(self.home[j])+1,**self.record(j))
-        return dict(depositors=int((self.placed>0).sum()),placed=int(self.placed.sum()),accountCase=example,
+        # Follow the same household budget IDs that had a deposit at the first total shutdown.
+        active = totals(self.home,self.placed>0,len(h.live))>0
+        if not self.shutdown and bank.closed.all():
+            self.shutdown = self.year
+            self.cohort = np.flatnonzero(active)
+            self.returned = np.zeros(len(self.cohort),bool)
+        back = active[self.cohort] & (self.year>self.shutdown)
+        self.returned |= back
+        return dict(returnYear=self.shutdown,returnBase=len(self.cohort),
+                    returnPresent=int(h.live[self.cohort].sum()),returnSavers=int(back.sum()),
+                    returnEver=int(self.returned.sum()),depositors=int((self.placed>0).sum()),placed=int(self.placed.sum()),accountCase=example,
                     depositOpening=int(self.opening.sum()),releasedEarly=int(self.released.sum()),
                     newDeposits=int(self.fresh.sum()),locked=int(self.carry.sum()),depositYears=cfg.depositYears,
                     retainedSavers=int((self.carried>0).sum()),lockedSavers=int((self.carry>0).sum()),

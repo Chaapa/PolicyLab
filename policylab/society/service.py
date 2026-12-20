@@ -143,6 +143,11 @@ def experiment(run,payload):
             or not all(type(v) is bool for v in channels.values())):
         raise ValueError("Проверьте горизонт от 1 до 50 лет, семью, исходную ветку и каналы влияния.")
     result = calculate(run,proposal,years=years,follow=follow,branch=branch,channels=channels,conditions=conditions,inspect=inspect)
+    recovery = SAVED/"recovery.json"
+    if recovery.is_file():
+        checked=json.loads(recovery.read_text(encoding="utf-8"))
+        if checked.get("model")==result["scope"]["model"]:
+            result["recoveryStudy"]=checked
     life_study = SAVED/"life.json"
     if life_study.is_file():
         checked=json.loads(life_study.read_text(encoding="utf-8"))

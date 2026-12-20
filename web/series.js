@@ -1,5 +1,5 @@
 // Independent of the single-run editor. Each saved result owns its immutable design.
-const repGroups={tenants:'Арендаторы',ownerFamilies:'Собственники',lowIncome:'Доход до $35 тыс.',businessFamilies:'Владельцы бизнеса'}
+const repGroups={tenants:'Арендаторы',ownerFamilies:'Собственники',lowIncome:'Доход до $35 тыс.',businessFamilies:'Владельцы бизнеса',childFamilies:'Семьи с детьми в 2026 году'}
 const repMetrics={...Object.fromEntries(Object.entries(repGroups).map(([k,v])=>[k,v+' · капитал, $'])),
  budget:'Баланс казны, $',owners:'Семьи в собственном жилье',stressed:'Семьи с недоплатой',population:'Население',
  employees:'Занятые',domesticJobs:'Рабочие места в компаниях',plantsOpen:'Предприятия',corporate:'Жильё у компаний',
@@ -14,7 +14,11 @@ const repMetrics={...Object.fromEntries(Object.entries(repGroups).map(([k,v])=>[
  bankLoss:'Потери по ипотеке, $',aidDenied:'Сокращение выплат, $',localDebt:'Штат должен местным банкам, $',
  emergencyDebt:'Внеплановый долг, $',governmentInterest:'Проценты штата, $',mortgageRetained:'Проценты в резерв ипотеки, $',
  stateDefault:'Списание долга штата, $',localWriteoff:'Потери местных банков по займам штату, $',
- bankFailures:'Случаи потери капитала',banksClosed:'Банков без новых операций',recapitalized:'Восстановлено банков',
+ bankFailures:'Случаи потери капитала',banksClosed:'Банков без новых операций',recapitalized:'Спасено банков сразу',
+ banksReopened:'Повторно открыто банков',reopenDenied:'Ожидают финансирования',reopenSpent:'Повторное открытие, $',
+ returnBase:'Семей со вкладом в год закрытия всех банков',returnPresent:'Из них ведут бюджет',returnSavers:'Снова со вкладом в этом году',returnEver:'Вернулись к вкладам хотя бы раз',
+ nurseryUsed:'Детские сады, ч',nannyUsed:'Няни, ч',nurseryPaid:'Оплата детских садов, $',nannyPaid:'Оплата нянь, $',
+ careBuyers:'Оплатили уход, семей',careWaiting:'Не хватило мест, семей',skillGain:'Прибавка к навыкам, баллы',skilled:'Повысили навык на курсе',
  bankAid:'Вложения внешнего фонда, $',plansMet:'Семей с целевым резервом',plansMissed:'Семей с пропущенным сроком',
  planExtra:'Дополнительные взносы семей, $',planChoices:'План изменил выбор, человек',investment:'Сбережения семей, $',
  depositors:'Вкладчики',placed:'На счетах в январе, $',rushClaims:'Запрошено досрочно, $',rushPaid:'Выдано досрочно, $',
@@ -274,7 +278,7 @@ function repReport(){
   return socRow([r.seed,subsetDate(r),repChange(metric,v.delta[metric]),groups.includes(metric)?socNum(v.matched[metric])+' / '+socNum(r.groups[metric]):'—',
     fixedExample?'—':`<button class="link" onclick="repSelectDetail(${r.seed},${id})">Семья №${id} →</button>`])
  }).join('')
- const selected=[metric,...['tenants','ownerFamilies','lowIncome','businessFamilies','budget','owners','stressed','domesticJobs','plantsOpen'].filter(k=>k!==metric)]
+ const selected=[metric,...['tenants','ownerFamilies','lowIncome','businessFamilies','childFamilies','budget','owners','stressed','domesticJobs','plantsOpen'].filter(k=>k!==metric)]
  return `<section class="card"><div class="spread"><div><div class="eyebrow">${fixedExample?'Пример · ':''}${repModes[spec.mode]} · ${rows.length} из ${spec.count} повторов · ${socNum(spec.config.households)} семей · ${o.id.slice(0,8)}</div>
  <h2>Результаты к ${year} году</h2></div><div class="repButtons"><button onclick="repExport('spec')">План JSON</button><button onclick="repExport('rows')">Результаты JSON</button><button onclick="repExport('csv')">Все годы CSV</button></div></div>
  <div class="repSaved">${spec.plans.map(plan).join('')}${diff.length?`<small>${esc(diff.join(' · '))}</small>`:''}</div>
@@ -282,7 +286,7 @@ function repReport(){
  <label>Повторы в расчёте<select onchange="repReportField('filter',this.value)">${options(repFilters,filter)}</select></label>
  <label>Год<select onchange="repReportField('year',Number(this.value))">${options(Object.fromEntries(Array.from({length:spec.years+1},(_,j)=>[j,j+2026])),i)}</select></label></div>
  <p><b>${repLabel(pair)}</b> · включено ${subset.length} из ${rows.length}. ${filter==='all'?'Отбора по результату голосования нет.':'Отбор по результату голосования может изменить состав выборки. '+(pair.startsWith('BA')?'Обе версии должны пройти отбор.':'')}</p>
- <div class="socStats">${groups.map(k=>{
+ <div class="socStats repCohorts">${groups.map(k=>{
    const g=stat(k),n=subset.reduce((a,r)=>a+snapshot(r).matched[k],0),base=subset.reduce((a,r)=>a+r.groups[k],0)
    return socCard(repGroups[k],repChange(k,g.mean),`Капитал, $ · ${socNum(n)} из ${socNum(base)} семей`)
  }).join('')}</div>

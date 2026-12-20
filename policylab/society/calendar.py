@@ -2,6 +2,7 @@
 import numpy as np
 
 from .ownership import totals
+from . import childcare
 
 
 class Calendar:
@@ -21,6 +22,10 @@ class Calendar:
         young = totals(p.home,p.alive & (p.age<6),n)
         self.need = (h.kids+young)*c.careHours
         self.room = totals(self.home,self.free,n)-self.need
+        self.purchased = np.zeros_like(self.need)
+        self.providers = {}
+        self.services = {}
+        self.gain = np.zeros_like(p.id)
         self.denied = np.zeros_like(p.alive)
         self.course = np.zeros_like(p.id)
         self.worked = np.zeros((12,len(p.id)),dtype=np.int16)
@@ -43,14 +48,14 @@ class Calendar:
         order = self.idx[np.lexsort((p.id[self.idx],self.home[self.idx]))]
         homes = self.home[order]
         capacity = totals(homes,self.free[order],len(self.need))
-        needed = np.minimum(self.need,capacity)
+        needed = np.minimum(self.need-self.purchased,capacity)
         offset = (capacity.cumsum()-capacity)[homes]
         after = self.free[order].cumsum()-offset
         before = after-self.free[order]
         rate,divisor = needed[homes],np.maximum(1,capacity[homes])
         self.care = np.zeros_like(p.id)
         self.care[order] = after*rate//divisor-before*rate//divisor
-        self.short = self.need-needed
+        self.short = self.need-self.purchased-needed
         self.free -= self.care
         if not np.array_equal(totals(homes,self.care[order],len(needed)),needed) or np.any(self.free<0):
             raise ArithmeticError("Unassigned care hours")
@@ -93,16 +98,16 @@ class Calendar:
                     siteHours=int(self.site.sum())*12,workHours=int(hours.sum()),
                     awayHours=int(self.absent.sum()),freeHours=int(idle.sum()),
                     externalHours=int(hours[self.external].sum()),timeCase=case,
-                    careShared=int((totals(home,self.care>0,n)>=2).sum()))
+                    careShared=int((totals(home,self.care>0,n)>=2).sum()),**childcare.close(self,f))
 
     def record(self,f,j):
         p = f.p
         return dict(person=int(p.id[j]),household=int(self.home[j])+1,monthly=self.month,
-                    wage=int(p.wage[j]),care=int(self.care[j]),study=int(self.course[j]),
+                    wage=int(p.wage[j]),gain=int(self.gain[j]),care=int(self.care[j]),study=int(self.course[j]),
                     site=int(self.site[j]),available=int(self.free[j]),refused=bool(self.denied[j]),
                     external=bool(self.external[j]),worked=self.worked[:,j].tolist(),
                     absent=self.absent[:,j].tolist())
 
     def profile(self,f,i):
-        return dict(need=int(self.need[i]),short=int(self.short[i]),
+        return dict(need=int(self.need[i]),short=int(self.short[i]),paidCare=childcare.family(self,i),
                     people=[self.record(f,j) for j in self.idx[self.home[self.idx]==i]])

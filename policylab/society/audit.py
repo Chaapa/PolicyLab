@@ -40,19 +40,39 @@ def resolution(previous,r):
                 r["sectors"].get("bankCapital",0)==-r["sectors"].get("outsideCapital",0)
             and r["bankFailures"]==sum(b["failed"] for b in banks)
             and r["banksClosed"]==sum(b["closed"] for b in banks)
-            and r["recapitalized"]==sum(b["injection"]>0 for b in banks)):
+            and r["recapitalized"]==sum(b["failed"] and b["injection"]>0 for b in banks)
+            and r["banksReopened"]==sum(b["reopened"] for b in banks)
+            and r["reopenDenied"]==sum(b["reopenReady"] and not b["reopened"] for b in banks)
+            and round(100*r["reopenSpent"])==sum(b["injection"] for b in banks if b["reopened"])):
         return False
+    queue = []
     for k,b in enumerate(banks):
         closed = bool(previous.get("lenders") and previous["lenders"][k]["closed"])
         after = b["capital"]-b.get("writeDown",0)+b.get("saverYield",0)
         failed = not closed and r["resolutionMode"]>0 and after-b["injection"]<=0
-        if (b["failed"]!=failed or b["closed"]!=(closed or (failed and not b["injection"]))
-                or (closed and b["advances"]) or (b["closed"] and b["notes"])
-                or (b["injection"] and (not failed or r["resolutionMode"]!=2 or after<=0))
+        previous_bank = previous["lenders"][k] if previous.get("lenders") else None
+        elapsed = previous_bank["idleYears"]+1 if closed else 0
+        ready = bool(closed and r["resolutionMode"] and 0<r["reopenYears"]<=elapsed)
+        expense = max(0,b["targetCapital"]-after+b["injection"])
+        if (b["failed"]!=failed or b["closed"]!=((closed and not b["reopened"]) or (failed and not b["injection"]))
+                or b["idleYears"]!=elapsed or b["reopenReady"]!=ready
+                or b["targetCapital"]<1 or (r["reopenYears"] and previous_bank and
+                    previous_bank["targetCapital"]!=b["targetCapital"])
+                or (closed and b["advances"]) or ((b["closed"] or b["reopened"]) and b["notes"])
                 or b["injection"]<0 or not 0<=b["noteLoss"]<=b["priorNotes"]
                 or b["cash"]+b["notes"]!=b["reserves"]):
             return False
-    return True
+        if ready or (failed and r["resolutionMode"]==2):
+            queue.append((ready,expense,k))
+        elif b["reopened"] or b["injection"]:
+            return False
+    remaining = r["safetyOpening"]
+    for ready,cost,k in sorted(queue):
+        paid = cost if remaining>=cost else 0
+        if (banks[k]["injection"]!=paid or banks[k]["reopened"]!=(ready and remaining>=cost)):
+            return False
+        remaining -= paid
+    return remaining==r["safetyLeft"]
 
 
 def reserves(r):
@@ -79,6 +99,22 @@ def goal_budget(r):
 
 def personal_accounts(previous,r):
     books = r["lenders"]
+    last = previous.get("returnYear",0)
+    if not (0<=r["returnSavers"]<=r["returnPresent"]<=r["returnBase"]
+            and previous.get("returnEver",0)<=r["returnEver"]<=r["returnBase"]
+            and r["returnSavers"]<=min(r["depositors"],r["returnEver"])
+            and r["returnEver"]<=previous.get("returnEver",0)+r["returnSavers"]):
+        return False
+    if last:
+        if (last!=r["returnYear"] or r["returnBase"]!=previous["returnBase"]
+                or r["returnPresent"]>previous["returnPresent"]):
+            return False
+    elif "coverStart" in r and r["banksClosed"]==len(books):
+        if (r["returnYear"]!=r["year"] or r["returnBase"]!=r["returnPresent"]
+                or r["returnBase"]>r["depositors"] or r["returnEver"]):
+            return False
+    elif r["returnYear"] or r["returnBase"]:
+        return False
     if "coverStart" not in r:
         return not any(b.get("saverStart") for b in books) and not any(
             r[k] for k in ("placed","rushClaims","depositLoss","coverPaid","uninsuredLoss","depositYield"))
@@ -134,11 +170,35 @@ def personal_accounts(previous,r):
             and r["sectors"].get("insuranceFund",0)==-100*r["coverPaid"])
 
 
+def services(r):
+    if (r["nurseryPaid"]+r["nannyPaid"]!=r["careReceipts"]
+            or r["sectors"].get("childcare",0)!=100*r["careReceipts"]
+            or not 0<=r["skilled"]<=r["trainees"] or not r["skilled"]<=r["skillGain"]<=12*r["skilled"]
+            or r["skillGain"]>6*r["skilled"] and not r["courseScale"]
+            or not 0<=r["careWaiting"]<=r["homes"] or not 0<=r["careBuyers"]<=r["homes"]):
+        return False
+    if "providers" not in r:
+        return not any(r[k] for k in ("careBuyers","careWaiting","nurseryUsed","nannyUsed","nurseryPaid","nannyPaid"))
+    if (r["careBuyers"]>0)!=(r["careReceipts"]>0):
+        return False
+    for name in ("nursery","nanny"):
+        book = r["providers"][name]
+        if (book["rate"]<1 or len({len(book[k]) for k in ("used","capacity","demand","receipts")})!=1
+                or r[name+"Used"]!=12*sum(book["used"]) or r[name+"Paid"]!=sum(book["receipts"])):
+            return False
+        for used,limit,requested,earned in zip(book["used"],book["capacity"],book["demand"],book["receipts"]):
+            if not (0<=used==min(limit,requested) and earned==12*used*book["rate"]):
+                return False
+    return True
+
+
 def life(previous,r):
+    if not services(r):
+        return False
     if r["timeBudget"]:
         fields = ("workHours","siteHours","awayHours","freeHours","studyUsed","careUsed")
         if (any(r[k]<0 for k in fields) or sum(r[k] for k in fields)!=r["timeBudget"]
-                or r["careUsed"]+r["timeShort"]!=r["careNeeded"] or r["timeShort"]<0
+                or r["careUsed"]+r["timeShort"]+r["nannyUsed"]+r["nurseryUsed"]!=r["careNeeded"] or r["timeShort"]<0
                 or r["workHours"]!=sum(m["hours"] for m in r["months"])+r["externalHours"]
                 or not 0<=r["workStudents"]<=r["timeStudents"]==r["trainees"]):
             return False

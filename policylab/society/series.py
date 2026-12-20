@@ -16,7 +16,7 @@ from .property import SELF, FREE
 from .service import DEFAULTS, PAIRS, PATHS, calculate
 from .settings import Conditions, model_id
 
-COHORTS = ("tenants", "ownerFamilies", "lowIncome", "businessFamilies")
+COHORTS = ("tenants", "ownerFamilies", "lowIncome", "businessFamilies", "childFamilies")
 TOTALS = ("budget", "owners", "stressed", "population", "employees", "domesticJobs", "plantsOpen",
           "corporate", "debt", "publicDebt", "rentMean", "aid", "tax", "divorces", "supportPaid",
           "careCost", "crimes", "defaults", "built", "purchases", "median", "gini",
@@ -31,7 +31,9 @@ TOTALS = ("budget", "owners", "stressed", "population", "employees", "domesticJo
           "goalSwitches","schoolSpent","homeSpent","bufferSpent",
           "newDeposits","locked","releasedEarly","retainedSavers","workStudents","timeRefused",
           "careUsed","timeShort","studyUsed","workHours","freeHours","timeBudget","wealthChange",
-          "gained","fell","negative","newNegative","endWealth")
+          "gained","fell","negative","newNegative","endWealth",
+          "banksReopened","reopenDenied","reopenSpent","returnBase","returnPresent","returnSavers","returnEver",
+          "nurseryUsed","nannyUsed","nurseryPaid","nannyPaid","careBuyers","careWaiting","skillGain","skilled")
 MODES = {"single":1, "laws":2, "assumptions":2}
 
 
@@ -130,7 +132,7 @@ def cohorts(f):
     h=f.h
     owner=f.units.title(h)
     return dict(tenants=(owner!=SELF)&(owner!=FREE),ownerFamilies=owner==SELF,
-                lowIncome=h.gross<35000,businessFamilies=h.business>0)
+                lowIncome=h.gross<35000,businessFamilies=h.business>0,childFamilies=h.kids>0)
 
 
 def household(f,index,year,wealth):

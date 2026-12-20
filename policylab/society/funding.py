@@ -72,7 +72,7 @@ def close(family,e):
         # Keep enough liquid reserves to settle an estate or departure before
         # next January's secondary market opens. Existing liquidity counts.
         funds = np.minimum(funds,bank.reserves//100-family.wallets.next)
-    funds[(bank.capital<=0)|bank.closed] = 0
+    funds[(bank.capital<=0)|bank.closed|np.array([b["reopened"] for b in e["lenders"]])] = 0
     local = min(regular,int(funds.sum())) if limit is not None else 0
     bank.notes = apportion(local,funds,np.arange(len(funds)))
     for k,item in enumerate(e["lenders"]):

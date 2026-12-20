@@ -2,7 +2,7 @@
 import numpy as np
 
 from .property import totals
-from . import planning, goals
+from . import planning, goals, childcare
 from .calendar import Calendar
 
 CAREER, TRAIN, SAVE, RENTAL, FOUND, CIVIC = range(6)
@@ -55,6 +55,9 @@ class Decisions:
         risk, ambition = p.risk[idx]/1000, p.ambition[idx]/100
         years = np.minimum(p.horizon[idx],np.maximum(1,80-p.age[idx]))
         self.years = years
+        family.calendar = Calendar(family,idx) if cfg.timeHours else None
+        if family.calendar and (cfg.nurseryHours or cfg.nannyHours):
+            childcare.arrange(family.calendar,family,rng)
         surplus = h.cash[home]-h.arrears[home]-h.adults[home]*13200-h.kids[home]*6900
         stress = h.stress[home]
         # Only local asking rents, prices and last year's sector conditions are public.
@@ -115,7 +118,6 @@ class Decisions:
         # may draw from one account, so tuition is cleared in a joint queue.
         study = idx[selected==TRAIN]
         paid = np.zeros(len(h.live),dtype=np.int64)
-        family.calendar = Calendar(family,idx) if cfg.timeHours else None
         self.trained = np.zeros(len(p.id),bool)
         for j in study[np.argsort(rng.get(p.id[study],"course queue",2**32))]:
             i = p.home[j]
@@ -135,7 +137,12 @@ class Decisions:
         students = np.flatnonzero(self.trained)
         sector = signals[h.region[p.home[students]]].argmax(axis=1)
         self.changed_trade = int((p.trade[students]!=sector).sum())
-        self.course = students,sector,2+rng.get(p.id[students],"course outcome",5)
+        points = 2+rng.get(p.id[students],"course outcome",5)
+        if family.calendar and cfg.courseScale:
+            # One random rounding threshold per learner, shared by all course lengths.
+            scaled = points*min(80,cfg.studyHours)
+            points = scaled//40+(rng.get(p.id[students],"course fraction",40)<scaled%40)
+        self.course = students,sector,points
         if not family.calendar:
             self.complete(p)
         h.investor = totals(home,(selected==RENTAL).astype(int),len(h.live))>0
@@ -148,6 +155,7 @@ class Decisions:
         students,sector,points = self.course
         p.trade[students] = sector
         growth = np.minimum(100-p.craft[students],points)
+        self.gain = growth
         p.craft[students] += growth
         p.potential[students] += growth*410
 

@@ -79,7 +79,10 @@ class Enterprises:
             system.reserves = allocate(market.reserves,np.full(3,market.reserves),np.arange(3))
             system.initial_equity = system.capital = system.reserves.copy()
         market.system = SecuredFinance.continue_books(market.system)
-        market.system.backstop = len(w.h.id)*cfg.safetyFund*100 if cfg.resolution==2 else 0
+        if cfg.reopenYears:
+            market.system.initial_equity = market.system.initial_equity.copy()
+        fund = cfg.resolution==2 or (cfg.resolution==1 and cfg.reopenYears>0)
+        market.system.backstop = len(w.h.id)*cfg.safetyFund*100 if fund else 0
         self.controls = {**NORMAL,**POLICY,"export_demand":cfg.exports,"import_cost":cfg.imports,
                          "public_orders":cfg.orders,"credit_supply":cfg.creditSupply,"loan_rate":cfg.loanRate}
         self.lead = np.full(len(f.id),-1,dtype=int)

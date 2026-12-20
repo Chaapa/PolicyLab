@@ -48,10 +48,10 @@ async function inspect(name) {
     assert.match(social(),/Выбор депутатов/)
     assert.equal(run('socState.out.scope.conditions.discipline'),run('socInitial().discipline'))
     assert.equal(run('socInitial().agenda'),0)
-    assert.equal(run('Object.keys(socInitial()).length'),55)
+    assert.equal(run('Object.keys(socInitial()).length'),61)
     assert.equal(run('Object.entries(socInitial()).every(([k,v])=>socState.out.scope.conditions[k]===v)'),true)
     const inputs=run('socParameters(socState)')
-    for(const k of ['companies','concentration','divorce','maintenance','arrivals','exits','leverage','opaque','investorFund','publicLimit','shockYear','shockYears','shockDepth','rollover','resolution','safetyFund','planning','accountLimit','panic','insuredLimit','insurancePool','depositYears','timeHours','studyHours','careHours']){
+    for(const k of ['companies','concentration','divorce','maintenance','arrivals','exits','leverage','opaque','investorFund','publicLimit','shockYear','shockYears','shockDepth','rollover','resolution','safetyFund','planning','accountLimit','panic','insuredLimit','insurancePool','depositYears','timeHours','studyHours','careHours','nurseryHours','nannyHours','nurseryRate','nannyRate','reopenYears','courseScale']){
       assert.equal(inputs.split("socState.conditions['"+k+"']").length,2)
     }
     for (const track of ['base','voted','law']){
@@ -145,6 +145,27 @@ async function inspect(name) {
     assert.equal(run("exported.split('\\n').length"),81)
     assert.ok(run("exported.split('\\n').every(row=>row.split(',').length===exported.split('\\n')[0].split(',').length)"))
     assert.doesNotMatch(run("exported"),/undefined|NaN|Infinity/)
+    verify("socYear(0);socTab('recovery');recoveryOpen(3)")
+    assert.match(social(),/Шесть сценариев на одних и тех же выборках/)
+    assert.ok(social().includes(run("socNum(socState.out.recoveryStudy.panel)")))
+    for(const k of ['restart','nursery','nanny','hours','scale']){
+      verify("recoveryPair('"+k+"')")
+      const [a,b]=JSON.parse(run("exported")).plans.map(p=>p.conditions)
+      assert.equal(Object.keys(a).filter(k=>a[k]!==b[k]).length,1)
+    }
+    verify("recoveryOpen(0)")
+    assert.match(social(),/Расписание выключено/)
+    verify("recoveryOpen(1)")
+    assert.match(social(),/Обучение по годам/)
+    verify("recoveryOpen(2)")
+    assert.match(social(),/Кто снова открыл вклад/)
+    for(const k of ['totals','banks']){
+      verify("recoveryCSV('"+k+"')")
+      const rows=run('exported').split(/\r?\n/)
+      assert.equal(rows.length,k==='banks'?241:81)
+      assert.ok(rows.every(r=>r.split(',').length===rows[0].split(',').length))
+      assert.doesNotMatch(run('exported'),/undefined|NaN|Infinity|\[object Object\]/)
+    }
     verify("socYear(0);socTab('life')")
     assert.equal(run("socState.index"),1)
     assert.match(social(),/Что изменило капитал/)

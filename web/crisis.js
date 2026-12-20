@@ -63,13 +63,13 @@ function crisisScenario(c,r){
  const action=(key,label,primary=false)=>`<button class="${primary?'primary':''}" onclick="crisisRun('${key}')">${label}</button>`
  return `<section class="card crisisIntro"><div class="eyebrow">${active?status:'Исходные условия'}</div>
  ${active?`<h3>${crisisModes[c.resolution]} · ${c.planning?'Семьи планируют резерв':'Годовые решения'}</h3>
- <p>${c.shockYear}–${end} · спад ${c.shockDepth}% · ${!c.funding?'лимит долга отключён':c.rollover===100?'обычный лимит долга':'продление до '+c.rollover+'% долга'}. ${c.resolution===2?'Внешний фонд · '+socCash(c.safetyFund)+' на исходную семью.':''}</p>
+ <p>${c.shockYear}–${end} · спад ${c.shockDepth}% · ${!c.funding?'лимит долга отключён':c.rollover===100?'обычный лимит долга':'продление до '+c.rollover+'% долга'}. ${c.resolution===2||c.resolution&&c.reopenYears?'Внешний фонд · '+socCash(c.safetyFund)+' на исходную семью.':''}</p>
  ${c.rollover<100&&!c.funding?'<p class="note warn">Для ограничения продления включите финансирование с лимитом в разделе «Работа и кредит».</p>':''}
  ${c.shockYear>2026+socState.years&&(c.shockDepth||c.rollover<100)?'<p>Начало спада за пределами выбранного срока.</p>':''}`:
  `<h3>Выдержат ли банки списание долга штата?</h3>
  <p>Проверьте спад на 65% в 2030–2031 годах. Доступно продление до 10% долга. У банков без капитала прекращаются новые операции. Семьи планируют резерв.</p>`}
  ${fixed?'<small>Вкладка «Пять сценариев» доступна без сервера. Для своих условий запустите локальное приложение.</small>':
- `<div class="repButtons">${active?action('fund',c.resolution===2?'Пересчитать без фонда':'Пересчитать с фондом',true):action('current','Запустить спад для моего закона',true)}
+ `<div class="repButtons">${active?action('fund',c.resolution===2?'Без срочной помощи':'Со срочной помощью',true):action('current','Запустить спад для моего закона',true)}
  ${active&&canStart?action('current','Запустить спад для моего закона'):''}
  ${canStart?action('example','Пример с выплатой $500'):''}
  ${action('plan',c.planning?'Отключить планы':'Включить планы семей')}
@@ -95,7 +95,7 @@ function crisisDebt(c,rows,i){
  return `<div class="socStats">
  ${socCard('Списание долга','$'+socCompact(r.stateDefault),r.stateDefault?'Дефолт в декабре':'Без дефолта')}
  ${socCard('Потери местных банков','$'+socCompact(r.localWriteoff),'По займам штату')}
- ${socCard('Закрыты для новых сделок',r.banksClosed+' из 3','Восстановлено за год · '+r.recapitalized)}
+ ${socCard('Закрыты для новых сделок',r.banksClosed+' из 3','Спасено сразу · '+r.recapitalized+' · Открыто вновь · '+(r.banksReopened||0))}
  ${socCard('Семьи с недоплатой',socNum(r.stressed),'Из '+socNum(r.homes)+' семей')}</div>
  ${crisisTimeline(rows,i)}
  <section class="card"><div class="spread"><h2>Расчёты штата за ${r.year} год</h2>${socGoto('work',i,'Работа и кредит')}</div>
@@ -115,12 +115,13 @@ function crisisDebt(c,rows,i){
  <small>Новый дефицит по обязательным расходам сверх лимита покрывает внешний кредитор. Списание уменьшает обязательства и стоимость требований кредиторов. Проценты уплачены до списания.</small></section>
  <section class="card"><div class="spread"><h2>Какие банки сохранили капитал</h2>${socGoto('production',i,'Счета предприятий')}</div>
  ${table(['Банк','До списания, $','Потеря, $','Взнос фонда, $',...(c.accountLimit?['Списание вкладов, $','Доход вкладчикам, $']:[]),'Капитал в декабре, $','Новые операции'],r.lenders.map((b,j)=>{
- const decision=b.closed?b.failed?'Закрыт в декабре':'Закрыт ранее':b.injection?'Восстановлен':b.capital<=0?'Нет капитала':'Открыт'
+ const decision=b.reopened?'Снова работает с января':b.closed?b.failed?'Закрыт в декабре':'Закрыт ранее':b.injection?'Восстановлен':b.capital<=0?'Нет капитала':'Открыт'
  return socRow([crisisNames[j],...[b.capital+b.noteLoss-b.injection-(b.writeDown||0)+(b.saverYield||0),b.noteLoss,b.injection,...(c.accountLimit?[b.writeDown,b.saverYield]:[]),b.capital].map(v=>socNum(v/100,2)),`<span class="crisisState ${b.closed||b.capital<=0?'off':''}">${decision}</span>`])
  }).join(''))}
- ${c.resolution===2?`<div class="socGrid"><div>${socLine('Внешний фонд в январе',money(r.safetyOpening))}${socLine('Потрачено за год',money(Math.round(r.bankAid*100)))}</div><div>${socLine('Остаток фонда',money(r.safetyLeft))}${socLine('Банков восстановлено',r.recapitalized)}</div></div>`:''}
+ ${c.resolution===2||c.resolution&&c.reopenYears?`<div class="socGrid"><div>${socLine('Внешний фонд в январе',money(r.safetyOpening))}${socLine('Потрачено за год',money(Math.round(r.bankAid*100)))}</div><div>${socLine('Остаток фонда',money(r.safetyLeft))}${socLine('Восстановили сразу',r.recapitalized)}${socLine('Открыли после простоя',r.banksReopened||0)}</div></div>`:''}
  <p>${c.resolution?'При нулевом или отрицательном капитале в декабре банк прекращает выдачу кредитов и покупку облигаций. Старые кредиты продолжают обслуживаться.':'Отдельной процедуры закрытия нет. Банк может снова выдавать кредиты при восстановлении капитала и ликвидности.'}
  ${c.resolution===2?'Фонд начинает с наименее затратного восстановления. Если на полный взнос денег нет, банк закрывается для новых операций.':''}</p>
+ ${c.reopenYears?'<button class="link" onclick="socState.recoveryPage=2;socTab(\'recovery\')">Повторные открытия и вкладчики →</button>':''}
  ${c.accountLimit?'<button class="link" onclick="walletOpen(1)">Потери и возмещения по вкладам →</button>':'<small>Личные вклады отключены. Обязательства по кредитам фирм учитываются общей суммой.</small>'}</section>`
 }
 function crisisFamily(o,rows,i){

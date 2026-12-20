@@ -1,6 +1,6 @@
 // Yearly household ledgers, working students and multi-year balances.
 const lifeLabels={
- transitions:'Наследство, переезды и состав семьи',wages:'Зарплата и работа на стройке',pensions:'Пенсии',
+ nursery:'Оплата детского сада',nanny:'Оплата няни',transitions:'Наследство, переезды и состав семьи',wages:'Зарплата и работа на стройке',pensions:'Пенсии',
  tax:'Подоходный налог и сборы',grants:'Выплаты штата',tuition:'Оплата курсов',returns:'Доходность сбережений',
  market:'Покупки у предприятий',ownerPay:'Дивиденды предприятий',venture:'Открытие фирмы',
  support:'Алименты и опека',justice:'Нарушения, возвраты и штрафы',propertyTrade:'Расчёты при сделках с жильём',
@@ -157,7 +157,7 @@ function lifeClock(p,example){
  const total=12*p.monthly
  return `<section class="card lifeClock"><div class="eyebrow">${example?'Пример совмещения':'Выбранный бюджет'} · Семья №${p.household}</div>
  <div class="spread"><h2>Житель №${p.person}</h2><b>${socNum(total)} ч за год</b></div>
- <p>${p.study?`Курс занимает ${p.study} ч в месяц. Навык обновляется после декабрьской зарплаты.`:p.refused?'На курс не хватило времени. Плата за обучение не списана.':'В этом году без курса.'}
+ <p>${p.study?`Курс занимает ${p.study} ч в месяц. Прирост навыка после расчёта декабрьской зарплаты · +${p.gain||0}.`:p.refused?'На курс не хватило времени. Плата за обучение не списана.':'В этом году без курса.'}
  ${p.external?'Работает за пределами местных предприятий. ':''}Заработок за год ${socCash(p.wage)}.</p>
  <div class="walletStrip" aria-hidden="true">${sums.map((v,j)=>`<i class="lifeTime${j}" style="width:${100*v/total}%"></i>`).join('')}</div>
  <div class="walletKey lifeKey">${sums.map((n,j)=>`<div><span><i class="lifeTime${j}"></i>${lifeTimeNames[j]}</span><b>${socNum(n)} ч</b></div>`).join('')}</div>
@@ -176,7 +176,8 @@ function lifeCalendar(c,r){
  ${socCard('Не покрыто уходом',socNum(r.timeShort)+' ч','За год по всем семьям')}</div>
  ${other?lifeClock(r.timeCase,true):''}
  ${a?`<section class="card"><h3>Уход за детьми в выбранной семье</h3>
- ${socLine('Потребность за месяц',socNum(a.need)+' ч')}${socLine('Распределено между взрослыми',socNum(a.need-a.short)+' ч')}
+ ${socLine('Потребность за месяц',socNum(a.need)+' ч')}${socLine('Распределено между взрослыми',socNum(a.people.reduce((v,p)=>v+p.care,0))+' ч')}
+ ${a.paidCare?.nursery?socLine('Детский сад и няня',socNum(a.paidCare.nursery.hours+a.paidCare.nanny.hours)+' ч'):''}
 
  ${socLine('Осталось без покрытия',socNum(a.short)+' ч')}<small>Сначала семья оставляет время на уход. Если взрослый поступил на курс, остальные распределяют уход с учётом его занятости. Оставшиеся часы доступны для работы.</small></section>`:''}
  ${a?.people.length?a.people.map(p=>lifeClock(p,false)).join(''):'<section class="card">У выбранной семьи в этом году нет расписания взрослых.</section>'}
@@ -223,7 +224,7 @@ function lifeStudy(d){
  <small>Результаты не зависят от проекта в редакторе. Скачайте план и выберите «Серия прогонов → Повторить из плана JSON».</small></section>`
 }
 function lifePair(k){
- saveText('PolicyLab-'+k+'-028.json',JSON.stringify(socState.out.lifeStudy.pairs[k],null,2))
+ saveText('PolicyLab-'+k+'-029.json',JSON.stringify(socState.out.lifeStudy.pairs[k],null,2))
 }
 function lifeExport(mode){
  const rows=[]
@@ -232,7 +233,7 @@ function lifeExport(mode){
    const t=lifeTarget(r),b=lifeBalance(r),head={path,year:r.year}
    if(mode==='totals'){
     const names=['startWealth','endWealth','wealthChange','wealthError','matchedHomes','gained','fell','unchanged','negative','newNegative',
-     'depositOpening','releasedEarly','newDeposits','placed','matured','locked','depositYield','uninsuredLoss','timeBudget','workHours','siteHours','studyUsed','careUsed','timeShort','awayHours','freeHours','timeStudents','workStudents','timeRefused']
+     'depositOpening','releasedEarly','newDeposits','placed','matured','locked','depositYield','uninsuredLoss','timeBudget','workHours','siteHours','studyUsed','careUsed','timeShort','awayHours','freeHours','timeStudents','workStudents','timeRefused','nurseryUsed','nannyUsed','nurseryPaid','nannyPaid','skillGain','skilled','banksReopened','reopenSpent','returnBase','returnEver']
     rows.push({...head,...Object.fromEntries(names.map(k=>[k,r[k]]))})
    }else if(mode==='time'){
     for(const p of t?.calendar?.people||[])for(let i=0;i<12;i++){

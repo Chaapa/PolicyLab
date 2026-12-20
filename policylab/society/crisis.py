@@ -25,28 +25,39 @@ def ceiling(family,year):
     return limit
 
 
-def resolve(bank,books,mode):
-    """Use a finite outside commitment. Only finance complete transfers to a trustee."""
-    failure = (bank.capital<=0) & ~bank.closed & (mode>0)
+def resolve(bank,books,mode,delay=0):
+    """One outside fund. First handle current failures, then fully elapsed closures."""
+    was_closed = bank.closed.copy()
+    failure = (bank.capital<=0) & ~was_closed & (mode>0)
+    idle = np.where(was_closed,getattr(bank,"idle",0)+1,0)
+    ready = was_closed & (delay>0) & (idle>=delay) & (mode>0)
     aid = np.zeros_like(bank.capital)
     opening = bank.backstop
-    if mode==2:
-        # Pay for as many complete transfers as possible. Break ties by bank number.
-        needs = np.maximum(1,bank.initial_equity)-bank.capital
-        for k in sorted(np.flatnonzero(failure),key=lambda j:(needs[j],j)):
+    target = np.maximum(1,getattr(bank,"initial_equity",np.ones_like(aid)))
+    needs = np.maximum(0,target-bank.capital)
+    reopened = np.zeros_like(was_closed)
+    # A bank in run-off services existing claims until the end of its last idle year.
+    for candidates,late in ((failure & (mode==2),False),(ready,True)):
+        for k in sorted(np.flatnonzero(candidates),key=lambda j:(needs[j],j)):
             cost = int(needs[k])
             if cost<=bank.backstop:
                 aid[k] = cost
                 bank.backstop -= cost
+                reopened[k] = late
     bank.capital += aid
     bank.reserves += aid
-    bank.closed |= failure & (aid==0)
+    bank.closed = (was_closed & ~reopened) | (failure & (aid==0))
+    bank.idle = idle
     for k,item in enumerate(books):
         item.update(capital=int(bank.capital[k]),reserves=int(bank.reserves[k]),
-                    failed=bool(failure[k]),closed=bool(bank.closed[k]),injection=int(aid[k]))
+                    failed=bool(failure[k]),closed=bool(bank.closed[k]),injection=int(aid[k]),
+                    idleYears=int(idle[k]),reopenReady=bool(ready[k]),reopened=bool(reopened[k]),
+                    targetCapital=int(target[k]))
     return dict(bankFailures=int(failure.sum()),banksClosed=int(bank.closed.sum()),
-                recapitalized=int((aid>0).sum()),bankAid=int(aid.sum())/100,
-                safetyOpening=opening,safetyLeft=bank.backstop,resolutionMode=mode)
+                recapitalized=int(((aid>0)&failure).sum()),bankAid=int(aid.sum())/100,
+                safetyOpening=opening,safetyLeft=bank.backstop,resolutionMode=mode,
+                reopenYears=delay,banksReopened=int(reopened.sum()),reopenDenied=int((ready&~reopened).sum()),
+                reopenSpent=int(aid[reopened].sum())/100)
 
 
 def settle(family,e,apportion):
@@ -71,7 +82,7 @@ def settle(family,e,apportion):
     bank.capital -= shares[:-1]*100
     for item,amount in zip(e["lenders"],shares[:-1],strict=True):
         item["noteLoss"] = int(amount)*100
-    status = resolve(bank,e["lenders"],cfg.resolution)
+    status = resolve(bank,e["lenders"],cfg.resolution,cfg.reopenYears)
     return dict(stateDefault=loss,localWriteoff=int(shares[:-1].sum()),
                 externalWriteoff=int(shares[-1]),rollRestricted=bool(restricted),
                 rolloverRate=cfg.rollover if restricted else 100,

@@ -19,6 +19,8 @@ def reconcile(family, e, household_change, prior_firms, prior_credit, prior_pool
                  secured=100*(b.facility-prior_facility),outside=foreign,fractions=family.plants.remainder)
     # Debt relief changes the net treasury position without a cash receipt.
     # Record the cancelled claims separately from operating receipts.
+    if e["careReceipts"]:
+        flows["childcare"] = 100*e["careReceipts"]
     if e["stateDefault"]:
         flows.update(localNotes=-100*e["localWriteoff"],externalNotes=-100*e["externalWriteoff"])
     if e["bankAid"]:

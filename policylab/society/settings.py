@@ -65,6 +65,12 @@ class Conditions:
     timeHours: int = 0  # zero preserves the original schedule
     studyHours: int = 40
     careHours: int = 30
+    reopenYears: int = 0  # full idle years before an attempt to restore a closed bank
+    nurseryHours: int = 0  # monthly child-hours per 100 opening families in a district
+    nannyHours: int = 0
+    nurseryRate: int = 6
+    nannyRate: int = 14
+    courseScale: int = 0  # 1 scales skill increments with scheduled study hours
 
     def __post_init__(self):
         for key, value in asdict(self).items():
@@ -92,7 +98,9 @@ LIMITS = dict(cooperative=(0, 1000000), mortgages=(0, 1000000), offer=(0, 100),
               shockYear=(2027,2076),shockYears=(1,50),shockDepth=(0,100),
               rollover=(0,100),resolution=(0,2),safetyFund=(0,1000000),planning=(0,2),
               accountLimit=(0,1000000),panic=(0,100),insuredLimit=(0,1000000),insurancePool=(0,1000000),
-              depositYears=(1,5),timeHours=(0,240),studyHours=(1,120),careHours=(0,120))
+              depositYears=(1,5),timeHours=(0,240),studyHours=(1,120),careHours=(0,120),
+              reopenYears=(0,5),nurseryHours=(0,30000),nannyHours=(0,30000),
+              nurseryRate=(1,100),nannyRate=(1,100),courseScale=(0,1))
 INITIAL = Conditions()
 
 

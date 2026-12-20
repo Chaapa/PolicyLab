@@ -59,6 +59,7 @@ class Families:
             gross=z.copy(),stress=(a.bills+a.fees+a.rent_due)>0,fund=z.copy(),origin=z.copy(),
             inherited=z.copy(),harmed=z.copy(),business=z.copy(),line=a.id.copy())
         self.original = n
+        self.districtHomes = count(h.region,self.layout.size)
         self.units = Properties(w,h,rng,conditions,self.layout.size)
         self.stock = len(self.units.owner)
 
@@ -346,6 +347,12 @@ class Families:
         events["migrants"] = int((h.adults[moved]+h.kids[moved]).sum())
         self.book.roster(self)
         events.update(self.decisions.begin(self,rng))
+        events.update(nurseryPaid=0,nannyPaid=0,careReceipts=0)
+        if self.calendar and self.calendar.services:
+            for key,(_,fee,_) in self.calendar.services.items():
+                self.book.flows[key] = -fee
+                events[key+"Paid"] = int(fee.sum())
+                events["careReceipts"] += sum(self.calendar.providers[key]["receipts"])
         if self.wallets:
             self.wallets.open(self,rng)
         events.update(self.earn(rng,rules))
@@ -390,7 +397,8 @@ class Families:
         events.update(funding.close(self,events))
         if not self.wallets:
             events.update(dict.fromkeys(wallets.FIELDS,0))
-            events.update(newDeposits=0,locked=0,releasedEarly=0,retainedSavers=0)
+            events.update(newDeposits=0,locked=0,releasedEarly=0,retainedSavers=0,
+                          returnYear=0,returnBase=0,returnPresent=0,returnSavers=0,returnEver=0)
         case = events.get("closureCase")
         if case:
             j = case["home"]-1
@@ -401,7 +409,7 @@ class Families:
                   events["returns"]-events["down"]-events["paid"]+events["dividends"]+
                   events["crimeCash"]+events["privateSales"]+events["privateProceeds"]-
                   events["privateCost"]+events["privateRent"]+events["liquidation"]-events["privateVacancy"]
-                  -events["tuition"]-events["ventureCash"]-events["marketSpend"]+events["ownerPayments"]
+                  -events["nurseryPaid"]-events["nannyPaid"]-events["tuition"]-events["ventureCash"]-events["marketSpend"]+events["ownerPayments"]
                   +events["depositYield"]-events["uninsuredLoss"])
         retired += events["written"]
         loan_error = loan+events["issued"]-retired-events["amortized"]-int(h.loan.sum())
@@ -439,11 +447,14 @@ class Families:
             events.update(plans=0,plansMet=0,plansRevised=0,plansDue=0,plansMissed=0,planExtra=0)
         events.update(goals.report(h))
         if self.calendar:
-            events.update(self.calendar.close(self,events))
             self.decisions.complete(p)
+            self.calendar.gain[self.decisions.course[0]] = self.decisions.gain
+            events.update(self.calendar.close(self,events))
         else:
-            events.update(timeBudget=0,workStudents=0,timeRefused=0,careUsed=0,timeShort=0,
+            events.update(nurseryUsed=0,nannyUsed=0,careBuyers=0,careWaiting=0,timeBudget=0,workStudents=0,timeRefused=0,careUsed=0,timeShort=0,
                           studyUsed=0,workHours=0,freeHours=0)
+        events.update(skillGain=int(self.decisions.gain.sum()),skilled=int((self.decisions.gain>0).sum()),
+                      courseScale=int(bool(self.calendar and self.conditions.courseScale)))
         events.update(self.book.close(self))
         if self.inspect:
             i = self.inspect-1
