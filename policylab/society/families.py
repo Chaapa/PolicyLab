@@ -7,6 +7,7 @@ from ..state.policy import BASE
 from .property import Properties, SELF, count, totals
 from .settings import INITIAL
 from .law import awards
+from .ownership import reorganize
 from .economy import Economy, opening_employment
 from .integrity import Integrity
 from .choices import Decisions, initialize
@@ -321,6 +322,7 @@ class Families:
         events["reunited"] = int(reunited.sum())
         events.update(self.oversight.settle(self,rng,rules,events["tax"]))
         b.credit += retired
+        events.update(reorganize(b,h,rng,rules))
         takes,transfer = b.sales(h,rng,rules)
         events.update(transfer)
         for k in np.flatnonzero(takes)[:3]:
@@ -340,7 +342,7 @@ class Families:
         budget_error = (self.budget-self.history[-1]["budget"]-events["tax"]+events["aid"]
                         -events["inheritTax"]-events["unclaimed"]-events["justiceNet"]-events["complianceFines"]-events["industrialNet"])
         firm_error = (int(b.balance.sum()) - opening_firms - events["proceeds"] + events["acquisitionCost"]
-                      -events["netRent"] + events["dividends"] + events["complianceFines"]+events["bribeCash"]+events["firmVacancy"])
+                      -events["netRent"] + events["dividends"] + events["complianceFines"]+events["bribeCash"]+events["firmVacancy"]+events["structureCost"])
         lender_error = (b.credit + int(h.loan.sum()) + events["bankLoss"] - credit - loan)
         building_error = b.development - construction + events["constructionCost"] + events["coopVacancy"] - events["retainedRent"]
         if building_error or pool-b.pool!=events["cooperativeCost"]:
@@ -348,7 +350,7 @@ class Families:
         if budget_error or firm_error or lender_error:
             raise ArithmeticError(f"Unmatched sector flows in {year}: {budget_error}, {firm_error}, {lender_error}")
         events.update(buildingError=building_error,budgetError=budget_error,firmError=firm_error,lenderError=lender_error)
-        b.check(h,rules.get("cap"),events["excess"])
+        b.check(h,rules.get("cap"),events["excess"],rules.get("consolidated",False))
         if (total!=change or loan_error or np.any(h.cash<0) or np.any(h.fund<0) or
             not np.array_equal(h.live,(h.adults+h.kids)>0) or len(b.owner)!=self.stock+b.total_built
             or int(p.alive.sum())!=pop+events["births"]-events["deaths"]

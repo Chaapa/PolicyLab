@@ -239,9 +239,14 @@ def test_no_effect_and_replay(settled):
     spec=dict(text=EXAMPLE.replace("100","1000000"),years=10)
     r=experiment(settled,spec)
     assert r==experiment(settled,spec)
-    for a,b in zip(r["paths"]["base"]["rows"],r["paths"]["law"]["rows"]):
-        assert {k:v for k,v in a.items() if k not in ("active","politics","deadline")}=={
-            k:v for k,v in b.items() if k not in ("active","politics","deadline")}
+    # A nonbinding cap changes the reported rule but leaves every outcome unchanged.
+    rule_fields = {"active", "politics", "deadline", "capValue"}
+    for year,(a,b) in enumerate(zip(r["paths"]["base"]["rows"],r["paths"]["law"]["rows"],strict=True)):
+        if year:
+            assert a["capValue"] is None
+            assert b["capValue"] == 1_000_000
+        assert {k:v for k,v in a.items() if k not in rule_fields}=={
+            k:v for k,v in b.items() if k not in rule_fields}
     json.dumps(r,allow_nan=False)
 
 

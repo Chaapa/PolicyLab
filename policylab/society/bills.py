@@ -192,6 +192,16 @@ def value_error(key,value):
         return "Для понижения базового минимума требуется отдельная модель изменения конституционной нормы."
 
 
+def description(key,grouped=False):
+    spec = CATALOG[key]
+    if key=="cap" and grouped:
+        return dict(label="Лимит жилья на группу компаний",mechanism=(
+            "Суммировать владение всеми компаниями одной контролирующей семьи. "
+            "Проверять общую вместимость при покупке. После срока взыскать до $1 200 за лишний "
+            "объект в год с компаний группы. Для неизвестных собственников считать отдельно."))
+    return dict(label=spec.label,mechanism=spec.mechanism)
+
+
 def referendum(rules):
     return rules.get("income",0)>BASE.income or rules.get("inherit",0)>0 or rules.get("business",0)>BASE.business
 
@@ -281,7 +291,14 @@ def analyze(text):
     for clause in clauses or [clean]:
         qualifier = re.fullmatch(r"(.+?) (?:при доходе семьи ниже|кроме семей с доходом от|if household income is below) \$?(\d+) (?:в месяц|per month)",clause)
         phase = re.fullmatch(r"(.+?) (?:за|over) (\d+) (?:лет|года?|years?)",clause)
-        key, value = recognize((qualifier or phase)[1] if qualifier or phase else clause)
+        core = (qualifier or phase)[1] if qualifier or phase else clause
+        group = re.fullmatch(r"(.+?) (?:с учетом общего контроля|under common control)",core)
+        key, value = recognize(group[1] if group else core)
+        if group:
+            if key!="cap":
+                key, value = None, "Общий контроль применяется к лимиту жилья на компании."
+            else:
+                modifiers["consolidated"] = True
         if qualifier:
             limit = int(qualifier[2])
             if key not in ("child","senior","dividend") or not 1<=limit<=1000000:
@@ -315,8 +332,8 @@ def analyze(text):
             (r"муниципал|municipal",["Муниципалитеты"])):
             if re.search(pattern,clean):
                 other.extend(participants)
-    terms = [dict(key=k,value=v,label=CATALOG[k].label,unit=CATALOG[k].unit,
-                  mechanism=CATALOG[k].mechanism,base=CATALOG[k].base) for k,v in rules.items()]
+    terms = [dict(key=k,value=v,unit=CATALOG[k].unit,**description(k,modifiers.get("consolidated")),
+                  base=CATALOG[k].base) for k,v in rules.items()]
     return dict(text=text, ready=bool(rules) and not gaps, rules={**rules,**modifiers} if not gaps else {}, terms=terms,
                 package=package, start=start,end=end,modifiers=modifiers,
                 groups=list(dict.fromkeys([g for k in keys for g in CATALOG[k].groups]+other)),

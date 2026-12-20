@@ -10,6 +10,7 @@ from .choices import CIVIC
 from .assembly import PARTIES, Slates, seats
 from .agenda import nominate
 from .law import awards
+from .ownership import groups, totals
 
 CHANNELS = ("campaign","lobby","media","union")
 ACTORS = ("Наниматели жилья","Профсоюз","Компании жилья","Другие работодатели","Собственники жилья","Редакции")
@@ -59,7 +60,7 @@ def stakes(family,terms,idx):
     actor = np.zeros(6)
     strength = 0.
     for k,v in terms.items():
-        if k.endswith(("_below","_target")) or k in ("phase","startYear","endYear"):
+        if k.endswith(("_below","_target")) or k in ("phase","startYear","endYear","consolidated"):
             continue
         if k in ("oversight","fine","audit","ban","crosscheck","debar"):
             size = np.clip((v-getattr(family.conditions,k))/max(1,getattr(family.conditions,k)),-1.,1.)
@@ -67,9 +68,10 @@ def stakes(family,terms,idx):
             scale += (.08+.23*harmed-.30*(p.record[idx]>0))*size
             actor += np.array([.50,.62,-.25,-.20,.40,.65])*size
         elif k=="cap":
-            stock = b.start
+            labels = groups(b.controller) if terms.get("consolidated") else np.arange(b.n)
+            stock = totals(labels,b.start,b.n)
             size = float(np.maximum(stock-v,0).sum())/max(1,stock.sum())
-            affected = (kind>=0) & (stock[kind.clip(0)]>v)
+            affected = (kind>=0) & (stock[labels[kind.clip(0)]]>v)
             scale += (renter*.19+affected*.16-owner*.10)*size
             actor += np.array([1.,.51,-1.,-.37,-.31,.15])*size
         elif k=="rent_growth":
@@ -153,7 +155,9 @@ class Politics:
         # Observed personal exposure, never a generic bonus for passing a bill.
         # Household stress, arrears and victimization form persistent interests.
         if "cap" in rules:
-            stake = np.isin(home, b.controller[b.start>rules["cap"]])
+            labels = groups(b.controller) if rules.get("consolidated") else np.arange(b.n)
+            count_by_owner = totals(labels,b.start,b.n)
+            stake = np.isin(home, b.controller[count_by_owner[labels]>rules["cap"]])
             base -= .16*stake
         if "rent_growth" in rules:
             exposed = (b.rent[h.unit[home]]*12 > h.gross[home]*.30) & renter

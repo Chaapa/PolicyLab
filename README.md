@@ -1,11 +1,12 @@
 # PolicyLab
 
-## PolicyLab 0.21 • Society & law in Colorado
+## PolicyLab 0.21.1 • Society & law in Colorado
 
 [Открыть симуляцию](http://127.0.0.1:8518/#society) · [Интерактивный пример](runs/colorado/society.html) · [Руководство на русском](docs/society-ru.md) · [20 парных экспериментов](runs/society/seeds.csv) · [160 проверок первого года](runs/society/conditions.csv) · [200 траекторий на 20 лет](runs/society/behavior.csv) · [Как подключать территории](docs/regions-ru.md)
 
 Run **Start-PolicyLab.cmd** on Windows with 64-bit Python 3.12. Select Colorado and open **Society & law**. Use **Рассчитать** to compare the same starting economy without the proposal, with scheduled implementation, and after a successful vote. The saved example works offline. Colorado remains the only runnable jurisdiction. The catalog supports country, state and city entries. The district layout and legislative seats are defined in [the regional configuration](data/regions/US/CO/region.json).
 
+* Open **Проверки** for [40 matched stress scenarios](runs/society/stress.csv) and annual account and roll-call checks. Compare separate companies with the [common control rule](bills/society-control.json). Enable subsidiary registration in **Условия** for a funded reorganisation scenario.
 * Open **Конструктор** to compose an annual law from 18 instruments. Set inclusive periods, prior-year conditions and targeted or gradually reduced benefits. Load the [sample document](bills/society-schedule.json), inspect **Исполнение** and export the law or the annual record of individual measures.
 * In **Парламент**, select a seat to follow the same resident across terms. The roster distinguishes public positions from votes on stages that were reached. Each year legislators nominate a measure from five templates. Choose **Включить и пересчитать** to implement successful measures across all three paths for two years starting the following January. The default experiment previews these votes. A dedicated CSV includes the individual roll calls.
 * In **Теневая экономика**, inspect both sides of an undeclared wage agreement or a contractor kickback. In 2027, compare firms 44 and 251, then check their 2028 eligibility under **Заказы и санкции по поставщикам**. The case CSV contains every kickback and a sample of payroll agreements. The annual CSV includes totals for every event.
@@ -14,7 +15,7 @@ Run **Start-PolicyLab.cmd** on Windows with 64-bit Python 3.12. Select Colorado 
 * In **Предприятия и банки**, follow production, jobs, payments, loans and defaults through the 12 monthly settlements inside each year. The standard experiment carries firms, stocks, equipment and three banks forward from December 2026. A separate CSV covers all months in the three paths.
 * **Преступность и власть** follows theft, underpaid taxes, diversion of public money and corporate bribes. The accounts record losses, investigations, restitution, fines and removal from office. Party reputations and voting respond to events.
 * **Рынок жилья** tracks titles, mortgages, defaults, vacancies and construction. A mandated sale needs a funded buyer. New construction consumes land, stocked materials and local work time. There is no fixed ceiling on household portfolios.
-* **Условия** sets 25 parameters for the three paths. The proposal editor accepts 18 kinds of rules, explicit packages, dates and income tests on benefits. Unsupported clauses block the full proposal. Run 1–50 years after 2026.
+* **Условия** sets 27 parameters for the three paths. The proposal editor accepts 18 kinds of rules, explicit packages, dates and income tests on benefits. Unsupported clauses block the full proposal. Run 1–50 years after 2026.
 * **20 прогонов** shows paired estimates, eight sets of first-year assumptions and ten long-term comparisons. Choices and household settlement are annual. Some earnings, financing and trade come from outside the state. Behavioural parameters are experimental. In a check on two historical changes in Colorado owner occupancy, holding the previous value constant gave lower error.
 
 ## PolicyLab 0.14 • Colorado policy simulation

@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "clauses": [
+    {
+      "key": "cap",
+      "value": 80,
+      "start": 2027,
+      "end": 2028,
+      "basis": "company"
+    },
+    {
+      "key": "cap",
+      "value": 80,
+      "start": 2029,
+      "basis": "controller"
+    }
+  ]
+}

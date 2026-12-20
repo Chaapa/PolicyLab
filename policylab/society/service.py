@@ -10,11 +10,13 @@ from ..state.production import MONETARY
 from ..state.policy import BASE
 from .bills import EXAMPLE, CATALOG, analyze
 from .agenda import AMENDMENTS
+from .audit import review
 from .law import catalog, compile_law, discussed, from_text, resolve
 from .families import Families
 from .choices import PLANS
 from .settings import Conditions, INITIAL, model_id
 from .politics import CHANNELS, PARTIES, Politics
+from .ownership import exposure
 
 DEFAULT_YEARS = 20
 DEFAULTS = dict(run=0, text=EXAMPLE, years=DEFAULT_YEARS, conditions=asdict(INITIAL), follow=1, branch=0, channels=dict.fromkeys(CHANNELS,True))
@@ -67,7 +69,8 @@ def calculate(run,proposal,*,years,follow,branch,channels,details=True,condition
             row["campaign"] = sum(politics["funding"])
             row["lobby"] = politics["totalLobby"]
             row["politics"] = politics
-        paths[path] = dict(rows=households.history,inheritances=households.receipts[:70],
+        paths[path] = dict(rows=households.history,audit=review(households.history,run.layout),
+                           inheritances=households.receipts[:70],
             purchases=households.moves[:60],effective=effective,firstApplied=first_applied)
     first = paths["base"]["rows"][0]
     threshold = proposal["rules"].get("cap")
@@ -80,7 +83,7 @@ def calculate(run,proposal,*,years,follow,branch,channels,details=True,condition
                            schedules=sorted(population.economy.program),continued=population.plants.linked,
                            skipped=sorted({k for k,v in asdict(run.policy).items() if v!=getattr(BASE,k)
                                 and k not in population.economy.economic_law} if branch else set())),
-                affected=sum(max(0,f["initial"]-threshold) for f in first["firms"]) if threshold is not None else None)
+                affected=exposure(population.units,threshold,proposal["rules"].get("consolidated",False)) if threshold is not None else None)
 
 
 def experiment(run,payload):
@@ -113,6 +116,10 @@ def experiment(run,payload):
         study = json.loads(source.read_text(encoding="utf-8"))
         if study.get("model")==result["scope"]["model"] and study["config"]==asdict(run.cfg) and study["years"]==years and study["rules"]==proposal["rules"]:
             result["study"] = study
+            if (SAVED/"stress.json").is_file():
+                stress = json.loads((SAVED/"stress.json").read_text(encoding="utf-8"))
+                if stress.get("model")==result["scope"]["model"]:
+                    result["stressStudy"] = stress
     return result
 
 

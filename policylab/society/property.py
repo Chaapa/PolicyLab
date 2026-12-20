@@ -5,18 +5,10 @@ All amounts after the handoff from the monthly engine are whole 2026 USD.
 
 import numpy as np
 
+from .ownership import count, totals, portfolio, exposure, groups, penalties
+
 SELF, COOP, PRIVATE, FREE = -2, -1, -3, -4
 COMPANIES = ("Пик", "Кедр", "Меридиан", "Каньон", "Атлас", "Меза", "Кварц", "Река")
-
-
-def count(keys, n):
-    return np.bincount(keys, minlength=n)
-
-
-def totals(keys, values, n):
-    out = np.zeros(n, dtype=np.int64)
-    np.add.at(out, keys, values)
-    return out
 
 
 class Properties:
@@ -75,6 +67,8 @@ class Properties:
             if len(block):
                 self.controller[i] = world.register.lessor[block[l.units[block].argmax()]]
                 self.balance[i] = max(0,int(l.balance[block].sum()//100))
+        self.original_firms = self.n
+        self.admin_due = np.zeros(self.n,dtype=np.int64)
         self.start = self.portfolios()
         self.total_built = 0
 
@@ -108,7 +102,7 @@ class Properties:
 
     def company_values(self):
         ids = self.owner >= 0
-        return self.balance + totals(self.owner[ids], self.price[ids], self.n)
+        return self.balance + totals(self.owner[ids], self.price[ids], self.n) - self.admin_due
 
     def release(self,h,idx):
         """Sell an owner-occupied unit to the outside pool and release security."""
@@ -223,6 +217,7 @@ class Properties:
                (cash>=values-request) & (h.arrears==0))
         willing = rng.get(h.key,"buy home",10000)
         before = self.portfolios()
+        group = portfolio(self,rules.get("consolidated",False))
         cap = rules.get("cap")
         cfg = self.conditions
         forced = np.zeros(len(self.owner),bool)
@@ -240,9 +235,10 @@ class Properties:
             years = max(1, self.deadline-rng.year+1)
             bid = np.zeros(len(self.owner),bool)
             bid[h.unit[can & (willing<threshold)]] = True
-            for i,n in enumerate(before):
+            labels = np.where(self.owner>=0,group[self.owner.clip(0)],-1)
+            for i,n in enumerate(totals(group,before,self.n)):
                 if n>cap:
-                    stock = np.flatnonzero(self.owner==i)
+                    stock = np.flatnonzero(labels==i)
                     rank = np.lexsort((rng.get(stock,"order of sale",2**32),~bid[stock]))
                     forced[stock[rank[:(n-cap+years-1)//years]]] = True
         candidates = np.flatnonzero(can & (willing < np.where(forced[h.unit],threshold,240)))
@@ -289,7 +285,7 @@ class Properties:
         self.owner[coop] = COOP
         self.owner[buy] = SELF
         after = self.portfolios()
-        pending = int(np.maximum(0,after-cap).sum()) if cap is not None else 0
+        pending = exposure(self,cap,rules.get("consolidated",False))
         if int((before-after).sum())!=int(sold.sum()):
             raise ArithmeticError("Inconsistent transfers of residential title")
         cash_in = int(paid[coop].sum())
@@ -306,12 +302,14 @@ class Properties:
         listings = np.flatnonzero((self.owner==PRIVATE) & (rng.get(self.ids,"offer to chains",100)<12))
         stock = self.portfolios()
         cap = rules.get("cap")
+        group = portfolio(self,rules.get("consolidated",False))
+        combined = totals(group,stock,self.n)
         start = int(self.balance.sum())
         acquired = np.zeros(self.n,dtype=np.int64)
         # Maintenance reserve depends on the portfolio. Household investors keep
         # a year of essential expenses. No numerical cap on private holdings.
-        book = self.company_values()-self.balance
-        cash = np.maximum(0, self.balance-book//80)
+        book = self.company_values()-self.balance+self.admin_due
+        cash = np.maximum(0, self.balance-book//80-self.admin_due)
         investments = np.bincount(self.investor[self.investor>=0],minlength=len(h.live))
         room = h.cash-h.adults*13200-h.kids*6900-h.arrears
         candidates = np.flatnonzero(h.live & (h.adults>0) & (room>0))
@@ -329,7 +327,7 @@ class Properties:
             net_bp = self.rent[unit]*12*5800//price
             firms = (cash>=price) & (net_bp > 230 + 2*np.sqrt(stock+acquired))
             if cap is not None:
-                firms &= stock+acquired < cap
+                firms &= combined[group] < cap
             commercial = np.flatnonzero(firms)
             retail = investors[(room[investors]>=price) & (investors!=seller) &
                                (h.unit[investors]!=unit) & (net_bp>250+10*investments[investors])]
@@ -345,6 +343,7 @@ class Properties:
                 cash[buyer] -= price
                 self.balance[buyer] -= price
                 acquired[buyer] += 1
+                combined[group[buyer]] += 1
             else:
                 buyer = retail[index-len(commercial)]
                 self.investor[unit] = buyer
@@ -458,13 +457,19 @@ class Properties:
         self.price += self.price*(rng.get(self.ids,"house prices",901)-420+
                                   pressure[self.zone]-vacant*210)//10000
         self.price = np.maximum(1,self.price)
-        charge = 0
+        charge = owed = 0
+        cap = rules.get("cap")
+        consolidated = rules.get("consolidated",False)
         if self.deadline is not None and rng.year >= self.deadline and "cap" in rules:
-            excess = np.maximum(0,self.portfolios()-rules["cap"])
-            penalty = np.minimum(self.balance, excess*1200)
+            owed,penalty = penalties(self,cap,consolidated)
             self.balance -= penalty
             charge = int(penalty.sum())
-        return dict(netRent=int(net.sum()), amortized=int(principal.sum()), privateRent=int(personal.sum()),
+        grouped = totals(groups(self.controller),self.portfolios(),self.n)
+        direct = exposure(self,cap,False)
+        combined = exposure(self,cap,True)
+        return dict(groupLargest=int(grouped.max()),directExcess=direct,groupExcess=combined,
+                    hiddenBySplit=combined-direct,consolidated=consolidated,capValue=cap,
+                    complianceDue=owed,unpaidCompliance=owed-charge,netRent=int(net.sum()), amortized=int(principal.sum()), privateRent=int(personal.sum()),
                     retainedRent=retained, coopVacancy=coop_cost, firmVacancy=int(commercial_cost.sum()),
                     privateVacancy=int(household_cost.sum()),
                     defaults=int(failed.sum()), written=repossessed, auction=auction, liquidation=int(residual.sum()),
@@ -472,11 +477,11 @@ class Properties:
                     rents=int(share.sum()), rentMean=round(float(rent[tenant].mean())/12,2) if tenant.any() else None,
                     stressed=int((h.live & h.stress).sum()), paid=int(paid.sum()))
 
-    def check(self,h,cap,excess=0):
+    def check(self,h,cap,excess=0,consolidated=False):
         units = h.unit[h.live]
         if (len(units)!=len(np.unique(units)) or np.any(h.region[h.live]!=self.zone[units])
                 or np.any((h.loan>0)&((self.title(h)!=SELF)|~h.live))
-                or (cap is not None and int(np.maximum(0,self.portfolios()-cap).sum())!=excess)
+                or (cap is not None and exposure(self,cap,consolidated)!=excess)
                 or self.pool<0 or self.development<0 or self.credit<0 or np.any(self.balance<0)
                 or np.any((self.investor>=0)&((self.owner!=PRIVATE)|~h.live[self.investor]))
                 or np.any(~h.live[self.controller[self.controller>=0]])):

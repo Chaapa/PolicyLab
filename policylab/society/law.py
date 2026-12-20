@@ -3,7 +3,7 @@ from decimal import Decimal
 import numpy as np
 
 from ..state.library import LANDING
-from .bills import CATALOG, factor, referendum, sources, value_error
+from .bills import CATALOG, description, factor, referendum, sources, value_error
 from .property import FREE, SELF
 
 BENEFITS = ("child","senior","dividend")
@@ -50,7 +50,7 @@ def validate(row,layout):
     if key in BENEFITS:
         allowed.update(("below","taper","district","tenure"))
     if key=="cap":
-        allowed.add("phase")
+        allowed.update(("phase","basis"))
     if set(row)-allowed:
         raise ValueError("У этого инструмента нет указанного параметра или условия.")
     value = scalar(row.get("value"),factor(key))
@@ -60,6 +60,8 @@ def validate(row,layout):
     start = integer(row.get("start",2027),2027,2076,"Год начала")
     if "end" in row:
         integer(row["end"],start,2076,"Последний год")
+    if "basis" in row and row["basis"] not in ("company","controller"):
+        raise ValueError("Лимит должен относиться к компании или группе под общим контролем.")
     if "phase" in row:
         integer(row["phase"],1,25,"Срок продажи")
     if "below" in row:
@@ -88,6 +90,8 @@ def validate(row,layout):
 def settings(c):
     key = c["key"]
     rules = {key:scalar(c["value"],factor(key))}
+    if c.get("basis")=="controller":
+        rules["consolidated"] = True
     if "phase" in c:
         rules["phase"] = c["phase"]
     if "below" in c:
@@ -129,8 +133,8 @@ def compile_law(law,layout):
                 raise ValueError(f"Сроки норм {j} и {i} пересекаются. Разведите их по годам.")
         periods[key].append((start,end,i))
         spec = CATALOG[key]
-        terms.append(dict(key=key,value=value,label=spec.label,unit=spec.unit,
-                          mechanism=spec.mechanism,base=spec.base))
+        terms.append(dict(key=key,value=value,unit=spec.unit,base=spec.base,
+                          **description(key,c.get("basis")=="controller")))
     ballot = any(referendum({t["key"]:t["value"]}) for t in terms)
     start = min(c.get("start",2027) for c in clauses)
     end = max(c["end"] for c in clauses) if all("end" in c for c in clauses) else None
@@ -151,6 +155,8 @@ def from_text(proposal):
             c["end"] = proposal["end"]
         if k+"_below" in proposal["rules"]:
             c["below"] = proposal["rules"][k+"_below"]
+        if k=="cap" and proposal["rules"].get("consolidated"):
+            c["basis"] = "controller"
         if k=="cap" and "phase" in proposal["rules"]:
             c["phase"] = proposal["rules"]["phase"]
         clauses.append(c)
