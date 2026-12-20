@@ -16,14 +16,26 @@ class Random:
         return draw(self.seed, ids, f"CO-{self.year}-{self.month:02}", kind, slot) % n
 
 
-def options(zones, suppliers, ids, rng, name, k=5):
+def options(zones, suppliers, ids, rng, name, k=5, active=None):
     """Offer up to k distinct firms in each local market, without table-order priority."""
     order = np.argsort(suppliers, kind="stable")
-    counts = np.bincount(suppliers, minlength=int(zones.max()) + 1)
+    if active is not None:
+        order = order[active[order]]
+    counts = np.bincount(suppliers[order], minlength=int(zones.max()) + 1)
     sizes = counts[zones]
     starts = (counts.cumsum() - counts)[zones]
-    first = rng.get(ids, name, 1_000_003)
-    slots = (first[:, None] + np.arange(k)) % np.maximum(1, sizes[:, None])
+    if active is not None:
+        # New firms are appended in cohorts. Contiguous windows can then contain
+        # only young plants. Draw a distinct local sample for each customer instead.
+        slots = np.empty((len(ids),k),dtype=np.int64)
+        for j in range(k):
+            slot = rng.get(ids,name+" sample",2**32,j) % np.maximum(1,sizes-j)
+            for prior in np.sort(slots[:,:j],axis=1).T:
+                slot += slot>=prior
+            slots[:,j] = np.where(j<sizes,slot,0)
+    else:
+        first = rng.get(ids, name, 1_000_003)
+        slots = (first[:, None] + np.arange(k)) % np.maximum(1, sizes[:, None])
     if not len(order):
         return np.full((len(ids), k), -1, dtype=int)
     indices = order[np.minimum(starts[:, None] + slots, len(order) - 1)]
@@ -110,7 +122,8 @@ def workforce(world, cfg, rule, rng, seats, plan=None):
     capacity = (seats * fraction + 5000) // 10000
     capacity = np.minimum(capacity, f.max_jobs)
     capacity = np.where(f.closed, 0, capacity)
-    proposals = options(h.market, f.market, ids, rng, "employers", 5)
+    proposals = options(h.market, f.market, ids, rng, "employers", 5,
+                        ~f.closed if cfg.economy_model==2 else None)
     previous = h.job
     proposals = np.where(proposals == previous[:, None], -1, proposals)
     proposals = np.column_stack((previous, proposals))
@@ -171,7 +184,8 @@ def goods(world, rng, funds, rule, staff, bid, model=0, plan=None):
     if world.industry is not None:
         capacity = np.minimum(capacity,f.stock//3)
         price = np.maximum(15_000,price+2*(world.industry.quote[f.sector]-10_000))
-    offers = options(h.region, f.region, ids, rng, "shops", 8 if world.agents is not None else 6)
+    offers = options(h.region, f.region, ids, rng, "shops", 8 if world.agents is not None else 6,
+                     ~f.closed if world.industry and world.industry.system else None)
     if world.agents is not None:
         offers[~world.agents.scout, 6:] = -1
     gross = price + payment(price, rule.sales)

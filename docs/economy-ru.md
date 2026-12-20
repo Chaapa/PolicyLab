@@ -1,6 +1,6 @@
 # PolicyLab 0.13. Как устроена экономика
 
-[Открыть в приложении](http://127.0.0.1:8518/#economy) · [Открыть готовые сценарии без сервера](../runs/colorado/economy.html) · [Результаты 100 прогонов](../runs/economy/stress_seeds.csv)
+[Новая версия 0.14](cycles-ru.md) · [Открыть готовые сценарии без сервера](../runs/colorado/economy.html) · [Результаты 100 прогонов](../runs/economy/stress_seeds.csv)
 
 ## С чего начать
 

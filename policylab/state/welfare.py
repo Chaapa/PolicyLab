@@ -29,6 +29,8 @@ def economic(panel, start, people, size, outcome, end=12):
                                          "treasury","leave_fund","external")}
     if "bank" in flow:
         accounts["bank"]=int(flow.bank)
+    if "issuer" in flow:
+        accounts["issuer"]=int(flow.issuer)
     assert sum(accounts.values()) == 0
     income = (outcome.disposable.to_numpy()/size)[people.home.to_numpy()-1]
     cash = np.sort(income)

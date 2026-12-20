@@ -77,6 +77,7 @@ def settle(world, cfg, rule, month, rules=None, *, year=2026):
     h, f = world.h, world.f
     rng = Random(cfg.seed, month, year)
     start_cash, old_debt, old_escrow = h.cash.copy(), h.bills + h.rent_due + h.fees, h.deposit.copy()
+    extra = world.industry.open_month(world,cfg,rng) if cfg.economy_model==2 else {}
     plan = world.memory.plan(h, cfg.behavior_model)
     if world.agents is not None:
         world.agents.begin(world, cfg, rng)
@@ -87,13 +88,12 @@ def settle(world, cfg, rule, month, rules=None, *, year=2026):
     child_payment = h.kids * rule.child * 100
     dividend = h.size * rule.dividend * 100
     senior_payment = h.seniors * rule.senior * 100
-    extra = {}
     if rules:
         rates = household_rules(rules,h,work,gross,month)
         child_payment += rates["child"] * h.kids
         senior_payment += rates["senior"] * h.seniors
         dividend += rates["resident"] * h.size
-        extra = {"extra_"+k: rates[k] for k in ("child","resident","senior")}
+        extra.update({"extra_"+k: rates[k] for k in ("child","resident","senior")})
         extra["extra_worker"] = rates["worker"] * work["employed"]
     benefits = child_payment + dividend + senior_payment + extra.get("extra_worker",0)
     # Monthly taxable base proxy. Changes are prospective and keep prior payments intact.
@@ -104,8 +104,8 @@ def settle(world, cfg, rule, month, rules=None, *, year=2026):
         income_tax += extra["extra_levy"]
     h.income_ytd += taxable
     h.tax_ytd += income_tax
-    net = gross + benefits - income_tax - work["emp_fee"]
-    cash = start_cash + net
+    net = gross + benefits - income_tax - work["emp_fee"] + extra.get("money_grant",0)
+    cash = h.cash + net
     housing, owners, cash = settle_housing(world, rng, rule, cash, gross, cfg.lease_model)
     shock = (rng.get(h.id, "surprise", 100) < 11) * (12000 + rng.get(h.id, "bill", 63000))
     ordinary = h.essentials
@@ -138,7 +138,7 @@ def settle(world, cfg, rule, month, rules=None, *, year=2026):
     margin = net - bill_cost - basket
     # Reconstruct the economic margin from changes in stocks independently.
     residual = ((h.cash + h.deposit - debt) - (start_cash + old_escrow - old_debt)
-                - shopping["unmet"] - margin)
+                + extra.get("startup_cash",0) - shopping["unmet"] - margin)
     if np.any(residual) or np.any(h.cash < 0) or np.any(h.bills < 0):
         raise ArithmeticError("Household budget failed")
     if (firms["payroll"].sum() != work["wages"].sum()
@@ -156,18 +156,21 @@ def settle(world, cfg, rule, month, rules=None, *, year=2026):
     macro = {}
     if world.industry is not None:
         state -= int(firms["procurement"].sum()) + world.industry.public_interest
+        if world.industry.system:
+            if int(extra["startup_cash"].sum())!=int(firms["equity_in"].sum()):
+                raise ArithmeticError("Founder contributions do not match equity")
         macro = world.industry.accounts(firms, state)
         firms_change = int((firms["capital"]-firms["opening_cash"]).sum())
-        external += (macro["investment"] + macro["public_interest"] - macro["collateral"]
+        external += (macro["investment"] + macro["public_interest"] - macro["collateral"] - macro.get("outside_equity",0)
                      - macro["intermediate"] - macro["local_sales"])
     owner_change = int(owners["profit"].sum() - owners["distribution"].sum())
     escrow_change = int(owners["escrow_delta"].sum())
     sector = (household_change + firms_change + owner_change + escrow_change + state
-              + leave_fund + external + macro.get("bank",0))
+              + leave_fund + external + macro.get("bank",0) + macro.get("issuer",0))
     if sector:
         raise ArithmeticError(f"Unmatched sector cash flows of {sector} cents")
     events = pd.DataFrame(dict(id=h.id, month=month, **work, **housing, **shopping, **extra,
-        opening=start_cash, other_income=h.other, child_payment=child_payment, tax=income_tax,
+        opening=start_cash, other_income=h.other+extra.get("money_grant",0), child_payment=child_payment, tax=income_tax,
         disposable=net, dividend=dividend, senior_payment=senior_payment, benefits=benefits,
         shock=shock, ordinary=ordinary, bills_paid=paid, other_due=h.bills,
         cash=h.cash, debt=debt, missed=missed, **allocation, **vars(plan),

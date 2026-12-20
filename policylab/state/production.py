@@ -5,15 +5,22 @@ import numpy as np
 
 from .engine import simulate
 from .industry import CONTROLS, DOWNTURN, NORMAL, SECTORS
+from .finance import POLICY, LENDERS
 from .precision import OPENING
 
 ECONOMY = dict(**OPENING, economy_model=1)
+MONETARY = dict(**OPENING, economy_model=2)
 EXPERIMENTS = {
     "Export slump": DOWNTURN,
     "Imported inputs +60%": dict(import_cost=160),
     "Tight credit": dict(export_demand=75, credit_supply=10, loan_rate=22),
     "Public orders": dict(export_demand=75, public_orders=165),
 }
+SCENARIOS = {**EXPERIMENTS, "Money issue":dict(money_issue=200),
+             "Fixed rate":dict(rate_response=0),
+             "Startup push":dict(export_demand=75,startup_drive=300)}
+FINANCIAL = """founder equity_in founder_bp founder_roll lender charge_bp loan_bp
+requested offers offer_0 offer_1 offer_2""".split()
 COLUMNS = """month sector filled quote opening_stock produced input_gap retail_units home_units
 intermediate_units public_units export_units scrap stock opening_supplies supplies_used inputs_bought
 lost_inputs supplies revenue local_sales intermediate procurement exports inputs imported payroll
@@ -22,7 +29,8 @@ investment machines collateral distribution opening_cash capital closed""".split
 
 
 def settings(cfg):
-    return {key:getattr(cfg,key) for key in CONTROLS if key!="economy_model"}
+    return {key:getattr(cfg,key) for key in CONTROLS
+            if key!="economy_model" and (cfg.economy_model==2 or key not in POLICY)}
 
 
 def industry_path(panel):
@@ -38,7 +46,7 @@ def industry_path(panel):
         raise ArithmeticError("A production sector is missing")
     # Compact rows keep the entire company register usable without a server.
     rows = f.sort_values(["id","month"])
-    data = rows[COLUMNS].to_numpy(dtype=np.int64)
+    data = rows[COLUMNS+(FINANCIAL if "founder" in f else [])].to_numpy(dtype=np.int64)
     grouped = rows.groupby("id").indices
     companies = {str(int(idx)+1):data[indices].tolist() for idx,indices in grouped.items()}
     return dict(sectors=summed.reset_index().to_dict("records"), companies=companies)
@@ -50,10 +58,12 @@ def production_summary(run):
     paths = [industry_path(run.base)]
     if run.base is not run.law:
         paths.append(industry_path(run.law))
-    return dict(names=SECTORS, columns=COLUMNS, settings=settings(run.cfg),
-                defaults=dict(**NORMAL,shock_start=4,shock_end=8),
-                controls={k:v for k,v in CONTROLS.items() if k!="economy_model"},
-                presets=EXPERIMENTS, paths=paths)
+    dynamic = run.cfg.economy_model==2
+    active = settings(run.cfg)
+    return dict(names=SECTORS, columns=COLUMNS+(FINANCIAL if dynamic else []), settings=active,
+                defaults=dict(**NORMAL,shock_start=4,shock_end=8,**(POLICY if dynamic else {})),
+                controls={k:CONTROLS[k] for k in active}, banks=LENDERS if dynamic else [],
+                presets=SCENARIOS if dynamic else EXPERIMENTS, paths=paths)
 
 
 def compare_economy(run, controls):
@@ -70,6 +80,8 @@ def compare_economy(run, controls):
     cases=[]
     for i in dict.fromkeys((int(ids[0]),int(ids[-1]))):
         cols = ["month","job","wages","ordinary","shopping","benefits","debt","margin","cash"]
+        if cfg.economy_model==2:
+            cols += ["money_grant","startup_cash","owner_pay"]
         cases.append(dict(home=i+1,change=int(delta[i]),
                           paths=[h.loc[h.id==i+1,cols].to_dict("records") for h in (a,b)]))
     return dict(settings=settings(cfg), path=industry_path(other.base),

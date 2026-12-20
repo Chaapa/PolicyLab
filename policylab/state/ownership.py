@@ -65,6 +65,13 @@ def distribute(world, companies, rentals, rate):
     # Operating capital stays positive after drawing on this month's positive earnings.
     firm_pay = np.minimum(np.maximum(0, firm_income)*rate//100, np.maximum(0, f.capital-1))
     firm_pay[count:] = 0
+    founders = companies.get("founder",np.zeros_like(f.id))
+    owned = founders>0
+    if owned.any():
+        # A founder draws 30% from positive earnings only when debt-free, after the reserve.
+        eligible = owned & (f.loan==0) & ~f.closed
+        firm_pay[eligible] = np.minimum(np.maximum(0,firm_income[eligible])*30//100,
+                                        np.maximum(0,f.capital[eligible]-32000*f.staff[eligible]))
     l.balance += rental_income
     rent_pay = np.minimum(np.maximum(0, rental_income)*rate//100, np.maximum(l.balance, 0))
     f.capital -= firm_pay
@@ -73,11 +80,16 @@ def distribute(world, companies, rentals, rate):
     companies.update(capital=f.capital.copy(), distribution=firm_pay,
                      lead_home=np.pad(book.lead+1, (0,pad)), partner_home=np.pad(book.second+1, (0,pad)))
     rentals.update(balance=l.balance.copy(), distribution=rent_pay, lead_home=book.lessor+1)
-    profit = book.firms(firm_income)
+    companies["lead_home"][owned] = founders[owned]
+
+    def claims(values):
+        return book.firms(values) + total_by(founders-1,values,book.homes)
+
+    profit = claims(firm_income)
     rents = book.rentals(rental_income)
-    paid = book.firms(firm_pay) + book.rentals(rent_pay)
-    if (profit.sum() != firm_income[:count].sum() or rents.sum() != rental_income.sum()
+    paid = claims(firm_pay) + book.rentals(rent_pay)
+    if (profit.sum() != firm_income[:count].sum()+firm_income[owned].sum() or rents.sum() != rental_income.sum()
             or paid.sum() != firm_pay.sum()+rent_pay.sum()):
         raise ArithmeticError("Ownership allocations failed to reconcile")
     return dict(owner_pay=paid, company_result=profit, rental_result=rents,
-                company_capital=book.firms(f.capital.clip(min=0)))
+                company_capital=claims(f.capital.clip(min=0)))

@@ -76,6 +76,12 @@ def agent_summary(run):
     base = statistics(run.base, run.residents)
     bill = base if run.law is run.base else statistics(run.law, run.residents)
     examples = sample_events(run.base,run.residents)
+    if "startup_id" in run.base.households:
+        started = run.base.households.loc[run.base.households.startup_id>0]
+        if len(started):
+            home = int(started.id.iat[0])
+            person = run.residents.loc[run.residents.focal & run.residents.home.eq(home),"person"].iat[0]
+            examples["Started a business"] = dict(home=home,person=int(person),month=int(started.month.iat[0]))
     if run.base is not run.law:
         e = run.base.personal
         different = np.flatnonzero(e.promoted != run.law.personal.promoted)

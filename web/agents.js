@@ -32,7 +32,7 @@ function currentPerson(){
  return personHome.members.find(p=>p.person===personId)
 }
 function sampleList(){
- const order=['Promotion and raise','Different paths','Skilled but unsuccessful','Lost a promotion slot','Early breakthrough','Hired through a contact','Learning with a peer','Familiar routine','Working adult','Monthly practice','Resident']
+ const order=['Promotion and raise','Started a business','Different paths','Skilled but unsuccessful','Lost a promotion slot','Early breakthrough','Hired through a contact','Learning with a peer','Familiar routine','Working adult','Monthly practice','Resident']
  return order.filter(k=>run.agents.examples[k])
 }
 function loadSample(label){
@@ -133,6 +133,7 @@ function agentIntro(){
 }
 function personProfile(p,r){
  const goal=personalGoals[p.goal]
+ const action=personHome.paths[branch()][personMonth-1]
  const skills=[['Craft',r.craft,p.initial_craft],['Teamwork',r.team,p.initial_team],['Learning ability',p.aptitude,p.aptitude],['Initiative',p.initiative,p.initiative]]
  const link=p.contact&&(!fixed||Object.values(run.examples).includes(Math.floor(p.contact/100)))
  const h=personHome.profile
@@ -147,6 +148,9 @@ function personProfile(p,r){
  ${p.focal?`<span>Experience</span><b>${r.experience} months</b><span>Career level</span><b>${r.level} of ${run.agents.max_level}</b>
  <span>Employer</span><b>${r.job<0?'No job':'#'+(r.job+1)}</b><span>Hourly wage</span><b>${r.job<0?'—':money(r.wage,2)}</b><span>Of which level pay</span><b>${money(r.premium,2)}</b>`:''}</div>
  ${p.focal?'':'<p>Learning and peer contact are active. A single focal adult per participating household competes for local jobs.</p>'}
+ ${moneyMode()&&p.focal&&action.startup_odds?`<div class="priorSkills"><strong>${action.startup_id?'Started company #'+action.startup_id:'Business opportunity'}</strong>
+ <p>${bankRate(action.startup_odds)} chance · ${bankRate(action.startup_roll)} draw. ${action.startup_id?'Invested '+money(action.startup_cash)+' of household savings.':action.startup_roll<action.startup_odds?'No space in the local market.':'No investment made.'}</p>
+ ${action.startup_id?`<button class="link" onclick="showVenture(${action.startup_id},${personMonth})">Open company books →</button>`:''}</div>`:''}
  </section>`
 }
 function oddsCheck(title,attempt,chance,roll,passed,message,formula){

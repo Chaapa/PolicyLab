@@ -237,7 +237,7 @@ function markets(){
  const [a,b]=run.timelines.map(t=>t[month-1])
  const x=run.baseline_totals,y=run.policy_totals
  const rows=(obj,left,right,currency)=>table(['Measure','Base','Bill','Change'],Object.entries(obj).map(([k,t])=>`<tr><td>${t}</td><td>${nfmt(left[k],currency)}</td><td>${nfmt(right[k],currency)}</td><td>${delta(right[k]-left[k],currency,['short','closed','rent_late','homeless_temp','outbid','basket_missed'].includes(k)?-1:1)}</td></tr>`).join(''))
- const absSector=Object.entries({households:'Household cash',companies:'Firm cash',landlords:'Owner cash',deposits:'Escrow movement',treasury:'Treasury',leave_fund:'Leave fund',...(run.industry?{bank:'Credit fund'}:{}),external:'External sector',residual:'Unmatched flow'})
+ const absSector=Object.entries({households:'Household cash',companies:'Firm cash',landlords:'Owner cash',deposits:'Escrow movement',treasury:'Treasury',leave_fund:'Leave fund',...(moneyMode()?{bank:'Banks · reserves less deposits',issuer:'Money issuer'}:run.industry?{bank:'Credit fund'}:{}),external:'External sector',residual:'Unmatched flow'})
  $('#stage').innerHTML=head('Markets in motion',`${fmt(run.labor_pool)} active job seekers · ${run.firms_start} initial employers · ${run.landlords} rental owners · ${y.entrants} new firms in bill`)+`
  <div class="card"><div class="row"><button class="primary" onclick="play()">${timer===null?'▶ Play':'Ⅱ Pause'}</button>
  <input aria-label="Simulation month" type="range" min="1" max="12" value="${month}" oninput="$('#monthLabel').textContent=months[Number(this.value)-1]" onchange="stop();month=Number(this.value);markets()">
@@ -445,6 +445,11 @@ function showCase(){
  ledger.extra_worker='Additional worker payment';ledger.extra_levy='Of personal tax, new charge'
  }
  ledger.profit_pay='Employee profit share at month end'; ledger.owner_pay='Owner payments at month end'
+ if(moneyMode()){
+  ledger.other_income='Other income including direct issue'
+  ledger.money_grant='Of which issuer transfers'
+  ledger.startup_cash='Investment in new business'
+ }
  if(!comparing())return baseCase(h,a,m,ledger,narrative)
  $('#case').innerHTML=`<article class="card"><h2>Household #${h.id} · ${h.tenure} · ${h.income}</h2><p>${h.labor} · ${h.size} people · ${h.children} children · ${h.district} district</p><details class="residentsInHome"><summary>Residents in this home</summary>${table(['Resident','Age','Sex','Race','Origin','Education','Disability'],caseData.members.map(p=>`<tr><td>Resident #${p.person} ${p.focal?'· job seeker':''}</td>${['age','sex','race','origin','education','disability'].map(k=>'<td>'+esc(p[k])+'</td>').join('')}</tr>`).join(''))}</details>
  ${table(['Month','Base job','Bill job','Base margin','Bill margin','Difference','Shortfall · base / bill'],a.slice(scopeData.lo-1,scopeData.hi).map(r=>{const i=r.month-1;return `<tr class="${i===m?'picked':''}"><td><button class="link" onclick="caseMonth=${i+1};showCase()">${months[i]}</button></td><td>${job(r)}</td><td>${job(b[i])}</td><td>${money(r.margin,2)}</td><td>${money(b[i].margin,2)}</td><td>${delta(b[i].margin-r.margin,true)}</td><td>${r.missed?'Yes':'No'} / ${b[i].missed?'Yes':'No'}</td></tr>`}).join(''))}

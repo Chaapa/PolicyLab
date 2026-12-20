@@ -27,8 +27,8 @@ async function inspect(name) {
     }
   }
   await run(script)
-  assert.equal(run('comparing()'), ['report','benefits','agents','scale','economy'].includes(name))
-  if(name==='economy'){
+  assert.equal(run('comparing()'), ['report','benefits','agents','scale','economy','cycles'].includes(name))
+  if(name==='economy'||name==='cycles'){
     assert.match(stage(),/Test a shock/)
     assert.match(stage(),/Company books/)
     for (const label of run('Object.keys(run.industry.presets)')){
@@ -38,7 +38,7 @@ async function inspect(name) {
       assert.equal(run('industryShock.gained+industryShock.lost+industryShock.same'),10000)
       assert.equal(run('industryShock.ledger.every(x=>x.residual===0)'),true)
       assert.match(stage(),/20 paired runs · 95% CI/)
-      assert.equal(stage().includes('vs export slump alone'),['Public orders','Tight credit'].includes(label))
+      assert.equal(stage().includes('vs export slump alone'),['Public orders','Tight credit','Startup push'].includes(label))
       verify('selectIndustryMonth(1)')
       verify('selectIndustryMonth(12)')
     }
@@ -54,11 +54,41 @@ async function inspect(name) {
     assert.doesNotMatch(stage(),/Household budgets/)
     verify("selectIndustryMode('shock')")
     assert.match(stage(),/Household budgets/)
+    if(name==='cycles'){
+      assert.equal(run('run.industry.banks.length'),3)
+      verify("selectEconomyLens('founders')")
+      assert.match(stage(),/Resident businesses/)
+      verify("founderFilter='new';industryView()")
+      verify("selectEconomyLens('money')")
+      assert.match(stage(),/Deposit liabilities/)
+      assert.match(stage(),/Loan applications/)
+      assert.match(stage(),/Cash changes across nine accounts/)
+      verify("selectEconomyLens('markets')")
+      assert.match(stage(),/Manufacturing/)
+      verify("selectIndustryMode('current');go(20);loadSample('Started a business')")
+      assert.match(stage(),/Started company #/)
+      verify("showVenture(personHome.paths[0][personMonth-1].startup_id,personMonth)")
+      assert.match(stage(),/owns 100%/)
+      assert.match(run("answerQuestion('сколько было эмиссии')"),/Эмиссия/)
+      assert.match(run("answerQuestion('сколько создано стартапов')"),/Основатели/)
+    }
     verify("go(5);showAccounts('ledger')")
     verify("go(19)")
+    if(name==='cycles'){
+      assert.match(stage(),/Monthly cycles/)
+      verify("setRecap(true)")
+      assert.ok(run("pathRows.some(r=>r.paths[0].outside_equity>0)"))
+      verify("cycleSeries='price_index';pathKey='policy_bp';pathView()")
+      verify("exportMonths()")
+      assert.equal(run('result').trim().split(/\r?\n/).length,61)
+      verify("exportPath()")
+      assert.match(run("result"),/price_index_jan100/)
+      verify("setRecap(false)")
+      assert.equal(run("pathRows.some(r=>r.paths[0].outside_equity>0)"),false)
+    }
     verify("go(21)")
     assert.equal(run("scaleInfo().draws"),20)
-    console.log("economy · markets, credit, shocks, companies, household budgets and CSV checked")
+    console.log(name+' · markets, credit, shocks, companies, household budgets and CSV checked')
     return
   }
   if(name==='scale'){
@@ -306,7 +336,7 @@ async function inspect(name) {
   }
   console.log(name + ' · all saved intervals and views checked')
 }
-inspect('overview').then(() => inspect('report')).then(() => inspect('authority')).then(()=>inspect('benefits')).then(()=>inspect('agents')).then(()=>inspect('scale')).then(()=>inspect('economy')).catch(e => {
+inspect('overview').then(() => inspect('report')).then(() => inspect('authority')).then(()=>inspect('benefits')).then(()=>inspect('agents')).then(()=>inspect('scale')).then(()=>inspect('economy')).then(()=>inspect('cycles')).catch(e => {
   console.error(e.message.slice(0, 350))
   process.exitCode = 1
 })

@@ -7,6 +7,11 @@ from .engine import settle
 from .policy import BASE
 from .programs import compile_rules
 
+FLOWS = ("startups","closures","issuance","borrowed","repaid","founder_cash","founder_pay")
+STOCKS = ("price_index","policy_bp","bank_money","base_issued","money_created","surviving_startups")
+MONTHLY = ("month","jobs","produced","price_index","policy_bp","bank_money","cycle_bp",
+           "cycle_ready","startups","closures","loans","issuance","money_created")
+
 
 def year_totals(margin, last, balances, treasury, closed, short, jobs, payments, errors):
     return dict(mean=float(margin.mean()), median=float(np.median(margin)),
@@ -32,10 +37,16 @@ def opening(panel, n):
     for key in ("stock","loans","public_debt","bank_equity","machines"):
         if key in ledger:
             totals[key] = int(ledger[key].iat[-1])
+    if "price_index" in ledger:
+        totals.update({k:int(ledger[k].sum()) for k in FLOWS})
+        totals.update({k:int(ledger[k].iat[-1]) for k in STOCKS})
+        totals["cycle"] = ledger[list(MONTHLY)].to_dict("records")
+        totals["outside_equity"] = 0
+        totals["weak_banks"] = sum(int(ledger[f"b{j}_bank_equity"].iat[-1]<=0) for j in range(3))
     return margin,totals
 
 
-def advance(world, cfg, rule, program, year):
+def advance(world, cfg, rule, program, year, recapitalize=False):
     # Preserve outstanding bills, escrow, current employers, failed firms and behavioral state.
     for field in (world.f.profit_ytd,world.f.tax_ytd,world.h.income_ytd,world.h.tax_ytd,
                   world.h.leave_credit,world.h.leave_taken):
@@ -44,6 +55,11 @@ def advance(world, cfg, rule, program, year):
     short=np.zeros(cfg.households,dtype=bool)
     treasury=payments=error=0
     activity = dict(lessons=0, promotions=0, reviews=0) if cfg.agent_model else {}
+    history = []
+    if cfg.economy_model==2:
+        activity.update(dict.fromkeys(FLOWS,0))
+        world.industry.system.annual_review(recapitalize)
+        outside = 0
     if world.industry is not None:
         activity.update(produced=0,investment=0,defaulted=0,value_added=0,trade_balance=0,
                         interest=0,procurement=0)
@@ -55,23 +71,30 @@ def advance(world, cfg, rule, program, year):
         payments+=led["profit_pay"]
         for key in activity:
             activity[key] += led[key]
+        if cfg.economy_model==2:
+            history.append({k:led[k] for k in MONTHLY})
+            outside += led.get("outside_equity",0)
         error=max(error,abs(led["residual"]),led["household_error"])
     totals = year_totals(margin,h,f.capital.clip(lower=0).sum(),treasury,
                          led["closed"],short,led["jobs"],payments,error)
     if world.industry is not None:
         for key in ("stock","loans","public_debt","bank_equity","machines"):
             totals[key]=led[key]
+    if history:
+        totals.update({k:led[k] for k in STOCKS},cycle=history)
+        totals.update(outside_equity=outside,weak_banks=int((world.industry.system.capital<=0).sum()))
     return margin, dict(**totals, **activity)
 
 
 class Horizon:
     """Retain two terminal states and a short annual series. Never mutate the journal."""
 
-    def __init__(self, run):
+    def __init__(self, run, recapitalize=False):
         if not run.ending_worlds:
             raise ValueError("Rebuild the simulation before extending the horizon.")
         self.cfg, self.rule, self.program = run.cfg, run.policy, compile_rules(run.program)
         self.worlds=run.ending_worlds
+        self.recapitalize=recapitalize
         self.rows=[]
         self.cumulative=np.zeros(run.cfg.households,dtype=np.int64)
         self.first=[opening(run.base,run.cfg.households)]
@@ -96,7 +119,7 @@ class Horizon:
             # Commit only after both paths settle in full, even if a formula fails mid-year.
             next_worlds=deepcopy(self.worlds)
             observations=[advance(w,self.cfg,self.rule if i else BASE,self.program if i else None,
-                                  2025+horizon) for i,w in enumerate(next_worlds)]
+                                  2025+horizon,self.recapitalize) for i,w in enumerate(next_worlds)]
             self._record(observations)
             self.worlds=next_worlds
         return self.rows[horizon-1]

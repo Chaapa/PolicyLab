@@ -103,7 +103,7 @@ def distribution(run, a, b, lo, hi):
     outside = []
     for side, panel in enumerate((run.base, run.law)):
         firms = panel.firms
-        entrants = firms[firms.entrant & firms.month.between(lo,hi)]
+        entrants = firms[firms.entrant & (firms.lead_home==0) & firms.month.between(lo,hi)]
         row = total["paths"][side]
         omitted = dict(profit=int(entrants.profit.sum()),
                        capital=int(entrants.capital[entrants.month==hi].clip(lower=0).sum()))

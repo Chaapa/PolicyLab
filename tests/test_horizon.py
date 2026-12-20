@@ -91,10 +91,10 @@ def test_failed_year_does_not_commit_either_branch(comparison, monkeypatch):
     series = Horizon(comparison)
     advance = horizon.advance
 
-    def error(world, cfg, rule, program, year):
+    def error(world, cfg, rule, program, year, recapitalize=False):
         if program:
             raise ValueError("simulated failure")
-        return advance(world, cfg, rule, program, year)
+        return advance(world, cfg, rule, program, year, recapitalize)
 
     monkeypatch.setattr(horizon, "advance", error)
     with pytest.raises(ValueError, match="simulated failure"):

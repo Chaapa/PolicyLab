@@ -24,13 +24,14 @@ from .history import FILE as HISTORY
 from .horizon import Horizon
 from .talents import SETTINGS
 from .precision import OPENING, LEVELS, Study, evaluate, relevant
-from .production import ECONOMY, EXPERIMENTS, compare_economy, settings
+from .production import ECONOMY, EXPERIMENTS, MONETARY, SCENARIOS, compare_economy, settings
 
 WEB = ROOT / "web"
+STUDIES = ("scale","economy","cycles")
 
 
 def saved_panels(economy=0):
-    path = DEFAULT.parent / ("economy" if economy else "scale") / "panels.json"
+    path = DEFAULT.parent / STUDIES[economy] / "panels.json"
     return load(path) if path.is_file() else None
 
 
@@ -51,21 +52,24 @@ def schema():
 
 def extras(summary):
     out = {"validation": None, "stress": None}
-    stress = DEFAULT.parent / "economy/stress_effects.json"
+    mode = summary["config"]["economy_model"]
+    root = DEFAULT.parent / STUDIES[mode]
+    stress = root / "stress_effects.json"
     if summary["config"]["economy_model"] and stress.is_file():
         study = load(stress)
         # A bill's start month is immaterial to a current-law preview.
         if (study.get("config")==dict(summary["config"],start=1)
-                and study.get("scenarios")==EXPERIMENTS):
+                and study.get("scenarios")== (SCENARIOS if mode==2 else EXPERIMENTS)):
             out["stress"] = study
-    path = DEFAULT.parent / ("economy" if summary["config"]["economy_model"] else "scale") / "validation-panels.json"
+    path = root / "validation-panels.json"
     if path.exists() and summary["config"]["seed"] == 42 and summary["config"]["households"]==10000:
         rows = relevant(load(path),Experiment(**summary["config"]),BASE.amend(summary["policy"]),summary.get("program",""))
         if rows:
             out["validation"] = {str(c):evaluate(rows,15000,c) for c in LEVELS}
     if (DEFAULT / "menu.json").exists():
         out["menu"] = load(DEFAULT / "menu.json")
-    for folder in (DEFAULT, DEFAULT.parent / "sharing", DEFAULT.parent / "agents", DEFAULT.parent / "economy"):
+    for folder in (DEFAULT, DEFAULT.parent / "sharing", DEFAULT.parent / "agents", DEFAULT.parent / "economy",
+                   DEFAULT.parent / "cycles"):
         path = folder / "uncertainty.json"
         if path.exists():
             data = load(path)
@@ -91,7 +95,7 @@ def html(boot=None):
             .replace("/*MODELS*/null", json.dumps(models).replace("<", "\\u003c"))
             .replace("/*APP*/", combine("lab.js","institutions.js","economy.js","surveys.js","assistant.js",
                                        "explore.js","designer.js","geography.js","workbench.js","council.js","session.js",
-                                       "reports.js","cohorts.js","models.js","interface.js","benefits.js","audit.js","horizon.js","agents.js","scale.js","industry.js","atlas.js")))
+                                       "reports.js","cohorts.js","models.js","interface.js","benefits.js","audit.js","horizon.js","agents.js","scale.js","industry.js","cycles.js","atlas.js")))
 
 
 def make_report(paired, destination, *, authority_copy=None, start_view=None):
@@ -105,9 +109,11 @@ def make_report(paired, destination, *, authority_copy=None, start_view=None):
                 horizon=Horizon(paired).through(5),
                 window=views[f"{paired.cfg.start}-12"],
                 examples={k:trace(paired,v) for k,v in summary["examples"].items()})
-    if start_view=="economy":
+    if start_view in ("economy","cycles"):
         boot["shocks"] = {name:compare_economy(paired,{**settings(paired.cfg),**overrides})
-                          for name,overrides in EXPERIMENTS.items()}
+                          for name,overrides in summary["industry"]["presets"].items()}
+    if start_view=="cycles":
+        boot["recapitalized"] = Horizon(paired,True).through(5)
     destination.write_text(html(dict(boot, startView=start_view)),encoding="utf-8")
     if authority_copy is not None:
         authority_copy.write_text(html(dict(boot, startView="authority")), encoding="utf-8")
@@ -126,6 +132,8 @@ def report():
                 DEFAULT/"scale.html", start_view="scale")
     make_report(simulate(Experiment(**ECONOMY), BASE.amend(PACKAGES["Workers and tenants"])),
                 DEFAULT/"economy.html", start_view="economy")
+    make_report(simulate(Experiment(**MONETARY), BASE.amend(PACKAGES["Workers and tenants"])),
+                DEFAULT/"cycles.html", start_view="cycles")
 
 
 class Service:
@@ -140,7 +148,7 @@ class Service:
         self.windows = {}
         self.horizons = {}
         self.studies = {}
-        self.saved = [saved_panels(k) for k in (0,1)]
+        self.saved = [saved_panels(k) for k in range(len(STUDIES))]
         self.progress = dict(phase="Ready", step=0)
         path = DEFAULT / "performance.json"
         self.rate = max(0.1,load(path)["seconds"] if path.exists() else 4.0)
@@ -175,7 +183,7 @@ class Service:
                 window = summary_window(paired,cfg.start,12)
                 self.serial += 1
                 self.current, self.result = paired, result
-                self.horizons = {k:v for k,v in self.horizons.items() if k==0}
+                self.horizons = {k:v for k,v in self.horizons.items() if k[0]==0}
                 self.studies = {k:v for k,v in self.studies.items() if k==0}
                 self.studies[self.serial] = Study(paired,self.saved[cfg.economy_model])
                 self.windows = {(self.serial,cfg.start,12):window}
@@ -208,16 +216,21 @@ class Service:
             return study.advance(payload["sizes"], payload["repeats"], payload["step"])
 
     def extend(self,payload):
-        if not isinstance(payload,dict) or set(payload)!={"run","years"} or type(payload["run"]) is not int:
+        if (not isinstance(payload,dict) or set(payload)-{"recapitalize"}!={"run","years"}
+                or type(payload["run"]) is not int or type(payload.get("recapitalize",False)) is not bool):
             raise ValueError("Choose a completed simulation and specify the horizon.")
         with self.lock:
             serial=payload["run"]
             active=self.baseline if serial==0 else self.current
             if active is None or serial not in (0,self.serial):
                 raise ValueError("That run is no longer active. Rebuild the comparison.")
-            if serial not in self.horizons:
-                self.horizons[serial]=Horizon(active)
-            return self.horizons[serial].step(payload["years"])
+            recap = payload.get("recapitalize",False)
+            if recap and active.cfg.economy_model!=2:
+                raise ValueError("Enable competing banks to test new bank capital.")
+            key = (serial,recap)
+            if key not in self.horizons:
+                self.horizons[key]=Horizon(active,recap)
+            return self.horizons[key].step(payload["years"])
 
     def cohort(self,payload):
         if not isinstance(payload,dict) or set(payload)!={"run","lo","hi","filters"}:
@@ -243,9 +256,9 @@ class Service:
         if route == "/api/start":
             with self.lock:
                 if self.initial is None:
-                    self.baseline = simulate(Experiment(start=1, **ECONOMY), baseline_only=True)
+                    self.baseline = simulate(Experiment(start=1, **MONETARY), baseline_only=True)
                     result = summarize(self.baseline)
-                    self.studies[0] = Study(self.baseline,self.saved[1])
+                    self.studies[0] = Study(self.baseline,self.saved[2])
                     self.initial = dict(result=result, serial=0, window=summary_window(self.baseline,1,12),
                                         sampling=self.studies[0].initial())
                 return dict(**self.schema, **self.initial,rate=self.rate,**extras(self.initial["result"]))

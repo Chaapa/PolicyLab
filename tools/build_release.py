@@ -11,7 +11,7 @@ from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile
 
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "PolicyLab-0.13-Windows.zip"
+OUT = ROOT / "PolicyLab-0.14-Windows.zip"
 CO = Path("data/regions/US/CO")
 SOURCES = {
     "policylab": {".py", ".csv", ".css"},
@@ -26,12 +26,17 @@ baseline_ledger.csv baseline_outcomes.parquet beneficiaries.csv beneficiaries.js
 bill_households.parquet bill_landlords.parquet bill_ledger.csv bill_outcomes.parquet examples.json
 groups.csv horizon.json manifest.json performance.json residents.csv seeds.csv summary.json
 synthetic_households.parquet synthetic_residents.parquet uncertainty.json"""
-REPORTS = """authority.html agents.html scale.html economy.html benefits.html overview.html report.html economic-outlook.csv
+REPORTS = """authority.html agents.html scale.html economy.html cycles.html benefits.html overview.html report.html economic-outlook.csv
 economic-outlook.html menu.csv menu.json policy-impact-group.csv policy-impact.csv policy-impact.html"""
 DEMO = """annual.parquet balances.parquet before_cap.json before_cap.parquet before_repeal.json
 before_repeal.parquet contracts.parquet events.parquet firms.parquet groups.parquet households.parquet
 manifest.json manual.parquet manual_balances.parquet metrics.json outcomes.parquet performance.json
 periods.parquet persons.parquet population_quality.json report.html traces.parquet"""
+
+
+ECONOMIC = RUN + """ baseline_personal.parquet bill_personal.parquet
+panels.json estimates.json panels.csv validation-panels.json validation-estimates.json validation-panels.csv
+stress_months.csv stress_seeds.csv stress_effects.json"""
 
 
 def contents():
@@ -54,10 +59,7 @@ def contents():
         yield ROOT / CO / name
     for folder, names in (("demo", DEMO), ("diagnostics", "draws.csv monte_carlo.csv settings.json"),
                           ("colorado", RUN + " " + REPORTS), ("sharing", RUN),
-                          ("economy", RUN + " baseline_personal.parquet bill_personal.parquet "
-                                      "panels.json estimates.json panels.csv validation-panels.json "
-                                      "validation-estimates.json validation-panels.csv "
-                                      "stress_months.csv stress_seeds.csv stress_effects.json"),
+                          ("economy", ECONOMIC), ("cycles", ECONOMIC),
                           ("scale", "panels.json estimates.json panels.csv training.csv "
                                     "validation-panels.json validation-estimates.json validation-panels.csv"),
                           ("agents", RUN + " baseline_personal.parquet bill_personal.parquet personal_draws.csv")):
@@ -83,18 +85,24 @@ def verify_panels(folder):
         raise ValueError("Rebuild the independent sample-size check")
 
 
-def verify_runs(files):
-    for name in ("scale", "economy"):
-        verify_panels(ROOT / "runs" / name)
-    economy = ROOT / "runs/economy"
-    effects = json.loads((economy / "stress_effects.json").read_text(encoding="utf-8"))["effects"]
+def verify_stress(economy, mode):
+    results = json.loads((economy / "stress_effects.json").read_text(encoding="utf-8"))
+    effects = results["effects"]
     with (economy / "stress_seeds.csv").open(encoding="utf-8") as file:
         rows = list(csv.DictReader(file))
     expected = {(name, s) for name in ("Current orders", *effects) for s in range(42, 62)}
-    if (len(rows)!=100 or {(r["scenario"], int(r["seed"])) for r in rows}!=expected
+    if (len(rows)!=(160 if mode==2 else 100) or results["config"]["economy_model"]!=mode
+            or {(r["scenario"], int(r["seed"])) for r in rows}!=expected
             or any(int(r["max_error"]) for r in rows)):
         raise ValueError("Check the matched economic stress tests")
-    for folder in ("colorado", "sharing", "agents", "economy"):
+
+
+def verify_runs(files):
+    for mode,name in enumerate(("scale", "economy", "cycles")):
+        verify_panels(ROOT / "runs" / name)
+        if mode:
+            verify_stress(ROOT / "runs" / name, mode)
+    for folder in ("colorado", "sharing", "agents", "economy", "cycles"):
         run = ROOT / "runs" / folder
         meta = json.loads((run / "manifest.json").read_text(encoding="utf-8"))
         for name, sha in meta["hashes"].items():

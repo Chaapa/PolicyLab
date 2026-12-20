@@ -1,5 +1,7 @@
 # PolicyLab 0.12. Опыт агентов и размер модели
 
+Актуальные результаты для версии 0.14 с тремя банками и предпринимателями представлены в [руководстве](cycles-ru.md) и [новой проверке масштаба](../runs/cycles/validation-panels.csv).
+
 Числа ниже относятся к версии 0.12. В [версии 0.13](economy-ru.md) появилось производство. В [новом отчёте](../runs/colorado/economy.html) откройте **Scale & precision** для пересчитанных интервалов. [Исходные прогоны 0.13](../runs/economy/panels.csv) · [Проверка 0.13](../runs/economy/validation-panels.csv)
 
 [Запустить сравнение](http://127.0.0.1:8518/#scale) · [Открыть офлайн](../runs/colorado/scale.html) · [Исходные прогоны](../runs/scale/panels.csv) · [Независимая проверка](../runs/scale/validation-panels.csv)

@@ -12,13 +12,13 @@ const macroControls={export_demand:'External orders · % of normal',import_cost:
 const shockNotes={
  'Export slump':'Outside orders fall 25% from April through August.',
  'Imported inputs +60%':'Imported production inputs cost 60% more from April through August.',
- 'Tight credit':'The same export slump meets a 90% cut in credit limits and a 22% annual loan rate.',
+ 'Tight credit':'The export slump coincides with a 90% cut in credit limits and a 22% annual rate setting.',
  'Public orders':'During the export slump, the monthly public order budget rises from $55 to $165 per resident.'
 }
 let industryRun=null,industryMonth=8,industryField='jobs',industryMode='current',factoryId=1,industryShock=null,industryTitle='',industryLoading=false
 const industryMoney=x=>Math.abs(x)>=100000000?money(x/1000000,2)+'m':Math.abs(x)>=100000?money(x/1000,1)+'k':money(x,2)
-const macroNumber=(k,x)=>['lots','count'].includes(macroFields[k]?.[1])?fmt(x):industryMoney(x)
-const industryDiff=(k,x)=>(x>0?'+':x<0?'−':'')+macroNumber(k,Math.abs(x))
+const macroNumber=(k,x)=>k==='price_index'?(x/100).toFixed(2):['inflation_bp','policy_bp'].includes(k)?bankRate(x):['lots','count'].includes(macroFields[k]?.[1])?fmt(x):industryMoney(x)
+const industryDiff=(k,x)=>(x>0?'+':x<0?'−':'')+(['inflation_bp','policy_bp'].includes(k)?(Math.abs(x)/100).toFixed(2)+' pp':macroNumber(k,Math.abs(x)))
 function economyState(){
  const shock=industryMode==='shock'&&industryShock
  const side=industryMode==='proposal'?1:0
@@ -31,8 +31,8 @@ function economyState(){
 }
 function describeEconomy(c){
  const changes=Object.keys(macroControls).filter(k=>c[k]!==run.industry.defaults[k])
- const words={export_demand:'outside orders',import_cost:'import costs',public_orders:'public budget',credit_supply:'credit limits',loan_rate:'interest rate',reinvest:'reinvestment'}
- return changes.length?months[c.shock_start-1]+'–'+months[c.shock_end-1]+' · '+changes.map(k=>words[k]+' '+(k==='public_orders'?'$'+c[k]+'/resident':c[k]+'%')).join(' · '):'Normal orders, costs and credit all year'
+ const words={export_demand:'outside orders',import_cost:'import costs',public_orders:'public budget',credit_supply:'credit limits',loan_rate:moneyMode()?'rate anchor':'interest rate',reinvest:'reinvestment',startup_drive:'startup chance',money_issue:'direct issue',rate_response:'policy response'}
+ return changes.length?months[c.shock_start-1]+'–'+months[c.shock_end-1]+' · '+changes.map(k=>words[k]+' '+(['public_orders','money_issue'].includes(k)?'$'+c[k]+'/resident':c[k]+'%')).join(' · '):'Normal orders, costs and credit all year'
 }
 function selectIndustryMode(mode){
  industryMode=mode
@@ -73,6 +73,11 @@ async function testEconomy(label,controls=null){
   const result=fixed?data.shocks[label]:await request('shock',{run:id,controls:c})
   if(run!==source||!result)return
   industryShock=result;industryTitle=label;industryMode='shock';industryMonth=c.shock_end
+  if(moneyMode()){
+   economyLens=({'Startup push':'founders','Money issue':'money','Fixed rate':'money','Tight credit':'money','Public orders':'markets','Export slump':'markets','Imported inputs +60%':'markets'})[label]||economyLens
+   industryField=({'Startup push':'startups','Money issue':'price_index','Fixed rate':'policy_bp','Tight credit':'loans','Public orders':'jobs','Export slump':'jobs','Imported inputs +60%':'imported'})[label]||industryField
+   founderFilter='all'
+  }
   const p=result.path,loanIndex=run.industry.columns.indexOf('borrowed')
   const loans=rows=>rows.reduce((s,x)=>s+x[loanIndex],0)
   factoryId=Number(Object.keys(p.companies).sort((a,b)=>loans(p.companies[b])-loans(p.companies[a]))[0])
@@ -84,7 +89,7 @@ async function useEconomy(settings){
  if(fixed||busy)return
  if(hasLaw()&&!rolePreview())return toast('Restore or run the edited draft before replacing the economy.')
  const id=data.serial,before=config,side=baselineView
- config={...run.config,economy_model:1,...settings}
+ config={...run.config,economy_model:run.config.economy_model||2,...settings}
  if(!hasLaw())config.start=before.start
  await launch(!hasLaw())
  if(data.serial===id){config=before;return}
@@ -102,7 +107,7 @@ function industryChart(s){
  const band=s.shock||describeEconomy(s.controls)!==describeEconomy(run.industry.defaults)
  return `<section class="card economyChart">
  <div class="spread"><h2>Monthly activity</h2><select aria-label="Economic indicator" onchange="industryField=this.value;industryView()">${options(Object.fromEntries(Object.entries(macroFields).map(([key,v])=>[key,v[0]])),k)}</select></div>
- <div class="econLegend">${s.compare?'<span>┄ Current rules</span>':''}<b>● ${esc(s.label)}</b>${band?'<span>▧ Selected months</span>':''}<small>${macroFields[k][1]==='lots'?'Physical lots':macroFields[k][1]==='count'?'Count':'Current USD'}</small></div>
+ <div class="econLegend">${s.compare?'<span>┄ Current rules</span>':''}<b>● ${esc(s.label)}</b>${band?'<span>▧ Selected months</span>':''}<small>${macroFields[k][1]==='lots'?'Physical lots':macroFields[k][1]==='count'?'Count':macroFields[k][1]==='rate'?'Percent':k==='price_index'?'Jan = 100':'Current USD'}</small></div>
  <svg viewBox="0 0 840 207" role="img" aria-label="${macroFields[k][0]} from January to December">
  ${band?`<rect x="${x(s.controls.shock_start-1)-27}" y="12" width="${64*(s.controls.shock_end-s.controls.shock_start)+54}" height="183" rx="5" fill="#fff3db"/>`:''}
  ${[0,.25,.5,.75,1].map(f=>`<path d="M92 ${20+165*f}H824" stroke="#dce6e9"/><text x="82" y="${24+165*f}" text-anchor="end" fill="#536679" font-size="12">${macroNumber(k,Math.round(max-f*(max-min)))}</text>`).join('')}
@@ -111,13 +116,13 @@ function industryChart(s){
  ${s.primary.map((r,i)=>`<rect x="${x(i)-30}" width="60" height="205" fill="transparent" style="cursor:pointer" onclick="selectIndustryMonth(${i+1})"><title>${months[i]} · ${macroNumber(k,r[k])}</title></rect>`).join('')}</svg>
  <div class="econMonths">${months.map((label,i)=>`<button aria-label="Inspect ${label}" aria-pressed="${i===m}" onclick="selectIndustryMonth(${i+1})">${label}</button>`).join('')}</div>
  <div class="econFocus"><span>${months[m]} · ${macroFields[k][0]}</span><b>${macroNumber(k,s.x[k])}</b>${s.compare?`<small>${industryDiff(k,s.x[k]-s.ref[k])} vs current rules</small>`:''}</div>
- </section>`
+ ${moneyMode()?cycleStrip(s):''}</section>`
 }
 function selectIndustryMonth(monthNumber){
  industryMonth=monthNumber;industryView()
 }
 function industryCards(s){
- const items=['produced','stock','jobs','loans']
+ const items=topicIndicators[economyLens]
  return `<div class="econKpis">${items.map(k=>`<button class="${k===industryField?'picked':''}" onclick="industryField='${k}';industryView()"><span>${macroFields[k][0]}</span>
  <b>${macroNumber(k,s.x[k])}</b><small>${s.compare?industryDiff(k,s.x[k]-s.ref[k])+' vs current':months[industryMonth-1]+' · '+(macroFields[k][1]||'USD')}</small></button>`).join('')}</div>`
 }
@@ -146,18 +151,20 @@ function companyView(s){
  const row=register[factoryId].find(x=>x[0]===industryMonth)
  const select=Object.fromEntries(Object.entries(register).map(([id,a])=>[id,'#'+id+' · '+run.industry.names[a[0][1]]]))
  const title=`<div class="spread"><h2>Company books</h2><div class="wrap"><select aria-label="Company" onchange="factoryId=Number(this.value);industryView()">${options(select,factoryId)}</select><button onclick="exportFactory()">Company CSV ↓</button></div></div>`
- if(!row)return `<section class="card">${title}<p>This firm was not yet operating in ${months[industryMonth-1]}.</p></section>`
+ if(!row)return `<section class="card" id="firmBooks">${title}<p>This firm was not yet operating in ${months[industryMonth-1]}.</p></section>`
  const f=Object.fromEntries(run.industry.columns.map((k,i)=>[k,row[i]]))
  const sold=f.retail_units+f.home_units+f.intermediate_units+f.public_units+f.export_units
  const sales=f.revenue+f.local_sales+f.intermediate+f.procurement+f.exports
  const lines=(label,items,unit=x=>money(x,2))=>`<div><h3>${label}</h3>${items.map(([l,v])=>`<div class="econLine"><span>${l}</span><b>${unit(v)}</b></div>`).join('')}</div>`
- return `<section class="card">${title}
+ return `<section class="card" id="firmBooks">${title}
  <p>${months[industryMonth-1]} · ${f.closed?'Closed':'Operating'} · ${fmt(f.filled)} workers · ${money(f.quote,2)} per lot · CSV amounts in cents</p>
+ ${f.founder?`<p>Household #${f.founder} owns 100% · Started ${months[register[factoryId][0][0]-1]} · ${bankRate(f.founder_bp)} chance · ${bankRate(f.founder_roll)} draw</p>`:''}
+ ${f.lender?`<p>${run.industry.banks[f.lender-1]} · ${bankRate(f.loan_bp)} annual rate · Interest charged on opening debt at ${bankRate(f.charge_bp)}</p>`:''}
  <div class="econBooks">
  ${lines('Goods · lots',[['Opening stock',f.opening_stock],['Produced',f.produced],['Delivered',-sold],['Scrapped',-f.scrap],['Closing stock',f.stock]],fmt)}
  ${lines('Inputs · lots',[['Opening inputs',f.opening_supplies],['Used',-f.supplies_used],['Bought',f.inputs_bought],['Lost on closure',-f.lost_inputs],['Closing inputs',f.supplies]],fmt)}
  ${lines('Operating result',[['Sales',sales],['Subsidies',f.subsidy],['Wages & contributions',-f.payroll-f.contribution],['Supplies & overhead',-f.inputs-f.fixed],['Interest',-f.interest],['Tax & profit share',-f.corporate_tax-f.shared],['Cash profit',f.profit]])}
- ${lines('Cash',[['Opening cash',f.opening_cash],['Cash profit',f.profit],['Net borrowing',f.borrowed-f.repaid],['Equipment',-f.investment],['Owner payout',-f.distribution],['Collateral sold',f.collateral],['Closing cash',f.capital]])}
+ ${lines('Cash',[['Opening cash',f.opening_cash],...(f.equity_in?[['Founder capital',f.equity_in]]:[]),['Cash profit',f.profit],['Net borrowing',f.borrowed-f.repaid],['Equipment',-f.investment],['Owner payout',-f.distribution],['Collateral sold',f.collateral],['Closing cash',f.capital]])}
  ${lines('Business credit',[['Opening debt',f.debt_open],['Borrowed',f.borrowed],['Repaid',-f.repaid],['Written off',-f.defaulted],['Closing debt',f.loans]])}
  ${lines('Receipts',[['Retail & bundles',f.revenue+f.local_sales],['Suppliers to firms',f.intermediate],['Public orders',f.procurement],['Exports',f.exports],['Sales',sales]])}
  </div></section>`
@@ -165,11 +172,16 @@ function companyView(s){
 function industryAccounts(s){
  const sources={exports:'Exports',imported:'Imported inputs',imported_final:'Imported bundles',investment:'Imported equipment',trade_balance:'Modeled trade balance',procurement:'Public purchases',public_interest:'Interest on public debt',public_cash:'Public cash',public_debt:'Public debt',borrowed:'New business credit',interest:'Interest to credit fund',defaulted:'Write-offs',loans:'Loans outstanding',bank_cash:'Credit fund cash',bank_equity:'Credit fund equity',collateral:'External collateral sold'}
  const flows={households:'Households',companies:'Companies',landlords:'Landlords',deposits:'Deposits',treasury:'State',leave_fund:'Leave fund',external:'Outside sector',bank:'Credit fund',residual:'Unexplained difference'}
+ if(moneyMode()){
+  Object.assign(sources,{interest:'Interest to banks',bank_cash:'Bank reserves',bank_money:'Deposit liabilities',bank_equity:'Bank equity',base_issued:'Cumulative direct issue'})
+  delete flows.residual
+  Object.assign(flows,{deposits:'Tenant escrow',bank:'Banks · reserves less deposits',issuer:'Money issuer',residual:'Unexplained difference'})
+ }
  const ledger=(heading,list)=>table([heading,...(s.compare?['Current rules',esc(s.label),'Change']:[esc(s.label)])],Object.entries(list).map(([k,l])=>`<tr><td>${l}</td>${(s.compare?[s.ref[k],s.x[k],s.x[k]-s.ref[k]]:[s.x[k]]).map(v=>`<td>${money(v,2)}</td>`).join('')}</tr>`).join(''))
  return `<section class="card"><div class="spread"><h2>Finance & trade</h2>${badge(months[industryMonth-1]+' · '+money(s.x.residual,2)+' unexplained',!!s.x.residual)}</div>
- <p>Trade covers exports less imports of production inputs, household bundles and machinery. Credit fund equity equals available cash plus outstanding loans at face value.</p>
+ <p>Trade covers exports less imports of production inputs, household bundles and machinery. ${moneyMode()?'The issuer funds household transfers. Bank flows include the change in deposit liabilities.':'Credit fund equity equals available cash plus outstanding loans at face value.'}</p>
  <details><summary>Trade, public finances and business credit</summary>${ledger('Item',sources)}</details>
- <details><summary>Cash changes across eight accounts</summary>${ledger('Sector',flows)}</details></section>`
+ <details><summary>Cash changes across ${moneyMode()?'nine':'eight'} accounts</summary>${ledger('Sector',flows)}</details></section>`
 }
 function shockEvidence(s){
  const study=data.stress
@@ -178,9 +190,10 @@ function shockEvidence(s){
  if(!effects)return '<p>This preview shows one draw. No matching repeated study is available.</p>'
  const additional=study.additional[industryTitle]
  const indicators={august_jobs:'August employment',december_jobs:'December employment',job_months:'Job-months in 2026',august_short:'Homes with a shortfall in August',public_orders_usd:'Annual public purchases',state_balance_usd:'Annual state balance',written_off_usd:'Annual loan write-offs'}
+ if(moneyMode())Object.assign(indicators,{august_index_bp:'August index · points',december_index_bp:'December index · points',august_rate_bp:'August rate · pp',new_firms:'Startups this year',surviving:'Startups active in December',issue_usd:'Direct money issue',optional_usd:'Discretionary purchases',borrowing_usd:'New bank lending'})
  const cell=(k,r)=>{
-  const show=n=>k.endsWith('_usd')?industryMoney(n*100):fmt(n)
-  return `<td><b>${show(r.mean)}</b> <small>[${show(r.low)}, ${show(r.high)}]</small></td>`
+  const show=n=>k.endsWith('_usd')?industryMoney(n*100):k.endsWith('_bp')?(n/100).toFixed(2):fmt(n)
+  return `<td><b>${show(r.mean)}</b> <small>${r.low==null?'No variation observed':'['+show(r.low)+', '+show(r.high)+']'}</small></td>`
  }
  return `<section class="card econEvidence"><div class="spread"><h2>How stable is the result?</h2>${badge(study.draws+' paired runs · 95% CI',true)}</div>
  <p>${esc(s.label)} · Average changes across seeds ${study.first}–${study.last}. The chart above follows seed ${run.config.seed} alone.</p>
@@ -195,9 +208,9 @@ function shockCases(s){
  ${bar({won:a.gained,lost:a.lost,tied:a.same},true)}
  <div class="econParts"><span>Higher margin <b>${fmt(a.gained)}</b></span><span>Unchanged <b>${fmt(a.same)}</b></span><span>Lower margin <b>${fmt(a.lost)}</b></span></div>
  <p>A larger margin can reflect spending cuts. These two examples show the extremes of the annual change. Choose a month above to inspect their accounts.</p>
- ${table(['Home',months[industryMonth-1],'Employer','Wages','Benefits','Ordinary costs','Debt','Monthly margin','Annual change'],a.cases.map(c=>c.paths.map((path,i)=>{
+ ${table(['Home',months[industryMonth-1],'Employer','Wages','Benefits',...(moneyMode()?['Direct issue','Invested','Owner pay']:[]),'Ordinary costs','Debt','Monthly margin','Annual change'],a.cases.map(c=>c.paths.map((path,i)=>{
   const r=path[industryMonth-1]
-  return `<tr><td>#${c.home}</td><td>${i?esc(s.label):'Current rules'}</td><td>${job(r.job)}</td>${['wages','benefits','ordinary','debt','margin'].map(k=>`<td>${money(r[k])}</td>`).join('')}<td>${i?money(c.change):'—'}</td></tr>`
+  return `<tr><td>#${c.home}</td><td>${i?esc(s.label):'Current rules'}</td><td>${job(r.job)}</td>${['wages','benefits',...(moneyMode()?['money_grant','startup_cash','owner_pay']:[]),'ordinary','debt','margin'].map(k=>`<td>${money(r[k])}</td>`).join('')}<td>${i?money(c.change):'—'}</td></tr>`
  }).join('')).join(''))}</section>`
 }
 function exportEconomy(){
@@ -211,8 +224,9 @@ function industryView(){
   return
  }
  if(run!==industryRun){
+  bindMonetary()
   industryRun=run;industryMonth=8;factoryId=1;industryMode=hasLaw()&&!baselineView?'proposal':'current'
-  industryTitle='Export slump';industryShock=fixed&&data.shocks?.[industryTitle]
+  industryTitle=moneyMode()?'Money issue':'Export slump';industryShock=fixed&&data.shocks?.[industryTitle]
   if(industryShock)industryMode='shock'
  }
  const s=economyState(),normal=describeEconomy(run.industry.defaults)
@@ -224,9 +238,11 @@ function industryView(){
  <p>Colorado · 2026 · ${fmt(run.config.households)} synthetic households · ${esc(describeEconomy(run.industry.settings))}</p></div>
  <section class="card econStress"><div class="spread"><h2>Test a shock</h2>${fixed?badge('Saved scenarios',true):'<button class="link" onclick="economySetup()">Custom shock →</button>'}</div>
  <div class="wrap">${Object.keys(run.industry.presets).map(label=>`<button aria-pressed="${!!s.shock&&industryTitle===label}" onclick="testEconomy('${label}')">${label}</button>`).join('')}</div>
- <p>${s.shock?esc(shockNotes[industryTitle]||describeEconomy(s.controls))+' Preview under current laws. Your draft stays unchanged.':'Replay the same residents and firms under current laws. Presets replace economic settings for the year.'}</p>
+ <p>${s.shock?esc(shockNotes[industryTitle]||describeEconomy(s.controls))+' · Preview under current laws. Your draft stays unchanged.':'Replay the same residents and firms under current laws. Presets replace economic settings for the year.'}</p>
  ${fixed?'':`<div class="wrap">${s.shock?'<button class="primary" onclick="useEconomy(industryShock.settings)">Apply to model</button>':''}${altered?'<button onclick="useEconomy(run.industry.defaults)">Restore normal conditions</button>':''}</div>`}</section>
- ${industryCards(s)}${industryChart(s)}${shockEvidence(s)}${sectorView(s)}${shockCases(s)}${companyView(s)}${industryAccounts(s)}
+ ${lensPicker()}${industryCards(s)}${industryChart(s)}
+ ${economyLens==='money'?monetaryView(s):economyLens==='founders'?founderView(s):sectorView(s)}
+ ${shockEvidence(s)}${shockCases(s)}${companyView(s)}${industryAccounts(s)}
  <div class="spread"><p>Monthly ledger CSV uses cents, lots and counts. Each line shows one synthetic economy.</p>
  <div class="wrap"><button onclick="go(20)">Agents</button><button onclick="go(19)">Long run</button><button onclick="go(21)">Scale & precision</button></div></div></div>`
 }

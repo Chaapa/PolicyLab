@@ -58,3 +58,56 @@
  .economyPage .tabs button{padding:6px 8px;font-size:11px}
 }
 .econEvidence small{display:block;color:var(--muted);font-size:12px;margin-top:3px}
+.economyPage .lensPicker{margin:18px 0 10px}
+.lensPicker>span,.cycleReadout,.monetaryView p,.lenderGrid small,.moneyMath span{font-size:12px;color:#516779}
+.lensPicker .tabs button{padding:9px 16px}
+.cycleReadout{border-top:1px solid var(--line);margin-top:20px;padding-top:16px}
+.cycleReadout b,.monetaryView b{color:#17364a;font-weight:600}
+.cycleReadout b{font-size:14px}
+.cycleStrip{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;margin-top:12px}
+.cycleStrip button{padding:9px 0;background:#e9eef3;color:#526476;border:1px solid transparent;box-shadow:none;font-size:12px;border-radius:6px;min-width:0}
+.cycleStrip button.pending{background:#f6f7f9;color:#657589}
+.cycleReadout .rising,.monetaryView .bankPick{color:#006956}
+.cycleStrip button.rising{background:#c9ecdf}
+.cycleReadout .falling{color:#914810}
+.cycleStrip button.falling{background:#ffe5c5}
+.cycleStrip button[aria-pressed=true],.cycleStrip button:hover{border-color:currentColor}
+.moneyMath,.moneyInflation,.lenderGrid{display:grid;gap:14px;margin:17px 0}
+.moneyMath{grid-template-columns:1fr auto 1fr auto 1fr;align-items:center;background:#eff7f5;border-radius:12px;padding:18px 20px}
+.moneyMath b,.lenderGrid strong{display:block;font-size:23px;letter-spacing:-.7px;font-weight:650;margin-top:5px}
+.moneyMath i{font-size:19px;color:#62858a;font-style:normal}
+.moneyMath>div:last-child b{color:#006956}
+.moneyInflation{grid-template-columns:1fr 1fr auto;align-items:center;border-top:1px solid var(--line);padding-top:16px}
+.moneyInflation b,.lenderGrid b{font-size:14px}
+.moneyInflation p{margin:5px 0 0}
+.lenderGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.lenderGrid article{border:1px solid var(--line);background:#fafcfd;border-radius:11px;padding:14px}
+.lenderGrid article strong{color:#183d51;font-size:22px;margin-top:14px}
+.lenderGrid article span{font-size:12px;font-weight:600;color:#26476a}
+.bankShare{height:6px;background:#dfe8ee;border-radius:5px;margin:11px 0 8px;overflow:hidden}
+.bankShare i{display:block;background:#087a69;height:100%}
+.lenderGrid article:nth-child(2) i{background:#4975a6}
+.lenderGrid article:nth-child(3) i{background:#b5843b}
+#firmBooks{scroll-margin:88px}
+.monetaryView details[open] .scroll,.monetaryView>.scroll{max-height:365px;overflow:auto}
+.monetaryView thead th{position:sticky;top:0;background:#f2f6fa;z-index:1}
+.monetaryView .cycleChart{width:100%;display:block}
+.monetaryView select{max-width:100%}
+@media(max-width:850px){
+ .lenderGrid{grid-template-columns:1fr}
+ .moneyMath{padding:13px;gap:9px}
+ .moneyMath b{font-size:18px}
+}
+@media(max-width:680px){
+ .cycleStrip{grid-template-columns:repeat(6,minmax(0,1fr))}
+ .moneyMath,.moneyInflation{grid-template-columns:1fr}
+ .moneyMath>div{display:flex;align-items:center;justify-content:space-between}
+ .moneyMath i{display:none}
+ .moneyMath>div:last-child{padding-top:8px;border-top:1px solid #c8dcd7}
+ .lensPicker .tabs{max-width:100%}
+ .monetaryView .wrap{max-width:100%}
+ .economyPage .lensPicker .tabs button{font-size:11px;padding:7px}
+}
+.recapPanel{margin-top:18px;border-top:1px solid var(--line);padding-top:15px;flex-wrap:wrap;font-size:14px}
+.pathIntro .scroll{margin-bottom:15px}
+.monetaryView details summary{cursor:pointer}

@@ -24,6 +24,14 @@ function answerQuestion(q){
  const ru=/[а-яё]/i.test(q),t=(en,r)=>ru?r:en
  const compare=comparing(),s=scopeData.all.stats.margin,h=scopeData.holdings[branch()]
  const signed=v=>(v>0?'+':'')+money(v,2)
+ if(moneyMode()&&/эмисси|инфляц|денежн|ставк[аиу]|выдал[аи]? кредит|депозит|банк[аиу]?(?: |$)|money issue|inflation|banking|policy rate/.test(q)){
+  const i=branch()
+  return t('Direct issue to residents ','Эмиссия для жителей ')+money(flow('issuance',i))+t('. Outstanding deposits from lending ','. Депозиты, созданные кредитами на конец периода ')+money(atEnd('bank_money',i))+t('. Policy rate ','. Базовая ставка ')+bankRate(atEnd('policy_bp',i))+t('. Bundle index, January = 100 · ','. Индекс цены набора, январь = 100 · ')+macroNumber('price_index',atEnd('price_index',i))
+ }
+ if(moneyMode()&&/стартап|основа[лт]|откры[лт].*бизнес|предпринимат|founders?|startups?/.test(q)){
+  const i=branch()
+  return t('New firms in this period ','Новых компаний за период ')+fmt(flow('startups',i))+t('. Resident firms still active, including earlier starts ','. Работают на конец периода, включая открытые ранее, ')+fmt(atEnd('surviving_startups',i))+t('. Founders invested ','. Основатели вложили ')+money(flow('founder_cash',i))+t(' and received ',' и получили ')+money(flow('founder_pay',i))+t(' in dividends.',' дивидендов.')
+ }
  if(/промышлен|производств|продукци|склад|запас[ыаов]|industr|supply chain|inventor|manufactur|что произв|output|кредит|loan|за[её]м|банк[аиу]?\b/.test(q)){
   if(!run.industry)return t('Open Economy to enable production and company finance.','Откройте Economy, чтобы включить производство и финансирование компаний.')
   const side=branch()

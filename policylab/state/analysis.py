@@ -140,7 +140,7 @@ def summarize(run):
                 new_short=int((diff.ever_short > 0).sum()), avoided=int((diff.ever_short < 0).sum()),
                 higher_pay_lost_work=int(((diff.wages > 0) & (diff.employed < 0)).sum()),
                 labor_pool=int((meta.labor != "Outside modeled jobs").sum()),
-                firms_start=int(len(run.base.firms[run.base.firms.month == 1])),
+                firms_start=int((~run.base.firms.entrant & (run.base.firms.month==1)).sum()),
                 landlords=int(run.base.landlords.id.nunique()),
                 baseline_totals=sector(run.base, cfg.start), policy_totals=sector(run.law, cfg.start),
                 monthly_outcomes=monthly_outcomes(run),indicators=run.indicators,
@@ -178,7 +178,7 @@ def trace(run, hid):
                                           count=len(signed), ids=signed.head(3).tolist()))
         paths.append(rows)
     members=run.residents.loc[run.residents.home==hid].to_dict("records")
-    businesses = run.base.firms[run.base.firms.month==1]
+    businesses = run.base.firms[(run.base.firms.month==1)&~run.base.firms.entrant]
     units = run.base.landlords[run.base.landlords.month==1]
     positions = [dict(kind="Company", id=int(r.id)+1, percent=70 if r.lead_home==hid else 30)
                  for r in businesses.itertuples() if hid in (r.lead_home,r.partner_home)]

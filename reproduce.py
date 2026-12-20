@@ -62,6 +62,12 @@ def main():
             invoke("-m", "tools.scale_study", "--economy")
             invoke("-m", "tools.scale_study", "--economy", "--validation")
             invoke("-m", "tools.economy_study")
+            invoke("-m", "policylab", "state", "--agent-model", "1", "--behavior-model", "1",
+                   "--training-years", "5", "--habit-strength", "75", "--balanced", "1",
+                   "--economy-model", "2", "--years", "5", "--seeds", "10", "--out", "runs/cycles")
+            invoke("-m", "tools.scale_study", "--cycles")
+            invoke("-m", "tools.scale_study", "--cycles", "--validation")
+            invoke("-m", "tools.economy_study", "--cycles")
             invoke("-m", "policylab.state.server", "--report")
         else:
             invoke("-m", "policylab", "demo", "--households", "10000", "--seed", "42", "--out", "runs/demo")

@@ -34,20 +34,21 @@ def training(cfg):
                 learned=int(e.learned.sum()), ledger_error=int(run.base.ledger.residual.abs().max()))
 
 
-def main(validation=False, economy=False):
-    dest = DEST.with_name("economy") if economy else DEST
+def main(validation=False, economy=False, cycles=False):
+    mode = 2 if cycles else int(economy)
+    dest = DEST.with_name(("scale","economy","cycles")[mode])
     dest.mkdir(parents=True, exist_ok=True)
     sizes = (5000,10000,15000) if validation else SIZES
     config = replace(CONFIG,seed=142,households=15000) if validation else CONFIG
-    config = replace(config,economy_model=int(economy))
-    pairs = [(size, config.seed+i,int(economy)) for i in range(REPEATS) for size in sizes]
+    config = replace(config,economy_model=mode)
+    pairs = [(size, config.seed+i,mode) for i in range(REPEATS) for size in sizes]
     rows = []
     with ProcessPoolExecutor(max_workers=3) as pool:
         for i, row in enumerate(pool.map(measure_world,pairs),1):
             rows.append(row)
             if i%8 == 0:
                 print(i, "of",len(pairs),"paired economies",flush=True)
-        profiles = [] if validation or economy else list(pool.map(training,[replace(CONFIG,training_years=0),
+        profiles = [] if validation or mode else list(pool.map(training,[replace(CONFIG,training_years=0),
                     replace(CONFIG,habit_strength=0), CONFIG, replace(CONFIG,habit_strength=100)]))
     prefix = "validation-" if validation else ""
     write_json(dest/(prefix+"panels.json"),dict(config=asdict(config),bill=asdict(BILL),program="",rows=rows))
@@ -69,5 +70,6 @@ if __name__=="__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--validation",action="store_true",help="Use independent seeds 142–161 and a larger reference")
     parser.add_argument("--economy",action="store_true",help="Include production, trading and credit")
+    parser.add_argument("--cycles",action="store_true",help="Include startups and competing banks")
     args = parser.parse_args()
-    main(args.validation, args.economy)
+    main(args.validation, args.economy, args.cycles)

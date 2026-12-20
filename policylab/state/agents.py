@@ -48,6 +48,9 @@ class Experiment:
     reinvest: int = 20
     shock_start: int = 4
     shock_end: int = 8
+    startup_drive: int = 100
+    money_issue: int = 0
+    rate_response: int = 100
 
     def __post_init__(self):
         for key, (low, high) in (SETTINGS | CONTROLS).items():
@@ -160,8 +163,9 @@ def enter(world, share, seed):
     f = world.f
     n = len(f.id)
     rng = Random(seed, 0)
-    extra = max(1, round(n * share / 100))
-    idx = np.argsort(rng.get(f.id, "entry market", 1_000_000), kind="stable")[:extra]
+    original = world.firms_at_start
+    extra = max(1, round(original * share / 100))
+    idx = np.argsort(rng.get(f.id[:original], "entry market", 1_000_000), kind="stable")[:extra]
     for key, v in vars(f).items():
         setattr(f, key, np.r_[v, v[idx]])
     f.id = np.arange(n+extra)
@@ -207,7 +211,7 @@ def create(cfg):
     memory = Memory.initial(h.id, rng)
     h.caution = memory.caution
     return World(h, f, l, len(f.id), book, memory,
-                 industry=Industry(h,f) if cfg.economy_model else None)
+                 industry=Industry(h,f,cfg.economy_model) if cfg.economy_model else None)
 
 
 def profiles(h):

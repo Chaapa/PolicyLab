@@ -214,6 +214,11 @@ function flowsTable(){
   tips.ledger='Eight sector cash changes sum to zero. A negative treasury position represents borrowing. Loan write-offs reduce the credit fund’s equity.'
   tips.market='Sales include retail, local bundles, intermediate deliveries, procurement and exports. Subtracting inputs avoids counting local parts twice. The measure omits inventory valuation.'
   tips.state='The state pays benefits, grants, purchases and interest on its debt. The leave fund is separate.'
+  if(moneyMode()){
+   metrics.market.interest='Interest to banks'
+   metrics.ledger={...metrics.ledger,bank:'Banks · reserves less deposits',issuer:'Money issuer'}
+   tips.ledger='Nine accounts reconcile. A loan creates a bank deposit and a repayment cancels it. Direct issue is funded by the issuer. Founder investments move cash from households to firms.'
+  }
  }
  return `<section class="card"><div class="spread"><h2>Where the money goes</h2>${pills({income:'Earnings',market:'Activity',welfare:'Living standards',state:'Government',ledger:'Cash ledger'},accountTab,'showAccounts')}</div>
  ${numbersTable(periodLabel(),Object.entries(metrics[accountTab]).map(([k,t])=>rowNumbers(t,flow(k,0)/unitDiv(),flow(k,1)/unitDiv(),!['worked','purchases'].includes(k))).concat(extraAccounts()))}

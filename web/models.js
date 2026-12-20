@@ -12,11 +12,11 @@ const modelNotes={
  analysis:{answer:'Read the selected period, policy and measure from the last run.',audit:'Explain the chosen indicator using the current inputs. Other questions include margin and treasury calculations.',brief:'Add the selected month’s price, purchasing power and stability summary to answers.'}
 }
 const marketOptions={
- economy_model:['Production','Firm economy',{0:'Simplified exports',1:'Linked industries'},['Retail capacity follows staffing and outside customers buy productive hours.','Firms trade materials, carry inventory, sell against orders, invest and borrow from a limited credit fund.']],
+ economy_model:['Production','Firm economy',{0:'Simplified exports',1:'Linked industries',2:'Banks & startups'},['Retail capacity follows staffing and outside customers buy productive hours.','Firms trade materials, carry inventory, sell against orders, invest and borrow from a limited credit fund.','Residents start companies. Three banks compete to fund them. The policy rate responds to jobs and prices. Use Economy to test direct money issue.']],
  agent_model:['Individuals','Personal skills',{0:'Reference economy',1:'Probabilistic agents'},['Use the original market rules without individual skill checks.','Each resident has skills and a peer. Learning, task results and limited promotions change future opportunities and pay.']],
  behavior_model:['Households','Decision strategy',{0:'Fixed preferences',1:'Adaptive memory'},['Keep the same wage threshold and continuity bonus through the year.','Unemployment and recent shortfalls lower the wage threshold. Tenure increases loyalty. A missed need shifts the default shopping rule toward price.']],
  ownership_model:['Ownership','Ownership allocation',{0:'Equal draw',1:'Weighted by cash',2:'Top tenth by cash'},['Every household has the same chance per draw. The register keeps owners fixed across both paths.','Draw owners in proportion to opening cash in whole dollars plus one.','Draw only from the tenth of homes with the most starting cash. This is a concentration stress test.']],
- payout:['Owner payments','Profit payout',{0:'Retain all',25:'Pay 25%',50:'Pay 50%',75:'Pay 75%',100:'Pay 100%'},Object.fromEntries([0,25,50,75,100].map(v=>[v,v?'Distribute '+v+'% of positive monthly profits after purchases, limited by available funds. Owners can spend the payment next month.':'Keep all profits in each business. Ownership alone does not increase spendable income.']))],
+ payout:['Owner payments','Original owners’ payout',{0:'Retain all',25:'Pay 25%',50:'Pay 50%',75:'Pay 75%',100:'Pay 100%'},Object.fromEntries([0,25,50,75,100].map(v=>[v,v?'Distribute '+v+'% of positive monthly profits after purchases, limited by available funds. Owners can spend the payment next month.':'Retain earnings at original businesses. Resident-founded firms use a separate 30% payout when profitable and debt-free.']))],
  hiring_model:['Employers','Hiring',hiringChoices,['Favor incumbents, then combine skill, interview score and proximity.','Rank job candidates by a seeded interview draw without the employer continuity bonus.','Rank by skill first. Resolve ties with the interview score and proximity.']],
  shop_model:['Shoppers','Shopping',shopChoices,['Consider the amount including sales tax together with travel cost.','Choose the lowest affordable receipt. Break ties by distance.','Choose the closest affordable store. Break ties by price.']],
  lease_model:['Renters','Rental choice',rentChoices,['Balance asking rent, distance and the required deposit.','Prefer the smallest monthly rent among eligible listings.','Prefer the smallest upfront deposit among eligible listings.']]
@@ -26,7 +26,7 @@ function setMarketMode(k,v){
  marketDraft[k]=Number(v);modelsPage()
 }
 function restoreMarkets(){
- marketDraft=Object.fromEntries(Object.keys(marketOptions).map(k=>[k,Number(k==='agent_model'||k==='behavior_model'||k==='economy_model')]));modelsPage()
+ marketDraft=Object.fromEntries(Object.keys(marketOptions).map(k=>[k,k==='economy_model'?2:Number(k==='agent_model'||k==='behavior_model')]));modelsPage()
 }
 async function runMarkets(base){
  if(busy||fixed||(!base&&(!draftCount()||pendingText)))return

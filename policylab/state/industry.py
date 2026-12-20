@@ -6,10 +6,13 @@ All new coefficients are scenario assumptions, separate from the legal instrumen
 import numpy as np
 
 from .markets import total_by, payment
+from .finance import Finance, LIMITS, POLICY
+from .ventures import launch_firms
 
 SECTORS = ("Materials", "Manufacturing", "Business services")
 CONTROLS = {
-    "economy_model": (0, 1), "export_demand": (25, 160), "import_cost": (50, 250),
+    "economy_model": (0, 2), "export_demand": (25, 160), "import_cost": (50, 250),
+    **LIMITS,
     "public_orders": (0, 250), "credit_supply": (0, 200), "loan_rate": (0, 36),
     "reinvest": (0, 60), "shock_start": (1, 12), "shock_end": (1, 12),
 }
@@ -37,12 +40,13 @@ def allocate(quantity, weights, order):
 
 
 class Industry:
-    def __init__(self, h, f):
+    def __init__(self, h, f, mode=1):
         self.target = np.zeros(3, dtype=np.int64)
         self.quote = np.full(3, 10_000, dtype=np.int64)
         self.reserves = int(f.staff.sum())*130_000
         self.treasury = 0
         self.population = int(h.size.sum())
+        self.system = Finance(h,f) if mode==2 else None
         self.initialize(f)
 
     def initialize(self, f, start=0):
@@ -67,10 +71,22 @@ class Industry:
         f.machines[sl] = 0
         f.utilization[sl] = 10_000
 
-    def begin(self, f, cfg, rng):
+    def open_month(self,world,cfg,rng):
         active = rng.year==2026 and cfg.shock_start<=rng.month<=cfg.shock_end
-        self.controls = ({k:getattr(cfg,k) for k in NORMAL} if active else NORMAL)
+        normal = NORMAL | POLICY
+        self.controls = {k:getattr(cfg,k) for k in normal} if active else normal
+        self.rate_sensitive = bool(cfg.behavior_model)
+        actions = launch_firms(world,cfg,rng,self.controls)
+        self.system.prepare(world.h,world.f,self.controls,int(self.quote.sum()))
+        return dict(**actions,money_grant=self.system.grant)
+
+    def begin(self, f, cfg, rng):
+        if not self.system:
+            active = rng.year==2026 and cfg.shock_start<=rng.month<=cfg.shock_end
+            self.controls = ({k:getattr(cfg,k) for k in NORMAL} if active else NORMAL)
         self.opening_cash = f.capital.copy()
+        if self.system:
+            self.opening_cash -= f.equity_in
         self.opening_debt = int(f.loan.sum())
         self.bank_start = self.reserves
         self.stock_start = f.stock.copy()
@@ -78,7 +94,11 @@ class Industry:
         self.public_interest = (max(0,-self.treasury)*4+600)//1200
         # An order drought reduces vacancies before it can affect sales this month.
         orders = self.controls["export_demand"]
-        return np.clip(f.utilization + 25*(orders-100),5200,11000)
+        pressure = f.utilization + 25*(orders-100)
+        if self.system:
+            pressure += np.clip(self.system.momentum//4,-500,500)
+            return np.where(f.equity_in>0,0,np.clip(pressure,5200,11000))
+        return np.clip(pressure,5200,11000)
 
     def produce(self, f, h, work):
         productivity = (f.base_wage[h.job]*103+h.skill*6)//100
@@ -104,6 +124,11 @@ class Industry:
         required = np.minimum(basic,paid//quote)
         # Discretionary demand is financed by current income, after a cash buffer.
         room = np.maximum(0,np.minimum(net-due,cash-due-60_000))
+        if self.system and self.rate_sensitive:
+            # Relative to 8%, each rate point moves the discretionary budget by
+            # 0.5–1.5% depending on caution. Deferrals stay in liquid savings.
+            appetite = np.clip(10000-(self.system.policy-800)*(50+h.caution)//100,8000,12000)
+            room = room*appetite//10000
         extra = np.minimum(4,room//(quote*5))
         self.bundle_count = int((required+extra).sum())
         paid += extra*quote
@@ -125,6 +150,9 @@ class Industry:
         # Carry supplies into the next month. Allow plants to rebuild after a stoppage.
         goal = (f.staff*f.base_wage*145*28+999_999)//1_000_000
         refill = np.maximum(0,(self.used*3+goal+2)//4+goal//8-f.supplies)
+        if self.system:
+            # A greenfield plant has no prior utilization. Provision its first operating month.
+            refill = np.where(f.equity_in>0,(goal*11+9)//10,refill)
         refill = np.where(f.closed,0,refill)
         domestic = refill*85//100
         outside = refill-domestic
@@ -162,6 +190,8 @@ class Industry:
             # Finish with about one tenth of a month of safety stock.
             requested = sum(volumes)
             balance = (requested*110-available*100)*100//max(1,requested)
+            if self.system:
+                self.system.demand[k] = np.clip(balance,-9000,9000)
             import_pressure = (controls["import_cost"]-100)*2
             move = int(np.clip(balance//5+import_pressure,-450,450))
             next_quote[k] = np.clip(self.quote[k]+(self.quote[k]*move+5000)//10_000,7000,16000)
@@ -181,6 +211,8 @@ class Industry:
         self.requested = int(requests.sum())
         opening_loan = f.loan.copy()
         interest = (opening_loan*controls["loan_rate"]+600)//1200
+        if self.system:
+            interest = self.system.interest(f)
         return dict(sector=sector.copy(), quote=unit_price, opening_stock=self.stock_start,
                     produced=self.output, input_gap=self.bottleneck, retail_units=retail,
                     home_units=needs, intermediate_units=inter, public_units=public,
@@ -191,7 +223,7 @@ class Industry:
                     debt_open=opening_loan, interest=interest)
 
     def finance(self, f, industrial, earnings, rng):
-        """One finite revolving fund. Receipts and repayments can be lent again."""
+        """Settle debt service, lending, liquidation and capital spending in order."""
         controls = self.controls
         prior = industrial["debt_open"]
         reserve = f.staff*32_000
@@ -199,13 +231,18 @@ class Industry:
         repaid = np.minimum(prior,np.minimum(surplus,(prior+5)//6+surplus//4))
         f.capital -= repaid
         f.loan -= repaid
-        self.reserves += int(repaid.sum()+industrial["interest"].sum())
         cap = f.staff*230_000*controls["credit_supply"]//100
         request = np.minimum(np.maximum(0,cap-f.loan),np.maximum(0,reserve-f.capital))
         request[f.closed] = 0
-        borrowed = allocate(min(self.reserves,int(request.sum())),request,
-                            rng.get(f.id,"loan priority",2**32))
-        self.reserves -= int(borrowed.sum())
+        if self.system:
+            industrial.update(founder=f.founder.copy(),equity_in=f.equity_in.copy(),
+                              founder_bp=f.odds.copy(),founder_roll=f.roll.copy())
+            borrowed = self.system.lend(f,industrial,repaid,request,rng,allocate)
+        else:
+            self.reserves += int(repaid.sum()+industrial["interest"].sum())
+            borrowed = allocate(min(self.reserves,int(request.sum())),request,
+                                rng.get(f.id,"loan priority",2**32))
+            self.reserves -= int(borrowed.sum())
         f.loan += borrowed
         f.capital += borrowed
         # Insolvent firms liquidate external collateral to meet outstanding payments.
@@ -214,6 +251,8 @@ class Industry:
         f.capital += recovery
         bad = np.where(closing,f.loan,0)
         f.loan -= bad
+        if self.system:
+            self.system.close(f,bad)
         # Retained cash buys equipment from outside. Capacity responds next month.
         investment = np.minimum(np.maximum(0,earnings)*controls["reinvest"]//100,
                                 np.maximum(f.capital-reserve,0))
@@ -248,7 +287,9 @@ class Industry:
         """Treasury is a net position. A negative balance is debt held outside."""
         self.treasury += state
         bank = self.reserves-self.bank_start
-        if (np.any(f["capital"] != self.opening_cash + f["profit"] + f["borrowed"] - f["repaid"]
+        dynamic = self.system.snapshot(f,int(f["produced"].sum())) if self.system else {}
+        bank = dynamic.get("bank",bank)
+        if (np.any(f["capital"] != self.opening_cash + f.get("equity_in",0) + f["profit"] + f["borrowed"] - f["repaid"]
                    - f["investment"] - f["distribution"] + f["collateral"])
                 or int(f["loans"].sum())-self.opening_debt != int((f["borrowed"]-f["repaid"]-f["defaulted"]).sum())
                 or bank != int((f["repaid"] + f["interest"] - f["borrowed"]).sum())):
@@ -265,4 +306,9 @@ class Industry:
                    public_debt=max(0,-self.treasury),public_cash=max(0,self.treasury),
                    public_interest=self.public_interest,imported_final=self.imported_bundles,
                    bundles=int(self.paid_bundles.sum()),optional=int(self.extra_spend.sum()))
+        out.update(dynamic)
+        if self.system and self.system.new_equity:
+            out["outside_equity"] = self.system.new_equity
+            out["bank"] += self.system.new_equity
+            self.system.new_equity = 0
         return out
