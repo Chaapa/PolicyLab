@@ -63,8 +63,9 @@ class Calendar:
 
     def outside(self,plant):
         self.external = plant.external>0
-        hours = np.minimum(150,self.free)*self.external
-        plant.external = plant.external*hours//150
+        scheduled = getattr(plant,"outsideHours",150)
+        hours = np.minimum(scheduled,self.free)*self.external
+        plant.external = plant.external*hours//scheduled
         self.worked[:] = hours
 
     def post(self,month,people,worked,scheduled):

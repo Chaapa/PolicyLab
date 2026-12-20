@@ -21,7 +21,8 @@ TIERS = ["Under $35k", "$35–70k", "$70–120k", "$120–200k", "$200k+"]
 TENURE = {1: "Mortgage", 2: "Owned outright", 3: "Renter", 4: "Rent free"}
 
 
-def extract(folder=DATA):
+def donor_sample(folder=DATA, extra=()):
+    """Keep calibration tables aligned with the exact donor cell construction."""
     def load(kind, columns):
         with zipfile.ZipFile(folder / f"csv_{kind}co.zip") as archive:
             with archive.open(f"psam_{kind}08.csv") as handle:
@@ -32,7 +33,7 @@ def extract(folder=DATA):
 
     housing = load("h", "STATE SERIALNO TYPEHUGQ WGTP NP TEN HINCP ADJINC ADJHSG RNTP SMOCP")
     people = load("p", "STATE SERIALNO SPORDER AGEP ESR COW WAGP WKHP ADJINC SEX RAC1P HISP SCHL DIS PWGTP "
-                  + " ".join(f"PWGTP{i}" for i in range(1,81)))
+                  + " ".join([*(f"PWGTP{i}" for i in range(1,81)), *extra]))
     occupied = housing.TYPEHUGQ.eq(1) & housing.NP.gt(0) & housing.WGTP.gt(0)
     h = housing[occupied].set_index("SERIALNO", verify_integrity=True).copy()
     p = people[people.SERIALNO.isin(h.index)].copy()
@@ -87,6 +88,11 @@ def extract(folder=DATA):
     cells = pd.DataFrame(rows)
     if cells.records.min() < 20 or cells.weight.sum() != h.WGTP.sum():
         raise ValueError("Invalid cell coverage")
+    return housing, people, h, p, employee, cells, source_cells
+
+
+def extract(folder=DATA):
+    housing, people, h, p, employee, cells, source_cells = donor_sample(folder)
     cells.to_csv(folder / "cells.csv", float_format="%.6f", index=False)
     prepare(p, employee, source_cells, folder)
     surveys.prepare_chas(folder)

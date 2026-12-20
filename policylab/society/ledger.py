@@ -36,7 +36,9 @@ class YearBook:
 
     def income(self,f,wages,returns):
         h = f.h
-        self.flows.update(wages=wages,pensions=h.gross-wages,tax=-h.assessed,grants=f.grants,
+        if f.conditions.incomeLink:
+            self.flows["continuedOther"] = f.other_income
+        self.flows.update(wages=wages,pensions=f.pension,tax=-h.assessed,grants=f.grants,
                           tuition=-f.decisions.paid,returns=returns,market=-f.plants.spending,
                           ownerPay=h.businessPay,venture=-f.plants.invested)
 

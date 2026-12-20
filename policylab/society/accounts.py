@@ -21,6 +21,8 @@ def reconcile(family, e, household_change, prior_firms, prior_credit, prior_pool
     # Record the cancelled claims separately from operating receipts.
     if e["careReceipts"]:
         flows["childcare"] = 100*e["careReceipts"]
+    if e["continuedOther"]:
+        flows["outsideIncome"] = -100*e["continuedOther"]
     if e["stateDefault"]:
         flows.update(localNotes=-100*e["localWriteoff"],externalNotes=-100*e["externalWriteoff"])
     if e["bankAid"]:

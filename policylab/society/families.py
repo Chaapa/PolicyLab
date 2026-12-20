@@ -78,6 +78,8 @@ class Families:
         self.primary_jobs = int(p.work.sum())
         opening_employment(p,frame.focal.to_numpy(),rng)
         self.opening_income = income.opening(self,panel,frame.focal.to_numpy())
+        if conditions.incomeLink:
+            income.sources(self,a.cell)
         self.economy = Economy(run,branch,panel,p)
         self.budget = self.economy.initial_public
         self.oversight = Integrity(p,rng,self.layout)
@@ -286,8 +288,8 @@ class Families:
         p.union = p.work & np.where(p.union,rng.get(p.id,"leave union",100)>6,
                     rng.get(p.id,"union",1000)<48+65*h.stress[home])
         wages = totals(home,p.wage,len(h.live))
-        pension = np.where(p.alive & ~p.work & (p.age>=66),np.maximum(15200,p.potential*36//100),0)
-        h.gross = wages+totals(home,pension,len(h.live))
+        self.pension,self.other_income = income.nonlabor(self)
+        h.gross = wages+self.pension+self.other_income
         seniors = count(home[(p.age>=65)&p.alive],len(h.live))
         tax = np.maximum(0,h.gross-h.adults*15600)*rules.get("income",BASE.income)//10000
         h.income_tax = tax.copy()
@@ -313,7 +315,8 @@ class Families:
             h.fundReturn = returns
         h.fund += returns
         self.book.income(self,wages,returns)
-        return dict(**industrial,**authorization,pensions=int(pension.sum()),benefits=benefits,income=int(h.gross.sum()),tax=int(tax.sum()),aid=int(grant.sum()),
+        return dict(**industrial,**authorization,pensions=int(self.pension.sum()),continuedOther=int(self.other_income.sum()),
+                    benefits=benefits,income=int(h.gross.sum()),tax=int(tax.sum()),aid=int(grant.sum()),
                     jobDemand=self.economy.capacity, payroll=int(wages.sum()),returns=int(returns.sum()))
 
     def year(self,year,rules):
@@ -391,6 +394,8 @@ class Families:
             events["excess"]=events["visibleExcess"] if events["consolidated"] else events["directExcess"]
         if year==2027:
             events["incomeBridge"]=income.bridge(self,self.opening_income)
+            events["incomeComparable"]=events["incomeBridge"]["comparable"]
+            events["incomeJumps"]=events["incomeBridge"]["largeChanges"]
         if b.journal:
             b.journal.close(b,h,year,events)
         self.economy.close(events["paid"]+events["marketSpend"],int(h.live.sum()))

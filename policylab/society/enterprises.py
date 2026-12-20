@@ -15,6 +15,7 @@ from ..state.policy import BASE
 from .choices import FOUND, CAREER
 from .property import totals
 from . import work, funding, crisis
+from .income import outside_offer
 
 
 class SecuredFinance(Finance):
@@ -275,6 +276,8 @@ class Enterprises:
         market.procurement = tenders = family.oversight.shadow.open(family,rng.year)
         self.tenders = np.zeros_like(f.id)
         self.assign(p,h,rng,rule.wage)
+        if family.conditions.incomeLink:
+            self.external,self.outsideHours = outside_offer(p,self.external,rule.wage,family.conditions.incomeLink)
         if family.calendar:
             family.calendar.outside(self)
         self.dividends = np.zeros_like(f.id)

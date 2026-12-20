@@ -1,0 +1,1996 @@
+{
+  "cells": "f8ff070c0a66c4559a3db0d15649e91d33b4ca79937b21f2cbe81ce291e0355a",
+  "profiles": [
+    {
+      "hourly": 938,
+      "mixes": [
+        {
+          "other": 297252,
+          "pooled": false,
+          "retirement": 623684,
+          "secondary": 79063
+        },
+        {
+          "other": 41787,
+          "pooled": false,
+          "retirement": 192656,
+          "secondary": 765556
+        },
+        {
+          "other": 74082,
+          "pooled": false,
+          "retirement": 904817,
+          "secondary": 21100
+        },
+        {
+          "other": 96703,
+          "pooled": true,
+          "retirement": 708522,
+          "secondary": 194773
+        }
+      ],
+      "records": 609,
+      "statewide": false
+    },
+    {
+      "hourly": 959,
+      "mixes": [
+        {
+          "other": 91479,
+          "pooled": true,
+          "retirement": 100302,
+          "secondary": 808217
+        },
+        {
+          "other": 29530,
+          "pooled": false,
+          "retirement": 2185,
+          "secondary": 968284
+        },
+        {
+          "other": 91479,
+          "pooled": true,
+          "retirement": 100302,
+          "secondary": 808217
+        },
+        {
+          "other": 91479,
+          "pooled": true,
+          "retirement": 100302,
+          "secondary": 808217
+        }
+      ],
+      "records": 65,
+      "statewide": false
+    },
+    {
+      "hourly": 789,
+      "mixes": [
+        {
+          "other": 263752,
+          "pooled": false,
+          "retirement": 714078,
+          "secondary": 22169
+        },
+        {
+          "other": 200676,
+          "pooled": true,
+          "retirement": 577257,
+          "secondary": 222066
+        },
+        {
+          "other": 206140,
+          "pooled": false,
+          "retirement": 778559,
+          "secondary": 15300
+        },
+        {
+          "other": 200676,
+          "pooled": true,
+          "retirement": 577257,
+          "secondary": 222066
+        }
+      ],
+      "records": 153,
+      "statewide": false
+    },
+    {
+      "hourly": 830,
+      "mixes": [
+        {
+          "other": 156201,
+          "pooled": true,
+          "retirement": 201489,
+          "secondary": 642308
+        },
+        {
+          "other": 26885,
+          "pooled": false,
+          "retirement": 177743,
+          "secondary": 795371
+        },
+        {
+          "other": 156201,
+          "pooled": true,
+          "retirement": 201489,
+          "secondary": 642308
+        },
+        {
+          "other": 156201,
+          "pooled": true,
+          "retirement": 201489,
+          "secondary": 642308
+        }
+      ],
+      "records": 68,
+      "statewide": false
+    },
+    {
+      "hourly": 1582,
+      "mixes": [
+        {
+          "other": 473572,
+          "pooled": false,
+          "retirement": 414482,
+          "secondary": 111945
+        },
+        {
+          "other": 68362,
+          "pooled": false,
+          "retirement": 242158,
+          "secondary": 689478
+        },
+        {
+          "other": 98865,
+          "pooled": false,
+          "retirement": 871681,
+          "secondary": 29453
+        },
+        {
+          "other": 153671,
+          "pooled": true,
+          "retirement": 758551,
+          "secondary": 87776
+        }
+      ],
+      "records": 1048,
+      "statewide": false
+    },
+    {
+      "hourly": 3574,
+      "mixes": [
+        {
+          "other": 176616,
+          "pooled": true,
+          "retirement": 342762,
+          "secondary": 480620
+        },
+        {
+          "other": 176616,
+          "pooled": true,
+          "retirement": 342762,
+          "secondary": 480620
+        },
+        {
+          "other": 176616,
+          "pooled": true,
+          "retirement": 342762,
+          "secondary": 480620
+        },
+        {
+          "other": 176616,
+          "pooled": true,
+          "retirement": 342762,
+          "secondary": 480620
+        }
+      ],
+      "records": 31,
+      "statewide": true
+    },
+    {
+      "hourly": 709,
+      "mixes": [
+        {
+          "other": 361361,
+          "pooled": false,
+          "retirement": 542796,
+          "secondary": 95841
+        },
+        {
+          "other": 273312,
+          "pooled": true,
+          "retirement": 538324,
+          "secondary": 188362
+        },
+        {
+          "other": 273312,
+          "pooled": true,
+          "retirement": 538324,
+          "secondary": 188362
+        },
+        {
+          "other": 273312,
+          "pooled": true,
+          "retirement": 538324,
+          "secondary": 188362
+        }
+      ],
+      "records": 141,
+      "statewide": false
+    },
+    {
+      "hourly": 3574,
+      "mixes": [
+        {
+          "other": 389732,
+          "pooled": true,
+          "retirement": 208808,
+          "secondary": 401459
+        },
+        {
+          "other": 389732,
+          "pooled": true,
+          "retirement": 208808,
+          "secondary": 401459
+        },
+        {
+          "other": 389732,
+          "pooled": true,
+          "retirement": 208808,
+          "secondary": 401459
+        },
+        {
+          "other": 389732,
+          "pooled": true,
+          "retirement": 208808,
+          "secondary": 401459
+        }
+      ],
+      "records": 24,
+      "statewide": true
+    },
+    {
+      "hourly": 1161,
+      "mixes": [
+        {
+          "other": 252386,
+          "pooled": false,
+          "retirement": 533226,
+          "secondary": 214387
+        },
+        {
+          "other": 37388,
+          "pooled": false,
+          "retirement": 38066,
+          "secondary": 924544
+        },
+        {
+          "other": 113674,
+          "pooled": false,
+          "retirement": 878384,
+          "secondary": 7940
+        },
+        {
+          "other": 122074,
+          "pooled": true,
+          "retirement": 576776,
+          "secondary": 301148
+        }
+      ],
+      "records": 944,
+      "statewide": false
+    },
+    {
+      "hourly": 1006,
+      "mixes": [
+        {
+          "other": 594237,
+          "pooled": false,
+          "retirement": 324542,
+          "secondary": 81219
+        },
+        {
+          "other": 47037,
+          "pooled": false,
+          "retirement": 20845,
+          "secondary": 932116
+        },
+        {
+          "other": 270960,
+          "pooled": true,
+          "retirement": 154129,
+          "secondary": 574910
+        },
+        {
+          "other": 270960,
+          "pooled": true,
+          "retirement": 154129,
+          "secondary": 574910
+        }
+      ],
+      "records": 128,
+      "statewide": false
+    },
+    {
+      "hourly": 913,
+      "mixes": [
+        {
+          "other": 311348,
+          "pooled": false,
+          "retirement": 459727,
+          "secondary": 228923
+        },
+        {
+          "other": 8244,
+          "pooled": false,
+          "retirement": 16097,
+          "secondary": 975657
+        },
+        {
+          "other": 152091,
+          "pooled": true,
+          "retirement": 282106,
+          "secondary": 565802
+        },
+        {
+          "other": 152091,
+          "pooled": true,
+          "retirement": 282106,
+          "secondary": 565802
+        }
+      ],
+      "records": 439,
+      "statewide": false
+    },
+    {
+      "hourly": 1115,
+      "mixes": [
+        {
+          "other": 315292,
+          "pooled": false,
+          "retirement": 202205,
+          "secondary": 482501
+        },
+        {
+          "other": 26591,
+          "pooled": false,
+          "retirement": 846,
+          "secondary": 972562
+        },
+        {
+          "other": 216817,
+          "pooled": true,
+          "retirement": 153373,
+          "secondary": 629808
+        },
+        {
+          "other": 216817,
+          "pooled": true,
+          "retirement": 153373,
+          "secondary": 629808
+        }
+      ],
+      "records": 154,
+      "statewide": false
+    },
+    {
+      "hourly": 2077,
+      "mixes": [
+        {
+          "other": 574097,
+          "pooled": false,
+          "retirement": 262161,
+          "secondary": 163740
+        },
+        {
+          "other": 35323,
+          "pooled": false,
+          "retirement": 22518,
+          "secondary": 942158
+        },
+        {
+          "other": 388138,
+          "pooled": false,
+          "retirement": 609428,
+          "secondary": 2433
+        },
+        {
+          "other": 195571,
+          "pooled": true,
+          "retirement": 221754,
+          "secondary": 582674
+        }
+      ],
+      "records": 165,
+      "statewide": false
+    },
+    {
+      "hourly": 2181,
+      "mixes": [
+        {
+          "other": 216059,
+          "pooled": false,
+          "retirement": 689349,
+          "secondary": 94590
+        },
+        {
+          "other": 36589,
+          "pooled": false,
+          "retirement": 88254,
+          "secondary": 875155
+        },
+        {
+          "other": 87068,
+          "pooled": false,
+          "retirement": 898304,
+          "secondary": 14626
+        },
+        {
+          "other": 51567,
+          "pooled": false,
+          "retirement": 444485,
+          "secondary": 503946
+        }
+      ],
+      "records": 781,
+      "statewide": false
+    },
+    {
+      "hourly": 2186,
+      "mixes": [
+        {
+          "other": 33676,
+          "pooled": true,
+          "retirement": 91183,
+          "secondary": 875140
+        },
+        {
+          "other": 33963,
+          "pooled": false,
+          "retirement": 22200,
+          "secondary": 943835
+        },
+        {
+          "other": 33676,
+          "pooled": true,
+          "retirement": 91183,
+          "secondary": 875140
+        },
+        {
+          "other": 33676,
+          "pooled": true,
+          "retirement": 91183,
+          "secondary": 875140
+        }
+      ],
+      "records": 101,
+      "statewide": false
+    },
+    {
+      "hourly": 1398,
+      "mixes": [
+        {
+          "other": 325040,
+          "pooled": false,
+          "retirement": 605159,
+          "secondary": 69799
+        },
+        {
+          "other": 60406,
+          "pooled": false,
+          "retirement": 77479,
+          "secondary": 862114
+        },
+        {
+          "other": 85657,
+          "pooled": false,
+          "retirement": 899261,
+          "secondary": 15081
+        },
+        {
+          "other": 151641,
+          "pooled": true,
+          "retirement": 469897,
+          "secondary": 378461
+        }
+      ],
+      "records": 501,
+      "statewide": false
+    },
+    {
+      "hourly": 1811,
+      "mixes": [
+        {
+          "other": 696024,
+          "pooled": false,
+          "retirement": 175469,
+          "secondary": 128505
+        },
+        {
+          "other": 31865,
+          "pooled": false,
+          "retirement": 33693,
+          "secondary": 934440
+        },
+        {
+          "other": 113690,
+          "pooled": true,
+          "retirement": 134001,
+          "secondary": 752307
+        },
+        {
+          "other": 113690,
+          "pooled": true,
+          "retirement": 134001,
+          "secondary": 752307
+        }
+      ],
+      "records": 176,
+      "statewide": false
+    },
+    {
+      "hourly": 2041,
+      "mixes": [
+        {
+          "other": 267768,
+          "pooled": false,
+          "retirement": 657034,
+          "secondary": 75197
+        },
+        {
+          "other": 73719,
+          "pooled": false,
+          "retirement": 160535,
+          "secondary": 765744
+        },
+        {
+          "other": 142537,
+          "pooled": false,
+          "retirement": 834113,
+          "secondary": 23348
+        },
+        {
+          "other": 66201,
+          "pooled": false,
+          "retirement": 484837,
+          "secondary": 448961
+        }
+      ],
+      "records": 1115,
+      "statewide": false
+    },
+    {
+      "hourly": 1755,
+      "mixes": [
+        {
+          "other": 98253,
+          "pooled": true,
+          "retirement": 204120,
+          "secondary": 697625
+        },
+        {
+          "other": 49852,
+          "pooled": false,
+          "retirement": 50601,
+          "secondary": 899546
+        },
+        {
+          "other": 98253,
+          "pooled": true,
+          "retirement": 204120,
+          "secondary": 697625
+        },
+        {
+          "other": 98253,
+          "pooled": true,
+          "retirement": 204120,
+          "secondary": 697625
+        }
+      ],
+      "records": 46,
+      "statewide": false
+    },
+    {
+      "hourly": 1459,
+      "mixes": [
+        {
+          "other": 210521,
+          "pooled": false,
+          "retirement": 636815,
+          "secondary": 152662
+        },
+        {
+          "other": 39180,
+          "pooled": false,
+          "retirement": 102581,
+          "secondary": 858238
+        },
+        {
+          "other": 81130,
+          "pooled": false,
+          "retirement": 902119,
+          "secondary": 16749
+        },
+        {
+          "other": 108584,
+          "pooled": true,
+          "retirement": 580655,
+          "secondary": 310760
+        }
+      ],
+      "records": 283,
+      "statewide": false
+    },
+    {
+      "hourly": 1350,
+      "mixes": [
+        {
+          "other": 187947,
+          "pooled": true,
+          "retirement": 235099,
+          "secondary": 576953
+        },
+        {
+          "other": 100510,
+          "pooled": false,
+          "retirement": 9775,
+          "secondary": 889713
+        },
+        {
+          "other": 187947,
+          "pooled": true,
+          "retirement": 235099,
+          "secondary": 576953
+        },
+        {
+          "other": 187947,
+          "pooled": true,
+          "retirement": 235099,
+          "secondary": 576953
+        }
+      ],
+      "records": 61,
+      "statewide": false
+    },
+    {
+      "hourly": 2279,
+      "mixes": [
+        {
+          "other": 240896,
+          "pooled": false,
+          "retirement": 464229,
+          "secondary": 294874
+        },
+        {
+          "other": 14719,
+          "pooled": false,
+          "retirement": 26105,
+          "secondary": 959175
+        },
+        {
+          "other": 153797,
+          "pooled": false,
+          "retirement": 833383,
+          "secondary": 12819
+        },
+        {
+          "other": 59554,
+          "pooled": true,
+          "retirement": 249977,
+          "secondary": 690468
+        }
+      ],
+      "records": 521,
+      "statewide": false
+    },
+    {
+      "hourly": 1981,
+      "mixes": [
+        {
+          "other": 30942,
+          "pooled": true,
+          "retirement": 68083,
+          "secondary": 900974
+        },
+        {
+          "other": 20000,
+          "pooled": false,
+          "retirement": 21819,
+          "secondary": 958179
+        },
+        {
+          "other": 30942,
+          "pooled": true,
+          "retirement": 68083,
+          "secondary": 900974
+        },
+        {
+          "other": 30942,
+          "pooled": true,
+          "retirement": 68083,
+          "secondary": 900974
+        }
+      ],
+      "records": 97,
+      "statewide": false
+    },
+    {
+      "hourly": 1402,
+      "mixes": [
+        {
+          "other": 313088,
+          "pooled": false,
+          "retirement": 407366,
+          "secondary": 279544
+        },
+        {
+          "other": 22327,
+          "pooled": false,
+          "retirement": 17620,
+          "secondary": 960052
+        },
+        {
+          "other": 166630,
+          "pooled": false,
+          "retirement": 807438,
+          "secondary": 25931
+        },
+        {
+          "other": 110747,
+          "pooled": true,
+          "retirement": 184075,
+          "secondary": 705176
+        }
+      ],
+      "records": 783,
+      "statewide": false
+    },
+    {
+      "hourly": 1591,
+      "mixes": [
+        {
+          "other": 404473,
+          "pooled": false,
+          "retirement": 153614,
+          "secondary": 441911
+        },
+        {
+          "other": 10409,
+          "pooled": false,
+          "retirement": 22090,
+          "secondary": 967500
+        },
+        {
+          "other": 83919,
+          "pooled": true,
+          "retirement": 79158,
+          "secondary": 836922
+        },
+        {
+          "other": 83919,
+          "pooled": true,
+          "retirement": 79158,
+          "secondary": 836922
+        }
+      ],
+      "records": 275,
+      "statewide": false
+    },
+    {
+      "hourly": 2311,
+      "mixes": [
+        {
+          "other": 49628,
+          "pooled": true,
+          "retirement": 407506,
+          "secondary": 542865
+        },
+        {
+          "other": 852,
+          "pooled": false,
+          "retirement": 73111,
+          "secondary": 926035
+        },
+        {
+          "other": 49628,
+          "pooled": true,
+          "retirement": 407506,
+          "secondary": 542865
+        },
+        {
+          "other": 49628,
+          "pooled": true,
+          "retirement": 407506,
+          "secondary": 542865
+        }
+      ],
+      "records": 45,
+      "statewide": false
+    },
+    {
+      "hourly": 3574,
+      "mixes": [
+        {
+          "other": 90761,
+          "pooled": true,
+          "retirement": 155839,
+          "secondary": 753398
+        },
+        {
+          "other": 90761,
+          "pooled": true,
+          "retirement": 155839,
+          "secondary": 753398
+        },
+        {
+          "other": 90761,
+          "pooled": true,
+          "retirement": 155839,
+          "secondary": 753398
+        },
+        {
+          "other": 90761,
+          "pooled": true,
+          "retirement": 155839,
+          "secondary": 753398
+        }
+      ],
+      "records": 31,
+      "statewide": true
+    },
+    {
+      "hourly": 3275,
+      "mixes": [
+        {
+          "other": 260321,
+          "pooled": false,
+          "retirement": 655851,
+          "secondary": 83826
+        },
+        {
+          "other": 34697,
+          "pooled": false,
+          "retirement": 65145,
+          "secondary": 900157
+        },
+        {
+          "other": 164681,
+          "pooled": false,
+          "retirement": 814946,
+          "secondary": 20372
+        },
+        {
+          "other": 80291,
+          "pooled": false,
+          "retirement": 449891,
+          "secondary": 469816
+        }
+      ],
+      "records": 911,
+      "statewide": false
+    },
+    {
+      "hourly": 2961,
+      "mixes": [
+        {
+          "other": 32936,
+          "pooled": true,
+          "retirement": 25739,
+          "secondary": 941324
+        },
+        {
+          "other": 27527,
+          "pooled": false,
+          "retirement": 9759,
+          "secondary": 962713
+        },
+        {
+          "other": 32936,
+          "pooled": true,
+          "retirement": 25739,
+          "secondary": 941324
+        },
+        {
+          "other": 32936,
+          "pooled": true,
+          "retirement": 25739,
+          "secondary": 941324
+        }
+      ],
+      "records": 254,
+      "statewide": false
+    },
+    {
+      "hourly": 1967,
+      "mixes": [
+        {
+          "other": 308200,
+          "pooled": false,
+          "retirement": 581341,
+          "secondary": 110458
+        },
+        {
+          "other": 46572,
+          "pooled": false,
+          "retirement": 61333,
+          "secondary": 892094
+        },
+        {
+          "other": 99325,
+          "pooled": false,
+          "retirement": 852921,
+          "secondary": 47752
+        },
+        {
+          "other": 82814,
+          "pooled": false,
+          "retirement": 370196,
+          "secondary": 546989
+        }
+      ],
+      "records": 1031,
+      "statewide": false
+    },
+    {
+      "hourly": 2010,
+      "mixes": [
+        {
+          "other": 431685,
+          "pooled": false,
+          "retirement": 222012,
+          "secondary": 346301
+        },
+        {
+          "other": 30867,
+          "pooled": false,
+          "retirement": 28601,
+          "secondary": 940530
+        },
+        {
+          "other": 63486,
+          "pooled": true,
+          "retirement": 90197,
+          "secondary": 846315
+        },
+        {
+          "other": 63486,
+          "pooled": true,
+          "retirement": 90197,
+          "secondary": 846315
+        }
+      ],
+      "records": 525,
+      "statewide": false
+    },
+    {
+      "hourly": 3127,
+      "mixes": [
+        {
+          "other": 410148,
+          "pooled": false,
+          "retirement": 545590,
+          "secondary": 44260
+        },
+        {
+          "other": 55589,
+          "pooled": false,
+          "retirement": 111191,
+          "secondary": 833219
+        },
+        {
+          "other": 194517,
+          "pooled": false,
+          "retirement": 787854,
+          "secondary": 17627
+        },
+        {
+          "other": 59034,
+          "pooled": false,
+          "retirement": 479185,
+          "secondary": 461779
+        }
+      ],
+      "records": 958,
+      "statewide": false
+    },
+    {
+      "hourly": 3203,
+      "mixes": [
+        {
+          "other": 124175,
+          "pooled": true,
+          "retirement": 208767,
+          "secondary": 667057
+        },
+        {
+          "other": 41679,
+          "pooled": false,
+          "retirement": 17057,
+          "secondary": 941263
+        },
+        {
+          "other": 124175,
+          "pooled": true,
+          "retirement": 208767,
+          "secondary": 667057
+        },
+        {
+          "other": 124175,
+          "pooled": true,
+          "retirement": 208767,
+          "secondary": 667057
+        }
+      ],
+      "records": 53,
+      "statewide": false
+    },
+    {
+      "hourly": 1892,
+      "mixes": [
+        {
+          "other": 308843,
+          "pooled": false,
+          "retirement": 623890,
+          "secondary": 67265
+        },
+        {
+          "other": 63376,
+          "pooled": false,
+          "retirement": 123832,
+          "secondary": 812790
+        },
+        {
+          "other": 155152,
+          "pooled": false,
+          "retirement": 815442,
+          "secondary": 29404
+        },
+        {
+          "other": 43416,
+          "pooled": false,
+          "retirement": 397667,
+          "secondary": 558915
+        }
+      ],
+      "records": 425,
+      "statewide": false
+    },
+    {
+      "hourly": 1765,
+      "mixes": [
+        {
+          "other": 68261,
+          "pooled": true,
+          "retirement": 184355,
+          "secondary": 747382
+        },
+        {
+          "other": 32512,
+          "pooled": false,
+          "retirement": 49396,
+          "secondary": 918091
+        },
+        {
+          "other": 68261,
+          "pooled": true,
+          "retirement": 184355,
+          "secondary": 747382
+        },
+        {
+          "other": 68261,
+          "pooled": true,
+          "retirement": 184355,
+          "secondary": 747382
+        }
+      ],
+      "records": 126,
+      "statewide": false
+    },
+    {
+      "hourly": 3081,
+      "mixes": [
+        {
+          "other": 82482,
+          "pooled": true,
+          "retirement": 185427,
+          "secondary": 732089
+        },
+        {
+          "other": 47902,
+          "pooled": false,
+          "retirement": 47981,
+          "secondary": 904116
+        },
+        {
+          "other": 239239,
+          "pooled": false,
+          "retirement": 737168,
+          "secondary": 23591
+        },
+        {
+          "other": 82482,
+          "pooled": true,
+          "retirement": 185427,
+          "secondary": 732089
+        }
+      ],
+      "records": 311,
+      "statewide": false
+    },
+    {
+      "hourly": 2902,
+      "mixes": [
+        {
+          "other": 35187,
+          "pooled": true,
+          "retirement": 24115,
+          "secondary": 940696
+        },
+        {
+          "other": 38497,
+          "pooled": false,
+          "retirement": 20035,
+          "secondary": 941467
+        },
+        {
+          "other": 35187,
+          "pooled": true,
+          "retirement": 24115,
+          "secondary": 940696
+        },
+        {
+          "other": 35187,
+          "pooled": true,
+          "retirement": 24115,
+          "secondary": 940696
+        }
+      ],
+      "records": 80,
+      "statewide": false
+    },
+    {
+      "hourly": 2039,
+      "mixes": [
+        {
+          "other": 308223,
+          "pooled": false,
+          "retirement": 352681,
+          "secondary": 339094
+        },
+        {
+          "other": 24776,
+          "pooled": false,
+          "retirement": 26066,
+          "secondary": 949157
+        },
+        {
+          "other": 230383,
+          "pooled": false,
+          "retirement": 749545,
+          "secondary": 20071
+        },
+        {
+          "other": 56008,
+          "pooled": true,
+          "retirement": 81640,
+          "secondary": 862350
+        }
+      ],
+      "records": 985,
+      "statewide": false
+    },
+    {
+      "hourly": 2080,
+      "mixes": [
+        {
+          "other": 286136,
+          "pooled": false,
+          "retirement": 196392,
+          "secondary": 517471
+        },
+        {
+          "other": 44565,
+          "pooled": false,
+          "retirement": 36278,
+          "secondary": 919155
+        },
+        {
+          "other": 64871,
+          "pooled": true,
+          "retirement": 53562,
+          "secondary": 881565
+        },
+        {
+          "other": 64871,
+          "pooled": true,
+          "retirement": 53562,
+          "secondary": 881565
+        }
+      ],
+      "records": 298,
+      "statewide": false
+    },
+    {
+      "hourly": 3574,
+      "mixes": [
+        {
+          "other": 84474,
+          "pooled": true,
+          "retirement": 314559,
+          "secondary": 600966
+        },
+        {
+          "other": 84474,
+          "pooled": true,
+          "retirement": 314559,
+          "secondary": 600966
+        },
+        {
+          "other": 84474,
+          "pooled": true,
+          "retirement": 314559,
+          "secondary": 600966
+        },
+        {
+          "other": 84474,
+          "pooled": true,
+          "retirement": 314559,
+          "secondary": 600966
+        }
+      ],
+      "records": 22,
+      "statewide": true
+    },
+    {
+      "hourly": 2088,
+      "mixes": [
+        {
+          "other": 770,
+          "pooled": true,
+          "retirement": 137196,
+          "secondary": 862033
+        },
+        {
+          "other": 770,
+          "pooled": true,
+          "retirement": 137196,
+          "secondary": 862033
+        },
+        {
+          "other": 770,
+          "pooled": true,
+          "retirement": 137196,
+          "secondary": 862033
+        },
+        {
+          "other": 770,
+          "pooled": true,
+          "retirement": 137196,
+          "secondary": 862033
+        }
+      ],
+      "records": 25,
+      "statewide": false
+    },
+    {
+      "hourly": 4326,
+      "mixes": [
+        {
+          "other": 222822,
+          "pooled": false,
+          "retirement": 390193,
+          "secondary": 386983
+        },
+        {
+          "other": 46893,
+          "pooled": false,
+          "retirement": 54039,
+          "secondary": 899066
+        },
+        {
+          "other": 235516,
+          "pooled": false,
+          "retirement": 716335,
+          "secondary": 48148
+        },
+        {
+          "other": 74895,
+          "pooled": false,
+          "retirement": 380140,
+          "secondary": 544964
+        }
+      ],
+      "records": 668,
+      "statewide": false
+    },
+    {
+      "hourly": 3935,
+      "mixes": [
+        {
+          "other": 66313,
+          "pooled": true,
+          "retirement": 28421,
+          "secondary": 905264
+        },
+        {
+          "other": 57307,
+          "pooled": false,
+          "retirement": 15506,
+          "secondary": 927185
+        },
+        {
+          "other": 66313,
+          "pooled": true,
+          "retirement": 28421,
+          "secondary": 905264
+        },
+        {
+          "other": 66313,
+          "pooled": true,
+          "retirement": 28421,
+          "secondary": 905264
+        }
+      ],
+      "records": 344,
+      "statewide": false
+    },
+    {
+      "hourly": 2800,
+      "mixes": [
+        {
+          "other": 315439,
+          "pooled": false,
+          "retirement": 468630,
+          "secondary": 215929
+        },
+        {
+          "other": 42014,
+          "pooled": false,
+          "retirement": 59644,
+          "secondary": 898340
+        },
+        {
+          "other": 96923,
+          "pooled": false,
+          "retirement": 865253,
+          "secondary": 37823
+        },
+        {
+          "other": 45064,
+          "pooled": false,
+          "retirement": 347180,
+          "secondary": 607754
+        }
+      ],
+      "records": 1461,
+      "statewide": false
+    },
+    {
+      "hourly": 2922,
+      "mixes": [
+        {
+          "other": 373649,
+          "pooled": false,
+          "retirement": 274792,
+          "secondary": 351558
+        },
+        {
+          "other": 39800,
+          "pooled": false,
+          "retirement": 24010,
+          "secondary": 936189
+        },
+        {
+          "other": 55653,
+          "pooled": true,
+          "retirement": 53453,
+          "secondary": 890892
+        },
+        {
+          "other": 82953,
+          "pooled": false,
+          "retirement": 301856,
+          "secondary": 615189
+        }
+      ],
+      "records": 1034,
+      "statewide": false
+    },
+    {
+      "hourly": 4245,
+      "mixes": [
+        {
+          "other": 497169,
+          "pooled": false,
+          "retirement": 200257,
+          "secondary": 302573
+        },
+        {
+          "other": 104946,
+          "pooled": false,
+          "retirement": 88478,
+          "secondary": 806574
+        },
+        {
+          "other": 326982,
+          "pooled": false,
+          "retirement": 650802,
+          "secondary": 22214
+        },
+        {
+          "other": 100095,
+          "pooled": false,
+          "retirement": 457022,
+          "secondary": 442882
+        }
+      ],
+      "records": 542,
+      "statewide": false
+    },
+    {
+      "hourly": 3600,
+      "mixes": [
+        {
+          "other": 139329,
+          "pooled": true,
+          "retirement": 61838,
+          "secondary": 798831
+        },
+        {
+          "other": 112887,
+          "pooled": false,
+          "retirement": 40634,
+          "secondary": 846477
+        },
+        {
+          "other": 139329,
+          "pooled": true,
+          "retirement": 61838,
+          "secondary": 798831
+        },
+        {
+          "other": 139329,
+          "pooled": true,
+          "retirement": 61838,
+          "secondary": 798831
+        }
+      ],
+      "records": 54,
+      "statewide": false
+    },
+    {
+      "hourly": 2677,
+      "mixes": [
+        {
+          "other": 289048,
+          "pooled": false,
+          "retirement": 456386,
+          "secondary": 254565
+        },
+        {
+          "other": 74114,
+          "pooled": false,
+          "retirement": 89145,
+          "secondary": 836739
+        },
+        {
+          "other": 242913,
+          "pooled": false,
+          "retirement": 715418,
+          "secondary": 41668
+        },
+        {
+          "other": 49958,
+          "pooled": false,
+          "retirement": 444620,
+          "secondary": 505421
+        }
+      ],
+      "records": 411,
+      "statewide": false
+    },
+    {
+      "hourly": 2640,
+      "mixes": [
+        {
+          "other": 226022,
+          "pooled": false,
+          "retirement": 266048,
+          "secondary": 507928
+        },
+        {
+          "other": 93590,
+          "pooled": false,
+          "retirement": 31807,
+          "secondary": 874601
+        },
+        {
+          "other": 119615,
+          "pooled": true,
+          "retirement": 105319,
+          "secondary": 775064
+        },
+        {
+          "other": 119615,
+          "pooled": true,
+          "retirement": 105319,
+          "secondary": 775064
+        }
+      ],
+      "records": 158,
+      "statewide": false
+    },
+    {
+      "hourly": 3968,
+      "mixes": [
+        {
+          "other": 120966,
+          "pooled": true,
+          "retirement": 155814,
+          "secondary": 723218
+        },
+        {
+          "other": 31536,
+          "pooled": false,
+          "retirement": 28895,
+          "secondary": 939568
+        },
+        {
+          "other": 369362,
+          "pooled": false,
+          "retirement": 612728,
+          "secondary": 17909
+        },
+        {
+          "other": 120966,
+          "pooled": true,
+          "retirement": 155814,
+          "secondary": 723218
+        }
+      ],
+      "records": 160,
+      "statewide": false
+    },
+    {
+      "hourly": 3381,
+      "mixes": [
+        {
+          "other": 46424,
+          "pooled": true,
+          "retirement": 15507,
+          "secondary": 938067
+        },
+        {
+          "other": 39447,
+          "pooled": false,
+          "retirement": 7911,
+          "secondary": 952640
+        },
+        {
+          "other": 46424,
+          "pooled": true,
+          "retirement": 15507,
+          "secondary": 938067
+        },
+        {
+          "other": 46424,
+          "pooled": true,
+          "retirement": 15507,
+          "secondary": 938067
+        }
+      ],
+      "records": 37,
+      "statewide": false
+    },
+    {
+      "hourly": 2815,
+      "mixes": [
+        {
+          "other": 347577,
+          "pooled": false,
+          "retirement": 328583,
+          "secondary": 323839
+        },
+        {
+          "other": 43180,
+          "pooled": false,
+          "retirement": 29479,
+          "secondary": 927339
+        },
+        {
+          "other": 63593,
+          "pooled": true,
+          "retirement": 57128,
+          "secondary": 879278
+        },
+        {
+          "other": 63593,
+          "pooled": true,
+          "retirement": 57128,
+          "secondary": 879278
+        }
+      ],
+      "records": 603,
+      "statewide": false
+    },
+    {
+      "hourly": 2745,
+      "mixes": [
+        {
+          "other": 71100,
+          "pooled": true,
+          "retirement": 37949,
+          "secondary": 890949
+        },
+        {
+          "other": 42418,
+          "pooled": false,
+          "retirement": 20537,
+          "secondary": 937043
+        },
+        {
+          "other": 71100,
+          "pooled": true,
+          "retirement": 37949,
+          "secondary": 890949
+        },
+        {
+          "other": 71100,
+          "pooled": true,
+          "retirement": 37949,
+          "secondary": 890949
+        }
+      ],
+      "records": 172,
+      "statewide": false
+    },
+    {
+      "hourly": 7983,
+      "mixes": [
+        {
+          "other": 180504,
+          "pooled": true,
+          "retirement": 187975,
+          "secondary": 631520
+        },
+        {
+          "other": 93002,
+          "pooled": false,
+          "retirement": 63496,
+          "secondary": 843501
+        },
+        {
+          "other": 440872,
+          "pooled": false,
+          "retirement": 542248,
+          "secondary": 16878
+        },
+        {
+          "other": 110620,
+          "pooled": false,
+          "retirement": 288702,
+          "secondary": 600677
+        }
+      ],
+      "records": 464,
+      "statewide": false
+    },
+    {
+      "hourly": 8124,
+      "mixes": [
+        {
+          "other": 68483,
+          "pooled": true,
+          "retirement": 33464,
+          "secondary": 898051
+        },
+        {
+          "other": 66649,
+          "pooled": false,
+          "retirement": 21789,
+          "secondary": 911560
+        },
+        {
+          "other": 68483,
+          "pooled": true,
+          "retirement": 33464,
+          "secondary": 898051
+        },
+        {
+          "other": 68483,
+          "pooled": true,
+          "retirement": 33464,
+          "secondary": 898051
+        }
+      ],
+      "records": 265,
+      "statewide": false
+    },
+    {
+      "hourly": 4791,
+      "mixes": [
+        {
+          "other": 468069,
+          "pooled": false,
+          "retirement": 271595,
+          "secondary": 260334
+        },
+        {
+          "other": 75664,
+          "pooled": false,
+          "retirement": 39503,
+          "secondary": 884832
+        },
+        {
+          "other": 300979,
+          "pooled": false,
+          "retirement": 629502,
+          "secondary": 69518
+        },
+        {
+          "other": 99419,
+          "pooled": false,
+          "retirement": 211893,
+          "secondary": 688687
+        }
+      ],
+      "records": 1454,
+      "statewide": false
+    },
+    {
+      "hourly": 5382,
+      "mixes": [
+        {
+          "other": 475397,
+          "pooled": false,
+          "retirement": 154157,
+          "secondary": 370444
+        },
+        {
+          "other": 79398,
+          "pooled": false,
+          "retirement": 24116,
+          "secondary": 896485
+        },
+        {
+          "other": 94856,
+          "pooled": true,
+          "retirement": 38861,
+          "secondary": 866282
+        },
+        {
+          "other": 79527,
+          "pooled": false,
+          "retirement": 196799,
+          "secondary": 723672
+        }
+      ],
+      "records": 1314,
+      "statewide": false
+    },
+    {
+      "hourly": 11543,
+      "mixes": [
+        {
+          "other": 604633,
+          "pooled": false,
+          "retirement": 213606,
+          "secondary": 181759
+        },
+        {
+          "other": 155559,
+          "pooled": false,
+          "retirement": 57438,
+          "secondary": 787002
+        },
+        {
+          "other": 522941,
+          "pooled": false,
+          "retirement": 402607,
+          "secondary": 74451
+        },
+        {
+          "other": 289716,
+          "pooled": false,
+          "retirement": 213486,
+          "secondary": 496797
+        }
+      ],
+      "records": 410,
+      "statewide": false
+    },
+    {
+      "hourly": 10654,
+      "mixes": [
+        {
+          "other": 223126,
+          "pooled": true,
+          "retirement": 45642,
+          "secondary": 731231
+        },
+        {
+          "other": 156215,
+          "pooled": false,
+          "retirement": 12742,
+          "secondary": 831041
+        },
+        {
+          "other": 223126,
+          "pooled": true,
+          "retirement": 45642,
+          "secondary": 731231
+        },
+        {
+          "other": 223126,
+          "pooled": true,
+          "retirement": 45642,
+          "secondary": 731231
+        }
+      ],
+      "records": 38,
+      "statewide": false
+    },
+    {
+      "hourly": 4825,
+      "mixes": [
+        {
+          "other": 674982,
+          "pooled": false,
+          "retirement": 119293,
+          "secondary": 205724
+        },
+        {
+          "other": 143595,
+          "pooled": false,
+          "retirement": 64866,
+          "secondary": 791538
+        },
+        {
+          "other": 580471,
+          "pooled": false,
+          "retirement": 327000,
+          "secondary": 92527
+        },
+        {
+          "other": 229982,
+          "pooled": false,
+          "retirement": 260879,
+          "secondary": 509137
+        }
+      ],
+      "records": 422,
+      "statewide": false
+    },
+    {
+      "hourly": 5939,
+      "mixes": [
+        {
+          "other": 563231,
+          "pooled": false,
+          "retirement": 14015,
+          "secondary": 422753
+        },
+        {
+          "other": 105306,
+          "pooled": false,
+          "retirement": 14689,
+          "secondary": 880004
+        },
+        {
+          "other": 167618,
+          "pooled": true,
+          "retirement": 31903,
+          "secondary": 800477
+        },
+        {
+          "other": 167618,
+          "pooled": true,
+          "retirement": 31903,
+          "secondary": 800477
+        }
+      ],
+      "records": 148,
+      "statewide": false
+    },
+    {
+      "hourly": 7598,
+      "mixes": [
+        {
+          "other": 368303,
+          "pooled": true,
+          "retirement": 129925,
+          "secondary": 501771
+        },
+        {
+          "other": 162802,
+          "pooled": false,
+          "retirement": 34463,
+          "secondary": 802734
+        },
+        {
+          "other": 740677,
+          "pooled": false,
+          "retirement": 259224,
+          "secondary": 97
+        },
+        {
+          "other": 368303,
+          "pooled": true,
+          "retirement": 129925,
+          "secondary": 501771
+        }
+      ],
+      "records": 80,
+      "statewide": false
+    },
+    {
+      "hourly": 3835,
+      "mixes": [
+        {
+          "other": 625042,
+          "pooled": false,
+          "retirement": 230132,
+          "secondary": 144824
+        },
+        {
+          "other": 82143,
+          "pooled": false,
+          "retirement": 19074,
+          "secondary": 898781
+        },
+        {
+          "other": 155902,
+          "pooled": true,
+          "retirement": 49616,
+          "secondary": 794480
+        },
+        {
+          "other": 155902,
+          "pooled": true,
+          "retirement": 49616,
+          "secondary": 794480
+        }
+      ],
+      "records": 281,
+      "statewide": false
+    },
+    {
+      "hourly": 2946,
+      "mixes": [
+        {
+          "other": 133742,
+          "pooled": true,
+          "retirement": 27243,
+          "secondary": 839014
+        },
+        {
+          "other": 43673,
+          "pooled": false,
+          "retirement": 27438,
+          "secondary": 928887
+        },
+        {
+          "other": 133742,
+          "pooled": true,
+          "retirement": 27243,
+          "secondary": 839014
+        },
+        {
+          "other": 133742,
+          "pooled": true,
+          "retirement": 27243,
+          "secondary": 839014
+        }
+      ],
+      "records": 68,
+      "statewide": false
+    }
+  ],
+  "region": "US-CO",
+  "scale": 1000000,
+  "sources": {
+    "csv_hco.zip": "f6a433765c4f3bf91d5e16e189f98bd9a17f282bfdf8129bcaa9119a32639045",
+    "csv_pco.zip": "1993da2baad5777d6b2bdfd05220b0845046fffc5d1fc4cc0b809aae471d6ce7"
+  },
+  "year": 2024
+}

@@ -1,6 +1,81 @@
 """Reconcile the first annual pay cycle with the opening December journal."""
+import json
 import numpy as np
+from ..state.library import digest
+from ..state.regions import ACTIVE
 from .ownership import totals, count
+
+
+def split(home, eligible, budgets):
+    """Whole dollars. Remainders follow stable person order within each home."""
+    out = np.zeros(len(home),dtype=np.int64)
+    people = np.flatnonzero(eligible)
+    people = people[np.argsort(home[people],kind="stable")]
+    keys = home[people]
+    sizes = count(keys,len(budgets))
+    rank = np.arange(len(keys)) - (sizes.cumsum()-sizes)[keys]
+    out[people] = budgets[keys]//sizes[keys]+(rank<budgets[keys]%sizes[keys])
+    return out
+
+
+def sources(f, cells):
+    """Attribute only the residual. Keep the 2026 accounts and later job offers separate."""
+    data = json.loads((ACTIVE.people/"income-sources.json").read_text(encoding="utf-8"))
+    if data["cells"]!=digest(ACTIVE.people/"cells.csv") or data["region"]!=ACTIVE.code:
+        raise ValueError("Restore income profiles for this region and donor table")
+    p, start = f.p, f.opening_income
+    n = f.original
+    profiles = data["profiles"]
+    workers = p.work & ~start["primary"]
+    retired = (p.age>=66) & ~p.work
+    kind = (count(p.home[workers],n)>0).astype(int)+2*(count(p.home[retired],n)>0)
+    mix = np.array([[[m[k] for k in ("secondary","retirement","other")]
+                     for m in r["mixes"]] for r in profiles],dtype=np.int64)
+    rates = np.array([r["hourly"] for r in profiles],dtype=np.int64)
+    if (mix.shape!=(len(profiles),4,3) or np.any(mix<0) or np.any(rates<=0)
+            or data["scale"]!=1_000_000 or np.any(mix.sum(axis=2)>data["scale"])
+            or np.any(cells<0) or np.any(cells>=len(mix))):
+        raise ValueError("Invalid income profile")
+    labor, retirement, other = (mix[cells,kind]*start["other"][:,None]//data["scale"]).T
+    # An opening wage is an offer only for a continuing outside job. It is
+    # neither a grant nor an additional payment to a locally employed person.
+    p.linkPay = split(p.home,workers,labor)
+    monthly = 12*rates[cells[p.home]]
+    p.linkHours = np.clip((100*p.linkPay+monthly//2)//monthly,1,150)
+    p.linkPotential = p.potential.copy()
+    p.linkPension = split(p.home,retired,retirement)
+    p.linkOther = split(p.home,p.age>=18,other)
+    assigned = dict(openPay=totals(p.home,p.linkPay,n),openPension=totals(p.home,p.linkPension,n),
+                    openOther=totals(p.home,p.linkOther,n))
+    assigned["unassigned"] = start["other"]-sum(assigned.values())
+    if np.any(assigned["unassigned"]<0) or not np.array_equal(start["gross"],start["focal"]+sum(assigned.values())):
+        raise ArithmeticError("Opening income attributed twice")
+    start["sources"] = assigned
+
+
+def outside_offer(p, offered, floor, weight):
+    """Only uninterrupted external jobs retain their opening reference pay."""
+    p.linkPay[offered==0] = 0
+    keep = p.linkPay>0
+    hours = np.where(keep,(150*(100-weight)+p.linkHours*weight+50)//100,150)
+    adjusted = p.linkPay+(p.potential-p.linkPotential)*p.linkHours//150
+    rate = (offered*(100-weight)+adjusted*weight)//100
+    offered[keep] = np.maximum(floor*hours[keep]*12//100,rate[keep])
+    return offered,hours
+
+
+def nonlabor(f):
+    """New retirees use the normal schedule. No new resident inherits an opening flow."""
+    p,h,weight = f.p,f.h,f.conditions.incomeLink
+    eligible = p.alive & ~p.work & (p.age>=66)
+    pension = np.where(eligible,np.maximum(15200,p.potential*36//100),0)
+    if weight:
+        keep = eligible & (p.linkPension>0)
+        pension[keep] = (pension[keep]*(100-weight)+p.linkPension[keep]*weight)//100
+        other = totals(p.home,np.where(p.alive,p.linkOther*weight//100,0),len(h.live))
+    else:
+        other = np.zeros_like(h.live,dtype=np.int64)
+    return totals(p.home,pension,len(h.live)),other
 
 
 def opening(f,panel,primary):
@@ -13,7 +88,7 @@ def opening(f,panel,primary):
 
 
 def bridge(f,start):
-    """Other income was booked per household in 2026. Do not assign it to a person."""
+    """Compare opening budget IDs. People can change budgets between observations."""
     h,p,b=f.h,f.p,f.units
     n=f.original
     N=len(h.live)
@@ -24,8 +99,8 @@ def bridge(f,start):
     site=by_home(f.plants.construction_wage)
     wages=by_home(p.wage)
     local=wages-external-site
-    pension=by_home(np.where(p.alive & ~p.work & (p.age>=66),np.maximum(15200,p.potential*36//100),0))
-    if (np.any(local<0) or not np.array_equal(after,local+external+site+pension)
+    pension,other = f.pension[:n],f.other_income[:n]
+    if (np.any(local<0) or not np.array_equal(after,local+external+site+pension+other)
             or not np.array_equal(start["gross"],start["focal"]+start["other"])):
         raise ArithmeticError("Unmatched household income components")
     home=start["home"]
@@ -42,9 +117,14 @@ def bridge(f,start):
               gross=after,primaryWages=primary,additionalWages=wages-primary,local=local,external=external,site=site,pension=pension,
               employedBefore=start["employed"],employedAfter=employed,
               growth=after-start["gross"])
+    if "sources" in start:
+        data.update(start["sources"],continuedOther=other)
     def summary(ids):
         return dict(n=int(ids.sum()),**{k:int(v[ids].sum()) for k,v in data.items()})
     j=f.trace_home
     focus=dict(id=j+1,stable=bool(stable[j]),**{k:int(v[j]) for k,v in data.items()}) if mask[j] else None
+    comparable = mask & stable & same_jobs & (start["gross"]>0)
+    jumps = comparable & ((after*2<=start["gross"]) | (after>=2*start["gross"]))
     return dict(focus=focus,accounts=summary(mask),tenants=summary(positive),
-                stable=summary(stable & positive),fixedJobs=summary(stable & positive & same_jobs))
+                stable=summary(stable & positive),fixedJobs=summary(stable & positive & same_jobs),
+                comparable=int(comparable.sum()),largeChanges=int(jumps.sum()))

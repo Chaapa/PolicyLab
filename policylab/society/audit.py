@@ -192,8 +192,31 @@ def services(r):
     return True
 
 
+def income_balances(r):
+    if (r["income"]!=r["payroll"]+r["pensions"]+r["continuedOther"]
+            or not 0<=r["outsidePay"]<=r["payroll"]
+            or min(r["pensions"],r["continuedOther"])<0
+            or r["sectors"].get("outsideIncome",0)!=-100*r["continuedOther"]):
+        return False
+    if r["year"]!=2027:
+        return True
+    report = r["incomeBridge"]
+    if not (0<=r["incomeJumps"]==report["largeChanges"]<=report["comparable"]==r["incomeComparable"]):
+        return False
+    for key in ("accounts","focus","tenants","stable","fixedJobs"):
+        row = report[key]
+        if row is None:
+            continue
+        if (row["prior"]!=row["focal"]+row["other"] or row["gross"]!=row["prior"]+row["growth"]
+                or row["gross"]!=row["local"]+row["external"]+row["site"]+row["pension"]+row.get("continuedOther",0)):
+            return False
+        if "openPay" in row and row["other"]!=sum(row[k] for k in ("openPay","openPension","openOther","unassigned")):
+            return False
+    return True
+
+
 def life(previous,r):
-    if not services(r):
+    if not services(r) or not income_balances(r):
         return False
     if r["timeBudget"]:
         fields = ("workHours","siteHours","awayHours","freeHours","studyUsed","careUsed")

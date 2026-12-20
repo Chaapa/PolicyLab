@@ -36,7 +36,8 @@ TOTALS = ("budget", "owners", "stressed", "population", "employees", "domesticJo
           "nurseryUsed","nannyUsed","nurseryPaid","nannyPaid","careBuyers","careWaiting","skillGain","skilled",
           "purchaseEligible","purchaseApplicants","cheaperToBuy","auditRequested","auditReserve","auditAvailable",
           "auditCost","casesReported","investigated","convicted","pendingCases","expiredCases","unavailableCases",
-          "lateInvestigated","lateConvicted","lateRestored","latePublicRestored","lateFines","lateRemoved","warningCount")
+          "lateInvestigated","lateConvicted","lateRestored","latePublicRestored","lateFines","lateRemoved","warningCount",
+          "income","payroll","pensions","continuedOther","outsidePay")
 MODES = {"single":1, "laws":2, "assumptions":2}
 
 
