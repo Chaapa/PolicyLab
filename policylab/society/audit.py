@@ -2,6 +2,54 @@
 from collections import Counter
 
 
+def payroll(r):
+    employees = 0
+    for m in r["months"]:
+        if not (0<=m["displaced"]<=m["jobs"] and 0<=m["hours"]<=m["hours"]+m["paidLeave"]<=m["scheduled"]):
+            return False
+        if "starts" in m:
+            if (m["jobs"]!=employees+m["starts"] or
+                    not 0<=m["rehired"]<=m["matched"]<=m["vacancies"] or
+                    not 0<=m["searching"]<=r["jobPool"]-m["jobs"]):
+                return False
+        employees = m["jobs"]-m["displaced"]
+    return (r["displaced"]==sum(m["displaced"] for m in r["months"])
+            and r["rehired"]==sum(m["rehired"] for m in r["months"])
+            and 0<=r["peopleBack"]<=r["peopleLost"]<=r["displaced"]
+            and 0<=r["rehired"]<=r["displaced"]
+            and r["joblessMonths"]==12*r["jobPool"]-sum(m["jobs"] for m in r["months"])
+            and ("starts" not in r["months"][0] or employees==r["domesticJobs"])
+            and round(100*r["domesticPay"])==sum(m["payroll"]+m["shared"] for m in r["months"]))
+
+
+def credit(previous,r):
+    limit = r["publicLimit"]
+    banks = r["lenders"]
+    if limit is not None:
+        due = 4*min(r["noteOpening"],limit)+8*max(0,r["noteOpening"]-limit)
+        if (round(100*r["governmentInterest"])!=due or
+                r["regularDebt"]!=min(r["publicDebt"],limit) or
+                r["aid"]!=min(r["aidRequested"],max(0,r["fundingCash"]+limit))):
+            return False
+    if "lenders" in previous and any(
+            old["notes"]!=new["priorNotes"] or old["loans"]!=new["prior"] or old["capital"]!=new["equity"]
+            for old,new in zip(previous["lenders"],banks,strict=True)):
+        return False
+    return (r["noteOpening"]==max(0,-previous["budget"])
+            and r["publicDebt"]==r["noteOpening"]+r["publicDraw"]-r["publicRepaid"]==max(0,-r["budget"])
+            and r["regularDebt"]+r["emergencyDebt"]==r["localDebt"]+r["outsideDebt"]==r["publicDebt"]
+            and r["aid"]+r["aidDenied"]==r["aidRequested"] and r["aidDenied"]>=0
+            and r["credit"]+r["debt"]==previous["credit"]+previous["debt"]+r["mortgageRetained"]-r["bankLoss"]
+            and r["mortgageRecovered"]+r["bankLoss"]==r["written"]
+            and sum(b["notes"] for b in banks)==r["localDebt"]*100
+            and sum(b["coupon"] for b in banks)==round(r["localInterest"]*100)==sum(m["localInterest"] for m in r["months"])
+            and sum(b["loans"] for b in banks)==r["months"][-1]["loans"]
+            and all(b["cash"]>=0 and b["cash"]+b["notes"]+b["loans"]==b["capital"]+b["deposits"]
+                    and b["prior"]+b["advances"]-b["repayments"]-b["losses"]==b["loans"]
+                    and b["equity"]+b["receipts"]+b["coupon"]+b["recovery"]-b["losses"]==b["capital"]
+                    and b["coupon"]*100==b["priorNotes"]*4 and 0<=b["recovery"]<=b["losses"] for b in banks))
+
+
 def check_year(previous,r,layout):
     firms = r["firms"]
     portfolios = Counter()
@@ -31,6 +79,7 @@ def check_year(previous,r,layout):
     errors = ("error","mortgageError","firmError","lenderError","budgetError","buildingError",
               "crimeError","sectorError","industrialError")
     checks = dict(
+        payroll=payroll(r),credit=credit(previous,r),
         demography=(r["population"]==previous["population"]+r["births"]-r["deaths"]+r["arrived"]-r["leftState"]
                and r["homes"]==previous["homes"]+r["departures"]-r["families"]-r["estates"]+r["enterHomes"]-r["exitHomes"]
                and r["migrationCash"]==r["entryCash"]-r["exitCash"]+r["exitEquity"]-r["exitBills"]),

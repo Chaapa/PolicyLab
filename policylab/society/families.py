@@ -13,7 +13,7 @@ from .integrity import Integrity
 from .choices import Decisions, initialize
 from .enterprises import Enterprises
 from .accounts import reconcile
-from . import income
+from . import income, funding
 
 from .kinship import (extend, link_partners, start_relations, guardians, care_and_support,
                       cross_border, severed_pairs, divide, distribute)
@@ -281,7 +281,7 @@ class Families:
         seniors = count(home[(p.age>=65)&p.alive],len(h.live))
         tax = np.maximum(0,h.gross-h.adults*15600)*rules.get("income",BASE.income)//10000
         h.income_tax = tax.copy()
-        grant = np.zeros_like(h.gross)
+        parts = {}
         benefits = {}
         for key, count_target in (("child",h.kids),("senior",seniors),("dividend",h.kids+h.adults)):
             if not rules.get(key):
@@ -289,17 +289,18 @@ class Families:
             rate = awards(self,rules,key)
             paid = count_target*rate
             benefits[key] = dict(people=int(count_target[rate>0].sum()),homes=int((paid>0).sum()),amount=int(paid.sum()))
-            grant += paid
+            parts[key] = paid
         extra,levy = self.economy.formulas(h,p,self.units,seniors,wages)
-        grant += extra
+        parts["program"] = extra
         tax += np.minimum(levy,np.minimum(h.gross-tax,h.cash+h.gross-tax-self.plants.spending))
+        grant,authorization = funding.transfers(self,tax,parts,benefits,rng)
         h.assessed = tax
         self.grants = grant
         h.cash += h.gross-tax+grant-self.plants.spending
         self.budget += int((tax-grant).sum())
         returns = h.fund*(rng.get(h.key,"investment return",2401)-850)//10000
         h.fund += returns
-        return dict(**industrial,pensions=int(pension.sum()),benefits=benefits,income=int(h.gross.sum()),tax=int(tax.sum()),aid=int(grant.sum()),
+        return dict(**industrial,**authorization,pensions=int(pension.sum()),benefits=benefits,income=int(h.gross.sum()),tax=int(tax.sum()),aid=int(grant.sum()),
                     jobDemand=self.economy.capacity, payroll=int(wages.sum()),returns=int(returns.sum()))
 
     def year(self,year,rules):
@@ -363,6 +364,12 @@ class Families:
             b.journal.close(b,h,year,events)
         self.economy.close(events["paid"]+events["marketSpend"],int(h.live.sum()))
         self.budget += events["complianceFines"]
+        events.update(funding.close(self,events))
+        case = events.get("closureCase")
+        if case:
+            j = case["home"]-1
+            case.update(income=int(h.gross[j]),tax=int(h.assessed[j]),arrears=int(h.arrears[j]),
+                        missed=bool(h.stress[j]),mortgage=int(h.loan[j]),aid=int(self.grants[j]))
         total = self.assets()-before
         change = (events["migrationCash"]+events["careCost"]+events["estateCash"]+events["resale"]+events["income"]+events["aid"]-events["tax"]+
                   events["returns"]-events["down"]-events["paid"]+events["dividends"]+
@@ -383,7 +390,7 @@ class Families:
         firm_error = (int(b.balance.sum()) - opening_firms - events["proceeds"] + events["acquisitionCost"]
                       -events["investorIssued"]+payments+events["servicing"]-events["seizedPrice"]
                       -events["netRent"] + events["dividends"] + events["complianceFines"]+events["bribeCash"]+events["firmVacancy"]+events["structureCost"])
-        lender_error = (b.credit + int(h.loan.sum()) + events["bankLoss"] - credit - loan)
+        lender_error = (b.credit + int(h.loan.sum()) + events["bankLoss"] - credit - loan - events["mortgageRetained"])
         building_error = b.development - construction - events["newProceeds"] - events["builderSales"] + events["constructionCost"] + events["coopVacancy"] - events["retainedRent"]
         if building_error or pool-b.pool!=events["cooperativeCost"]:
             raise ArithmeticError(f"Unmatched cooperative funds in {year}")

@@ -213,3 +213,19 @@
 .socBody #titleUnit .scroll{max-height:370px}
 .socBody #titleUnit th{position:sticky;top:0;background:#f3f6fa}
 @media(max-width:680px){.titleFlow{grid-template-columns:repeat(2,minmax(0,1fr))}.titleFlow div{padding:10px}}
+
+.workMenu{margin:14px 0}
+.workLegend{display:flex;flex-wrap:wrap;gap:8px 22px;color:#465b71;font-size:13px}
+.workLegend span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;background:#bc602b}
+.workLegend span+span:before{background:#08796d}
+.workBars button div{display:flex;align-items:end;justify-content:center;gap:3px;width:100%;height:90px;border-bottom:1px solid #dfe7ed}
+.workBars button div i:first-child{width:37%;background:#bc602b}
+.workBars button div i:last-child{width:37%;background:#08796d}
+.workBars button{height:121px}
+.workRoute{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;margin:12px 0}
+.workRoute div{display:grid;text-align:center;gap:5px;font-size:12px;background:#eef2f5;color:#465b71;padding:10px 0;border-radius:7px}
+.workRoute .employed{background:#e8f5f2;color:#075b52}
+.workRoute .lost{background:#ffecd9;color:#863c16}
+.workRoute b{font-size:14px}
+@media(max-width:1050px){.workRoute{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(max-width:580px){.workRoute{grid-template-columns:repeat(3,minmax(0,1fr))}.workBars button div{gap:1px}}

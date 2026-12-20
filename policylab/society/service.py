@@ -139,6 +139,11 @@ def experiment(run,payload):
             or not all(type(v) is bool for v in channels.values())):
         raise ValueError("Проверьте горизонт от 1 до 50 лет, семью, исходную ветку и каналы влияния.")
     result = calculate(run,proposal,years=years,follow=follow,branch=branch,channels=channels,conditions=conditions)
+    labor_study = SAVED/"work.json"
+    if labor_study.is_file():
+        checked=json.loads(labor_study.read_text(encoding="utf-8"))
+        if checked.get("model")==result["scope"]["model"]:
+            result["workStudy"]=checked
     market_study = SAVED/"property.json"
     if market_study.is_file():
         checked=json.loads(market_study.read_text(encoding="utf-8"))

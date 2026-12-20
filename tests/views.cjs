@@ -48,10 +48,10 @@ async function inspect(name) {
     assert.match(social(),/Выбор депутатов/)
     assert.equal(run('socState.out.scope.conditions.discipline'),run('socInitial().discipline'))
     assert.equal(run('socInitial().agenda'),0)
-    assert.equal(run('Object.keys(socInitial()).length'),37)
+    assert.equal(run('Object.keys(socInitial()).length'),40)
     assert.equal(run('Object.entries(socInitial()).every(([k,v])=>socState.out.scope.conditions[k]===v)'),true)
     const inputs=run('socParameters(socState)')
-    for(const k of ['companies','concentration','divorce','maintenance','arrivals','exits','leverage','opaque','investorFund']){
+    for(const k of ['companies','concentration','divorce','maintenance','arrivals','exits','leverage','opaque','investorFund','publicLimit']){
       assert.equal(inputs.split("socState.conditions['"+k+"']").length,2)
     }
     for (const track of ['base','voted','law']){
@@ -110,7 +110,24 @@ async function inspect(name) {
     assert.equal(run('exported').split('\n').length,85)
     for (const key of ['mortgageError','buildingError','crimeError','corruption','deferred']) assert.ok(run('exported').includes(key))
     for(const k of ['careCost','leftState','arrived','supportClosed','sharedEstates'])assert.ok(run('exported').split('\n')[0].split(',').includes(k))
-    verify("socState.track='law';socTab('titles');socYear(20)")
+    verify("socState.track='law';socYear(1);workOpen(0)")
+    assert.match(social(),/Увольнения и повторный найм/)
+    assert.equal(run("socState.out.scope.conditions.hiringCycle"),0)
+    verify("workOpen(1)")
+    assert.match(social(),/Ипотечный резерв/)
+    assert.match(social(),/Баланс банков/)
+    verify("workOpen(2)")
+    assert.match(social(),/одних и тех же арендаторов/)
+    assert.match(social(),/Из чего сложилась разница в зарплате/)
+    assert.ok(social().includes(run("socDiff(socState.out.workStudy.income.common.monthly.rateCents/100/socState.out.workStudy.income.common.monthly.n,2)")))
+    assert.doesNotMatch(social(),/NaN|undefined|[+-]?Infinity/)
+    for(const [kind,count] of [['months',960],['banks',240],['budget',80]]){
+      verify("workExport('"+kind+"')")
+      assert.equal(run("exported.split('\\n').length"),count+1)
+      assert.ok(run("exported.split('\\n').every(row=>row.split(',').length===exported.split('\\n')[0].split(',').length)"))
+      assert.doesNotMatch(run("exported"),/undefined|NaN|Infinity/)
+    }
+    verify("workOpen(0);socState.track='law';socTab('titles');socYear(20)")
     assert.match(social(),/Портфели сверены/)
     assert.match(social(),/Как срок продажи влияет на выкуп жилья/)
     for(const track of ['law','base','absent','voted']){

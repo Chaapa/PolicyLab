@@ -21,7 +21,9 @@ TOTALS = ("budget", "owners", "stressed", "population", "employees", "domesticJo
           "corporate", "debt", "publicDebt", "rentMean", "aid", "tax", "divorces", "supportPaid",
           "careCost", "crimes", "defaults", "built", "purchases", "median", "gini",
           "investorDebt","investorIssued","investorLoss","investorSeized","newSold","housingGain",
-          "biggest","groupLargest","visibleExcess","groupExcess","linksFound","servicing")
+          "biggest","groupLargest","visibleExcess","groupExcess","linksFound","servicing",
+          "retainedJobs","joblessMonths","displaced","rehired","domesticPay","productionCredit","bankLoss",
+          "aidDenied","localDebt","emergencyDebt","governmentInterest","mortgageRetained")
 MODES = {"single":1, "laws":2, "assumptions":2}
 
 

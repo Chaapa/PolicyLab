@@ -14,6 +14,7 @@ from ..state.markets import Random, total_by
 from ..state.policy import BASE
 from .choices import FOUND, CAREER
 from .property import totals
+from . import work, funding
 
 
 class SecuredFinance(Finance):
@@ -22,6 +23,7 @@ class SecuredFinance(Finance):
     def continue_books(cls, prior):
         instance = cls.__new__(cls)
         instance.__dict__.update(vars(prior))
+        instance.notes = np.zeros_like(prior.reserves)
         return instance
 
     def lend(self,f,industrial,repaid,request,rng,allocate):
@@ -35,7 +37,12 @@ class SecuredFinance(Finance):
         secured = np.minimum(request,np.maximum(0,room-f.loan))
         secured[industrial["wholesale"]<=0] = 0
         self.declined = int((request-secured).sum())
-        return super().lend(f,industrial,repaid,secured,rng,allocate)
+        # State notes are assets, but cannot fund deposits until maturity.
+        self.reserves -= self.notes*100
+        try:
+            return super().lend(f,industrial,repaid,secured,rng,allocate)
+        finally:
+            self.reserves += self.notes*100
 
     def close(self,f,bad):
         # A forced sale to outside buyers transfers cash to the lender.
@@ -88,6 +95,9 @@ class Enterprises:
         p.trade[local] = f.sector[w.h.job[p.home[local]]]
         p.employer = np.where(local,w.h.job[p.home],-1)
         p.wage = p.work*p.potential
+        self.cycle = cfg.hiringCycle
+        if self.cycle:
+            work.contracts(p,run,branch,focal)
 
     def transfer(self,old,into):
         if not len(old):
@@ -209,7 +219,17 @@ class Enterprises:
         need = round(len(workers)*self.domestic_share)
         preference = incumbents*2+local+rng.get(p.id[workers],"job preference",1000)/1000
         applicants = workers[np.argsort(-preference,kind="stable")[:need]]
+        self.pool_size = len(applicants)
         p.work[applicants] = False
+        self.recruit = None
+        if self.cycle:
+            self.recruit = work.Recruitment(self,p,h,applicants,rng,floor,self.cycle)
+            self.external = np.where(p.work & (p.employer<0),np.maximum(floor*18,p.potential),0)
+            self.local = np.flatnonzero(p.employer>=0)
+            self.employers = p.employer[self.local]
+            self.rates = p.contract[self.local]
+            return
+        old_jobs = p.employer.copy()
         p.employer.fill(-1)
         price_pressure = np.minimum(10000,f.base_wage*10000//max(1,floor))
         seats = (f.staff*f.utilization*price_pressure+50_000_000)//100_000_000
@@ -229,6 +249,7 @@ class Enterprises:
         self.external = np.where(p.work & (p.employer<0),np.maximum(floor*18,p.potential),0)
         self.local = np.flatnonzero(p.employer>=0)
         self.employers = p.employer[self.local]
+        self.retained = int((old_jobs[self.local]==self.employers).sum())
         self.rates = np.maximum(floor,f.base_wage[self.employers]*(930+p.craft[self.local])//1000)
 
     def operate(self,family,rng,rules):
@@ -248,13 +269,19 @@ class Enterprises:
         market.treasury = family.budget*100
         wage = self.external*100
         opening_debt = int(f.loan.sum())
+        banks = funding.BankYear(bank)
+        current_pay = np.zeros_like(p.id) if self.cycle else None
+        if rng.year==2027:
+            self.paid_hours = np.zeros_like(p.id)
+            self.base_pay = np.zeros_like(p.id)
         closing = np.zeros_like(f.id)
         # One bundle covers $300 of ordinary spending at 2026 base prices.
         # The remaining items are services and goods from outside the region.
         basic = (h.adults*13200+h.kids*6900)*68//360000
         purchases = np.zeros_like(h.cash)
         expenses = np.zeros_like(h.cash)
-        household_funds = h.cash+totals(p.home,self.external,len(h.live))*55//100
+        external_funds = totals(p.home,self.external,len(h.live))*55//100
+        household_funds = h.cash.copy() if self.cycle else h.cash+external_funds
         bridge = SimpleNamespace(size=h.adults+h.kids,job=self.employers,skill=self.rates)
         world = SimpleNamespace(h=bridge,f=f,industry=market)
         zero = np.zeros_like(f.id)
@@ -272,12 +299,24 @@ class Enterprises:
             price = int(market.quote.sum())//100
             bank.prepare(bridge,f,self.controls,price*100)
             market.begin(f,self.cfg,draw)
-            active = (~f.closed & (f.equity_in==0))[self.employers]
-            bridge.job = np.where(active,self.employers,-1)
-            hours = active*150
-            pay = self.rates*hours
+            coupons = None
+            if family.conditions.funding:
+                market.public_interest,coupons = funding.service(family.history[-1]["budget"],
+                    family.original*family.conditions.publicLimit,month,bank.notes)
+            if self.cycle:
+                self.local,self.employers,self.rates,hours,pay = self.recruit.open(draw,rule)
+                bridge.job,bridge.skill = self.employers,self.rates
+                household_funds += external_funds*month//12-external_funds*(month-1)//12
+            else:
+                active = (~f.closed & (f.equity_in==0))[self.employers]
+                bridge.job = np.where(active,self.employers,-1)
+                hours = active*150
+                pay = self.rates*hours
+            if rng.year==2027:
+                self.paid_hours[self.local] += hours+self.recruit.last_leave if self.cycle else hours
+                self.base_pay[self.local] += pay
             labor = dict(hours=hours,wages=pay,firm_fee=np.zeros_like(pay))
-            filled = np.bincount(self.employers[active],minlength=len(f.id))
+            filled = np.bincount(bridge.job[bridge.job>=0],minlength=len(f.id))
             jobs = SimpleNamespace(filled=filled,applicants=filled)
             market.produce(f,bridge,labor)
             income = totals(p.home[self.local],pay,len(h.live))//100
@@ -292,6 +331,15 @@ class Enterprises:
             monthly = pay+labor["profit_pay"]
             wage[self.local] += monthly
             industry_income += int(monthly.sum())
+            banks.post(bank,coupons)
+            domestic_interest = int(coupons.sum()) if coupons is not None else 0
+            if self.cycle:
+                current_pay[self.local] += monthly
+                calendar = self.recruit.close(month,data,monthly,bank)
+                current_pay[p.employer<0] = 0
+            else:
+                calendar = dict(displaced=int(filled[data["closed_now"]].sum()),rehired=0,
+                                hours=int(hours.sum()),paidLeave=0,scheduled=int(hours.sum()))
             # Dividends are paid out of actual surplus. Do not book an
             # additional owner payment out of the same profit.
             free = np.maximum(0,f.capital-f.staff*f.base_wage*150)
@@ -305,9 +353,9 @@ class Enterprises:
             account = market.accounts(data,state)
             firms = int((f.capital-market.opening_cash).sum())
             recovered = int(bank.recovery.sum())
-            bank_change = account["bank"]+recovered
+            bank_change = account["bank"]+recovered+domestic_interest
             outside = int((data["imported"]+data["fixed"]+data["investment"]-data["collateral"]
-                         -data["exports"]).sum())+market.imported_bundles+market.public_interest-recovered
+                         -data["exports"]).sum())+market.imported_bundles+market.public_interest-recovered-domestic_interest
             people = int(monthly.sum()+data["distribution"].sum()-market.paid_bundles.sum()-f.equity_in.sum())
             error = firms+bank_change+state+outside+people
             if error or int(monthly.sum())!=int((data["payroll"]+data["shared"]).sum()):
@@ -320,18 +368,30 @@ class Enterprises:
             bought += int(data["procurement"].sum())
             sold += int(data["exports"].sum())
             trade += int(data["imported"].sum())+market.imported_bundles
-            ledger.append(dict(month=month,jobs=int(filled.sum()),opened=int((f.equity_in>0).sum()),
+            ledger.append(dict(**calendar,month=month,jobs=int(filled.sum()),opened=int((f.equity_in>0).sum()),
                 closures=int(data["closed_now"].sum()),output=account["produced"],gap=account["input_gap"],
                 price=price,households=people,plants=firms,banks=bank_change,government=state,outside=outside,
                 error=error,payroll=int(pay.sum()),shared=held,loans=account["loans"],loss=account["defaulted"],
                 recovered=recovered,denied=bank.declined+bank.short,
                 lent=account["borrowed"],repaid=account["repaid"],stock=account["stock"],rate=account["policy_bp"],
                 imported=int(data["imported"].sum())+market.imported_bundles,exports=int(data["exports"].sum()),
-                rescue=account["collateral"],publicInterest=market.public_interest))
+                rescue=account["collateral"],publicInterest=market.public_interest,localInterest=domestic_interest))
             f.equity_in.fill(0)
-        p.work[self.local] = ~f.closed[self.employers]
-        p.employer[~p.work] = -1
-        self.local_wages = np.where(p.employer>=0,wage//100,0)
+        if self.cycle:
+            self.local_wages = current_pay//100
+            employment = self.recruit.report()
+        else:
+            p.work[self.local] = ~f.closed[self.employers]
+            p.employer[~p.work] = -1
+            self.local_wages = np.where(p.employer>=0,wage//100,0)
+            losses = sum(m["displaced"] for m in ledger)
+            employment = dict(domesticJobs=ledger[-1]["jobs"],jobPool=self.pool_size,
+                              retainedJobs=self.retained,joblessMonths=12*self.pool_size-sum(m["jobs"] for m in ledger),
+                              displaced=losses,rehired=0,peopleLost=losses,peopleBack=0,closureCase=None)
+        survival = []
+        for age in (1,3,5):
+            cohort = [i for i,_,_,year in self.launched if year==rng.year-age]
+            survival.append(dict(age=age,opened=len(cohort),alive=int((~f.closed[cohort]).sum())))
         p.wage = wage//100
         p.wage[:len(self.construction_wage)] += self.construction_wage
         h.business = self.wealth(len(h.live))
@@ -378,12 +438,11 @@ class Enterprises:
                 firmCredit=int(f.loan.sum()//100),businessDefaults=total("loss")/100,
                 recovered=total("recovered")/100,unfilledCredit=total("denied")/100,
                 productionCredit=total("lent")/100,
-                governmentInterest=total("publicInterest")/100,industrialNet=self.government_change,
+                localInterest=total("localInterest")/100,governmentInterest=total("publicInterest")/100,industrialNet=self.government_change,
                 orders=bought/100,corporateTax=taxes/100,support=supported/100,profitSharing=total("shared")/100,
-                domesticJobs=ledger[-1]["jobs"],domesticPay=industry_income/100,outsidePay=int(self.external.sum()),
+                **employment,survival=survival,domesticPay=industry_income/100,outsidePay=int(self.external.sum()),
                 marketSpend=int(expenses.sum()),portfolioShare=round(float(share.max()*100),2),
                 industrialError=loan_error,price=ledger[-1]["price"],exportSales=sold/100,importsPaid=trade/100,
                 operatingCash=retained,bankFlow=total("banks"),industryOutside=total("outside"),
                 collateralRecovery=total("rescue")/100,capacity=self.available,
-                lenders=[dict(loans=int(bank.credit[k]),capital=int(bank.capital[k]),
-                              deposits=int(bank.deposits[k]),reserves=int(bank.reserves[k])) for k in range(3)])
+                lenders=banks.closing(bank))

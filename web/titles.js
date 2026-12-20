@@ -121,7 +121,7 @@ function titleUnit(path,i,data,unit){
 }
 function titleView(o,i){
  const s=socState,path=o.paths[s.track],r=path.rows[i],c=o.scope.conditions
- if(!path.titles)return '<p>Пересчитайте эксперимент в версии 0.24.</p>'
+ if(!path.titles)return '<p>Пересчитайте эксперимент в текущей версии.</p>'
  const data=titleData(path,i)
  const k=r.firms[s.titleFirm]?s.titleFirm:r.firms.findIndex(f=>f.units===r.biggest)
  const kind=s.titleKind||'all'
@@ -225,6 +225,7 @@ function incomeView(o){
  <div class="socStats">${socCard('Семей в группе',socNum(a.n),'Исходные счета')}${socCard('Среднее изменение, $',selected(a),'За год до налогов')}
  ${socCard('Работают в 2026',socNum(a.employedBefore),'Включая оценку занятости')}${socCard('Работают в 2027',socNum(a.employedAfter),'На конец года')}</div>
  ${group(a,a.n)}
+ ${typeof workView==='function'?'<button class="link" onclick="workOpen(2)">Сравнить договоры, часы и ставки →</button>':''}
  <p>В 2026 году прочие поступления объединены на уровне семьи. В 2027 году модель отдельно рассчитывает заработки взрослых и пенсии. В группе с теми же работающими людьми меняются оплата, работодатели и правила учёта.</p>
  ${breakdown(x)}
  <small>Группы вложены. Для арендаторов нужен положительный доход в обоих годах. В последней строке проверяется занятость каждого человека на конец обоих лет. Смена дохода может отражать сам переход между моделями.</small>

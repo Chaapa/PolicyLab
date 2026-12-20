@@ -7,7 +7,7 @@ def reconcile(family, e, household_change, prior_firms, prior_credit, prior_pool
     # only at the actual sale price and deduct principal paid to domestic lenders.
     untracked_sales = e["sellers"]-e["proceeds"]-e["privateSales"]-e["builderSales"]
     untracked_investments = e["acquisitionCost"]+e["privateCost"]-e["privateProceeds"]-e["newProceeds"]
-    services = e["paid"]-e["amortized"]-e["netRent"]-e["privateRent"]-e["retainedRent"]
+    services = e["paid"]-e["amortized"]-e["mortgageRetained"]-e["netRent"]-e["privateRent"]-e["retainedRent"]
     external = (-e["migrationCash"]-e["exitLoan"]+e["estateOutside"]-e["mergerSale"]-e["auction"]-e["seizedPrice"]+e["servicing"]+untracked_sales+untracked_investments+
                 services+e["privateVacancy"]+e["firmVacancy"]+e["coopVacancy"]+e["auditCost"]+
                 e["tuition"]+e["structureCost"]+e["constructionCost"]-e["sitePay"]-e["outsidePay"]-e["pensions"]-e["returns"])

@@ -47,6 +47,9 @@ class Conditions:
     investorFund: int = 5000
     leverage: int = 50
     opaque: int = 0
+    hiringCycle: int = 0  # annual reset, retained contracts, monthly matching
+    funding: int = 0
+    publicLimit: int = 15000
 
     def __post_init__(self):
         for key, value in asdict(self).items():
@@ -69,7 +72,8 @@ LIMITS = dict(cooperative=(0, 1000000), mortgages=(0, 1000000), offer=(0, 100),
               payrollRisk=(0,500), contractRisk=(0,500), crosscheck=(0,100), debar=(0,50),
               discipline=(0,100), agenda=(0,1), affiliate=(0,1), filing=(0,10000000),
               companies=(1,64),concentration=(0,100),divorce=(0,200),maintenance=(0,3000),arrivals=(0,50),exits=(0,50),
-              auction=(0,1),investorFund=(0,1000000),leverage=(0,80),opaque=(0,100))
+              auction=(0,1),investorFund=(0,1000000),leverage=(0,80),opaque=(0,100),
+              hiringCycle=(0,2),funding=(0,1),publicLimit=(0,1000000))
 INITIAL = Conditions()
 
 

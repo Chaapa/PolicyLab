@@ -488,7 +488,9 @@ class Properties:
         auction = int((self.price[occupied[failed]]*85//100).sum())
         residual = np.maximum(0,self.price[occupied[failed]]*85//100-h.loan[failed])
         h.cash[failed] += residual
-        self.credit += int(principal.sum()+repaid.sum())
+        interest_paid = int(np.minimum(interest,paid).sum())
+        retained_interest = interest_paid if self.conditions.funding else 0
+        self.credit += int(principal.sum()+repaid.sum())+retained_interest
         if self.journal:
             for u in occupied[failed]:
                 self.journal.contract(u,"foreclosure",self.price[u]*85//100)
@@ -530,7 +532,8 @@ class Properties:
                     complianceDue=owed,unpaidCompliance=owed-charge,netRent=int(net.sum()), amortized=int(principal.sum()), privateRent=int(personal.sum()),
                     retainedRent=retained, coopVacancy=coop_cost, firmVacancy=int(commercial_cost.sum()),
                     privateVacancy=int(household_cost.sum()),
-                    defaults=int(failed.sum()), written=repossessed, auction=auction, liquidation=int(residual.sum()),
+                    mortgageInterest=interest_paid,mortgageRetained=retained_interest,
+                    mortgageRecovered=int(repaid.sum()),defaults=int(failed.sum()), written=repossessed, auction=auction, liquidation=int(residual.sum()),
                     bankLoss=repossessed-int(repaid.sum()), complianceFines=charge, invested=int(contribution.sum()), dividends=int(dividends[held].sum()),
                     rents=int(share.sum()), rentMean=round(float(rent[tenant].mean())/12,2) if tenant.any() else None,
                     stressed=int((h.live & h.stress).sum()), paid=int(paid.sum()))
