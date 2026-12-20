@@ -1,4 +1,4 @@
-# PolicyLab 0.7 • Interpreting a run
+# PolicyLab 0.8 • Interpreting a run
 
 ## Regional scope
 
@@ -13,6 +13,8 @@ The bottom bar counts selected places and available models. Open the count to se
 ## Reading the first screen
 
 Selecting Colorado runs January through December under the ten modeled baseline rules. There is no reform to interpret. Start with the amount left after essential costs. A positive amount means the resident’s share of resources covers that share of needs. A negative amount can be covered out of existing savings. Mean pay includes participating workers with months of zero wages. The state balance includes only the simulated programs. The [source definitions](../policylab/state/policy.py) give the coverage and units for each rule.
+
+The top bar gives access to the region details, baseline rules, model settings and the run action. On a narrow screen, open the navigation menu for more sections. In **Overview**, employment measures the share of worker-months with work. The ring counts residents above, below or exactly at their essential costs. In a paired run, it shows gains, losses and the remaining residents under the selected threshold. Hover over a month or focus it with the keyboard to read the chart. Select the month to inspect it. In **Groups**, the bars use a shared zero line. Click a group to open its budget.
 
 Open **Change law** to stage any of 16 controls or choose from 14 examples. Enter the effective month and review the current and proposed values. **Start test · Compare** uses matching draws for two copies of the economy. The vote path can also block a draft. The blocked result keeps the original rules and the proposal remains available for editing.
 

@@ -28,8 +28,8 @@ const cohortLabel=()=>Object.entries(cohortFilters).map(([k,values])=>cuts[k]+' 
 const cohortKey=()=>JSON.stringify([data.serial,scopeData.lo,scopeData.hi,cohortFilters])
 const currentCohort=()=>cohortCache?.key===cohortKey()?cohortCache.result:null
 function cohortLaunch(){
- return fixed?'':`<div class="groupLaunch"><div><b>${cohortActive()?'Selected group · '+esc(cohortName||'Custom group'):'Build a group'}</b>
- <p>${cohortActive()?esc(cohortLabel()):'Combine age, income, housing and other characteristics. Compare with everyone else in Colorado.'}</p></div>
+ return fixed?'':`<div class="groupLaunch"><div class="groupTitle"><i>${icon(6,22)}</i><div><b>${cohortActive()?'Selected group · '+esc(cohortName||'Custom group'):'Build a group'}</b>
+ <p>${cohortActive()?esc(cohortLabel()):'Combine age, income, housing and other characteristics. Compare with everyone else in Colorado.'}</p></div></div>
  <button class="primary" onclick="go(16)">${cohortActive()?'View group →':'Create group +'}</button></div>`
 }
 function getGroups(){

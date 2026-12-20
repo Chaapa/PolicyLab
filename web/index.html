@@ -5,14 +5,15 @@
 <style>/*THEME*/</style></head>
 <body class="mapView">
 <header>
-  <button class="brand" onclick="showAtlas()" aria-label="PolicyLab · Return to map"><svg width="35" height="35" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#99ead1"/><path d="M6 29L15 10L20 21L26 14L34 29Z" fill="#11333e"/><circle cx="27" cy="8" r="3" fill="#11333e"/></svg>PolicyLab</button>
-  <nav id="nav" hidden></nav>
-  <button id="backMap" hidden onclick="showAtlas()">← Map</button>
+  <button class="brand" onclick="showAtlas()" aria-label="PolicyLab · Return to map"><svg width="36" height="36" viewBox="0 0 38 38" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#8de7cd"/><circle cx="27" cy="10" r="4" fill="#ffe49a"/><path d="M4.5 28 15 9l8 13 4-6L34 28z" fill="#112d49"/><path d="m10.5 17 4.5-8 5 8-5-3Z" fill="#f3fffd"/></svg><span>PolicyLab</span>
+</button>
+  <nav id="nav" aria-label="Simulation controls" hidden></nav>
+  <button id="backMap" hidden onclick="showAtlas()" aria-label="Map"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z M9 3v15M15 6v15"/></svg><span>Map</span></button>
   <div id="atlasLabel"></div>
 </header>
 <section id="atlas"></section>
 <div id="app" hidden>
-<aside id="rail"></aside>
+<aside id="rail" aria-label="Sections"></aside>
 <main id="stage"><div class="empty"><span class="spinner"></span><h2>Building the current economy</h2><p>Running January through December under Colorado’s baseline rules…</p></div></main>
 </div>
 <div class="toast" id="toast" role="status" hidden></div>

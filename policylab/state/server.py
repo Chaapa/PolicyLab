@@ -57,13 +57,13 @@ def html(boot=None):
 
     def combine(*files):
         return "\n".join((WEB/f).read_text(encoding="utf-8") for f in files)
-    return (template.replace("/*THEME*/", combine("style.css","atlas.css","explore.css","workbench.css","reports.css"))
+    return (template.replace("/*THEME*/", combine("style.css","atlas.css","explore.css","workbench.css","reports.css","fonts/inter.css","interface.css"))
             .replace("/*GEO*/null", combine("map.json").replace("<", "\\u003c"))
             .replace("/*DATA*/null", payload)
             .replace("/*MODELS*/null", json.dumps(models).replace("<", "\\u003c"))
             .replace("/*APP*/", combine("lab.js","institutions.js","economy.js","surveys.js","assistant.js",
                                        "explore.js","designer.js","geography.js","workbench.js","council.js","session.js",
-                                       "reports.js","cohorts.js","models.js","atlas.js")))
+                                       "reports.js","cohorts.js","models.js","interface.js","atlas.js")))
 
 
 def make_report(paired, destination):

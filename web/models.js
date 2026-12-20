@@ -52,7 +52,7 @@ function modelsPage(){
  <p>The economic choices below apply to both paths on the next run. The same population faces the same draws.</p>
  ${Object.entries(marketOptions).map(([k,[who,label,opts,descriptions]])=>{
  const v=marketDraft[k],current=run.config[k]||0
- return `<div class="marketRow"><div><h3>${who}</h3><div class="liveModel">Current · ${opts[current]}</div></div><div><select aria-label="${label} model" ${fixed?'disabled':''} onchange="setMarketMode('${k}',this.value)">${options(opts,v)}</select><p>${descriptions[v]}</p></div></div>`
+ return `<div class="marketRow"><div><h3>${icon({hiring_model:'work',shop_model:'shop',lease_model:'home'}[k])} ${who}</h3><div class="liveModel">Current · ${opts[current]}</div></div><div><select aria-label="${label} model" ${fixed?'disabled':''} onchange="setMarketMode('${k}',this.value)">${options(opts,v)}</select><p>${descriptions[v]}</p></div></div>`
  }).join('')}
  ${fixed?'<p>Open the live application to change behavior.</p>':`<div class="spread"><div class="wrap"><button class="link" onclick="restoreMarkets()">Use defaults</button><button class="link" onclick="go(13)">Population & supply</button></div>
  <div class="wrap"><button class="${!draftCount()?'primary':''}" onclick="runMarkets(true)">Run new baseline</button>${draftCount()&&!pendingText?'<button class="primary" onclick="runMarkets(false)">Run with draft →</button>':''}</div></div>

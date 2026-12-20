@@ -39,39 +39,7 @@ function showRules(){
  <p>New benefits, wage credits and additional firms begin at zero. Renewal increases have no modeled percentage ceiling.</p>`)
 }
 
-function rail(){
- const n=draftCount()
- $('#app').classList.add('roomy')
- const proposal=page===8||page===7
- const code=proposal?customCode:run.program
- const changeFields=proposal?draft:run.policy
- const list=Object.entries(changes(changeFields))
- const changed=comparing()||proposal
- const link=(num,txt,fn,on,disabled=false)=>`<button class="step ${on?'on':''}" onclick="${fn}" ${disabled?'disabled':''}><span>${num}</span><b>${txt}</b></button>`
- $('#rail').innerHTML=`<div class="guide"><div class="railTitle"><div class="eyebrow">United States</div><h2>Colorado</h2><small>Model year 2026 · Jan to Dec</small></div>
- <div class="steps">${link(1,'Current rules','visitBase()',!comparing()&&!proposal)}
- ${fixed?'':link(2,n?'Edit proposal':'Change law','go(8)',proposal)}
- ${!fixed||hasLaw()?link(fixed?2:3,'Compare results','visitImpact()',comparing()&&!proposal,!hasLaw()):''}</div>
- <div class="railSection">
- ${(changed&&(list.length||code))?`<div class="eyebrow">${proposal?'In the draft':'Applied in '+months[run.config.start-1]}</div>
- ${codeBox(code)}${list.map(([k,v])=>`<div class="railLine"><span>${data.rules[k].label}</span><b>${valueLabel(k,data.base[k])} → ${valueLabel(k,v)}</b></div>`).join('')}`:
- `<h3>${proposal?'No changes yet':'What am I seeing?'}</h3><p>${proposal?'Choose one rule and set a new value. The current economy stays unchanged until you run.':'One year with the baseline rules. Explore earnings, spending and ownership before testing a decision.'}</p>`}
- <button class="link" onclick="showRules()">See baseline rules</button>
- ${!fixed?`<button class="primary wide" onclick="startTest()">${page===8&&pendingText?'Check text first':page!==8&&n?'Review & test':'Start test'}</button>
- <small>${pendingText?'Check the current proposal first':n?'Review the proposed changes before running.':'Simulate current rules · ~'+fmt(estimated(true))+' s'}</small>${page===8?'<button class="link" onclick="reviewVote()">Test passage →</button>':'<button class="link" onclick="go(8)">Change law →</button>'}`:''}
- </div>
- <div class="railSection"><h3>Inside this model</h3>
- ${[['Residents',scopeData.all.n],['Workers',run.labor_pool],['Initial companies',run.firms_start],['Rental owners',run.landlords]].map(([k,v])=>`<div class="mini"><span>${k}</span><b>${fmt(v)}</b></div>`).join('')}
- ${detailBtn('sample','Where do counts come from?')}</div>
- <div class="railLinks"><button class="link" onclick="go(9)">Ownership</button><button class="link" onclick="go(1)">Trends</button><button class="link" onclick="guideBook()">Help & definitions</button>${fixed?'':`<button class="link" onclick="go(13)">Model settings</button>`}<button class="link" onclick="methods()">Data & assumptions</button></div></div>
- <div class="mobileGuide"><button class="locationPin" onclick="showRules()" title="See the modeled rules"><span class="pinDot"></span>Colorado <span>2026</span></button>
- <button class="link" onclick="go(9)">Ownership</button><button class="link" onclick="go(1)">Trends</button>
- <button class="link toolbarData" onclick="methods()">Sources</button>
- <button class="link" onclick="guideBook()">Help</button>
- ${fixed?'':`<button class="compact" onclick="go(13)">Settings</button>`}
- ${hasLaw()&&![1,4,5,6,9,10,15,16].includes(page)?'<button class="compact" onclick="visitImpact()">Compare</button>':''}
- ${fixed?'':`${page!==8?'<button class="compact" onclick="go(8)">Edit rules</button>':''}<button class="primary compact" onclick="startTest()">${page===8&&pendingText?'Check proposal first':page!==8&&n?'Review & test':'Start test'}</button>`}</div>`
-}
+
 async function setWindow(lo,hi,next=null){
  if(lo>hi||lo<1||hi>12||busy)return
  calendarAnchor=0
@@ -120,10 +88,8 @@ function setIntervalType(v){intervalType=v;draw()}
 function contextTop(title,description,average=true){
  const current=comparing()
  const notice=!current?'':scopeData.hi<run.config.start?'The entire selection is before implementation. All outcomes must match.':scopeData.lo<run.config.start?'The selected range includes shared months before the change.':''
- return `<div class="spread"><div class="eyebrow">Colorado &nbsp;/&nbsp; ${current?'Policy comparison':'Current rules'} &nbsp;·&nbsp; Model year 2026 <button class="microInfo" onclick="yearHelp()" aria-label="About 2026">i</button></div>${hasLaw()?`<div class="tabs"><button class="${current?'':'current'}" onclick="baselineView=true;draw()">Baseline</button><button class="${current?'current':''}" onclick="baselineView=false;draw()">Compare</button></div>`:badge('No reform applied',true)}</div>
- <h1>${title}</h1><p class="subtitle">${description}</p>
- ${current?`<div class="changeNote"><b>From ${months[run.config.start-1]} 2026</b>${Object.keys(changes(run.policy)).length?' · ':''}${Object.entries(changes(run.policy)).map(([k,v])=>data.rules[k].label+' '+valueLabel(k,data.base[k])+' → <b>'+valueLabel(k,v)+'</b>').join(' &nbsp; · &nbsp; ')}${codeBox(run.program)}</div>`:''}
- ${rangePicker(average)}${notice?'<div class="note warn space">'+notice+'</div>':''}`
+ const heading=page===5?landscapeHeading():`<div class="pageTitle"><div class="spread"><h1>${title}</h1>${comparisonModes()}</div><p class="subtitle">${description}</p></div>`
+ return heading+changesSummary()+rangePicker(average)+(notice?'<div class="note warn space">'+notice+'</div>':'')
 }
 function explain(key){
  const cfg=run.config,h=scopeData.holdings[branch()]
@@ -145,7 +111,12 @@ function explain(key){
 }
 function setTrend(k){trendKey=k;draw()}
 function setCurve(v){trendStyle=v;draw()}
-function timeline(){
+const narrowTrend=typeof matchMedia==='function'?matchMedia('(max-width: 550px)'):null
+narrowTrend?.addEventListener?.('change',()=>{
+ const frame=$('#stage .trendFrame')
+ if(frame)frame.innerHTML=timeline(true)
+})
+function timeline(chartOnly=false){
  const k=trendKey,isStock=stockKeys.includes(k),mode=isStock&&trendStyle==='cumulative'?'monthly':trendStyle
  const cash=!isStock||k==='debt'
  const label=v=>cash?compactCash(v):fmt(v)
@@ -156,37 +127,42 @@ function timeline(){
  })
  const labels=mode==='quarter'?['Q1','Q2','Q3','Q4']:months
  const low=Math.min(...series.flat()),high=Math.max(...series.flat()),pad=Math.max(1,(high-low)*.18)
+ const slim=narrowTrend?.matches
  const min=low-pad,max=high+pad,gap=600/(labels.length-1)
- const X=i=>86+i*gap,Y=v=>172-(v-min)/(max-min)*145
+ const floor=slim?266:204,ticks=slim?3:4
+ const X=i=>86+i*gap,Y=v=>floor-10-(v-min)/(max-min)*(floor-39)
  const coords=values=>values.map((v,i)=>X(i)+','+Y(v)).join(' ')
- let svg=`<svg class="trendSVG" viewBox="0 0 720 215" role="group" aria-label="Monthly trend"><defs><linearGradient id="wash" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#23b28e" stop-opacity=".16"/><stop offset="1" stop-color="#23b28e" stop-opacity="0"/></linearGradient></defs>`
+ let svg=`<svg class="trendSVG" viewBox="${slim?'-68 0 805 312':'-12 0 736 237'}" role="group" aria-label="Monthly trend"><defs><linearGradient id="wash" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#17b6a2" stop-opacity=".28"/><stop offset="1" stop-color="#23b28e" stop-opacity="0"/></linearGradient></defs>`
  const pos=m=>mode==='quarter'?Math.floor((m-1)/3):m-1
  const first=X(pos(scopeData.lo)),last=X(pos(scopeData.hi))
- svg+=`<rect x="${first-12}" y="18" width="${last-first+24}" height="164" fill="#eff8f6" rx="6"/>`
- for(let j=0;j<=4;j++){
- const v=min+(max-min)*j/4
+ svg+=`<rect x="${first-12}" y="18" width="${last-first+24}" height="${floor-18}" fill="${scopeData.lo===1&&scopeData.hi===12?'transparent':'#e9f8f6'}" rx="6"/>`
+ for(let j=0;j<=ticks;j++){
+ const v=min+(max-min)*j/ticks
  svg+=`<path d="M75 ${Y(v)} H708" stroke="#d7e4e6" stroke-dasharray="4 4"/><text x="66" y="${Y(v)+4}" text-anchor="end">${label(v)}</text>`
  }
  if(comparing()){
  const x=X(pos(run.config.start))
- svg+=`<path d="M${x} 18V182" stroke="#bd873d" stroke-dasharray="3 3"/><text x="${x}" y="13" text-anchor="middle" fill="#9d6319">${mode==='quarter'?'Starts '+months[run.config.start-1]:'New rule'}</text>`
+ svg+=`<path d="M${x} 18V${floor}" stroke="#bd873d" stroke-dasharray="3 3"/><text x="${Math.max(slim?142:91,Math.min(x,slim?613:657))}" y="${slim?21:14}" text-anchor="middle" fill="#955d18">${mode==='quarter'?'Starts '+months[run.config.start-1]:'New rule'}</text>`
  }
  series.forEach((v,j)=>{
  const main=j===series.length-1,c=main?'#00856b':'#627f9c'
- if(main)svg+=`<polygon points="${X(0)},182 ${coords(v)} ${X(v.length-1)},182" fill="url(#wash)"/>`
- svg+=`<polyline points="${coords(v)}" fill="none" stroke="${c}" stroke-width="3" stroke-linejoin="round" ${main?'':'stroke-dasharray="6 5"'}/>`
+ if(main)svg+=`<polygon points="${X(0)},${floor} ${coords(v)} ${X(v.length-1)},${floor}" fill="url(#wash)"/>`
+ svg+=`<polyline points="${coords(v)}" fill="none" stroke="${c}" stroke-width="2.15" vector-effect="non-scaling-stroke" stroke-linejoin="round" ${main?'':'stroke-dasharray="6 5"'}/>`
  svg+=v.map((q,i)=>`<circle cx="${X(i)}" cy="${Y(q)}" r="4.3" stroke="white" stroke-width="1.5" fill="${c}"/>`).join('')
  })
  labels.forEach((t,i)=>{
  const start=mode==='quarter'?3*i+1:mode==='cumulative'?1:i+1,end=mode==='quarter'?3*i+3:i+1
  const tip=t+' · '+series.map(s=>cash?money(s[i],2):fmt(s[i])).join(' → ')
- svg+=`<text text-anchor="middle" x="${X(i)}" y="203">${t}</text><rect x="${X(i)-Math.min(gap/2,40)}" width="${Math.min(gap,80)}" y="21" height="187" fill="transparent" style="cursor:pointer" role="button" aria-label="${tip}" tabindex="0" onclick="setWindow(${start},${end})" onkeydown="if(event.key==='Enter')setWindow(${start},${end})"><title>${tip}</title></rect>`
+ const showLabel=!slim||mode==='quarter'||[0,2,4,6,8,11].includes(i)
+ svg+=`<text text-anchor="middle" x="${X(i)}" y="${floor+(slim?34:22)}">${showLabel?t:''}</text><rect x="${X(i)-Math.min(gap/2,40)}" width="${Math.min(gap,80)}" y="21" height="${floor+12}" fill="transparent" style="cursor:pointer" onpointerenter="chartReading(this,true)" onpointerleave="chartReading(this,false)" onfocus="chartReading(this,true)" onblur="chartReading(this,false)" role="button" aria-label="${tip}" tabindex="0" onclick="setWindow(${start},${end})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();setWindow(${start},${end})}"></rect>`
  })
+ const chart=`${svg}</svg><span class="chartFloat" hidden></span>`
+ if(chartOnly)return chart
  const active=series.at(-1),lowest=active.indexOf(Math.min(...active)),highest=active.indexOf(Math.max(...active))
  return `<div class="spread"><select aria-label="Trend metric" class="chartSelect" onchange="setTrend(this.value)">${options(timelineLabels,k)}</select>${pills(isStock?{monthly:'Month',quarter:'Quarter'}:{monthly:'Month',quarter:'Quarter',cumulative:'Year to date'},mode,'setCurve')}</div>
  <div class="legend spacer">${comparing()?'<span><i class="dash"></i>Current rules</span>':''}<span><i class="gain"></i>${comparing()?'With change':'Current rules'}</span><small>${isStock?'Period end':mode==='cumulative'?'Cumulative from January':'Period totals'}</small></div>
- ${svg}</svg><div class="spread small"><span>Low · ${labels[lowest]} ${label(active[lowest])}</span><span>High · ${labels[highest]} ${label(active[highest])}</span></div>
- <p class="small">Select a point to inspect that period. Shading follows the selected months.</p>`
+ <div class="trendFrame">${chart}</div><div class="spread small plotExtents"><span>Low · ${labels[lowest]} ${label(active[lowest])}</span><span>High · ${labels[highest]} ${label(active[highest])}</span></div>
+ <p class="small">Select a point to inspect that period.${scopeData.lo!==1||scopeData.hi!==12?' Shading marks your selection.':''}</p>`
 }
 function rowNumbers(label,u,v,currency=true,good=1){
  const n=x=>currency?readMoney(x):fmt(x)
@@ -249,10 +225,11 @@ function actorTable(){
 function groupSummary(){
  const rows=scopeData.groups.income.map(r=>({...r,s:r.stats.margin})).sort((a,b)=>comparing()?(b.s.meanB-b.s.meanA)-(a.s.meanB-a.s.meanA):b.s.meanA-a.s.meanA)
  const q=r=>comparing()?r.s.meanB-r.s.meanA:r.s.meanA
- const big=Math.max(1,...rows.map(r=>Math.abs(q(r))))
+ const highest=Math.max(0,...rows.map(q)),lowest=Math.min(0,...rows.map(q))
+ const span=highest-lowest||1,zero=100*(-lowest)/span
  return `<div class="spread"><h2>${comparing()?'Who benefits most?':'Who has the most left?'}</h2>${detailBtn('budget','Definition')}</div>
  <p>${comparing()?'Change in money left':'Money left'} per resident · ${periodLabel().toLowerCase()} · by starting household income</p>
- <div class="rankBars">${rows.map(r=>`<div><span>${r.label}</span><div><i style="background:var(--${q(r)<0?'loss':'gain'});width:${100*Math.abs(q(r))/big}%"></i></div><b>${comparing()?delta(q(r)/unitDiv(),true):readMoney(q(r)/unitDiv())}</b></div>`).join('')}</div>
+ <div class="rankBars">${rows.map(r=>`<div><span>${r.label}</span><div class="signedTrack" style="--zero:${zero}%"><i style="background:var(--${q(r)<0?'loss':'gain'});margin-left:${zero+100*Math.min(q(r),0)/span}%;width:${100*Math.abs(q(r))/span}%"></i></div><b>${comparing()?delta(q(r)/unitDiv(),true):readMoney(q(r)/unitDiv())}</b></div>`).join('')}</div>
  <div class="spread"><b>Overall · ${readMoney(q({s:scopeData.all.stats.margin})/unitDiv())}</b><button class="link" onclick="chooser='income';indicator='margin';go(6)">Compare all groups →</button></div>`
 }
 function impactBreakdown(){
@@ -270,18 +247,17 @@ function impactBreakdown(){
  <p>Even a targeted payment can shift who buys goods, which firms earn profits and who gets hired later. These entries reconcile the budget. A single row cannot establish the chain of causes. Examples use the middle household by per-person change for each column.</p></section>`
 }
 function overview(){
- const s=scopeData.all.stats.margin,n=s.n,f=scopeData.all.stats.wages,d=unitDiv(),compare=comparing()
+ const s=scopeData.all.stats.margin,n=s.n,d=unitDiv(),compare=comparing()
  const assets=scopeData.holdings[branch()]
- const up=materialOnly?s.largeWin:s.won,down=materialOnly?s.largeLoss:s.lost
- const primary=compare?`${kpi('Residents better off',fmt(up),pct(up*100/n)+' of the population')}${kpi('Residents worse off',fmt(down),fmt(n-up-down)+(materialOnly?' within $100':' unchanged')) }${kpi('Per resident',delta((s.meanB-s.meanA)/d,true),'Mean change · '+periodLabel().toLowerCase())}${kpi('State balance',changeCash((flow('treasury',1)-flow('treasury',0))/d),'Change in net receipts')}`:
- `${kpi('Money left per person',money(s.meanA/d),'Mean · '+periodLabel().toLowerCase())}${kpi('Above expenses',pct(100*s.aboveA/n),fmt(s.aboveA)+' of '+fmt(n)+' residents') }${kpi('Pay per worker',f?money(f.meanA/d):'—','Includes months without work') }${kpi('State balance',compactCash(flow('treasury',0)/d),'Tax receipts less payments')}`
  const contributions=Object.keys(partsOfBudget)
  const compNames=Object.values(partsOfBudget)
  const drivers=contributions.map((k,i)=>({name:compNames[i],v:(scopeData.components[k][1]-scopeData.components[k][0])*(i<3?1:-1)/d})).sort((a,b)=>Math.abs(b.v)-Math.abs(a.v))
- $('#stage').innerHTML=contextTop(compare?'Who gains from the decision?':'Colorado under current rules',compare?'The same residents and starting resources face two sets of rules. A gain means more money left after expenses.':'Start with one year under the modeled rules. See who can cover expenses, who earns a profit and who owns the assets.')+
- decisionBanner()+`<div class="grid4 primaryGrid">${primary}</div><div class="wrap briefLinks"><button class="link" onclick="modal('State balance',fiscalExplanation())">How is the state balance calculated?</button><button class="link" onclick="go(15)">Reports & exports →</button></div>
+ $('#stage').innerHTML=contextTop('Colorado under current rules','')+decisionBanner()+overviewStats()+`
  ${compare?`<div class="spread thresholdNote">${sizeFilter()}<span>Median change · ${delta(s.medianChange/d,true)} per person</span><button class="link" onclick="go(1)">See each month →</button></div>`:''}
- ${overviewIndicators()}<div class="portalGrid"><section class="card">${groupSummary()}</section><section class="card">${timeline()}</section></div>
+ <div class="insightGrid"><section class="card timelinePanel">${timeline()}</section>${outcomeWheel()}</div>
+ ${overviewIndicators()}
+ <div class="wrap briefLinks"><button class="link" onclick="modal('State balance',fiscalExplanation())">How is the state balance calculated?</button><button class="link" onclick="go(15)">Reports & exports →</button></div>
+ <section class="card incomePlot">${groupSummary()}</section>
  ${compare?`<section class="card"><div class="spread"><h2>What changed residents’ budgets?</h2>${detailBtn('budget','Calculation')}</div>
  <p>Contributions to the change across all residents. Lower costs add money back. Higher costs subtract it.</p>
  ${table(['Component','Contribution','Per resident'],drivers.map(r=>`<tr><td>${r.name}</td><td>${delta(r.v,true)}</td><td>${delta(r.v/n,true)}</td></tr>`).join('')+`<tr class="picked"><td><b>Combined change</b></td><td>${delta((s.b-s.a)/d,true)}</td><td>${delta((s.meanB-s.meanA)/d,true)}</td></tr>`)}
@@ -311,6 +287,27 @@ function historyView(){
 function openEvidence(key){
  demKey=key||'age';go(11)
 }
+function rankingPlot(rows,rank,div,compare,cost,caption){
+ const values=rows.map(r=>rank(r.s)/div)
+ const low=Math.min(0,...values),high=Math.max(0,...values),span=high-low||1
+ const zero=-100*low/span
+ if(!values.length)return '<div class="note space">No residents qualify for this measure in the selected period.</div>'
+ if(values.length===1)return ''
+ if(Math.max(...values)===Math.min(...values))return '<div class="note space">All eligible groups have the same value for this selection.</div>'
+ const metric={mean:'Mean',median:'Median',total:'Group total'}[groupOrder]
+ return `<div class="rankGroup">
+ <div class="spread"><h3>${compare?metric+' change':metric} · ${metricLabel[indicator].toLowerCase()}</h3>
+ <small>${caption} · ${cost?'Lower is better':'Higher is better'}</small></div>
+ <div class="groupPlot">${rows.map((r,i)=>{
+ const v=values[i],favorable=(cost?-1:1)*v>0
+ const c=!compare&&v>=0?'#4881bc':favorable?'#099883':'#df7556'
+ const amount=Math.abs(v)>=10000000?compactCash(v):readMoney(v)
+ return `<button class="plotRow" onclick="groupBudget(${r.index})" aria-label="Inspect ${esc(r.label)} · ${amount}">
+ <span>${esc(r.label)}${r.s.n<30?' *':''}</span>
+ <span class="signedTrack" style="--zero:${zero}%"><i style="background:${c};margin-left:${zero+100*Math.min(v,0)/span}%;width:${100*Math.abs(v)/span}%"></i></span>
+ <b>${compare&&v>0?'+':''}${amount}</b></button>`
+ }).join('')}</div></div>`
+}
 function groupView(){
  const compare=comparing(),cost=['taxes','housing','needs'].includes(indicator),sign=cost?-1:1,div=indicator==='funds'?1:unitDiv()
  const caption=indicator==='funds'?'Closing balance':periodLabel()
@@ -328,7 +325,7 @@ function groupView(){
  `${cohortLaunch()}<section class="card"><div class="wrap filters"><label>Group by<select aria-label="Group by" onchange="chooser=this.value;groupView()">${options(cuts,chooser)}</select></label>
  <label>Measure<select aria-label="Outcome" onchange="indicator=this.value;groupView()">${options(metricLabel,indicator)}</select></label>
  <label>Rank by<select aria-label="Rank by" onchange="groupOrder=this.value;groupView()">${options({mean:'Mean',median:'Median',total:'Group total'},groupOrder)}</select></label></div>
- ${dimensionGuide(chooser)}<div class="note space">${leader&&worst&&leader!==worst&&rank(leader.s)!==rank(worst.s)?`<b>${compare?'Most favorable change':cost?'Lowest cost':'Highest value'} · ${leader.label}</b> &nbsp; ${money(rank(leader.s)/div,2)} &nbsp;&nbsp; ${compare?'Least favorable':cost?'Highest cost':'Lowest value'} · ${worst.label} &nbsp; ${money(rank(worst.s)/div,2)}`:'No distinct ranking among groups with at least 30 observations.'}</div>
+ ${dimensionGuide(chooser)}${rankingPlot(rows,rank,div,compare,cost,caption)}<div class="leaderPair">${leader&&worst&&leader!==worst&&rank(leader.s)!==rank(worst.s)?`<b>${compare?'Most favorable change':cost?'Lowest cost':'Highest value'} · ${leader.label}</b> &nbsp; ${money(rank(leader.s)/div,2)} &nbsp;&nbsp; ${compare?'Least favorable':cost?'Highest cost':'Lowest value'} · ${worst.label} &nbsp; ${money(rank(worst.s)/div,2)}`:'No distinct ranking among groups with at least 30 observations.'}</div>
  <div class="spread"><h3>${metricLabel[indicator]} · ${caption.toLowerCase()}</h3>
  ${compare?sizeFilter():''}</div>
  ${table(compare?['Group','N','Base mean','New mean','Mean Δ','Median Δ','Total Δ','Gained','Same¹','Lost']:['Group','N','Mean','Median','Total','Above $0','Zero','Below $0'],[...(active?[{label:wage?'Overall · workers':'Overall · residents',s:active,index:-1}]:[]),...rows].map(({label,s,index})=>{

@@ -59,14 +59,14 @@ function spark(values){
  const x=i=>i*128/(values.length-1),y=v=>high===low?16:28-24*(v-low)/(high-low)
  let d=''
  values.forEach((v,i)=>{if(Number.isFinite(v))d+=(Number.isFinite(values[i-1])?'L':'M')+x(i)+' '+y(v)})
- return `<svg viewBox="0 0 130 32" class="spark" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+ return `<svg viewBox="-1 0 131 32" preserveAspectRatio="none" class="spark" aria-hidden="true">${clean.length===values.length?`<path d="${d} L128 32H0Z" fill="currentColor" opacity=".065"/>`:''}<path vector-effect="non-scaling-stroke" d="${d}" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>`
 }
 function indexCards(keys,overview=false){
  const reference=comparing()?'vs current rules':periodsCount()>1?'vs '+months[scopeData.lo-1]:'single month'
  return `<div class="indicatorCards ${keys.length===4?'four':''}">${keys.map(k=>{
  const s=indexStats(k),isOn=!overview&&reportMeasure===k,flat=negligible(k,s.delta)
  return `<button class="indexTile ${isOn?'isOn':''}" aria-pressed="${isOn}" onclick="selectIndicator('${k}')">
- <span>${indexSpecs[k][0]}</span><b>${formatIndex(k,s.last)}</b>
+ <span class="indicatorName">${indexSpecs[k][0]}</span><b>${formatIndex(k,s.last)}</b>
  <small>${s.delta==null?(periodsCount()===1&&!comparing()?'Monthly value':'Unavailable'):`${flat?'No change':formatIndex(k,s.delta,true)} ${reference}`}</small>${spark(s.series)}</button>`
  }).join('')}</div>`
 }
@@ -101,7 +101,7 @@ function reportGraph(k,base,values,lo,active,compare,staticView=false){
  const digits=span<.04?4:span<.4?3:span<40?2:span<400?1:0
  return (unit==='$'?'$':'')+n.toLocaleString('en-US',{maximumFractionDigits:digits})+(unit==='%'?'%':'')
  }
- let svg=`<svg class="indexPlot" viewBox="0 0 760 242" role="group" aria-label="${indexSpecs[k][0]} by month">
+ let svg=`<svg class="indexPlot" viewBox="-22 0 782 242" role="group" aria-label="${indexSpecs[k][0]} by month">
  `
  for(let j=0;j<=4;j++){
  const v=min+(max-min)*j/4
@@ -250,7 +250,7 @@ function reportDetails(){
  <p>Population based on <a href="https://www.census.gov/programs-surveys/acs/microdata/access.2024.html" target="_blank" rel="noopener">2024 ACS public files</a>. Laws from the <a target="_blank" rel="noopener" href="${esc(data.statute_source)}">2026 Colorado law library</a>. Conditional scenarios with synthetic behavior. No historical validation of economic outcomes.</p></section>`
 }
 function reportTools(){
- return `<div class="reportTools"><button onclick="exportBrief()">Save report ↓</button><button onclick="exportMeasures()">CSV ↓</button><button onclick="printReport()">Print / PDF</button></div>`
+ return `<div class="reportTools"><button onclick="exportBrief()">${icon('export',15)} Save report</button><button onclick="exportMeasures()">${icon(15,15)} CSV</button><button onclick="printReport()">${icon('print',15)} Print / PDF</button></div>`
 }
 function reportPolicy(){
  if(!comparing())return ''
@@ -258,14 +258,17 @@ function reportPolicy(){
 }
 function reportSnapshot(){
  const keys=[reportMeasure,...Object.values(indexSubjects).map(s=>s[1][0]).filter(k=>k!==reportMeasure)]
- return `<div class="printCover"><div>POLICYLAB &nbsp; / &nbsp; COLORADO</div><h1>Economic report</h1><p>${windowName()} · ${comparing()?'Proposed law vs current rules':'Current rules'} · Simulated outcomes</p></div>
+ return `<div class="printCover regionHero">${alpineArt}<div class="regionIntro">
+ <div class="eyebrow">PolicyLab &nbsp; / &nbsp; Colorado</div>
+ <h1>Economic report</h1><p>${windowName()} · ${comparing()?'Proposed law vs current rules':'Current rules'}</p>
+ <small>${fmt(scopeData.all.n)} simulated residents · Seed ${run.config.seed}</small></div></div>
  ${reportPolicy()}${decisionRecord?.serial===data.serial&&(!hasLaw()||comparing())?`<p class="note space">Decision · ${decisionRecord.v.pass?'Effective':'Blocked'} · ${decisionRecord.v.decider}</p>`:''}
  ${reportContext()}${reportAccounts()}${fiscalExplanation()}
  ${keys.map(k=>`<section class="card paperChart"><h3>${indicatorHeadline(k)}</h3>${plotPanel(k,true)}</section>${weightsByIndex[k]?compositePanel(k,true):''}`).join('')}
  <section class="card"><h2>Resident budgets by starting income</h2>
  ${table(['Starting income','Residents','Mean margin',...(comparing()?['Policy margin','Gained','Lost']:[])],[scopeData.all,...scopeData.groups.income].map(row=>{
  const s=row.stats.margin
- return `<tr><td>${esc(row.label)}</td><td>${fmt(row.n)}</td><td>${money(s.meanA,2)}</td>${comparing()?`<td>${money(s.meanB,2)}</td><td>${fmt(s.won)}</td><td>${fmt(s.lost)}</td>`:''}</tr>`
+ return `<tr class="${row===scopeData.all?'picked':''}"><td>${esc(row.label)}</td><td>${fmt(row.n)}</td><td>${money(s.meanA,2)}</td>${comparing()?`<td>${money(s.meanB,2)}</td><td>${fmt(s.won)}</td><td>${fmt(s.lost)}</td>`:''}</tr>`
  }).join(''))}</section>${cohortForPrint()}${reportDetails()}`
 }
 function documentReport(css){

@@ -74,12 +74,18 @@ function createAtlas(geometry, models, openModel){
  for(let lon=-540;lon<=540;lon+=5)grid.push('M'+((lon+180)/.36)+' 0V1000')
  for(let lat=-85;lat<=85;lat+=5)grid.push('M-1000 '+(500-500*Math.asinh(Math.tan(lat*Math.PI/180))/Math.PI)+'H2000')
  $('#atlasLabel').innerHTML=`<h1 class="atlasTitle">Select regions</h1>
- <div class="geoSearch"><label for="regionSearch">${geoIcon('search')}</label><input id="regionSearch" autocomplete="off" type="search" aria-label="Search regions" placeholder="Search countries and states" role="combobox" aria-controls="geoMatches" aria-autocomplete="list" aria-expanded="false">
+ <div class="geoSearch"><label for="regionSearch">${geoIcon('search')}</label><input id="regionSearch" autocomplete="off" type="search" aria-label="Search regions" placeholder="Search regions" role="combobox" aria-controls="geoMatches" aria-autocomplete="list" aria-expanded="false">
  <kbd>/</kbd><div id="geoMatches" class="mapMenu" role="listbox" hidden></div></div>
  <span class="atlasStatus"><i></i>${models.length===1?esc(models[0].name)+' ready':models.length+' models available'}</span>`
  root.innerHTML=`<div class="mapCanvas" id="mapCanvas">
  <svg id="regionMap" aria-label="Region map" role="group" tabindex="0" aria-describedby="geoInstruction">
- <g id="worldPlane"><path class="meridians" d="${grid.join('')}" vector-effect="non-scaling-stroke"/>${layers}</g>
+ <defs>
+ <linearGradient id="territoryShade" x2="0.35" y2="1"><stop stop-color="#487995"/><stop offset="1" stop-color="#355a78"/></linearGradient>
+ <linearGradient id="activeShade" x2=".35" y2="1"><stop stop-color="#96f1ca"/><stop offset="1" stop-color="#51d6bd"/></linearGradient>
+ <pattern id="topoLines" x="0" y="0" width="4.25" height="3.3" patternUnits="userSpaceOnUse" patternTransform="rotate(-27)">
+ <rect width="4.25" height="3.3" fill="#74dfbf"/>
+ <path d="M-1 .4 Q.25 -.2 1.4 .3T3.4 .7T5 .5 M-1 1.15Q.25 .55 1.4 1.05T3.4 1.45T5 1.25 M-1 1.9Q.25 1.3 1.4 1.8T3.4 2.2T5 2 M-1 2.65Q.25 2.05 1.4 2.55T3.4 2.95T5 2.75" stroke="#fff" stroke-opacity=".27" stroke-width=".046" fill="none"/></pattern>
+ </defs><g id="worldPlane"><path class="meridians" d="${grid.join('')}" vector-effect="non-scaling-stroke"/>${layers}</g>
  <g id="geoNames" aria-hidden="true"></g>
  </svg>
  <span class="srOnly" id="geoInstruction">Click to add or remove regions. Drag to move. Use the search field to select a region with the keyboard.</span>
@@ -236,7 +242,7 @@ function createAtlas(geometry, models, openModel){
   const first=ready[0]
   const target=first?first.id:''
   const action=first?(ready.length>1?'Choose model':'Open '+first.name+(waiting.length?' only':'')):''
-  const capacity=count?ready.length+' ready · '+waiting.length+' map only':''
+  const capacity=count?waiting.length?ready.length+' ready · '+waiting.length+' map only':ready.length===1?'Ready to simulate':ready.length+' models ready':''
   const chips=[...ready,...waiting].slice(0,4)
   $('#selectionBar').innerHTML=count?`<button class="viewChosen" data-menu="chosen" aria-expanded="${currentMenu==='chosen'}" aria-controls="selectionList">
    <span><b>${summary} selected</b><small>${capacity}</small></span>${geoIcon('up',14)}</button>
@@ -425,7 +431,7 @@ function createAtlas(geometry, models, openModel){
  })
  new ResizeObserver(resize).observe(canvas)
  paintSelection()
- if(chosen.size)focus='selection'
+ if(chosen.size&&!selectedItems().every(r=>r.parent==='USA'&&!['AK','HI'].includes(r.code)))focus='selection'
  return {
   show(){
    menu('')
