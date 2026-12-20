@@ -10,9 +10,10 @@ from .demography import residents
 from .housing import settle_housing
 from .markets import Random, goods, payment, total_by, workforce
 from .policy import BASE, Policy, check_edition
+from .programs import amount, compile_rules, household_rules
 
 
-def books(world, rng, rule, work, jobs, capacity, bid, goods_data, sales, price):
+def books(world, rng, rule, work, jobs, capacity, bid, goods_data, sales, price, rules=None, month=1):
     h, f = world.h, world.f
     n = len(f.id)
     staff = jobs.filled
@@ -27,6 +28,10 @@ def books(world, rng, rule, work, jobs, capacity, bid, goods_data, sales, price)
     variable = sales.filled * 15_000
     overhead = (~f.closed) * f.staff * 22_000
     subsidy = (f.staff < 10) * staff * rule.hiring * 100
+    if rules and "company" in rules:
+        bonus = amount(rules, "company", dict(staff=f.staff, jobs=staff, payroll=payroll/100,
+                       sales=revenue/100, capital=f.capital/100, entrant=f.entrant, month=month))
+        subsidy += (~f.closed) * bonus
     gross = external + revenue + subsidy - variable - overhead - payroll - contribution
     f.profit_ytd += gross
     tax_due = payment(np.maximum(f.profit_ytd, 0), rule.business)
@@ -47,7 +52,7 @@ def books(world, rng, rule, work, jobs, capacity, bid, goods_data, sales, price)
                 taxable_profit=gross, corporate_tax=tax, profit=profit, capital=f.capital.copy())
 
 
-def settle(world, cfg, rule, month):
+def settle(world, cfg, rule, month, rules=None):
     h, f = world.h, world.f
     rng = Random(cfg.seed, month)
     start_cash, old_debt, old_escrow = h.cash.copy(), h.bills + h.rent_due + h.fees, h.deposit.copy()
@@ -56,10 +61,21 @@ def settle(world, cfg, rule, month):
     child_payment = h.kids * rule.child * 100
     dividend = h.size * rule.dividend * 100
     senior_payment = h.seniors * rule.senior * 100
-    benefits = child_payment + dividend + senior_payment
+    extra = {}
+    if rules:
+        rates = household_rules(rules,h,work,gross,month)
+        child_payment += rates["child"] * h.kids
+        senior_payment += rates["senior"] * h.seniors
+        dividend += rates["resident"] * h.size
+        extra = {"extra_"+k: rates[k] for k in ("child","resident","senior")}
+        extra["extra_worker"] = rates["worker"] * work["employed"]
+    benefits = child_payment + dividend + senior_payment + extra.get("extra_worker",0)
     # Monthly taxable base proxy. Changes are prospective and keep prior payments intact.
     taxable = np.maximum(0, gross - 130_000 * (h.size - h.kids))
     income_tax = payment(taxable, rule.income)
+    if rules:
+        extra["extra_levy"] = np.minimum(rates["levy"], np.maximum(0,gross-income_tax-work["emp_fee"]))
+        income_tax += extra["extra_levy"]
     h.income_ytd += taxable
     h.tax_ytd += income_tax
     net = gross + benefits - income_tax - work["emp_fee"]
@@ -73,7 +89,7 @@ def settle(world, cfg, rule, month):
     cash -= paid
     shopping, sales, price = goods(world, rng, cash, rule, jobs.filled, bid)
     h.cash = cash - shopping["shopping"] - shopping["sales_tax"]
-    firms = books(world, rng, rule, work, jobs, capacity, bid, shopping, sales, price)
+    firms = books(world, rng, rule, work, jobs, capacity, bid, shopping, sales, price, rules, month)
     debt = h.bills + h.rent_due + h.fees
     bill_cost = new_bills + housing["rent"] + housing["fee"]
     basket = shopping["shopping"] + shopping["sales_tax"] + shopping["unmet"]
@@ -101,7 +117,7 @@ def settle(world, cfg, rule, month):
               + leave_fund + external)
     if sector:
         raise ArithmeticError(f"Unmatched sector cash flows of {sector} cents")
-    events = pd.DataFrame(dict(id=h.id, month=month, **work, **housing, **shopping,
+    events = pd.DataFrame(dict(id=h.id, month=month, **work, **housing, **shopping, **extra,
         opening=start_cash, other_income=h.other, child_payment=child_payment, tax=income_tax,
         disposable=net, dividend=dividend, senior_payment=senior_payment, benefits=benefits,
         shock=shock, ordinary=h.essentials, bills_paid=paid, other_due=h.bills,
@@ -113,7 +129,7 @@ def settle(world, cfg, rule, month):
                   income_tax=int(income_tax.sum()), sales_tax=int(shopping["sales_tax"].sum()),
                   corporate_tax=int(firms["corporate_tax"].sum()), child_outlay=int(child_payment.sum()),
                   resident_outlay=int(dividend.sum()), senior_outlay=int(senior_payment.sum()),
-                  benefits=int(benefits.sum()), consumption=int(shopping["shopping"].sum()),
+                  worker_outlay=int(np.sum(extra.get("extra_worker",0))), benefits=int(benefits.sum()), consumption=int(shopping["shopping"].sum()),
                   disposable=int(net.sum()), rent_collected=int(owners["collected"].sum()),
                   exports=int(firms["exports"].sum()), inputs=int(firms["inputs"].sum()),
                   worked=int(work["hours"].sum()), purchases=int((shopping["shop"] >= 0).sum()),
@@ -144,15 +160,21 @@ class Run:
     base: Panel
     law: Panel
     residents: pd.DataFrame
+    program: str = ""
 
 
 def assemble(rows):
     a, b, c, d = zip(*rows)
-    return Panel(*(pd.concat(x, ignore_index=True) for x in (a, b, c)), pd.DataFrame(d))
+    households = pd.concat(a,ignore_index=True)
+    for key in households:
+        if key.startswith("extra_"):
+            households[key] = households[key].fillna(0).astype(np.int64)
+    return Panel(households, pd.concat(b,ignore_index=True), pd.concat(c,ignore_index=True), pd.DataFrame(d))
 
 
-def simulate(cfg=Experiment(), policy=BASE, verify=True, progress=None, *, baseline_only=False):
-    if baseline_only and policy != BASE:
+def simulate(cfg=Experiment(), policy=BASE, verify=True, progress=None, *, baseline_only=False, program=""):
+    rules = compile_rules(program)
+    if baseline_only and (policy != BASE or rules):
         raise ValueError("A baseline cannot contain a proposed change")
     if verify:
         check_edition()
@@ -178,7 +200,7 @@ def simulate(cfg=Experiment(), policy=BASE, verify=True, progress=None, *, basel
             agents.f.tax_ytd[:] = 0
         events = history.copy()
         for month in range(cfg.start, 13):
-            events.append(settle(agents, cfg, rule, month))
+            events.append(settle(agents, cfg, rule, month, rules if branches else None))
             tick("Baseline" if not branches else "Proposed bill", month, events[-1])
         branches.append(assemble(events))
-    return Run(cfg, policy, people, branches[0], branches[-1], population)
+    return Run(cfg, policy, people, branches[0], branches[-1], population, program.strip())

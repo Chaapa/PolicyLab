@@ -104,7 +104,7 @@ def sector(panel, start):
         by_reason={str(i): int((seeking.lease_outcome == i).sum()) for i in range(1, 6)},
         **{key: int(totals[key]) for key in ["treasury", "leave_fund", "companies", "landlords",
             "income_tax", "sales_tax", "corporate_tax", "credits", "child_outlay", "payroll", "net",
-            "benefits","resident_outlay","senior_outlay","consumption","exports","inputs","disposable",
+            "benefits","resident_outlay","worker_outlay","senior_outlay","consumption","exports","inputs","disposable",
             "rent_collected","worked","purchases","households","external","deposits"]})
 
 
@@ -124,7 +124,7 @@ def summarize(run):
         if indicator.any():
             sub = diff[indicator].margin.sort_values(kind="stable")
             examples[label] = int(sub.index[len(sub)//2])
-    return dict(config=asdict(cfg), policy=asdict(run.policy), baseline=asdict(BASE),
+    return dict(config=asdict(cfg), program=run.program, policy=asdict(run.policy), baseline=asdict(BASE),
                 groups=distribution(meta, a, b, 13-cfg.start), actors=actors(run), examples=examples,
                 society=incidence(run, a, b),
                 new_short=int((diff.ever_short > 0).sum()), avoided=int((diff.ever_short < 0).sum()),

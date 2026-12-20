@@ -11,10 +11,10 @@ function showAtlas(){
  mapController.show()
 }
 function renderNavigation(){
- const nav=[5,6,9,1,7,3,4,...(fixed?[]:[10])]
- const labels={5:'Overview',6:'Groups',9:'Ownership',1:'Trends',7:'Power',3:'Laws',4:'Journal',10:'Ask'}
- const active={0:6,2:7,11:6,12:1}[page]??page
- $('#nav').innerHTML=nav.map(i=>`<button class="${active===i?'current':''}" onclick="go(${i})">${labels[i]}</button>`).join('')
+ const nav=[5,6,9,1,...(fixed?[]:[8]),7,3,4,...(fixed?[]:[10]),14]
+ const labels={5:'Overview',6:'Groups',9:'Ownership',1:'Trends',7:'Power',3:'Laws',4:'Journal',10:'Ask',8:'Change law',14:'Models'}
+ const active={0:6,2:7,11:6,12:1,13:14}[page]??page
+ $('#nav').innerHTML=nav.map(i=>`<button class="${active===i?'current':''}" onclick="${i===7?"powerSwitch('map')":'go('+i+')'}">${labels[i]}</button>`).join('')
 }
 async function enterRegion(region){
  if(openingRegion||busy)return
@@ -27,7 +27,7 @@ async function enterRegion(region){
  if(next.region!==region)throw Error('The requested region has no simulation model.')
  data=next;run=data.result;menu=data.menu||null;scopeData=data.window
  baselineView=!hasLaw()
- config={...run.config};draft={...run.policy};preset=packageName(draft)
+ config={...run.config};draft={...run.policy};customCode=run.program||'';preset=packageName(draft)
  if(!fixed)config.start=4
  }else if(!fixed){
  intervalType='total';trendKey='payroll';trendStyle='monthly';accountTab='income'

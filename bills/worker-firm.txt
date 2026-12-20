@@ -1,0 +1,3 @@
+worker = min(300, max(0, 2500 - wages)) if month <= 9 else 0
+company = 120 * jobs if staff < 12 and capital < 60000 else 0
+levy = max(0, income - 8500) * 0.02

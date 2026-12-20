@@ -3,6 +3,7 @@ import numpy as np
 
 from .demography import LEVELS
 from .surveys import supplement
+from .programs import direct_extras
 
 
 def gini(value):
@@ -61,6 +62,7 @@ def incidence(run, a, b):
     senior = pop.senior.to_numpy().astype(np.int64)
     p = run.policy
     personal = (p.dividend+p.child*child+p.senior*senior)*100*months
+    personal = personal + direct_extras(run,run.cfg.start,12)
     if int(personal.sum()) != int(b.benefits.sum()) or not np.isclose(change.sum(), (b.margin-a.margin).sum()):
         raise ArithmeticError("Person totals diverged from household settlement")
     cash = b.disposable.to_numpy()[homes]/per

@@ -4,6 +4,7 @@ import pandas as pd
 
 from .demography import LEVELS
 from .inputs import TIERS
+from .programs import direct_extras
 from .welfare import economic, gini
 
 DIMENSIONS = ["income","tenure","liquidity","family","labor","district"]
@@ -98,6 +99,7 @@ def cohorts(run,lo,hi,a,b):
     active=max(0,hi-max(lo,run.cfg.start)+1)
     direct=active*100*(run.policy.dividend+run.policy.child*pop.child.to_numpy(dtype=int)
                        +run.policy.senior*pop.senior.to_numpy(dtype=int))
+    direct = direct + direct_extras(run,lo,hi)
     if int(direct.sum())!=int(b.benefits.sum()):
         raise ArithmeticError("Window transfers do not match cash flows")
     metrics={name:(a[name].to_numpy()[homes]/sizes,b[name].to_numpy()[homes]/sizes)
@@ -169,6 +171,28 @@ def monthly_outcomes(run):
     return outcomes
 
 
+def movement(a,b,sizes):
+    """Partition people by budget change. A component is an accounting contribution."""
+    out={}
+    keys=["wages","benefits","other_income","taxes","housing","needs"]
+    parts=(b[keys]-a[keys]).to_numpy()*np.array([1,1,1,-1,-1,-1])
+    diff=(b.margin-a.margin).to_numpy()
+    if not np.array_equal(parts.sum(axis=1),diff):
+        raise ArithmeticError("Components do not reconcile")
+    for label,sign in (("won",1),("lost",-1)):
+        for large in (False,True):
+            mask=(sign*diff>=10000*sizes) if large else (sign*diff>0)
+            ids=np.flatnonzero(mask)
+            ranked=ids[np.argsort(diff[ids]/sizes[ids],kind="stable")]
+            example=int(a.index[ranked[len(ranked)//2]]) if len(ids) else None
+            row=dict(n=int(sizes[ids].sum()),example=example,total=int(diff[ids].sum()),
+                     parts={key:int(n) for key,n in zip(keys,parts[ids].sum(axis=0))},
+                     payChanged=int(sizes[mask & (parts[:,0]!=0)].sum()),
+                     transferChanged=int(sizes[mask & (parts[:,1]!=0)].sum()))
+            out[label+("Large" if large else "")]=row
+    return out
+
+
 def summary_window(run, lo, hi):
     if not 1<=lo<=hi<=12:
         raise ValueError("Select an inclusive interval between January and December")
@@ -186,5 +210,6 @@ def summary_window(run, lo, hi):
                 ("wages","other_income","benefits","taxes","housing","needs","margin")}
     district_counts = run.people[run.people.tenure=="Renter"].groupby("district").size().to_dict()
     return dict(lo=lo,hi=hi,all=population,groups=groups,actors=actor_groups(run,lo,hi),
+                movement=movement(a,b,sizes),
                 renters={k:int(district_counts.get(k,0)) for k in ("North","Central","South")},
                 holdings=[left,right],components=components,economy=[econ_a,econ_b])

@@ -1,0 +1,4864 @@
+{
+ "source": "https://leg.colorado.gov/bills/bill-search?sessions%5B%5D=2025+Regular+Session",
+ "bills": [
+  {
+   "id": "HB25-1001",
+   "status": "law",
+   "topics": [
+    "Labor & Employment"
+   ]
+  },
+  {
+   "id": "HB25-1002",
+   "status": "law",
+   "topics": [
+    "Health Care & Health Insurance"
+   ]
+  },
+  {
+   "id": "HB25-1003",
+   "status": "law",
+   "topics": [
+    "Health Care & Health Insurance"
+   ]
+  },
+  {
+   "id": "HB25-1004",
+   "status": "veto",
+   "topics": [
+    "Housing"
+   ]
+  },
+  {
+   "id": "HB25-1005",
+   "status": "law",
+   "topics": [
+    "Fiscal Policy & Taxes"
+   ]
+  },
+  {
+   "id": "HB25-1006",
+   "status": "law",
+   "topics": [
+    "Education & School Finance (Pre & K 12)"
+   ]
+  },
+  {
+   "id": "HB25-1007",
+   "status": "law",
+   "topics": [
+    "Transportation & Motor Vehicles"
+   ]
+  },
+  {
+   "id": "HB25-1008",
+   "status": "stopped",
+   "topics": [
+    "Crimes, Corrections, & Enforcement",
+    "Human Services"
+   ]
+  },
+  {
+   "id": "HB25-1009",
+   "status": "law",
+   "topics": [
+    "Natural Resources & Environment"
+   ]
+  },
+  {
+   "id": "HB25-1010",
+   "status": "law",
+   "topics": [
+    "Business & Economic Development",
+    "Financial Services & Commerce"
+   ]
+  },
+  {
+   "id": "HB25-1011",
+   "status": "stopped",
+   "topics": [
+    "Education & School Finance (Pre & K 12)"
+   ]
+  },
+  {
+   "id": "HB25-1012",
+   "status": "stopped",
+   "topics": [
+    "Fiscal Policy & Taxes",
+    "Military & Veterans"
+   ]
+  },
+  {
+   "id": "HB25-1013",
+   "status": "law",
+   "topics": [
+    "Crimes, Corrections, & Enforcement"
+   ]
+  },
+  {
+   "id": "HB25-1014",
+   "status": "law",
+   "topics": [
+    "Water"
+   ]
+  },
+  {
+   "id": "HB25-1015",
+   "status": "law",
+   "topics": [
+    "Courts & Judicial",
+    "Crimes, Corrections, & Enforcement"
+   ]
+  },
+  {
+   "id": "HB25-1016",
+   "status": "law",
+   "topics": [
+    "Health Care & Health Insurance"
+   ]
+  },
+  {
+   "id": "HB25-1017",
+   "status": "law",
+   "topics": [
+    "State Government",
+    "Local Government",
+    "Public Health"
+   ]
+  },
+  {
+   "id": "HB25-1018",
+   "status": "law",
+   "topics": [
+    "Human Services",
+    "Labor & Employment",
+    "State Government"
+   ]
+  },
+  {
+   "id": "HB25-1019",
+   "status": "law",
+   "topics": [
+    "Housing"
+   ]
+  },
+  {
+   "id": "HB25-1020",
+   "status": "stopped",
+   "topics": [
+    "Professions & Occupations"
+   ]
+  },
+  {
+   "id": "HB25-1021",
+   "status": "law",
+   "topics": [
+    "Fiscal Policy & Taxes",
+    "State Revenue & Budget"
+   ]
+  },
+  {
+   "id": "HB25-1022",
+   "status": "law",
+   "topics": [
+    "Health Care & Health Insurance"
+   ]
+  },
+  {
+   "id": "HB25-1023",
+   "status": "law",
+   "topics": [
+    "Local Government"
+   ]
+  },
+  {
+   "id": "HB25-1024",
+   "status": "law",
+   "topics": [
+    "Health Care & Health Insurance"
+   ]
+  },
+  {
+   "id": "HB25-1025",
+   "status": "law",
+   "topics": [
+    "Public Health",
+    "State Government"
+   ]
+  },
+  {
+   "id": "HB25-1026",
+   "status": "veto",
+   "topics": [
+    "Health Care & Health Insurance",
+    "Crimes, Corrections, & Enforcement"
+   ]
+  },
+  {
+   "id": "HB25-1027",
+   "status": "law",
+   "topics": [
+    "Health Care & Health Insurance",
+    "Public Health",
+    "State Government"
+   ]
+  },
+  {
+   "id": "HB25-1028",
+   "status": "stopped",
+   "topics": [
+    "State Government"
+   ]
+  },
+  {
+   "id": "HB25-1029",
+   "status": "law",
+   "topics": [
+    "Local Government"
+   ]
+  },
+  {
+   "id": "HB25-1030",
+   "status": "law",
+   "topics": [
+    "Local Government"
+   ]
+  },
+  {
+   "id": "HB25-1031",
+   "status": "law",
+   "topics": [
+    "Civil Law",
+    "Crimes, Corrections, & Enforcement"
+   ]
+  },
+  {
+   "id": "HB25-1032",
+   "status": "stopped",
+   "topics": [
+    "Housing",
+    "Human Services"
+   ]
+  },
+  {
+   "id": "HB25-1033",
+   "status": "law",
+   "topics": [
+    "Health Care & Health Insurance"
+   ]
+  },
+  {
+   "id": "HB25-1034",
+   "status": "law",
+   "topics": [
+    "Crimes, Corrections, & Enforcement"
+   ]
+  },
+  {
+   "id": "HB25-1035",
+   "status": "law",
+   "topics": [
+    "Human Services"
+   ]
+  },
+  {
+   "id": "HB25-1036",
+   "status": "stopped",
+   "topics": [
+    "Transportation & Motor Vehicles"
+   ]
+  },
+  {
+   "id": "HB25-1037",
+   "status": "stopped",
+   "topics": [
+    "Fiscal Policy & Taxes",
+    "Education & School Finance (Pre & K 12)"
+   ]
+  },
+  {
+   "id": "HB25-1038",
+   "status": "law",
+   "topics": [
+    "Higher Education"
+   ]
+  },
+  {
+   "id": "HB25-1039",
+   "status": "law",
+   "topics": [
+    "Transportation & Motor Vehicles"
+   ]
+  },
+  {
+   "id": "HB25-1040",
+   "status": "law",
+   "topics": [
+    "Energy"
+   ]
+  },
+  {
+   "id": "HB25-1041",
+   "status": "law",
+   "topics": [
+    "Higher Education"
+   ]
+  },
+  {
+   "id": "HB25-1042",
+   "status": "stopped",
+   "topics": [
+    "Natural Resources & Environment"
+   ]
+  },
+  {
+   "id": "HB25-1043",
+   "status": "law",
+   "topics": [
+    "State Government",
+    "Business & Economic Development",
+    "Housing"
+   ]
+  },
+  {
+   "id": "HB25-1044",
+   "status": "stopped",
+   "topics": [
+    "Local Government",
+    "Transportation & Motor Vehicles"
+   ]
+  },
+  {
+   "id": "HB25-1045",
+   "status": "stopped",
+   "topics": [
+    "Fiscal Policy & Taxes",
+    "Health Care & Health Insurance"
+   ]
+  },
+  {
+   "id": "HB25-1046",
+   "status": "stopped",
+   "topics": [
+    "Transportation & Motor Vehicles"
+   ]
+  },
+  {
+   "id": "HB25-1047",
+   "status": "stopped",
+   "topics": [
+    "Military & Veterans"
+   ]
+  },
+  {
+   "id": "HB25-1048",
+   "status": "stopped",
+   "topics": [
+    "Fiscal Policy & Taxes",
+    "State Government"
+   ]
+  },
+  {
+   "id": "HB25-1049",
+   "status": "law",
+   "topics": [
+    "Crimes, Corrections, & Enforcement"
+   ]
+  },
+  {
+   "id": "HB25-1050",
+   "status": "law",
+   "topics": [
+    "Civil Law",
+    "Local Government"
+   ]
+  },
+  {
+   "id": "HB25-1051",
+   "status": "stopped",
+   "topics": [
+    "Business & Economic Development",
+    "Natural Resources & Environment"
+   ]
+  },
+  {
+   "id": "HB25-1052",
+   "status": "stopped",
+   "topics": [
+    "Fiscal Policy & Taxes"
+   ]
+  },
+  {
+   "id": "HB25-1053",
+   "status": "law",
+   "topics": [
+    "Civil Law",
+    "Natural Resources & Environment"
+   ]
+  },
+  {
+   "id": "HB25-1054",
+   "status": "law",
+   "topics": [
+    "Transportation & Motor Vehicles"
+   ]
+  },
+  {
+   "id": "HB25-1055",
+   "status": "stopped",
+   "topics": [
+    "Crimes, Corrections, & Enforcement"
+   ]
+  },
+  {
+   "id": "HB25-1056",
+   "status": "law",
+   "topics": [
+    "Local Government"
+   ]
+  },
+  {
+   "id": "HB25-1057",
+   "status": "law",
+   "topics": [
+    "General Assembly"
+   ]
+  },
+  {
+   "id": "HB25-1058",
+   "status": "law",
+   "topics": [
+    "Courts & Judicial"
+   ]
+  },
+  {
+   "id": "HB25-1059",
+   "status": "law",
+   "topics": [
+    "Education & School Finance (Pre & K 12)"
+   ]
+  },
+  {
+   "id": "HB25-1060",
+   "status": "law",
+   "topics": [
+    "Crimes, Corrections, & Enforcement",
+    "Local Government",
+    "Telecommunications & Information Technology"
+   ]
+  },
+  {
+   "id": "HB25-1061",
+   "status": "law",
+   "topics": [
+    "Local Government",
+    "Education & School Finance (Pre & K 12)"
+   ]
+  },
+  {
+   "id": "HB25-1062",
+   "status": "law",
+   "topics": [
+    "Crimes, Corrections, & Enforcement"
+   ]
+  },
+  {
+   "id": "HB25-1063",
+   "status": "law",
+   "topics": [
+    "Crimes, Corrections, & Enforcement"
+   ]
+  },
+  {
+   "id": "HB25-1064",
+   "status": "stopped",
+   "topics": [
+    "Agriculture"
+   ]
+  },
+  {
+   "id": "HB25-1065",
+   "status": "veto",
+   "topics": [
+    "Courts & Judicial"
+   ]
+  },
+  {
+   "id": "HB25-1066",
+   "status": "stopped",
+   "topics": [
+    "Transportation & Motor Vehicles"
+   ]
+  },
+  {
+   "id": "HB25-1067",
+   "status": "stopped",
+   "topics": [
+    "Courts & Judicial",
+    "Crimes, Corrections, & Enforcement"
+   ]
+  },
+  {
+   "id": "HB25-1068",
+   "status": "stopped",
+   "topics": [
+    "Health Care & Health Insurance",
+    "Insurance",
+    "Professions & Occupations"
+   ]
+  },
+  {
+   "id": "HB25-1069",
+   "status": "stopped",
+   "topics": [
+    "General Assembly",
+    "State Government"
+   ]
+  },
+  {
+   "id": "HB25-1070",
+   "status": "law",
+   "topics": [
+    "Health Care & Health Insurance"
+   ]
+  },
+  {
+   "id": "HB25-1071",
+   "status": "stopped",
+   "topics": [
+    "Fiscal Policy & Taxes",
+    "State Government"
+   ]
+  },
+  {
+   "id": "HB25-1072",
+   "status": "stopped",
+   "topics": [
+    "Crimes, Corrections, & Enforcement"
+   ]
+  },
+  {
+   "id": "HB25-1073",
+   "status": "stopped",
+   "topics": [
+    "Crimes, Corrections, & Enforcement"
+   ]
+  },
+  {
+   "id": "HB25-1074",
+   "status": "stopped",
+   "topics": [
+    "Agriculture"
+   ]
+  },
+  {
+   "id": "HB25-1075",
+   "status": "law",
+   "topics": [
+    "Business & Economic Development",
+    "Education & School Finance (Pre & K 12)",
+    "Professions & Occupations"
+   ]
+  },
+  {
+   "id": "HB25-1076",
+   "status": "law",
+   "topics": [
+    "Crimes, Corrections, & Enforcement",
+    "Military & Veterans",
+    "Transportation & Motor Vehicles"
+   ]
+  },
+  {
+   "id": "HB25-1077",
+   "status": "law",
+   "topics": [
+    "Professions & Occupations"
+   ]
+  },
+  {
+   "id": "HB25-1078",
+   "status": "stopped",
+   "topics": [
+    "Labor & Employment",
+    "Natural Resources & Environment"
+   ]
+  },
+  {
+   "id": "HB25-1079",
+   "status": "stopped",
+   "topics": [
+    "Courts & Judicial"
+   ]
+  },
+  {
+   "id": "HB25-1080",
+   "status": "law",
+   "topics": [
+    "Telecommunications & Information Technology"
+   ]
+  },
+  {
+   "id": "HB25-1081",
+   "status": "law",
+   "topics": [
+    "Courts & Judicial",
+    "Crimes, Corrections, & Enforcement"
+   ]
+  },
+  {
+   "id": "HB25-1082",
+   "status": "law",
+   "topics": [
+    "Health Care & Health Insurance",
+    "Probate, Trusts, & Fiduciaries"
+   ]
+  },
+  {
+   "id": "HB25-1083",
+   "status": "law",
+   "topics": [
+    "Military & Veterans",
+    "Transportation & Motor Vehicles"
+   ]
+  },
+  {
+   "id": "HB25-1084",
+   "status": "law",
+   "topics": [
+    "Agriculture"
+   ]
+  },
+  {
+   "id": "HB25-1085",
+   "status": "law",
+   "topics": [
+    "State Government",
+    "Health Care & Health Insurance"
+   ]
+  },
+  {
+   "id": "HB25-1086",
+   "status": "law",
+   "topics": [
+    "Children & Domestic Matters"
+   ]
+  },
+  {
+   "id": "HB25-1087",
+   "status": "law",
+   "topics": [
+    "Professions & Occupations",
+    "Public Health",
+    "Health Care & Health Insurance"
+   ]
+  },
+  {
+   "id": "HB25-1088",
+   "status": "veto",
+   "topics": [
+    "Public Health",
+    "Health Care & Health Insurance"
+   ]
+  },
+  {
+   "id": "HB25-1089",
+   "status": "stopped",
+   "topics": [
+    "Elections & Redistricting"
+   ]
+  },
+  {
+   "id": "HB25-1090",
+   "status": "law",
+   "topics": [
+    "Business & Economic Development",
+    "Financial Services & Commerce"
+   ]
+  },
+  {
+   "id": "HB25-1091",
+   "status": "law",
+   "topics": [
+    "Natural Resources & Environment",
+    "State Government"
+   ]
+  },
+  {
+   "id": "HB25-1092",
+   "status": "stopped",
+   "topics": [
+    "Housing"
+   ]
+  },
+  {
+   "id": "HB25-1093",
+   "status": "law",
+   "topics": [
+    "Local Government"
+   ]
+  },
+  {
+   "id": "HB25-1094",
+   "status": "law",
+   "topics": [
+    "Health Care & Health Insurance"
+   ]
+  },
+  {
+   "id": "HB25-1095",
+   "status": "stopped",
+   "topics": [
+    "Fiscal Policy & Taxes"
+   ]
+  },
+  {
+   "id": "HB25-1096",
+   "status": "law",
+   "topics": [
+    "Energy",
+    "Local Government",
+    "State Government"
+   ]
+  },
+  {
+   "id": "HB25-1097",
+   "status": "law",
+   "topics": [
+    "Children & Domestic Matters"
+   ]
+  },
+  {
+   "id": "HB25-1098",
+   "status": "law",
+   "topics": [
+    "Crimes, Corrections, & Enforcement"
+   ]
+  },
+  {
+   "id": "HB25-1099",
+   "status": "stopped",
+   "topics": [
+    "Water"
+   ]
+  },
+  {
+   "id": "HB25-1100",
+   "status": "stopped",
+   "topics": [
+    "Elections & Redistricting"
+   ]
+  },
+  {
+   "id": "HB25-1101",
+   "status": "stopped",
+   "topics": [
+    "State Government"
+   ]
+  },
+  {
+   "id": "HB25-1102",
+   "status": "stopped",
+   "topics": [
+    "Elections & Redistricting"
+   ]
+  },
+  {
+   "id": "HB25-1103",
+   "status": "stopped",
+   "topics": [
+    "Transportation & Motor Vehicles"
+   ]
+  },
+  {
+   "id": "HB25-1104",
+   "status": "stopped",
+   "topics": [
+    "Crimes, Corrections, & Enforcement"
+   ]
+  },
+  {
+   "id": "HB25-1105",
+   "status": "law",
+   "topics": [
+    "Local Government"
+   ]
+  },
+  {
+   "id": "HB25-1106",
+   "status": "stopped",
+   "topics": [
+    "Water"
+   ]
+  },
+  {
+   "id": "HB25-1107",
+   "status": "stopped",
+   "topics": [
+    "State Government"
+   ]
+  },
+  {
+   "id": "HB25-1108",
+   "status": "law",
+   "topics": [
+    "Housing",
+    "Business & Economic Development"
+   ]
+  },
+  {
+   "id": "HB25-1109",
+   "status": "law",
+   "topics": [
+    "Health Care & Health Insurance"
+   ]
+  },
+  {
+   "id": "HB25-1110",
+   "status": "law",
+   "topics": [
+    "Transportation & Motor Vehicles"
+   ]
+  },
+  {
+   "id": "HB25-1111",
+   "status": "stopped",
+   "topics": [
+    "Fiscal Policy & Taxes",
+    "Local Government"
+   ]
+  },
+  {
+   "id": "HB25-1112",
+   "status": "law",
+   "topics": [
+    "Transportation & Motor Vehicles"
+   ]
+  },
+  {
+   "id": "HB25-1113",
+   "status": "law",
+   "topics": [
+    "Local Government",
+    "Water"
+   ]
+  },
+  {
+   "id": "HB25-1114",
+   "status": "law",
+   "topics": [
+    "Courts & Judicial"
+   ]
+  },
+  {
+   "id": "HB25-1115",
+   "status": "law",
+   "topics": [
+    "Water"
+   ]
+  },
+  {
+   "id": "HB25-1116",
+   "status": "law",
+   "topics": [
+    "Crimes, Corrections, & Enforcement"
+   ]
+  },
+  {
+   "id": "HB25-1117",
+   "status": "law",
+   "topics": [
+    "Transportation & Motor Vehicles",
+    "Business & Economic Development"
+   ]
+  },
+  {
+   "id": "HB25-1118",
+   "status": "stopped",
+   "topics": [
+    "Public Health",
+    "Transportation & Motor Vehicles"
+   ]
+  },
+  {
+   "id": "HB25-1119",
+   "status": "stopped",
+   "topics": [
+    "Public Health"
+   ]
+  },
+  {
+   "id": "HB25-1120",
+   "status": "stopped",
+   "topics": [
+    "Agriculture",
+    "Housing"
+   ]
+  },
+  {
+   "id": "HB25-1121",
+   "status": "law",
+   "topics": [
+    "Transportation & Motor Vehicles"
+   ]
+  },
+  {
+   "id": "HB25-1122",
+   "status": "veto",
+   "topics": [
+    "Transportation & Motor Vehicles"
+   ]
+  },
+  {
+   "id": "HB25-1123",
+   "status": "stopped",
+   "topics": [
+    "Housing",
+    "Courts & Judicial"
+   ]
+  },
+  {
+   "id": "HB25-1124",
+   "status": "law",
+   "topics": [
+    "Human Services"
+   ]
+  },
+  {
+   "id": "HB25-1125",
+   "status": "stopped",
+   "topics": [
+    "General Assembly",
+    "State Revenue & Budget"
+   ]
+  },
+  {
+   "id": "HB25-1126",
+   "status": "stopped",
+   "topics": [
+    "Energy",
+    "State Government"
+   ]
+  },
+  {
+   "id": "HB25-1127",
+   "status": "stopped",
+   "topics": [
+    "Transportation & Motor Vehicles"
+   ]
+  },
+  {
+   "id": "HB25-1128",
+   "status": "stopped",
+   "topics": [
+    "Fiscal Policy & Taxes"
+   ]
+  },
+  {
+   "id": "HB25-1129",
+   "status": "law",
+   "topics": [
+    "Crimes, Corrections, & Enforcement",
+    "Human Services"
+   ]
+  },
+  {
+   "id": "HB25-1130",
+   "status": "law",
+   "topics": [
+    "State Government"
+   ]
+  },
+  {
+   "id": "HB25-1131",
+   "status": "law",
+   "topics": [
+    "Higher Education"
+   ]
+  },
+  {
+   "id": "HB25-1132",
+   "status": "law",
+   "topics": [
+    "Health Care & Health Insurance",
+    "Military & Veterans"
+   ]
+  },
+  {
+   "id": "HB25-1133",
+   "status": "law",
+   "topics": [
+    "Crimes, Corrections, & Enforcement"
+   ]
+  },
+  {
+   "id": "HB25-1134",
+   "status": "stopped",
+   "topics": [
+    "Agriculture"
+   ]
+  },
+  {
+   "id": "HB25-1135",
+   "status": "law",
+   "topics": [
+    "Education & School Finance (Pre & K 12)"
+   ]
+  },
+  {
+   "id": "HB25-1136",
+   "status": "law",
+   "topics": [
+    "Crimes, Corrections, & Enforcement"
+   ]
+  },
+  {
+   "id": "HB25-1137",
+   "status": "law",
+   "topics": [
+    "Agriculture"
+   ]
+  },
+  {
+   "id": "HB25-1138",
+   "status": "law",
+   "topics": [
+    "Civil Law"
+   ]
+  },
+  {
+   "id": "HB25-1139",
+   "status": "stopped",
+   "topics": [
+    "Fiscal Policy & Taxes"
+   ]
+  },
+  {
+   "id": "HB25-1140",
+   "status": "stopped",
+   "topics": [
+    "Crimes, Corrections, & Enforcement",
+    "Immigration"
+   ]
+  },
+  {
+   "id": "HB25-1141",
+   "status": "stopped",
+   "topics": [
+    "Crimes, Corrections, & Enforcement"
+   ]
+  },
+  {
+   "id": "HB25-1142",
+   "status": "stopped",
+   "topics": [
+    "Crimes, Corrections, & Enforcement"
+   ]
+  },
+  {
+   "id": "HB25-1143",
+   "status": "stopped",
+   "topics": [
+    "Elections & Redistricting"
+   ]
+  },
+  {
+   "id": "HB25-1144",
+   "status": "stopped",
+   "topics": [
+    "State Government",
+    "Transportation & Motor Vehicles"
+   ]
+  },
+  {
+   "id": "HB25-1145",
+   "status": "stopped",
+   "topics": [
+    "Crimes, Corrections, & Enforcement",
+    "Health Care & Health Insurance"
+   ]
+  },
+  {
+   "id": "HB25-1146",
+   "status": "law",
+   "topics": [
+    "Children & Domestic Matters"
+   ]
+  },
+  {
+   "id": "HB25-1147",
+   "status": "veto",
+   "topics": [
+    "Courts & Judicial"
+   ]
+  },
+  {
+   "id": "HB25-1148",
+   "status": "law",
+   "topics": [
+    "Courts & Judicial",
+    "Crimes, Corrections, & Enforcement"
+   ]
+  },
+  {
+   "id": "HB25-1149",
+   "status": "law",
+   "topics": [
+    "Education & School Finance (Pre & K 12)"
+   ]
+  },
+  {
+   "id": "HB25-1150",
+   "status": "stopped",
+   "topics": [
+    "State Government"
+   ]
+  },
+  {
+   "id": "HB25-1151",
+   "status": "stopped",
+   "topics": [
+    "Health Care & Health Insurance"
+   ]
+  },
+  {
+   "id": "HB25-1152",
+   "status": "law",
+   "topics": [
+    "Education & School Finance (Pre & K 12)"
+   ]
+  },
+  {
+   "id": "HB25-1153",
+   "status": "law",
+   "topics": [
+    "State Government"
+   ]
+  },
+  {
+   "id": "HB25-1154",
+   "status": "law",
+   "topics": [
+    "Human Services",
+    "Telecommunications & Information Technology"
+   ]
+  },
+  {
+   "id": "HB25-1155",
+   "status": "law",
+   "topics": [
+    "Elections & Redistricting"
+   ]
+  },
+  {
+   "id": "HB25-1156",
+   "status": "stopped",
+   "topics": [
+    "Local Government",
+    "Fiscal Policy & Taxes"
+   ]
+  },
+  {
+   "id": "HB25-1157",
+   "status": "law",
+   "topics": [
+    "Fiscal Policy & Taxes"
+   ]
+  },
+  {
+   "id": "HB25-1158",
+   "status": "stopped",
+   "topics": [
+    "Education & School Finance (Pre & K 12)"
+   ]
+  },
+  {
+   "id": "HB25-1159",
+   "status": "law",
+   "topics": [
+    "Children & Domestic Matters"
+   ]
+  },
+  {
+   "id": "HB25-1160",
+   "status": "stopped",
+   "topics": [
+    "Health Care & Health Insurance",
+    "Education & School Finance (Pre & K 12)"
+   ]
+  },
+  {
+   "id": "HB25-1161",
+   "status": "law",
+   "topics": [
+    "Natural Resources & Environment",
+    "Public Health"
+   ]
+  },
+  {
+   "id": "HB25-1162",
+   "status": "law",
+   "topics": [
+    "Health Care & Health Insurance"
+   ]
+  },
+  {
+   "id": "HB25-1163",
+   "status": "law",
+   "topics": [
+    "Natural Resources & Environment",
+    "State Government"
+   ]
+  },
+  {
+   "id": "HB25-1164",
+   "status": "stopped",
+   "topics": [
+    "Crimes, Corrections, & Enforcement"
+   ]
+  },
+  {
+   "id": "HB25-1165",
+   "status": "law",
+   "topics": [
+    "Energy",
+    "Natural Resources & Environment"
+   ]
+  },
+  {
+   "id": "HB25-1166",
+   "status": "law",
+   "topics": [
+    "Civil Law",
+    "Public Health"
+   ]
+  },
+  {
+   "id": "HB25-1167",
+   "status": "law",
+   "topics": [
+    "Education & School Finance (Pre & K 12)"
+   ]
+  },
+  {
+   "id": "HB25-1168",
+   "status": "law",
+   "topics": [
+    "Housing"
+   ]
+  },
+  {
+   "id": "HB25-1169",
+   "status": "stopped",
+   "topics": [
+    "Housing"
+   ]
+  },
+  {
+   "id": "HB25-1170",
+   "status": "stopped",
+   "topics": [
+    "Business & Economic Development"
+   ]
+  },
+  {
+   "id": "HB25-1171",
+   "status": "law",
+   "topics": [
+    "Crimes, Corrections, & Enforcement"
+   ]
+  },
+  {
+   "id": "HB25-1172",
+   "status": "law",
+   "topics": [
+    "Human Services"
+   ]
+  },
+  {
+   "id": "HB25-1173",
+   "status": "law",
+   "topics": [
+    "State Government"
+   ]
+  },
+  {
+   "id": "HB25-1174",
+   "status": "stopped",
+   "topics": [
+    "Health Care & Health Insurance"
+   ]
+  },
+  {
+   "id": "HB25-1175",
+   "status": "law",
+   "topics": [
+    "Energy"
+   ]
+  },
+  {
+   "id": "HB25-1176",
+   "status": "law",
+   "topics": [
+    "Health Care & Health Insurance",
+    "Professions & Occupations",
+    "Public Health"
+   ]
+  },
+  {
+   "id": "HB25-1177",
+   "status": "law",
+   "topics": [
+    "Energy"
+   ]
+  },
+  {
+   "id": "HB25-1178",
+   "status": "stopped",
+   "topics": [
+    "Education & School Finance (Pre & K 12)"
+   ]
+  },
+  {
+   "id": "HB25-1179",
+   "status": "law",
+   "topics": [
+    "Insurance"
+   ]
+  },
+  {
+   "id": "HB25-1180",
+   "status": "law",
+   "topics": [
+    "Agriculture"
+   ]
+  },
+  {
+   "id": "HB25-1181",
+   "status": "law",
+   "topics": [
+    "Crimes, Corrections, & Enforcement",
+    "Local Government"
+   ]
+  },
+  {
+   "id": "HB25-1182",
+   "status": "law",
+   "topics": [
+    "Insurance"
+   ]
+  },
+  {
+   "id": "HB25-1183",
+   "status": "law",
+   "topics": [
+    "Crimes, Corrections, & Enforcement"
+   ]
+  },
+  {
+   "id": "HB25-1184",
+   "status": "law",
+   "topics": [
+    "Human Services"
+   ]
+  },
+  {
+   "id": "HB25-1185",
+   "status": "law",
+   "topics": [
+    "Children & Domestic Matters"
+   ]
+  },
+  {
+   "id": "HB25-1186",
+   "status": "law",
+   "topics": [
+    "Higher Education"
+   ]
+  },
+  {
+   "id": "HB25-1187",
+   "status": "stopped",
+   "topics": [
+    "Courts & Judicial"
+   ]
+  },
+  {
+   "id": "HB25-1188",
+   "status": "law",
+   "topics": [
+    "Children & Domestic Matters"
+   ]
+  },
+  {
+   "id": "HB25-1189",
+   "status": "law",
+   "topics": [
+    "Transportation & Motor Vehicles"
+   ]
+  },
+  {
+   "id": "HB25-1190",
+   "status": "stopped",
+   "topics": [
+    "Agriculture"
+   ]
+  },
+  {
+   "id": "HB25-1191",
+   "status": "stopped",
+   "topics": [
+    "Local Government"
+   ]
+  },
+  {
+   "id": "HB25-1192",
+   "status": "law",
+   "topics": [
+    "Education & School Finance (Pre & K 12)"
+   ]
+  },
+  {
+   "id": "HB25-1193",
+   "status": "stopped",
+   "topics": [
+    "Elections & Redistricting"
+   ]
+  },
+  {
+   "id": "HB25-1194",
+   "status": "stopped",
+   "topics": [
+    "Financial Services & Commerce"
+   ]
+  },
+  {
+   "id": "HB25-1195",
+   "status": "law",
+   "topics": [
+    "Elections & Redistricting"
+   ]
+  },
+  {
+   "id": "HB25-1196",
+   "status": "stopped",
+   "topics": [
+    "Housing",
+    "Business & Economic Development"
+   ]
+  },
+  {
+   "id": "HB25-1197",
+   "status": "law",
+   "topics": [
+    "Transportation & Motor Vehicles"
+   ]
+  },
+  {
+   "id": "HB25-1198",
+   "status": "law",
+   "topics": [
+    "State Government",
+    "Housing",
+    "Local Government"
+   ]
+  },
+  {
+   "id": "HB25-1199",
+   "status": "stopped",
+   "topics": [
+    "Fiscal Policy & Taxes",
+    "Local Government"
+   ]
+  },
+  {
+   "id": "HB25-1200",
+   "status": "law",
+   "topics": [
+    "Children & Domestic Matters"
+   ]
+  },
+  {
+   "id": "HB25-1201",
+   "status": "law",
+   "topics": [
+    "Financial Services & Commerce"
+   ]
+  },
+  {
+   "id": "HB25-1202",
+   "status": "stopped",
+   "topics": [
+    "Public Health"
+   ]
+  },
+  {
+   "id": "HB25-1203",
+   "status": "law",
+   "topics": [
+    "Agriculture",
+    "Public Health"
+   ]
+  },
+  {
+   "id": "HB25-1204",
+   "status": "law",
+   "topics": [
+    "Human Services",
+    "Children & Domestic Matters"
+   ]
+  },
+  {
+   "id": "HB25-1205",
+   "status": "law",
+   "topics": [
+    "Insurance"
+   ]
+  },
+  {
+   "id": "HB25-1206",
+   "status": "stopped",
+   "topics": [
+    "Crimes, Corrections, & Enforcement"
+   ]
+  },
+  {
+   "id": "HB25-1207",
+   "status": "law",
+   "topics": [
+    "Housing",
+    "Insurance"
+   ]
+  },
+  {
+   "id": "HB25-1208",
+   "status": "law",
+   "topics": [
+    "Labor & Employment",
+    "Local Government"
+   ]
+  },
+  {
+   "id": "HB25-1209",
+   "status": "law",
+   "topics": [
+    "Agriculture",
+    "Business & Economic Development",
+    "Liquor, Tobacco, & Marijuana"
+   ]
+  },
+  {
+   "id": "HB25-1210",
+   "status": "law",
+   "topics": [
+    "Education & School Finance (Pre & K 12)"
+   ]
+  },
+  {
+   "id": "HB25-1211",
+   "status": "law",
+   "topics": [
+    "Local Government",
+    "Water"
+   ]
+  },
+  {
+   "id": "HB25-1212",
+   "status": "stopped",
+   "topics": [
+    "Crimes, Corrections, & Enforcement",
+    "Courts & Judicial",
+    "Labor & Employment"
+   ]
+  },
+  {
+   "id": "HB25-1213",
+   "status": "law",
+   "topics": [
+    "Health Care & Health Insurance"
+   ]
+  },
+  {
+   "id": "HB25-1214",
+   "status": "stopped",
+   "topics": [
+    "Crimes, Corrections, & Enforcement"
+   ]
+  },
+  {
+   "id": "HB25-1215",
+   "status": "law",
+   "topics": [
+    "Gaming, Lottery, & Racing"
+   ]
+  },
+  {
+   "id": "HB25-1216",
+   "status": "stopped",
+   "topics": [
+    "State Government",
+    "State Revenue & Budget"
+   ]
+  },
+  {
+   "id": "HB25-1217",
+   "status": "law",
+   "topics": [
+    "Insurance",
+    "Professions & Occupations"
+   ]
+  },
+  {
+   "id": "HB25-1218",
+   "status": "stopped",
+   "topics": [
+    "Education & School Finance (Pre & K 12)",
+    "Higher Education"
+   ]
+  },
+  {
+   "id": "HB25-1219",
+   "status": "law",
+   "topics": [
+    "Local Government"
+   ]
+  },
+  {
+   "id": "HB25-1220",
+   "status": "veto",
+   "topics": [
+    "Professions & Occupations",
+    "Public Health",
+    "Health Care & Health Insurance"
+   ]
+  },
+  {
+   "id": "HB25-1221",
+   "status": "law",
+   "topics": [
+    "Higher Education"
+   ]
+  },
+  {
+   "id": "HB25-1222",
+   "status": "law",
+   "topics": [
+    "Professions & Occupations",
+    "Public Health",
+    "Health Care & Health Insurance"
+   ]
+  },
+  {
+   "id": "HB25-1223",
+   "status": "law",
+   "topics": [
+    "Capital Construction",
+    "Health Care & Health Insurance"
+   ]
+  },
+  {
+   "id": "HB25-1224",
+   "status": "law",
+   "topics": [
+    "State Government"
+   ]
+  },
+  {
+   "id": "HB25-1225",
+   "status": "law",
+   "topics": [
+    "Elections & Redistricting"
+   ]
+  },
+  {
+   "id": "HB25-1226",
+   "status": "stopped",
+   "topics": [
+    "Health Care & Health Insurance"
+   ]
+  },
+  {
+   "id": "HB25-1227",
+   "status": "stopped",
+   "topics": [
+    "Crimes, Corrections, & Enforcement"
+   ]
+  },
+  {
+   "id": "HB25-1228",
+   "status": "law",
+   "topics": [
+    "Transportation & Motor Vehicles"
+   ]
+  },
+  {
+   "id": "HB25-1229",
+   "status": "stopped",
+   "topics": [
+    "Local Government"
+   ]
+  },
+  {
+   "id": "HB25-1230",
+   "status": "law",
+   "topics": [
+    "Transportation & Motor Vehicles"
+   ]
+  },
+  {
+   "id": "HB25-1231",
+   "status": "stopped",
+   "topics": [
+    "Crimes, Corrections, & Enforcement"
+   ]
+  },
+  {
+   "id": "HB25-1232",
+   "status": "stopped",
+   "topics": [
+    "Courts & Judicial"
+   ]
+  },
+  {
+   "id": "HB25-1233",
+   "status": "stopped",
+   "topics": [
+    "Military & Veterans"
+   ]
+  },
+  {
+   "id": "HB25-1234",
+   "status": "law",
+   "topics": [
+    "Business & Economic Development",
+    "Energy"
+   ]
+  },
+  {
+   "id": "HB25-1235",
+   "status": "stopped",
+   "topics": [
+    "Courts & Judicial"
+   ]
+  },
+  {
+   "id": "HB25-1236",
+   "status": "law",
+   "topics": [
+    "Housing"
+   ]
+  },
+  {
+   "id": "HB25-1237",
+   "status": "stopped",
+   "topics": [
+    "Liquor, Tobacco, & Marijuana"
+   ]
+  },
+  {
+   "id": "HB25-1238",
+   "status": "law",
+   "topics": [
+    "Crimes, Corrections, & Enforcement"
+   ]
+  },
+  {
+   "id": "HB25-1239",
+   "status": "law",
+   "topics": [
+    "State Government",
+    "Civil Law"
+   ]
+  },
+  {
+   "id": "HB25-1240",
+   "status": "law",
+   "topics": [
+    "Housing"
+   ]
+  },
+  {
+   "id": "HB25-1241",
+   "status": "stopped",
+   "topics": [
+    "Natural Resources & Environment"
+   ]
+  },
+  {
+   "id": "HB25-1242",
+   "status": "stopped",
+   "topics": [
+    "State Government",
+    "Local Government"
+   ]
+  },
+  {
+   "id": "HB25-1243",
+   "status": "stopped",
+   "topics": [
+    "Crimes, Corrections, & Enforcement"
+   ]
+  },
+  {
+   "id": "HB25-1244",
+   "status": "law",
+   "topics": [
+    "Immigration"
+   ]
+  },
+  {
+   "id": "HB25-1245",
+   "status": "law",
+   "topics": [
+    "Education & School Finance (Pre & K 12)",
+    "State Government"
+   ]
+  },
+  {
+   "id": "HB25-1246",
+   "status": "stopped",
+   "topics": [
+    "Local Government",
+    "State Government"
+   ]
+  },
+  {
+   "id": "HB25-1247",
+   "status": "law",
+   "topics": [
+    "Fiscal Policy & Taxes",
+    "Local Government"
+   ]
+  },
+  {
+   "id": "HB25-1248",
+   "status": "law",
+   "topics": [
+    "Education & School Finance (Pre & K 12)"
+   ]
+  },
+  {
+   "id": "HB25-1249",
+   "status": "law",
+   "topics": [
+    "Housing"
+   ]
+  },
+  {
+   "id": "HB25-1250",
+   "status": "law",
+   "topics": [
+    "Education & School Finance (Pre & K 12)"
+   ]
+  },
+  {
+   "id": "HB25-1251",
+   "status": "stopped",
+   "topics": [
+    "Children & Domestic Matters"
+   ]
+  },
+  {
+   "id": "HB25-1252",
+   "status": "stopped",
+   "topics": [
+    "Health Care & Health Insurance"
+   ]
+  },
+  {
+   "id": "HB25-1253",
+   "status": "stopped",
+   "topics": [
+    "Human Services"
+   ]
+  },
+  {
+   "id": "HB25-1254",
+   "status": "stopped",
+   "topics": [
+    "Civil Law"
+   ]
+  },
+  {
+   "id": "HB25-1255",
+   "status": "stopped",
+   "topics": [
+    "Health Care & Health Insurance",
+    "Professions & Occupations"
+   ]
+  },
+  {
+   "id": "HB25-1256",
+   "status": "stopped",
+   "topics": [
+    "Health Care & Health Insurance"
+   ]
+  },
+  {
+   "id": "HB25-1257",
+   "status": "stopped",
+   "topics": [
+    "Children & Domestic Matters",
+    "General Assembly",
+    "Crimes, Corrections, & Enforcement"
+   ]
+  },
+  {
+   "id": "HB25-1258",
+   "status": "stopped",
+   "topics": [
+    "Natural Resources & Environment"
+   ]
+  },
+  {
+   "id": "HB25-1259",
+   "status": "law",
+   "topics": [
+    "Children & Domestic Matters"
+   ]
+  },
+  {
+   "id": "HB25-1260",
+   "status": "stopped",
+   "topics": [
+    "Energy"
+   ]
+  },
+  {
+   "id": "HB25-1261",
+   "status": "stopped",
+   "topics": [
+    "Courts & Judicial"
+   ]
+  },
+  {
+   "id": "HB25-1262",
+   "status": "stopped",
+   "topics": [
+    "Professions & Occupations"
+   ]
+  },
+  {
+   "id": "HB25-1263",
+   "status": "stopped",
+   "topics": [
+    "Health Care & Health Insurance",
+    "Higher Education"
+   ]
+  },
+  {
+   "id": "HB25-1264",
+   "status": "stopped",
+   "topics": [
+    "Business & Economic Development",
+    "Labor & Employment",
+    "Telecommunications & Information Technology"
+   ]
+  },
+  {
+   "id": "HB25-1265",
+   "status": "stopped",
+   "topics": [
+    "Elections & Redistricting",
+    "Local Government"
+   ]
+  },
+  {
+   "id": "HB25-1266",
+   "status": "stopped",
+   "topics": [
+    "State Government"
+   ]
+  },
+  {
+   "id": "HB25-1267",
+   "status": "law",
+   "topics": [
+    "Energy",
+    "State Government",
+    "Transportation & Motor Vehicles"
+   ]
+  },
+  {
+   "id": "HB25-1268",
+   "status": "stopped",
+   "topics": [
+    "Energy"
+   ]
+  },
+  {
+   "id": "HB25-1269",
+   "status": "law",
+   "topics": [
+    "Energy",
+    "Natural Resources & Environment"
+   ]
+  },
+  {
+   "id": "HB25-1270",
+   "status": "law",
+   "topics": [
+    "Health Care & Health Insurance",
+    "Professions & Occupations"
+   ]
+  },
+  {
+   "id": "HB25-1271",
+   "status": "law",
+   "topics": [
+    "Human Services"
+   ]
+  },
+  {
+   "id": "HB25-1272",
+   "status": "law",
+   "topics": [
+    "Civil Law",
+    "Housing"
+   ]
+  },
+  {
+   "id": "HB25-1273",
+   "status": "law",
+   "topics": [
+    "Housing"
+   ]
+  },
+  {
+   "id": "HB25-1274",
+   "status": "law",
+   "topics": [
+    "Fiscal Policy & Taxes"
+   ]
+  },
+  {
+   "id": "HB25-1275",
+   "status": "law",
+   "topics": [
+    "Courts & Judicial",
+    "Crimes, Corrections, & Enforcement"
+   ]
+  },
+  {
+   "id": "HB25-1276",
+   "status": "stopped",
+   "topics": [
+    "Crimes, Corrections, & Enforcement"
+   ]
+  },
+  {
+   "id": "HB25-1277",
+   "status": "stopped",
+   "topics": [
+    "Natural Resources & Environment",
+    "Public Health"
+   ]
+  },
+  {
+   "id": "HB25-1278",
+   "status": "law",
+   "topics": [
+    "Education & School Finance (Pre & K 12)"
+   ]
+  },
+  {
+   "id": "HB25-1279",
+   "status": "law",
+   "topics": [
+    "Human Services"
+   ]
+  },
+  {
+   "id": "HB25-1280",
+   "status": "law",
+   "topics": [
+    "Energy",
+    "Public Health"
+   ]
+  },
+  {
+   "id": "HB25-1281",
+   "status": "law",
+   "topics": [
+    "Transportation & Motor Vehicles"
+   ]
+  },
+  {
+   "id": "HB25-1282",
+   "status": "stopped",
+   "topics": [
+    "Business & Economic Development",
+    "Fiscal Policy & Taxes"
+   ]
+  },
+  {
+   "id": "HB25-1283",
+   "status": "law",
+   "topics": [
+    "Natural Resources & Environment"
+   ]
+  },
+  {
+   "id": "HB25-1284",
+   "status": "law",
+   "topics": [
+    "Labor & Employment",
+    "Professions & Occupations"
+   ]
+  },
+  {
+   "id": "HB25-1285",
+   "status": "law",
+   "topics": [
+    "Health Care & Health Insurance",
+    "Professions & Occupations"
+   ]
+  },
+  {
+   "id": "HB25-1286",
+   "status": "stopped",
+   "topics": [
+    "Labor & Employment"
+   ]
+  },
+  {
+   "id": "HB25-1287",
+   "status": "stopped",
+   "topics": [
+    "Children & Domestic Matters",
+    "Crimes, Corrections, & Enforcement"
+   ]
+  },
+  {
+   "id": "HB25-1288",
+   "status": "law",
+   "topics": [
+    "Health Care & Health Insurance"
+   ]
+  },
+  {
+   "id": "HB25-1289",
+   "status": "law",
+   "topics": [
+    "Local Government",
+    "Fiscal Policy & Taxes"
+   ]
+  },
+  {
+   "id": "HB25-1290",
+   "status": "law",
+   "topics": [
+    "Crimes, Corrections, & Enforcement"
+   ]
+  },
+  {
+   "id": "HB25-1291",
+   "status": "veto",
+   "topics": [
+    "Labor & Employment",
+    "Transportation & Motor Vehicles"
+   ]
+  },
+  {
+   "id": "HB25-1292",
+   "status": "law",
+   "topics": [
+    "Transportation & Motor Vehicles",
+    "Energy"
+   ]
+  },
+  {
+   "id": "HB25-1293",
+   "status": "law",
+   "topics": [
+    "Education & School Finance (Pre & K 12)"
+   ]
+  },
+  {
+   "id": "HB25-1294",
+   "status": "law",
+   "topics": [
+    "Courts & Judicial"
+   ]
+  },
+  {
+   "id": "HB25-1295",
+   "status": "law",
+   "topics": [
+    "Local Government",
+    "Public Health"
+   ]
+  },
+  {
+   "id": "HB25-1296",
+   "status": "law",
+   "topics": [
+    "Fiscal Policy & Taxes"
+   ]
+  },
+  {
+   "id": "HB25-1297",
+   "status": "stopped",
+   "topics": [
+    "Health Care & Health Insurance"
+   ]
+  },
+  {
+   "id": "HB25-1298",
+   "status": "law",
+   "topics": [
+    "Courts & Judicial"
+   ]
+  },
+  {
+   "id": "HB25-1299",
+   "status": "law",
+   "topics": [
+    "Fiscal Policy & Taxes"
+   ]
+  },
+  {
+   "id": "HB25-1300",
+   "status": "law",
+   "topics": [
+    "Health Care & Health Insurance"
+   ]
+  },
+  {
+   "id": "HB25-1301",
+   "status": "law",
+   "topics": [
+    "Courts & Judicial"
+   ]
+  },
+  {
+   "id": "HB25-1302",
+   "status": "stopped",
+   "topics": [
+    "Health Care & Health Insurance"
+   ]
+  },
+  {
+   "id": "HB25-1303",
+   "status": "stopped",
+   "topics": [
+    "Insurance",
+    "Transportation & Motor Vehicles"
+   ]
+  },
+  {
+   "id": "HB25-1304",
+   "status": "law",
+   "topics": [
+    "Courts & Judicial"
+   ]
+  },
+  {
+   "id": "HB25-1305",
+   "status": "law",
+   "topics": [
+    "State Government",
+    "Children & Domestic Matters"
+   ]
+  },
+  {
+   "id": "HB25-1306",
+   "status": "law",
+   "topics": [
+    "Professions & Occupations"
+   ]
+  },
+  {
+   "id": "HB25-1307",
+   "status": "law",
+   "topics": [
+    "Education & School Finance (Pre & K 12)"
+   ]
+  },
+  {
+   "id": "HB25-1308",
+   "status": "law",
+   "topics": [
+    "Education & School Finance (Pre & K 12)",
+    "Telecommunications & Information Technology"
+   ]
+  },
+  {
+   "id": "HB25-1309",
+   "status": "law",
+   "topics": [
+    "Health Care & Health Insurance",
+    "Insurance"
+   ]
+  },
+  {
+   "id": "HB25-1310",
+   "status": "stopped",
+   "topics": [
+    "State Government",
+    "Telecommunications & Information Technology"
+   ]
+  },
+  {
+   "id": "HB25-1311",
+   "status": "law",
+   "topics": [
+    "Gaming, Lottery, & Racing"
+   ]
+  },
+  {
+   "id": "HB25-1312",
+   "status": "law",
+   "topics": [
+    "Children & Domestic Matters",
+    "Education & School Finance (Pre & K 12)",
+    "Health Care & Health Insurance"
+   ]
+  },
+  {
+   "id": "HB25-1313",
+   "status": "law",
+   "topics": [
+    "General Assembly",
+    "Capital Construction",
+    "State Government"
+   ]
+  },
+  {
+   "id": "HB25-1314",
+   "status": "law",
+   "topics": [
+    "Crimes, Corrections, & Enforcement"
+   ]
+  },
+  {
+   "id": "HB25-1315",
+   "status": "law",
+   "topics": [
+    "State Government",
+    "General Assembly",
+    "Elections & Redistricting"
+   ]
+  },
+  {
+   "id": "HB25-1316",
+   "status": "law",
+   "topics": [
+    "Professions & Occupations"
+   ]
+  },
+  {
+   "id": "HB25-1317",
+   "status": "law",
+   "topics": [
+    "Health Care & Health Insurance"
+   ]
+  },
+  {
+   "id": "HB25-1318",
+   "status": "law",
+   "topics": [
+    "Natural Resources & Environment"
+   ]
+  },
+  {
+   "id": "HB25-1319",
+   "status": "law",
+   "topics": [
+    "Elections & Redistricting"
+   ]
+  },
+  {
+   "id": "HB25-1320",
+   "status": "law",
+   "topics": [
+    "Education & School Finance (Pre & K 12)"
+   ]
+  },
+  {
+   "id": "HB25-1321",
+   "status": "law",
+   "topics": [
+    "Fiscal Policy & Taxes"
+   ]
+  },
+  {
+   "id": "HB25-1322",
+   "status": "law",
+   "topics": [
+    "Insurance"
+   ]
+  },
+  {
+   "id": "HB25-1323",
+   "status": "stopped",
+   "topics": [
+    "Natural Resources & Environment"
+   ]
+  },
+  {
+   "id": "HB25-1324",
+   "status": "law",
+   "topics": [
+    "Fiscal Policy & Taxes"
+   ]
+  },
+  {
+   "id": "HB25-1325",
+   "status": "law",
+   "topics": [
+    "Health Care & Health Insurance"
+   ]
+  },
+  {
+   "id": "HB25-1326",
+   "status": "law",
+   "topics": [
+    "Health Care & Health Insurance"
+   ]
+  },
+  {
+   "id": "HB25-1327",
+   "status": "law",
+   "topics": [
+    "Elections & Redistricting"
+   ]
+  },
+  {
+   "id": "HB25-1328",
+   "status": "law",
+   "topics": [
+    "Health Care & Health Insurance"
+   ]
+  },
+  {
+   "id": "HB25-1329",
+   "status": "law",
+   "topics": [
+    "Courts & Judicial"
+   ]
+  },
+  {
+   "id": "HB25-1330",
+   "status": "law",
+   "topics": [
+    "Telecommunications & Information Technology"
+   ]
+  },
+  {
+   "id": "HB25-1331",
+   "status": "stopped",
+   "topics": [
+    "Liquor, Tobacco, & Marijuana",
+    "Professions & Occupations"
+   ]
+  },
+  {
+   "id": "HB25-1332",
+   "status": "law",
+   "topics": [
+    "Natural Resources & Environment"
+   ]
+  },
+  {
+   "id": "HB25-1333",
+   "status": "law",
+   "topics": [
+    "General Assembly"
+   ]
+  },
+  {
+   "id": "HB25-1334",
+   "status": "stopped",
+   "topics": [
+    "Local Government"
+   ]
+  },
+  {
+   "id": "HB25-1335",
+   "status": "law",
+   "topics": [
+    "Fiscal Policy & Taxes"
+   ]
+  },
+  {
+   "id": "SB25-001",
+   "status": "law",
+   "topics": [
+    "Elections & Redistricting"
+   ]
+  },
+  {
+   "id": "SB25-002",
+   "status": "law",
+   "topics": [
+    "Housing"
+   ]
+  },
+  {
+   "id": "SB25-003",
+   "status": "law",
+   "topics": [
+    "Crimes, Corrections, & Enforcement"
+   ]
+  },
+  {
+   "id": "SB25-004",
+   "status": "law",
+   "topics": [
+    "Children & Domestic Matters"
+   ]
+  },
+  {
+   "id": "SB25-005",
+   "status": "veto",
+   "topics": [
+    "Labor & Employment"
+   ]
+  },
+  {
+   "id": "SB25-006",
+   "status": "law",
+   "topics": [
+    "Fiscal Policy & Taxes",
+    "Housing",
+    "State Government",
+    "State Revenue & Budget"
+   ]
+  },
+  {
+   "id": "SB25-007",
+   "status": "law",
+   "topics": [
+    "Natural Resources & Environment"
+   ]
+  },
+  {
+   "id": "SB25-008",
+   "status": "law",
+   "topics": [
+    "Human Services",
+    "Public Health"
+   ]
+  },
+  {
+   "id": "SB25-009",
+   "status": "law",
+   "topics": [
+    "Civil Law",
+    "Courts & Judicial"
+   ]
+  },
+  {
+   "id": "SB25-010",
+   "status": "law",
+   "topics": [
+    "Health Care & Health Insurance"
+   ]
+  },
+  {
+   "id": "SB25-011",
+   "status": "stopped",
+   "topics": [
+    "Natural Resources & Environment"
+   ]
+  },
+  {
+   "id": "SB25-012",
+   "status": "stopped",
+   "topics": [
+    "Crimes, Corrections, & Enforcement"
+   ]
+  },
+  {
+   "id": "SB25-013",
+   "status": "stopped",
+   "topics": [
+    "Fiscal Policy & Taxes",
+    "Housing"
+   ]
+  },
+  {
+   "id": "SB25-014",
+   "status": "law",
+   "topics": [
+    "Children & Domestic Matters"
+   ]
+  },
+  {
+   "id": "SB25-015",
+   "status": "law",
+   "topics": [
+    "Natural Resources & Environment"
+   ]
+  },
+  {
+   "id": "SB25-016",
+   "status": "law",
+   "topics": [
+    "Financial Services & Commerce"
+   ]
+  },
+  {
+   "id": "SB25-017",
+   "status": "law",
+   "topics": [
+    "Children & Domestic Matters"
+   ]
+  },
+  {
+   "id": "SB25-018",
+   "status": "law",
+   "topics": [
+    "Fiscal Policy & Taxes"
+   ]
+  },
+  {
+   "id": "SB25-019",
+   "status": "law",
+   "topics": [
+    "State Government"
+   ]
+  },
+  {
+   "id": "SB25-020",
+   "status": "law",
+   "topics": [
+    "Housing"
+   ]
+  },
+  {
+   "id": "SB25-021",
+   "status": "stopped",
+   "topics": [
+    "Transportation & Motor Vehicles"
+   ]
+  },
+  {
+   "id": "SB25-022",
+   "status": "stopped",
+   "topics": [
+    "Natural Resources & Environment"
+   ]
+  },
+  {
+   "id": "SB25-023",
+   "status": "law",
+   "topics": [
+    "Fiscal Policy & Taxes"
+   ]
+  },
+  {
+   "id": "SB25-024",
+   "status": "law",
+   "topics": [
+    "Courts & Judicial"
+   ]
+  },
+  {
+   "id": "SB25-025",
+   "status": "stopped",
+   "topics": [
+    "Transportation & Motor Vehicles"
+   ]
+  },
+  {
+   "id": "SB25-026",
+   "status": "law",
+   "topics": [
+    "Fiscal Policy & Taxes"
+   ]
+  },
+  {
+   "id": "SB25-027",
+   "status": "law",
+   "topics": [
+    "Education & School Finance (Pre & K 12)"
+   ]
+  },
+  {
+   "id": "SB25-028",
+   "status": "law",
+   "topics": [
+    "State Government"
+   ]
+  },
+  {
+   "id": "SB25-029",
+   "status": "stopped",
+   "topics": [
+    "Fiscal Policy & Taxes",
+    "Agriculture"
+   ]
+  },
+  {
+   "id": "SB25-030",
+   "status": "law",
+   "topics": [
+    "Transportation & Motor Vehicles"
+   ]
+  },
+  {
+   "id": "SB25-031",
+   "status": "law",
+   "topics": [
+    "Telecommunications & Information Technology"
+   ]
+  },
+  {
+   "id": "SB25-032",
+   "status": "stopped",
+   "topics": [
+    "Health Care & Health Insurance"
+   ]
+  },
+  {
+   "id": "SB25-033",
+   "status": "law",
+   "topics": [
+    "Liquor, Tobacco, & Marijuana",
+    "Business & Economic Development"
+   ]
+  },
+  {
+   "id": "SB25-034",
+   "status": "law",
+   "topics": [
+    "Crimes, Corrections, & Enforcement",
+    "State Government"
+   ]
+  },
+  {
+   "id": "SB25-035",
+   "status": "law",
+   "topics": [
+    "Courts & Judicial"
+   ]
+  },
+  {
+   "id": "SB25-036",
+   "status": "law",
+   "topics": [
+    "State Government"
+   ]
+  },
+  {
+   "id": "SB25-037",
+   "status": "law",
+   "topics": [
+    "Energy",
+    "Natural Resources & Environment"
+   ]
+  },
+  {
+   "id": "SB25-038",
+   "status": "law",
+   "topics": [
+    "Natural Resources & Environment"
+   ]
+  },
+  {
+   "id": "SB25-039",
+   "status": "law",
+   "topics": [
+    "Agriculture",
+    "Energy"
+   ]
+  },
+  {
+   "id": "SB25-040",
+   "status": "law",
+   "topics": [
+    "Agriculture",
+    "Water"
+   ]
+  },
+  {
+   "id": "SB25-041",
+   "status": "law",
+   "topics": [
+    "Courts & Judicial",
+    "Human Services"
+   ]
+  },
+  {
+   "id": "SB25-042",
+   "status": "law",
+   "topics": [
+    "Health Care & Health Insurance"
+   ]
+  },
+  {
+   "id": "SB25-043",
+   "status": "stopped",
+   "topics": [
+    "Children & Domestic Matters",
+    "Courts & Judicial"
+   ]
+  },
+  {
+   "id": "SB25-044",
+   "status": "stopped",
+   "topics": [
+    "Crimes, Corrections, & Enforcement"
+   ]
+  },
+  {
+   "id": "SB25-045",
+   "status": "law",
+   "topics": [
+    "Health Care & Health Insurance"
+   ]
+  },
+  {
+   "id": "SB25-046",
+   "status": "law",
+   "topics": [
+    "Fiscal Policy & Taxes",
+    "Local Government"
+   ]
+  },
+  {
+   "id": "SB25-047",
+   "status": "stopped",
+   "topics": [
+    "Immigration"
+   ]
+  },
+  {
+   "id": "SB25-048",
+   "status": "law",
+   "topics": [
+    "Health Care & Health Insurance"
+   ]
+  },
+  {
+   "id": "SB25-049",
+   "status": "law",
+   "topics": [
+    "Natural Resources & Environment"
+   ]
+  },
+  {
+   "id": "SB25-050",
+   "status": "law",
+   "topics": [
+    "State Government"
+   ]
+  },
+  {
+   "id": "SB25-051",
+   "status": "law",
+   "topics": [
+    "Transportation & Motor Vehicles"
+   ]
+  },
+  {
+   "id": "SB25-052",
+   "status": "law",
+   "topics": [
+    "Transportation & Motor Vehicles",
+    "Business & Economic Development"
+   ]
+  },
+  {
+   "id": "SB25-053",
+   "status": "law",
+   "topics": [
+    "Agriculture",
+    "Natural Resources & Environment"
+   ]
+  },
+  {
+   "id": "SB25-054",
+   "status": "law",
+   "topics": [
+    "Natural Resources & Environment"
+   ]
+  },
+  {
+   "id": "SB25-055",
+   "status": "law",
+   "topics": [
+    "Natural Resources & Environment"
+   ]
+  },
+  {
+   "id": "SB25-056",
+   "status": "stopped",
+   "topics": [
+    "Fiscal Policy & Taxes",
+    "Liquor, Tobacco, & Marijuana"
+   ]
+  },
+  {
+   "id": "SB25-057",
+   "status": "stopped",
+   "topics": [
+    "Elections & Redistricting"
+   ]
+  },
+  {
+   "id": "SB25-058",
+   "status": "law",
+   "topics": [
+    "Insurance"
+   ]
+  },
+  {
+   "id": "SB25-059",
+   "status": "law",
+   "topics": [
+    "Crimes, Corrections, & Enforcement"
+   ]
+  },
+  {
+   "id": "SB25-060",
+   "status": "law",
+   "topics": [
+    "Crimes, Corrections, & Enforcement"
+   ]
+  },
+  {
+   "id": "SB25-061",
+   "status": "law",
+   "topics": [
+    "State Government"
+   ]
+  },
+  {
+   "id": "SB25-062",
+   "status": "law",
+   "topics": [
+    "Courts & Judicial"
+   ]
+  },
+  {
+   "id": "SB25-063",
+   "status": "law",
+   "topics": [
+    "Education & School Finance (Pre & K 12)"
+   ]
+  },
+  {
+   "id": "SB25-064",
+   "status": "stopped",
+   "topics": [
+    "Education & School Finance (Pre & K 12)",
+    "State Government"
+   ]
+  },
+  {
+   "id": "SB25-065",
+   "status": "stopped",
+   "topics": [
+    "Courts & Judicial"
+   ]
+  },
+  {
+   "id": "SB25-066",
+   "status": "stopped",
+   "topics": [
+    "Public Health"
+   ]
+  },
+  {
+   "id": "SB25-067",
+   "status": "law",
+   "topics": [
+    "Courts & Judicial",
+    "Crimes, Corrections, & Enforcement"
+   ]
+  },
+  {
+   "id": "SB25-068",
+   "status": "law",
+   "topics": [
+    "Energy"
+   ]
+  },
+  {
+   "id": "SB25-069",
+   "status": "law",
+   "topics": [
+    "Transportation & Motor Vehicles"
+   ]
+  },
+  {
+   "id": "SB25-070",
+   "status": "law",
+   "topics": [
+    "Financial Services & Commerce"
+   ]
+  },
+  {
+   "id": "SB25-071",
+   "status": "law",
+   "topics": [
+    "Business & Economic Development",
+    "Professions & Occupations",
+    "Health Care & Health Insurance"
+   ]
+  },
+  {
+   "id": "SB25-072",
+   "status": "law",
+   "topics": [
+    "Business & Economic Development"
+   ]
+  },
+  {
+   "id": "SB25-073",
+   "status": "law",
+   "topics": [
+    "Education & School Finance (Pre & K 12)"
+   ]
+  },
+  {
+   "id": "SB25-074",
+   "status": "stopped",
+   "topics": [
+    "Labor & Employment"
+   ]
+  },
+  {
+   "id": "SB25-075",
+   "status": "law",
+   "topics": [
+    "Labor & Employment"
+   ]
+  },
+  {
+   "id": "SB25-076",
+   "status": "stopped",
+   "topics": [
+    "Health Care & Health Insurance",
+    "Professions & Occupations",
+    "Business & Economic Development"
+   ]
+  },
+  {
+   "id": "SB25-077",
+   "status": "veto",
+   "topics": [
+    "Local Government",
+    "State Government"
+   ]
+  },
+  {
+   "id": "SB25-078",
+   "status": "law",
+   "topics": [
+    "Health Care & Health Insurance"
+   ]
+  },
+  {
+   "id": "SB25-079",
+   "status": "law",
+   "topics": [
+    "Financial Services & Commerce"
+   ]
+  },
+  {
+   "id": "SB25-080",
+   "status": "stopped",
+   "topics": [
+    "Financial Services & Commerce"
+   ]
+  },
+  {
+   "id": "SB25-081",
+   "status": "law",
+   "topics": [
+    "State Government"
+   ]
+  },
+  {
+   "id": "SB25-082",
+   "status": "law",
+   "topics": [
+    "General Assembly"
+   ]
+  },
+  {
+   "id": "SB25-083",
+   "status": "law",
+   "topics": [
+    "Health Care & Health Insurance",
+    "Labor & Employment"
+   ]
+  },
+  {
+   "id": "SB25-084",
+   "status": "law",
+   "topics": [
+    "Health Care & Health Insurance"
+   ]
+  },
+  {
+   "id": "SB25-085",
+   "status": "law",
+   "topics": [
+    "Public Health",
+    "Health Care & Health Insurance"
+   ]
+  },
+  {
+   "id": "SB25-086",
+   "status": "veto",
+   "topics": [
+    "Public Health"
+   ]
+  },
+  {
+   "id": "SB25-087",
+   "status": "law",
+   "topics": [
+    "Higher Education"
+   ]
+  },
+  {
+   "id": "SB25-088",
+   "status": "law",
+   "topics": [
+    "State Revenue & Budget"
+   ]
+  },
+  {
+   "id": "SB25-089",
+   "status": "law",
+   "topics": [
+    "State Revenue & Budget"
+   ]
+  },
+  {
+   "id": "SB25-090",
+   "status": "law",
+   "topics": [
+    "State Revenue & Budget"
+   ]
+  },
+  {
+   "id": "SB25-091",
+   "status": "law",
+   "topics": [
+    "State Revenue & Budget"
+   ]
+  },
+  {
+   "id": "SB25-092",
+   "status": "law",
+   "topics": [
+    "State Revenue & Budget"
+   ]
+  },
+  {
+   "id": "SB25-093",
+   "status": "law",
+   "topics": [
+    "State Revenue & Budget"
+   ]
+  },
+  {
+   "id": "SB25-094",
+   "status": "law",
+   "topics": [
+    "State Revenue & Budget"
+   ]
+  },
+  {
+   "id": "SB25-095",
+   "status": "law",
+   "topics": [
+    "State Revenue & Budget"
+   ]
+  },
+  {
+   "id": "SB25-096",
+   "status": "law",
+   "topics": [
+    "State Revenue & Budget"
+   ]
+  },
+  {
+   "id": "SB25-097",
+   "status": "law",
+   "topics": [
+    "State Revenue & Budget"
+   ]
+  },
+  {
+   "id": "SB25-098",
+   "status": "law",
+   "topics": [
+    "State Revenue & Budget"
+   ]
+  },
+  {
+   "id": "SB25-099",
+   "status": "law",
+   "topics": [
+    "State Revenue & Budget"
+   ]
+  },
+  {
+   "id": "SB25-100",
+   "status": "law",
+   "topics": [
+    "State Revenue & Budget"
+   ]
+  },
+  {
+   "id": "SB25-101",
+   "status": "law",
+   "topics": [
+    "State Revenue & Budget"
+   ]
+  },
+  {
+   "id": "SB25-102",
+   "status": "law",
+   "topics": [
+    "State Revenue & Budget"
+   ]
+  },
+  {
+   "id": "SB25-103",
+   "status": "law",
+   "topics": [
+    "State Revenue & Budget"
+   ]
+  },
+  {
+   "id": "SB25-104",
+   "status": "law",
+   "topics": [
+    "State Revenue & Budget"
+   ]
+  },
+  {
+   "id": "SB25-105",
+   "status": "law",
+   "topics": [
+    "State Revenue & Budget"
+   ]
+  },
+  {
+   "id": "SB25-106",
+   "status": "law",
+   "topics": [
+    "State Revenue & Budget"
+   ]
+  },
+  {
+   "id": "SB25-107",
+   "status": "law",
+   "topics": [
+    "State Revenue & Budget"
+   ]
+  },
+  {
+   "id": "SB25-108",
+   "status": "law",
+   "topics": [
+    "State Revenue & Budget"
+   ]
+  },
+  {
+   "id": "SB25-109",
+   "status": "law",
+   "topics": [
+    "State Revenue & Budget"
+   ]
+  },
+  {
+   "id": "SB25-110",
+   "status": "law",
+   "topics": [
+    "State Revenue & Budget"
+   ]
+  },
+  {
+   "id": "SB25-111",
+   "status": "law",
+   "topics": [
+    "State Revenue & Budget"
+   ]
+  },
+  {
+   "id": "SB25-112",
+   "status": "law",
+   "topics": [
+    "State Revenue & Budget"
+   ]
+  },
+  {
+   "id": "SB25-113",
+   "status": "law",
+   "topics": [
+    "Education & School Finance (Pre & K 12)"
+   ]
+  },
+  {
+   "id": "SB25-114",
+   "status": "law",
+   "topics": [
+    "State Revenue & Budget"
+   ]
+  },
+  {
+   "id": "SB25-115",
+   "status": "law",
+   "topics": [
+    "Natural Resources & Environment"
+   ]
+  },
+  {
+   "id": "SB25-116",
+   "status": "law",
+   "topics": [
+    "Children & Domestic Matters"
+   ]
+  },
+  {
+   "id": "SB25-117",
+   "status": "stopped",
+   "topics": [
+    "Transportation & Motor Vehicles"
+   ]
+  },
+  {
+   "id": "SB25-118",
+   "status": "law",
+   "topics": [
+    "Health Care & Health Insurance"
+   ]
+  },
+  {
+   "id": "SB25-119",
+   "status": "stopped",
+   "topics": [
+    "Education & School Finance (Pre & K 12)"
+   ]
+  },
+  {
+   "id": "SB25-120",
+   "status": "stopped",
+   "topics": [
+    "Higher Education",
+    "Labor & Employment"
+   ]
+  },
+  {
+   "id": "SB25-121",
+   "status": "stopped",
+   "topics": [
+    "Health Care & Health Insurance"
+   ]
+  },
+  {
+   "id": "SB25-122",
+   "status": "law",
+   "topics": [
+    "Public Health"
+   ]
+  },
+  {
+   "id": "SB25-123",
+   "status": "stopped",
+   "topics": [
+    "Education & School Finance (Pre & K 12)"
+   ]
+  },
+  {
+   "id": "SB25-124",
+   "status": "stopped",
+   "topics": [
+    "Health Care & Health Insurance"
+   ]
+  },
+  {
+   "id": "SB25-125",
+   "status": "law",
+   "topics": [
+    "State Government"
+   ]
+  },
+  {
+   "id": "SB25-126",
+   "status": "law",
+   "topics": [
+    "Business & Economic Development",
+    "Civil Law",
+    "State Government"
+   ]
+  },
+  {
+   "id": "SB25-127",
+   "status": "stopped",
+   "topics": [
+    "Energy"
+   ]
+  },
+  {
+   "id": "SB25-128",
+   "status": "law",
+   "topics": [
+    "Labor & Employment",
+    "Agriculture"
+   ]
+  },
+  {
+   "id": "SB25-129",
+   "status": "law",
+   "topics": [
+    "Health Care & Health Insurance"
+   ]
+  },
+  {
+   "id": "SB25-130",
+   "status": "law",
+   "topics": [
+    "Health Care & Health Insurance"
+   ]
+  },
+  {
+   "id": "SB25-131",
+   "status": "stopped",
+   "topics": [
+    "Energy",
+    "Housing"
+   ]
+  },
+  {
+   "id": "SB25-132",
+   "status": "stopped",
+   "topics": [
+    "Liquor, Tobacco, & Marijuana"
+   ]
+  },
+  {
+   "id": "SB25-133",
+   "status": "law",
+   "topics": [
+    "Financial Services & Commerce"
+   ]
+  },
+  {
+   "id": "SB25-134",
+   "status": "stopped",
+   "topics": [
+    "Courts & Judicial",
+    "Probate, Trusts, & Fiduciaries"
+   ]
+  },
+  {
+   "id": "SB25-135",
+   "status": "stopped",
+   "topics": [
+    "Business & Economic Development"
+   ]
+  },
+  {
+   "id": "SB25-136",
+   "status": "stopped",
+   "topics": [
+    "Fiscal Policy & Taxes"
+   ]
+  },
+  {
+   "id": "SB25-137",
+   "status": "stopped",
+   "topics": [
+    "Water"
+   ]
+  },
+  {
+   "id": "SB25-138",
+   "status": "stopped",
+   "topics": [
+    "Fiscal Policy & Taxes",
+    "State Revenue & Budget"
+   ]
+  },
+  {
+   "id": "SB25-139",
+   "status": "stopped",
+   "topics": [
+    "Business & Economic Development",
+    "Energy"
+   ]
+  },
+  {
+   "id": "SB25-140",
+   "status": "law",
+   "topics": [
+    "Water"
+   ]
+  },
+  {
+   "id": "SB25-141",
+   "status": "stopped",
+   "topics": [
+    "Energy",
+    "Local Government",
+    "Housing"
+   ]
+  },
+  {
+   "id": "SB25-142",
+   "status": "law",
+   "topics": [
+    "Local Government",
+    "Natural Resources & Environment",
+    "State Government"
+   ]
+  },
+  {
+   "id": "SB25-143",
+   "status": "law",
+   "topics": [
+    "Education & School Finance (Pre & K 12)"
+   ]
+  },
+  {
+   "id": "SB25-144",
+   "status": "law",
+   "topics": [
+    "Labor & Employment"
+   ]
+  },
+  {
+   "id": "SB25-145",
+   "status": "law",
+   "topics": [
+    "Business & Economic Development",
+    "Telecommunications & Information Technology"
+   ]
+  },
+  {
+   "id": "SB25-146",
+   "status": "law",
+   "topics": [
+    "Business & Economic Development",
+    "Crimes, Corrections, & Enforcement",
+    "Health Care & Health Insurance",
+    "Professions & Occupations"
+   ]
+  },
+  {
+   "id": "SB25-147",
+   "status": "law",
+   "topics": [
+    "Labor & Employment",
+    "State Government"
+   ]
+  },
+  {
+   "id": "SB25-148",
+   "status": "stopped",
+   "topics": [
+    "Elections & Redistricting"
+   ]
+  },
+  {
+   "id": "SB25-149",
+   "status": "law",
+   "topics": [
+    "Transportation & Motor Vehicles",
+    "Local Government"
+   ]
+  },
+  {
+   "id": "SB25-150",
+   "status": "stopped",
+   "topics": [
+    "Children & Domestic Matters"
+   ]
+  },
+  {
+   "id": "SB25-151",
+   "status": "law",
+   "topics": [
+    "Children & Domestic Matters"
+   ]
+  },
+  {
+   "id": "SB25-152",
+   "status": "law",
+   "topics": [
+    "Professions & Occupations",
+    "Health Care & Health Insurance"
+   ]
+  },
+  {
+   "id": "SB25-153",
+   "status": "stopped",
+   "topics": [
+    "Education & School Finance (Pre & K 12)"
+   ]
+  },
+  {
+   "id": "SB25-154",
+   "status": "law",
+   "topics": [
+    "Education & School Finance (Pre & K 12)"
+   ]
+  },
+  {
+   "id": "SB25-155",
+   "status": "law",
+   "topics": [
+    "State Government"
+   ]
+  },
+  {
+   "id": "SB25-156",
+   "status": "stopped",
+   "topics": [
+    "Natural Resources & Environment"
+   ]
+  },
+  {
+   "id": "SB25-157",
+   "status": "stopped",
+   "topics": [
+    "Business & Economic Development"
+   ]
+  },
+  {
+   "id": "SB25-158",
+   "status": "law",
+   "topics": [
+    "State Government",
+    "Local Government"
+   ]
+  },
+  {
+   "id": "SB25-159",
+   "status": "stopped",
+   "topics": [
+    "Professions & Occupations",
+    "Health Care & Health Insurance"
+   ]
+  },
+  {
+   "id": "SB25-160",
+   "status": "stopped",
+   "topics": [
+    "Business & Economic Development",
+    "Transportation & Motor Vehicles"
+   ]
+  },
+  {
+   "id": "SB25-161",
+   "status": "law",
+   "topics": [
+    "Transportation & Motor Vehicles"
+   ]
+  },
+  {
+   "id": "SB25-162",
+   "status": "law",
+   "topics": [
+    "State Government",
+    "Transportation & Motor Vehicles"
+   ]
+  },
+  {
+   "id": "SB25-163",
+   "status": "law",
+   "topics": [
+    "Natural Resources & Environment"
+   ]
+  },
+  {
+   "id": "SB25-164",
+   "status": "law",
+   "topics": [
+    "Education & School Finance (Pre & K 12)",
+    "Public Health"
+   ]
+  },
+  {
+   "id": "SB25-165",
+   "status": "law",
+   "topics": [
+    "Labor & Employment",
+    "Professions & Occupations"
+   ]
+  },
+  {
+   "id": "SB25-166",
+   "status": "law",
+   "topics": [
+    "Health Care & Health Insurance"
+   ]
+  },
+  {
+   "id": "SB25-167",
+   "status": "law",
+   "topics": [
+    "Education & School Finance (Pre & K 12)",
+    "State Government",
+    "State Revenue & Budget"
+   ]
+  },
+  {
+   "id": "SB25-168",
+   "status": "law",
+   "topics": [
+    "Crimes, Corrections, & Enforcement",
+    "Natural Resources & Environment"
+   ]
+  },
+  {
+   "id": "SB25-169",
+   "status": "law",
+   "topics": [
+    "Human Services"
+   ]
+  },
+  {
+   "id": "SB25-170",
+   "status": "law",
+   "topics": [
+    "Crimes, Corrections, & Enforcement"
+   ]
+  },
+  {
+   "id": "SB25-171",
+   "status": "law",
+   "topics": [
+    "Crimes, Corrections, & Enforcement"
+   ]
+  },
+  {
+   "id": "SB25-172",
+   "status": "law",
+   "topics": [
+    "Elections & Redistricting",
+    "Local Government"
+   ]
+  },
+  {
+   "id": "SB25-173",
+   "status": "law",
+   "topics": [
+    "Fiscal Policy & Taxes"
+   ]
+  },
+  {
+   "id": "SB25-174",
+   "status": "law",
+   "topics": [
+    "Natural Resources & Environment",
+    "Professions & Occupations"
+   ]
+  },
+  {
+   "id": "SB25-175",
+   "status": "law",
+   "topics": [
+    "Professions & Occupations",
+    "Transportation & Motor Vehicles"
+   ]
+  },
+  {
+   "id": "SB25-176",
+   "status": "law",
+   "topics": [
+    "Business & Economic Development",
+    "Professions & Occupations",
+    "Agriculture"
+   ]
+  },
+  {
+   "id": "SB25-177",
+   "status": "law",
+   "topics": [
+    "Education & School Finance (Pre & K 12)"
+   ]
+  },
+  {
+   "id": "SB25-178",
+   "status": "law",
+   "topics": [
+    "Education & School Finance (Pre & K 12)"
+   ]
+  },
+  {
+   "id": "SB25-179",
+   "status": "law",
+   "topics": [
+    "Crimes, Corrections, & Enforcement"
+   ]
+  },
+  {
+   "id": "SB25-180",
+   "status": "law",
+   "topics": [
+    "Fiscal Policy & Taxes"
+   ]
+  },
+  {
+   "id": "SB25-181",
+   "status": "law",
+   "topics": [
+    "State Government",
+    "Business & Economic Development",
+    "Labor & Employment",
+    "Energy"
+   ]
+  },
+  {
+   "id": "SB25-182",
+   "status": "law",
+   "topics": [
+    "Fiscal Policy & Taxes",
+    "Natural Resources & Environment"
+   ]
+  },
+  {
+   "id": "SB25-183",
+   "status": "law",
+   "topics": [
+    "Health Care & Health Insurance"
+   ]
+  },
+  {
+   "id": "SB25-184",
+   "status": "law",
+   "topics": [
+    "Housing"
+   ]
+  },
+  {
+   "id": "SB25-185",
+   "status": "stopped",
+   "topics": [
+    "Courts & Judicial"
+   ]
+  },
+  {
+   "id": "SB25-186",
+   "status": "law",
+   "topics": [
+    "Labor & Employment"
+   ]
+  },
+  {
+   "id": "SB25-187",
+   "status": "law",
+   "topics": [
+    "Transportation & Motor Vehicles"
+   ]
+  },
+  {
+   "id": "SB25-188",
+   "status": "law",
+   "topics": [
+    "General Assembly"
+   ]
+  },
+  {
+   "id": "SB25-189",
+   "status": "law",
+   "topics": [
+    "Courts & Judicial"
+   ]
+  },
+  {
+   "id": "SB25-190",
+   "status": "law",
+   "topics": [
+    "Crimes, Corrections, & Enforcement"
+   ]
+  },
+  {
+   "id": "SB25-191",
+   "status": "law",
+   "topics": [
+    "Education & School Finance (Pre & K 12)"
+   ]
+  },
+  {
+   "id": "SB25-192",
+   "status": "law",
+   "topics": [
+    "Health Care & Health Insurance"
+   ]
+  },
+  {
+   "id": "SB25-193",
+   "status": "law",
+   "topics": [
+    "Insurance"
+   ]
+  },
+  {
+   "id": "SB25-194",
+   "status": "law",
+   "topics": [
+    "Professions & Occupations"
+   ]
+  },
+  {
+   "id": "SB25-195",
+   "status": "law",
+   "topics": [
+    "Public Health"
+   ]
+  },
+  {
+   "id": "SB25-196",
+   "status": "law",
+   "topics": [
+    "Health Care & Health Insurance"
+   ]
+  },
+  {
+   "id": "SB25-197",
+   "status": "law",
+   "topics": [
+    "Education & School Finance (Pre & K 12)",
+    "Human Services"
+   ]
+  },
+  {
+   "id": "SB25-198",
+   "status": "stopped",
+   "topics": [
+    "Financial Services & Commerce",
+    "Health Care & Health Insurance",
+    "Public Health"
+   ]
+  },
+  {
+   "id": "SB25-199",
+   "status": "law",
+   "topics": [
+    "General Assembly"
+   ]
+  },
+  {
+   "id": "SB25-200",
+   "status": "law",
+   "topics": [
+    "Education & School Finance (Pre & K 12)"
+   ]
+  },
+  {
+   "id": "SB25-201",
+   "status": "stopped",
+   "topics": [
+    "Children & Domestic Matters"
+   ]
+  },
+  {
+   "id": "SB25-202",
+   "status": "law",
+   "topics": [
+    "Energy",
+    "Natural Resources & Environment"
+   ]
+  },
+  {
+   "id": "SB25-203",
+   "status": "law",
+   "topics": [
+    "Water"
+   ]
+  },
+  {
+   "id": "SB25-204",
+   "status": "law",
+   "topics": [
+    "Local Government"
+   ]
+  },
+  {
+   "id": "SB25-205",
+   "status": "law",
+   "topics": [
+    "Local Government"
+   ]
+  },
+  {
+   "id": "SB25-206",
+   "status": "law",
+   "topics": [
+    "State Revenue & Budget"
+   ]
+  },
+  {
+   "id": "SB25-207",
+   "status": "law",
+   "topics": [
+    "Agriculture",
+    "State Government"
+   ]
+  },
+  {
+   "id": "SB25-208",
+   "status": "law",
+   "topics": [
+    "Crimes, Corrections, & Enforcement"
+   ]
+  },
+  {
+   "id": "SB25-209",
+   "status": "law",
+   "topics": [
+    "Crimes, Corrections, & Enforcement"
+   ]
+  },
+  {
+   "id": "SB25-210",
+   "status": "law",
+   "topics": [
+    "Crimes, Corrections, & Enforcement",
+    "General Assembly"
+   ]
+  },
+  {
+   "id": "SB25-211",
+   "status": "law",
+   "topics": [
+    "Crimes, Corrections, & Enforcement"
+   ]
+  },
+  {
+   "id": "SB25-212",
+   "status": "law",
+   "topics": [
+    "Crimes, Corrections, & Enforcement"
+   ]
+  },
+  {
+   "id": "SB25-213",
+   "status": "law",
+   "topics": [
+    "Crimes, Corrections, & Enforcement"
+   ]
+  },
+  {
+   "id": "SB25-214",
+   "status": "law",
+   "topics": [
+    "Fiscal Policy & Taxes",
+    "Education & School Finance (Pre & K 12)"
+   ]
+  },
+  {
+   "id": "SB25-215",
+   "status": "law",
+   "topics": [
+    "Education & School Finance (Pre & K 12)"
+   ]
+  },
+  {
+   "id": "SB25-216",
+   "status": "law",
+   "topics": [
+    "Education & School Finance (Pre & K 12)"
+   ]
+  },
+  {
+   "id": "SB25-217",
+   "status": "law",
+   "topics": [
+    "Education & School Finance (Pre & K 12)",
+    "Higher Education"
+   ]
+  },
+  {
+   "id": "SB25-218",
+   "status": "law",
+   "topics": [
+    "Education & School Finance (Pre & K 12)"
+   ]
+  },
+  {
+   "id": "SB25-219",
+   "status": "law",
+   "topics": [
+    "Education & School Finance (Pre & K 12)"
+   ]
+  },
+  {
+   "id": "SB25-220",
+   "status": "law",
+   "topics": [
+    "Education & School Finance (Pre & K 12)"
+   ]
+  },
+  {
+   "id": "SB25-221",
+   "status": "law",
+   "topics": [
+    "Education & School Finance (Pre & K 12)"
+   ]
+  },
+  {
+   "id": "SB25-222",
+   "status": "law",
+   "topics": [
+    "Education & School Finance (Pre & K 12)"
+   ]
+  },
+  {
+   "id": "SB25-223",
+   "status": "law",
+   "topics": [
+    "Education & School Finance (Pre & K 12)"
+   ]
+  },
+  {
+   "id": "SB25-224",
+   "status": "law",
+   "topics": [
+    "State Government",
+    "State Revenue & Budget",
+    "Telecommunications & Information Technology"
+   ]
+  },
+  {
+   "id": "SB25-225",
+   "status": "law",
+   "topics": [
+    "Gaming, Lottery, & Racing",
+    "State Revenue & Budget"
+   ]
+  },
+  {
+   "id": "SB25-226",
+   "status": "law",
+   "topics": [
+    "Public Health",
+    "Health Care & Health Insurance"
+   ]
+  },
+  {
+   "id": "SB25-227",
+   "status": "law",
+   "topics": [
+    "Children & Domestic Matters"
+   ]
+  },
+  {
+   "id": "SB25-228",
+   "status": "law",
+   "topics": [
+    "Health Care & Health Insurance",
+    "State Revenue & Budget"
+   ]
+  },
+  {
+   "id": "SB25-229",
+   "status": "law",
+   "topics": [
+    "Health Care & Health Insurance"
+   ]
+  },
+  {
+   "id": "SB25-230",
+   "status": "law",
+   "topics": [
+    "Higher Education"
+   ]
+  },
+  {
+   "id": "SB25-231",
+   "status": "law",
+   "topics": [
+    "Higher Education"
+   ]
+  },
+  {
+   "id": "SB25-232",
+   "status": "law",
+   "topics": [
+    "Higher Education",
+    "Labor & Employment",
+    "Public Health"
+   ]
+  },
+  {
+   "id": "SB25-233",
+   "status": "law",
+   "topics": [
+    "Higher Education"
+   ]
+  },
+  {
+   "id": "SB25-234",
+   "status": "law",
+   "topics": [
+    "Higher Education"
+   ]
+  },
+  {
+   "id": "SB25-235",
+   "status": "law",
+   "topics": [
+    "Crimes, Corrections, & Enforcement",
+    "Children & Domestic Matters"
+   ]
+  },
+  {
+   "id": "SB25-236",
+   "status": "law",
+   "topics": [
+    "Human Services"
+   ]
+  },
+  {
+   "id": "SB25-237",
+   "status": "stopped",
+   "topics": [
+    "Health Care & Health Insurance"
+   ]
+  },
+  {
+   "id": "SB25-238",
+   "status": "law",
+   "topics": [
+    "Education & School Finance (Pre & K 12)"
+   ]
+  },
+  {
+   "id": "SB25-239",
+   "status": "law",
+   "topics": [
+    "Courts & Judicial"
+   ]
+  },
+  {
+   "id": "SB25-240",
+   "status": "law",
+   "topics": [
+    "Courts & Judicial"
+   ]
+  },
+  {
+   "id": "SB25-241",
+   "status": "law",
+   "topics": [
+    "Courts & Judicial"
+   ]
+  },
+  {
+   "id": "SB25-242",
+   "status": "law",
+   "topics": [
+    "Labor & Employment"
+   ]
+  },
+  {
+   "id": "SB25-243",
+   "status": "law",
+   "topics": [
+    "Labor & Employment"
+   ]
+  },
+  {
+   "id": "SB25-244",
+   "status": "law",
+   "topics": [
+    "Crimes, Corrections, & Enforcement",
+    "Fiscal Policy & Taxes",
+    "Local Government"
+   ]
+  },
+  {
+   "id": "SB25-245",
+   "status": "law",
+   "topics": [
+    "State Revenue & Budget"
+   ]
+  },
+  {
+   "id": "SB25-246",
+   "status": "law",
+   "topics": [
+    "Crimes, Corrections, & Enforcement",
+    "State Government"
+   ]
+  },
+  {
+   "id": "SB25-247",
+   "status": "law",
+   "topics": [
+    "Higher Education",
+    "Military & Veterans"
+   ]
+  },
+  {
+   "id": "SB25-248",
+   "status": "law",
+   "topics": [
+    "State Government",
+    "State Revenue & Budget"
+   ]
+  },
+  {
+   "id": "SB25-249",
+   "status": "law",
+   "topics": [
+    "State Government"
+   ]
+  },
+  {
+   "id": "SB25-250",
+   "status": "law",
+   "topics": [
+    "Public Health"
+   ]
+  },
+  {
+   "id": "SB25-251",
+   "status": "stopped",
+   "topics": [
+    "Health Care & Health Insurance",
+    "Public Health"
+   ]
+  },
+  {
+   "id": "SB25-252",
+   "status": "law",
+   "topics": [
+    "Natural Resources & Environment",
+    "Public Health"
+   ]
+  },
+  {
+   "id": "SB25-253",
+   "status": "law",
+   "topics": [
+    "Agriculture",
+    "Public Health"
+   ]
+  },
+  {
+   "id": "SB25-254",
+   "status": "law",
+   "topics": [
+    "Fiscal Policy & Taxes"
+   ]
+  },
+  {
+   "id": "SB25-255",
+   "status": "law",
+   "topics": [
+    "Fiscal Policy & Taxes"
+   ]
+  },
+  {
+   "id": "SB25-256",
+   "status": "law",
+   "topics": [
+    "Fiscal Policy & Taxes"
+   ]
+  },
+  {
+   "id": "SB25-257",
+   "status": "law",
+   "topics": [
+    "Transportation & Motor Vehicles",
+    "State Revenue & Budget"
+   ]
+  },
+  {
+   "id": "SB25-258",
+   "status": "law",
+   "topics": [
+    "Transportation & Motor Vehicles"
+   ]
+  },
+  {
+   "id": "SB25-259",
+   "status": "law",
+   "topics": [
+    "State Government",
+    "State Revenue & Budget"
+   ]
+  },
+  {
+   "id": "SB25-260",
+   "status": "law",
+   "topics": [
+    "State Government",
+    "State Revenue & Budget"
+   ]
+  },
+  {
+   "id": "SB25-261",
+   "status": "law",
+   "topics": [
+    "Local Government",
+    "State Government",
+    "Fiscal Policy & Taxes"
+   ]
+  },
+  {
+   "id": "SB25-262",
+   "status": "law",
+   "topics": [
+    "State Revenue & Budget"
+   ]
+  },
+  {
+   "id": "SB25-263",
+   "status": "law",
+   "topics": [
+    "State Revenue & Budget"
+   ]
+  },
+  {
+   "id": "SB25-264",
+   "status": "law",
+   "topics": [
+    "State Government",
+    "State Revenue & Budget"
+   ]
+  },
+  {
+   "id": "SB25-265",
+   "status": "law",
+   "topics": [
+    "State Government",
+    "State Revenue & Budget"
+   ]
+  },
+  {
+   "id": "SB25-266",
+   "status": "law",
+   "topics": [
+    "Fiscal Policy & Taxes"
+   ]
+  },
+  {
+   "id": "SB25-267",
+   "status": "law",
+   "topics": [
+    "State Revenue & Budget"
+   ]
+  },
+  {
+   "id": "SB25-268",
+   "status": "law",
+   "topics": [
+    "State Revenue & Budget"
+   ]
+  },
+  {
+   "id": "SB25-269",
+   "status": "law",
+   "topics": [
+    "State Revenue & Budget"
+   ]
+  },
+  {
+   "id": "SB25-270",
+   "status": "law",
+   "topics": [
+    "State Revenue & Budget",
+    "Health Care & Health Insurance"
+   ]
+  },
+  {
+   "id": "SB25-271",
+   "status": "law",
+   "topics": [
+    "Health Care & Health Insurance",
+    "Labor & Employment"
+   ]
+  },
+  {
+   "id": "SB25-272",
+   "status": "law",
+   "topics": [
+    "Fiscal Policy & Taxes"
+   ]
+  },
+  {
+   "id": "SB25-273",
+   "status": "law",
+   "topics": [
+    "Crimes, Corrections, & Enforcement"
+   ]
+  },
+  {
+   "id": "SB25-274",
+   "status": "law",
+   "topics": [
+    "Business & Economic Development",
+    "Liquor, Tobacco, & Marijuana"
+   ]
+  },
+  {
+   "id": "SB25-275",
+   "status": "law",
+   "topics": [
+    "General Assembly"
+   ]
+  },
+  {
+   "id": "SB25-276",
+   "status": "law",
+   "topics": [
+    "Immigration"
+   ]
+  },
+  {
+   "id": "SB25-277",
+   "status": "law",
+   "topics": [
+    "Insurance"
+   ]
+  },
+  {
+   "id": "SB25-278",
+   "status": "law",
+   "topics": [
+    "Education & School Finance (Pre & K 12)"
+   ]
+  },
+  {
+   "id": "SB25-279",
+   "status": "law",
+   "topics": [
+    "Military & Veterans"
+   ]
+  },
+  {
+   "id": "SB25-280",
+   "status": "stopped",
+   "topics": [
+    "Fiscal Policy & Taxes",
+    "State Government"
+   ]
+  },
+  {
+   "id": "SB25-281",
+   "status": "law",
+   "topics": [
+    "Transportation & Motor Vehicles"
+   ]
+  },
+  {
+   "id": "SB25-282",
+   "status": "law",
+   "topics": [
+    "Military & Veterans"
+   ]
+  },
+  {
+   "id": "SB25-283",
+   "status": "law",
+   "topics": [
+    "Water"
+   ]
+  },
+  {
+   "id": "SB25-284",
+   "status": "stopped",
+   "topics": [
+    "Education & School Finance (Pre & K 12)"
+   ]
+  },
+  {
+   "id": "SB25-285",
+   "status": "law",
+   "topics": [
+    "Public Health",
+    "Business & Economic Development"
+   ]
+  },
+  {
+   "id": "SB25-286",
+   "status": "law",
+   "topics": [
+    "Natural Resources & Environment"
+   ]
+  },
+  {
+   "id": "SB25-287",
+   "status": "law",
+   "topics": [
+    "General Assembly"
+   ]
+  },
+  {
+   "id": "SB25-288",
+   "status": "law",
+   "topics": [
+    "Crimes, Corrections, & Enforcement",
+    "Civil Law"
+   ]
+  },
+  {
+   "id": "SB25-289",
+   "status": "law",
+   "topics": [
+    "Professions & Occupations",
+    "Public Health"
+   ]
+  },
+  {
+   "id": "SB25-290",
+   "status": "law",
+   "topics": [
+    "Health Care & Health Insurance"
+   ]
+  },
+  {
+   "id": "SB25-291",
+   "status": "law",
+   "topics": [
+    "Crimes, Corrections, & Enforcement",
+    "State Revenue & Budget"
+   ]
+  },
+  {
+   "id": "SB25-292",
+   "status": "law",
+   "topics": [
+    "Health Care & Health Insurance"
+   ]
+  },
+  {
+   "id": "SB25-293",
+   "status": "law",
+   "topics": [
+    "State Revenue & Budget",
+    "Transportation & Motor Vehicles"
+   ]
+  },
+  {
+   "id": "SB25-294",
+   "status": "law",
+   "topics": [
+    "Health Care & Health Insurance"
+   ]
+  },
+  {
+   "id": "SB25-295",
+   "status": "law",
+   "topics": [
+    "Fiscal Policy & Taxes",
+    "Health Care & Health Insurance",
+    "Military & Veterans"
+   ]
+  },
+  {
+   "id": "SB25-296",
+   "status": "law",
+   "topics": [
+    "Health Care & Health Insurance"
+   ]
+  },
+  {
+   "id": "SB25-297",
+   "status": "law",
+   "topics": [
+    "Business & Economic Development",
+    "Health Care & Health Insurance",
+    "Liquor, Tobacco, & Marijuana",
+    "Professions & Occupations",
+    "Public Health",
+    "State Revenue & Budget"
+   ]
+  },
+  {
+   "id": "SB25-298",
+   "status": "law",
+   "topics": [
+    "Crimes, Corrections, & Enforcement"
+   ]
+  },
+  {
+   "id": "SB25-299",
+   "status": "law",
+   "topics": [
+    "Financial Services & Commerce",
+    "Energy"
+   ]
+  },
+  {
+   "id": "SB25-300",
+   "status": "law",
+   "topics": [
+    "State Government"
+   ]
+  },
+  {
+   "id": "SB25-301",
+   "status": "law",
+   "topics": [
+    "Health Care & Health Insurance",
+    "Insurance"
+   ]
+  },
+  {
+   "id": "SB25-302",
+   "status": "law",
+   "topics": [
+    "Fiscal Policy & Taxes"
+   ]
+  },
+  {
+   "id": "SB25-303",
+   "status": "law",
+   "topics": [
+    "Public Health"
+   ]
+  },
+  {
+   "id": "SB25-304",
+   "status": "law",
+   "topics": [
+    "Crimes, Corrections, & Enforcement"
+   ]
+  },
+  {
+   "id": "SB25-305",
+   "status": "law",
+   "topics": [
+    "Water",
+    "Public Health"
+   ]
+  },
+  {
+   "id": "SB25-306",
+   "status": "law",
+   "topics": [
+    "State Government"
+   ]
+  },
+  {
+   "id": "SB25-307",
+   "status": "law",
+   "topics": [
+    "Energy",
+    "Fiscal Policy & Taxes"
+   ]
+  },
+  {
+   "id": "SB25-308",
+   "status": "law",
+   "topics": [
+    "Health Care & Health Insurance"
+   ]
+  },
+  {
+   "id": "SB25-309",
+   "status": "law",
+   "topics": [
+    "General Assembly"
+   ]
+  },
+  {
+   "id": "SB25-310",
+   "status": "law",
+   "topics": [
+    "Fiscal Policy & Taxes",
+    "Local Government",
+    "State Revenue & Budget"
+   ]
+  },
+  {
+   "id": "SB25-311",
+   "status": "law",
+   "topics": [
+    "State Revenue & Budget"
+   ]
+  },
+  {
+   "id": "SB25-312",
+   "status": "law",
+   "topics": [
+    "State Government",
+    "State Revenue & Budget"
+   ]
+  },
+  {
+   "id": "SB25-313",
+   "status": "law",
+   "topics": [
+    "State Government",
+    "Housing"
+   ]
+  },
+  {
+   "id": "SB25-314",
+   "status": "law",
+   "topics": [
+    "Health Care & Health Insurance"
+   ]
+  },
+  {
+   "id": "SB25-315",
+   "status": "law",
+   "topics": [
+    "Education & School Finance (Pre & K 12)"
+   ]
+  },
+  {
+   "id": "SB25-316",
+   "status": "law",
+   "topics": [
+    "State Revenue & Budget",
+    "Higher Education"
+   ]
+  },
+  {
+   "id": "SB25-317",
+   "status": "law",
+   "topics": [
+    "Fiscal Policy & Taxes"
+   ]
+  },
+  {
+   "id": "SB25-318",
+   "status": "stopped",
+   "topics": [
+    "Business & Economic Development",
+    "Telecommunications & Information Technology"
+   ]
+  },
+  {
+   "id": "SB25-319",
+   "status": "law",
+   "topics": [
+    "Fiscal Policy & Taxes",
+    "Higher Education"
+   ]
+  },
+  {
+   "id": "SB25-320",
+   "status": "law",
+   "topics": [
+    "Transportation & Motor Vehicles"
+   ]
+  },
+  {
+   "id": "SB25-321",
+   "status": "law",
+   "topics": [
+    "Natural Resources & Environment",
+    "Transportation & Motor Vehicles"
+   ]
+  },
+  {
+   "id": "SB25-322",
+   "status": "stopped",
+   "topics": [
+    "Business & Economic Development",
+    "Financial Services & Commerce",
+    "State Government"
+   ]
+  }
+ ]
+}

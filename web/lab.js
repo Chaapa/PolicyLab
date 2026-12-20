@@ -57,45 +57,45 @@ function changes(policy){
  return Object.fromEntries(Object.entries(policy).filter(([k,v])=>data.base[k]!==v))
 }
 function packageName(policy){
+ if((policy===draft&&customCode)||(policy===run?.policy&&run?.program))return 'Custom bill'
  return Object.keys(data.presets).find(title=>Object.keys(data.base).every(k=>(data.presets[title][k]??data.base[k])===policy[k]))||'Custom bill'
 }
 async function loadBill(file){
  if(!file||busy)return
  try{
- if(file.size>12000)throw Error('Use a bill under 12 KB.')
- const proposal=JSON.parse(await file.text())
- if(!proposal||Array.isArray(proposal)||typeof proposal!=='object')throw Error('Expected a JSON object.')
- for(const [k,v] of Object.entries(proposal)){
- if(!Object.hasOwn(data.rules,k)||!Number.isInteger(v)||v<data.rules[k].low||v>data.rules[k].high)throw Error('Unsupported instrument or value. Check the bill schema.')
- }
- draft={...data.base,...proposal};preset=packageName(draft);focusRule=Object.keys(proposal)[0]||'wage';designMode='sliders';go(8)
+ if(file.size>48000)throw Error('Use a proposal under 48 KB.')
+ const payload=JSON.parse(await file.text())
+ if(!payload||Array.isArray(payload)||typeof payload!=='object')throw Error('Expected a JSON object.')
+ const value=await request('prepare',Object.hasOwn(payload,'changes')?payload:{changes:payload,start:config.start})
+ if(!value.ready)throw Error('The bill has no applicable changes.')
+ stageProposal(value);designMode=customCode||value.text?'text':'sliders';go(8)
  toast('Bill loaded. Review the draft and run the simulation.')
  }catch(e){toast(e.message)}
 }
 function saveBill(){
- if(![...document.querySelectorAll('#rail input[type=number]')].every(e=>e.value&&e.checkValidity()))return toast('Check the numeric settings first.')
- const url=URL.createObjectURL(new Blob([JSON.stringify(changes(draft),null,2)],{type:'application/json'}))
+ if(pendingText)return toast('Check the latest text first.')
+ const url=URL.createObjectURL(new Blob([JSON.stringify(lawPayload(),null,2)],{type:'application/json'}))
  const a=document.createElement('a');a.href=url;a.download='colorado-bill.json';a.click()
  setTimeout(()=>URL.revokeObjectURL(url),2000)
 }
 function selectPackage(title){
  if(busy||fixed)return
- draft={...data.base,...data.presets[title]}
+ clearWriting();draft={...data.base,...data.presets[title]}
  preset=title;focusRule=Object.keys(changes(draft))[0]||'wage';designMode='sliders';go(8)
 }
 async function launch(asBase=false){
  if(fixed||busy)return
  stop();busy=true
- const payload={region:'US-CO',config:{...config},changes:asBase?{}:changes(draft)}
+ const payload={region:data.region,config:{...config},changes:asBase?{}:changes(draft),program:asBase?'':customCode}
  if(asBase)payload.config.start=1
- const finishProgress=startProgress(asBase||!Object.keys(payload.changes).length)
+ const finishProgress=startProgress(asBase||(!payload.program&&!Object.keys(payload.changes).length))
  ++querySerial
  try{
  const next=await request('run',payload)
  data={...data,...next,uncertainty:next.uncertainty||null};run=next.result
  scopeData=next.window;baselineView=asBase||!hasLaw();chooser='income';indicator='margin';intervalType='total';materialOnly=false
- chosen=0;caseData=null;caseSerial++;month=12;draft={...run.policy};config={...run.config}
- if(asBase)config.start=4
+ chosen=0;caseData=null;caseSerial++;month=12;calendarAnchor=0;rangeMode=false;decisionRecord=null
+ if(!asBase){draft={...run.policy};config={...run.config};customCode=run.program||''}
  preset=packageName(draft)
  go(5)
  toast('Run complete · '+next.elapsed+' s · ledger error '+money(run.max_error,2))
@@ -125,6 +125,7 @@ function draw(){
  if(page===11)populationView()
  if(page===12)markets()
  if(page===13)settingsView()
+ if(page===14)modelsPage()
 }
 function segmentChart(){
  const measures={jobs:'Jobs filled',short:'Households short',homeless_temp:'Temporary housing',closed:'Firms closed',rent_late:'Rent overdue',openings:'Job slots'}
@@ -302,7 +303,7 @@ function rank(){
 }
 function useMenu(i){
  if(busy)return
- if(menu.values[i].name==='Custom bill'){draft={...run.policy};go(8);return}
+ if(menu.values[i].name==='Custom bill'){clearWriting();draft={...run.policy};customCode=run.program||'';config.start=run.config.start;go(8);return}
  config.start=menu.config.start;selectPackage(menu.values[i].name)
 }
 function modal(title,content){
@@ -313,12 +314,12 @@ function modal(title,content){
 }
 function terms(){
  const entries=Object.entries(changes(run.policy))
- modal('Simulated changes',entries.length?table(['Instrument','Base','Bill','Basis'],entries.map(([k,v])=>`<tr><td>${data.rules[k].label}</td><td>${valueLabel(k,data.base[k])}</td><td>${valueLabel(k,v)}</td><td>${data.rules[k].citation||'Proposal'}</td></tr>`).join('')):'Both branches use the same rules.')
+ modal('Simulated changes',codeBox(run.program)+(entries.length?table(['Instrument','Base','Bill','Basis'],entries.map(([k,v])=>`<tr><td>${data.rules[k].label}</td><td>${valueLabel(k,data.base[k])}</td><td>${valueLabel(k,v)}</td><td>${data.rules[k].citation||'Proposal'}</td></tr>`).join('')):run.program?'Monthly amounts in USD.':'Both branches use the same rules.'))
 }
 function methods(){
  modal('Methods and limits',`<h3>Data and scale</h3><p class="space">A synthetic 2026 economy draws from ${data.acs.cells} weighted cells built from ${fmt(data.acs.households)} occupied households in <a target="_blank" rel="noopener" href="https://www.census.gov/programs-surveys/acs/microdata/access.2024.html">2024 ACS PUMS</a>. Nominal survey amounts serve as starting proxies. One eligible adult per household competes for local jobs. Other earnings are external. The three districts, firms, assets, moving behavior and shocks are simulated.</p>
  <h3>Which effects count?</h3><p class="space">A matched household gains on budget margin if disposable income less required expenses rises. Unpaid bills count when due, including a reference price for an unpurchased basket. Deposits move funds into escrow. Cash alone can fall even if net funds are unchanged. Switching the outcome changes the definition of a gain. No single score measures well-being.</p>
- <h3>What drives competition?</h3><p class="space">Each month households shortlist employers, rentals and retailers. Employers rank workers by modeled productivity, proximity, an incumbent bonus and common ties. Landlords screen affordability and draw lots. Stores compete on prices and distance. Financial losses affect vacancies, prices and closure. Every slot is assigned at most once.</p>
+ <h3>What drives competition?</h3><p class="space">Each month households shortlist employers, rentals and retailers. Hiring model · ${hiringChoices[run.config.hiring_model||0]}. Landlords screen affordability and draw lots. Stores compete on prices and distance. Financial losses affect vacancies, prices and closure. Every slot is assigned at most once.</p>
  <h3>Scope</h3><p class="space">The <a href="${data.statute_source}" target="_blank" rel="noopener">2026 Colorado code</a> provides context for ten simplified channels. Historical tax filings, city rules, administrative law, litigation, the full safety net and monetary policy are outside scope. No causal inference or prediction of actual outcomes. See docs/state-model.md.</p>`)
 }
 
@@ -383,10 +384,13 @@ async function showLaw(id){
  }catch(e){toast(e.message)}
 }
 function journal(){
- const samples=Object.fromEntries(Object.entries(run.examples).map(([k,v])=>[v,comparing()?`H${v} · ${k}`:'H'+v]))
+ const samples=Object.fromEntries(Object.entries(run.examples).map(([k,v])=>[v,comparing()?`Household #${v} · ${k}`:'Household #'+v]))
  if(!chosen)chosen=Number(Object.values(run.examples)[0]||1)
- $('#stage').innerHTML=head('Follow one household',comparing()?'Matched applicants in two versions of the same year. Select a month to inspect both paths.':'Current rules · Choose a household and a month to inspect its actual simulated payments.')+`
- <div class="card"><form class="wrap" onsubmit="event.preventDefault();readCase(Number($('#hid').value))">
+ if(!samples[chosen])samples[chosen]='Household #'+chosen
+ $('#stage').innerHTML=contextTop('Household journal','Follow a single simulated family from job applications and leases to monthly payments. Each number is a record ID within this population.',false)+`
+ <div class="card"><div class="spread"><h2>Choose a household</h2><button class="hintBtn" onclick="guideBook()">What do the numbers mean? ⓘ</button></div>
+ <p class="space">${comparing()?'Examples are the middle household by change in money left among cases with the listed outcome from implementation through December.':'The first example is a sample record. Choose any ID in the current population.'} One ID follows the same household in both paths. Select a month below to inspect its ledger.</p>
+ <form class="wrap" onsubmit="event.preventDefault();readCase(Number($('#hid').value))">
  <select id="cases" aria-label="Example household" onchange="readCase(Number(this.value))">${options(samples,chosen)}</select>
  ${fixed?'':`<label>Household <input id="hid" style="width:92px" type="number" min="1" max="${run.config.households}" required value="${chosen}"></label><button class="primary compact">Open ID</button>`}
  </form></div><div id="case">Reading journals…</div>`
@@ -399,6 +403,7 @@ async function readCase(id,atMonth=null){
  if(num!==caseSerial||page!==4)return
  caseData=info;chosen=id
  if($('#hid'))$('#hid').value=id
+ if(!fixed&&$('#cases').options&&!Array.from($('#cases').options).some(o=>+o.value===id))$('#cases').add(new Option('Household #'+id,id))
  $('#cases').value=String(id)
  const [a,b]=info.paths
  let m=a.findIndex((r,i)=>r.employed!==b[i].employed||r.temp!==b[i].temp||r.missed!==b[i].missed)
@@ -408,29 +413,33 @@ async function readCase(id,atMonth=null){
  }catch(e){toast(e.message)}
 }
 function showCase(){
+ caseMonth=Math.min(scopeData.hi,Math.max(scopeData.lo,caseMonth))
  const {profile:h,paths:[a,b]}=caseData,m=caseMonth-1
  const x=a[m],y=b[m]
- const job=d=>d.job<0?'—':'F'+(d.job+1)
+ const job=d=>d.job<0?'—':'Employer #'+(d.job+1)
  const narrative=d=>{
  let text=h.labor==='Outside modeled jobs'?'No worker in the simulated market.':d.first_employer<0?'No acceptable position.':
- `First choice F${d.first_employer+1} received ${d.firm_apps} applications for ${d.firm_slots} slots. ${d.job<0?'No job after '+d.applications+' applications.':'Hired by '+job(d)+' at '+money(d.wage,2)+'/h.'}`
+ `First choice employer #${d.first_employer+1} received ${d.firm_apps} applications for ${d.firm_slots} slots. ${d.job<0?'No job after '+d.applications+' applications.':'Hired by '+job(d)+' at '+money(d.wage,2)+'/h.'}`
  text+=' '+leaseReasons[d.lease_outcome]+'. '
- if(d.landlord>=0)text+='Rental owner L'+(d.landlord+1)+'. '
- text+=d.shop>=0?'Bought a basket from F'+(d.shop+1)+'.':'Unable to buy a basket.'
+ if(d.landlord>=0)text+='Rental owner #'+(d.landlord+1)+'. '
+ text+=d.shop>=0?'Bought a basket from employer #'+(d.shop+1)+'.':'Unable to buy a basket.'
  for(const r of d.rivals||[]){
- const names=r.ids.map(id=>fixed?'H'+id:`<button class="link" onclick="readCase(${id},${d.month})">H${id}</button>`)
- const label=r.kind==='job'?'Workers placed at first choice F':'New tenants at first choice L'
+ const names=r.ids.map(id=>fixed?'Household #'+id:`<button class="link" onclick="readCase(${id},${d.month})">Household #${id}</button>`)
+ const label=r.kind==='job'?'Workers placed at first choice employer #':'New tenants at first choice rental owner #'
  text+=`<br><b>${label}${r.target+1} · ${r.count}</b><br>${names.join(' · ')}${r.count>3?' and '+(r.count-3)+' more':''}`
  }
  return text
  }
  const ledger={opening:'Opening cash',wages:'Labor earnings',other_income:'External income',child_payment:'Child payments',dividend:'Resident dividend',senior_payment:'Senior payments',tax:'Personal tax',emp_fee:'Leave contribution',disposable:'Take-home income',escrow_out:'Deposit refunded',escrow_in:'New deposit',rent:'Lease rent billed',rent_paid:'Rent paid',fee:'New rent fee',prior_fees_paid:'Prior fees paid',outside_home:'Other housing cost',ordinary:'Basic expenses',shock:'Emergency bill',bills_paid:'Non-rent bills paid',shopping:'Retail purchase',sales_tax:'Sales tax',unmet:'Unpurchased basket',cash:'Cash remaining',escrow:'Refundable deposit',debt:'Unpaid balance',equity:'Net funds',margin:'Budget margin'}
+ if(comparing()&&run.program){
+ ledger.extra_worker='Additional worker payment';ledger.extra_levy='Of personal tax, new charge'
+ }
  if(!comparing())return baseCase(h,a,m,ledger,narrative)
- $('#case').innerHTML=`<article class="card"><h2>H${h.id} · ${h.tenure} · ${h.income}</h2><p>${h.labor} · ${h.size} people · ${h.children} children · ${h.district} district</p><details class="residentsInHome"><summary>Residents in this home</summary>${table(['Resident','Age','Sex','Race','Origin','Education','Disability'],caseData.members.map(p=>`<tr><td>P${p.person} ${p.focal?'· job seeker':''}</td>${['age','sex','race','origin','education','disability'].map(k=>'<td>'+esc(p[k])+'</td>').join('')}</tr>`).join(''))}</details>
- ${table(['Month','Base job','Bill job','Base margin','Bill margin','Difference','Shortfall · base / bill'],a.map((r,i)=>`<tr class="${i===m?'picked':''}"><td><button class="link" onclick="caseMonth=${i+1};showCase()">${months[i]}</button></td><td>${job(r)}</td><td>${job(b[i])}</td><td>${money(r.margin,2)}</td><td>${money(b[i].margin,2)}</td><td>${delta(b[i].margin-r.margin,true)}</td><td>${r.missed?'Yes':'No'} / ${b[i].missed?'Yes':'No'}</td></tr>`).join(''))}
+ $('#case').innerHTML=`<article class="card"><h2>Household #${h.id} · ${h.tenure} · ${h.income}</h2><p>${h.labor} · ${h.size} people · ${h.children} children · ${h.district} district</p><details class="residentsInHome"><summary>Residents in this home</summary>${table(['Resident','Age','Sex','Race','Origin','Education','Disability'],caseData.members.map(p=>`<tr><td>Resident #${p.person} ${p.focal?'· job seeker':''}</td>${['age','sex','race','origin','education','disability'].map(k=>'<td>'+esc(p[k])+'</td>').join('')}</tr>`).join(''))}</details>
+ ${table(['Month','Base job','Bill job','Base margin','Bill margin','Difference','Shortfall · base / bill'],a.slice(scopeData.lo-1,scopeData.hi).map(r=>{const i=r.month-1;return `<tr class="${i===m?'picked':''}"><td><button class="link" onclick="caseMonth=${i+1};showCase()">${months[i]}</button></td><td>${job(r)}</td><td>${job(b[i])}</td><td>${money(r.margin,2)}</td><td>${money(b[i].margin,2)}</td><td>${delta(b[i].margin-r.margin,true)}</td><td>${r.missed?'Yes':'No'} / ${b[i].missed?'Yes':'No'}</td></tr>`}).join(''))}
  <small>Choose a month to see the competing offers and payments below.</small></article>
  <div class="cols"><div class="card"><h3>${months[m]} · Baseline</h3><p>${narrative(x)}</p></div><div class="card"><h3>${months[m]} · With bill</h3><p>${narrative(y)}</p></div></div>
  <article class="card"><div class="spread"><h2>${months[m]} · Budget ledger</h2><button class="link" onclick="terms()">View bill</button></div>
- ${table(['USD','Baseline','With bill','Difference'],Object.entries(ledger).map(([k,t])=>`<tr class="${x[k]===y[k]?'':'picked'}"><td>${t}</td><td>${money(x[k],2)}</td><td>${money(y[k],2)}</td><td>${money(y[k]-x[k],2)}</td></tr>`).join(''))}
+ ${table(['USD','Baseline','With bill','Difference'],Object.entries(ledger).map(([k,t])=>`<tr class="${x[k]===y[k]?'':'picked'}"><td>${t}</td><td>${money(x[k]??0,2)}</td><td>${money(y[k]??0,2)}</td><td>${money((y[k]??0)-(x[k]??0),2)}</td></tr>`).join(''))}
  <div class="note">Margin equals take-home income minus housing billed, new late fees, basic expenses, the emergency bill and the required retail basket. Closing net funds equal cash plus escrow minus unpaid balances. Paid amounts may settle prior debt.</div></article>`
 }

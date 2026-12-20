@@ -1,4 +1,4 @@
-let designMode='sliders',focusRule='wage'
+let designMode='text',focusRule='wage'
 const ruleExamples={
  wage:[1600,1800,2000,2500],sick:[0,40,80,120],premium:[0,50,100,150],
  income:[0,350,500,600],business:[300,500,600,800],sales:[0,200,350,400],
@@ -39,11 +39,11 @@ function setRule(key,val){
  else reviewDraft()
  rail()
 }
-function resetDraft(){draft={...data.base};preset='No change';designer();rail()}
+function resetDraft(){clearWriting();draft={...data.base};preset='No change';designer();rail()}
 function stageOption(i){
  const name=Object.keys(scenarioNotes)[i]
  if(data.presets[name])return selectPackage(name)
- draft={...data.base,...extraScenarios[name]}
+ clearWriting();draft={...data.base,...extraScenarios[name]}
  preset=packageName(draft);designMode='sliders';focusRule=Object.keys(extraScenarios[name])[0];go(8)
 }
 function scenarioView(){
@@ -76,25 +76,32 @@ function ruleEditor(){
 }
 function ruleSection(domain){selectRule(Object.keys(data.rules).find(k=>data.rules[k].domain===domain))}
 function reviewDraft(){
- const entries=Object.entries(changes(draft))
- const date=Object.fromEntries(months.map((t,i)=>[i+1,t+' 2026']))
- $('#draftSummary').innerHTML=`<div class="spread"><h2>${entries.length?'Review '+entries.length+(entries.length===1?' change':' changes'):'No changes yet'}</h2>
- ${entries.length?'<button class="link" onclick="resetDraft()">Clear draft</button>':''}</div>
- ${entries.length?entries.map(([k,v])=>`<div class="draftLine"><button class="link" onclick="editDraft('${k}')">${data.rules[k].label}</button><span>${valueLabel(k,data.base[k])} → <b>${valueLabel(k,v)}</b></span><button aria-label="Remove ${data.rules[k].label}" class="compact" onclick="setRule('${k}',data.base['${k}'])">×</button></div>`).join(''):'<p>Adjust a slider, pick an example or write a bill. The comparison uses the same residents, firms and random events.</p>'}
- <div class="launchRow"><label>Effective from <select aria-label="Effective from" onchange="config.start=Number(this.value);reviewDraft()">${options(date,config.start)}</select></label>
- <button class="primary" onclick="launch()" ${entries.length?'':'disabled'}>Run comparison →</button></div>
- <p class="small">About ${fmt(estimated())} s · ${fmt(config.households)} households · seed ${config.seed} · assumes approval</p>
- <div class="wrap space"><button class="link" onclick="go(7)" ${entries.length?'':'disabled'}>Test a vote first</button><button class="link" onclick="saveBill()" ${entries.length?'':'disabled'}>Save bill</button>
+ const entries=Object.entries(changes(draft)),n=draftCount()
+ const date=Object.fromEntries(months.map((t,i)=>[i+1,t+' 1, 2026']))
+ $('#draftSummary').innerHTML=`<div class="spread"><h2>${pendingText?'Check your proposal':n?'Review '+n+(n===1?' change':' changes'):'Ready to test'}</h2>
+ ${n||proposalInput||pendingText?'<button class="link" onclick="resetDraft()">Clear draft</button>':''}</div>
+ ${pendingText?'<p class="note warn">New text is waiting for review. The terms below are from your last checked draft.</p>':''}
+ ${entries.map(([k,v])=>`<div class="draftLine"><button class="link" onclick="editDraft('${k}')">${data.rules[k].label}</button><span>${valueLabel(k,data.base[k])} → <b>${valueLabel(k,v)}</b></span><button aria-label="Remove ${data.rules[k].label}" class="compact" onclick="setRule('${k}',data.base['${k}'])">×</button></div>`).join('')}
+ ${submittedText?`<details class="purpose"><summary>Original purpose</summary><p>${esc(submittedText)}</p></details>`:''}
+ ${customCode?codeBox(customCode)+'<div class="wrap"><button class="link" onclick="editCode()">Edit formulas</button><button class="link" onclick="removeCode()">Remove formulas</button></div>':''}
+ ${n?'':small('With no changes you can rerun current rules. Edit a value or write a proposal to compare two paths.')}
+ <div class="launchRow"><label>Law takes effect <select aria-label="Effective from" onchange="config.start=Number(this.value);reviewDraft()">${options(date,config.start)}</select></label></div>
+ <p class="small">${n?'Same residents in both paths. Identical events until '+months[config.start-1]+'. The test assumes approval.':'The baseline covers Jan–Dec 2026.'} About ${fmt(estimated(!n))} s · ${fmt(config.households)} households · seed ${config.seed}.</p>
+ <div class="actionStack"><button class="primary" onclick="startTest()">${pendingText?'Check proposal first':n?'Start test · Compare':'Start test · Current rules'} →</button>
+ ${!customCode?'<button onclick="editCode()">Add monthly formulas</button>':''}
+ <button onclick="openDocument()">View amendment</button>
+ <button onclick="reviewVote()">Power · Test passage →</button></div>
+ <div class="wrap space"><button class="link" onclick="saveBill()" ${n&&!pendingText?'':'disabled'}>Save bill</button>
  <button class="link" onclick="document.getElementById('loadFile').click()">Open bill</button><input id="loadFile" type="file" accept=".json" hidden onchange="loadBill(this.files[0])"></div>`
 }
 function editDraft(k){focusRule=k;setDesigner('sliders')}
 function designer(){
- $('#stage').innerHTML=head('Design a change','Start with the current rules. Run a comparison when the proposal is ready.')+
- `<div class="designSwitch">${pills({sliders:'Adjust a rule',scenarios:'Explore scenarios',text:'Write a bill'},designMode,'setDesigner')}</div>
- <div class="draftGrid"><div>${designMode==='sliders'?ruleEditor():designMode==='scenarios'?scenarioView():textDraft()}</div>
+ $('#stage').innerHTML=head('Change law','Write a proposal, adjust a rule or open an example. Check the terms, then test the effects or send the draft to Power for a vote.')+
+ `<div class="designSwitch">${pills({text:'Write or code',sliders:'Adjust a rule',scenarios:'Examples'},designMode,'setDesigner')}</div>
+ <div class="draftGrid"><div>${designMode==='sliders'?ruleEditor():designMode==='scenarios'?scenarioView():proposalWriter()}</div>
  <section class="card" id="draftSummary"></section></div>${footer()}`
  reviewDraft()
- if(designMode==='text')showConversation()
+
 }
 const assumptions={
  households:['Households',100,15000,100,10000,'Larger populations reduce sampling noise and take longer to simulate.'],
@@ -107,11 +114,11 @@ const assumptions={
 function settingsView(){
  $('#stage').innerHTML=head('Model settings','Change how the economy is built. These assumptions are separate from legislation.')+
  `<form onsubmit="event.preventDefault();rebuildModel()" class="card">
- <div class="spread"><h2>Starting conditions</h2><button type="button" class="link" onclick="resetAssumptions()">Restore defaults</button></div>
+ <div class="spread"><h2>Starting conditions</h2><button type="button" class="link" onclick="go(14)">Models & agents</button><button type="button" class="link" onclick="resetAssumptions()">Restore defaults</button></div>
  ${Object.entries(assumptions).map(([k,[name,min,max,step,def,info]])=>`<div class="setting"><div><label for="num_${k}"><b>${name}</b></label><p class="small">${info} Default · ${fmt(def)}</p></div>
  <div class="adjust">${k==='seed'?'':`<input aria-label="${name} slider" id="range_${k}" type="range" min="${min}" max="${max}" step="${step}" value="${run.config[k]}" oninput="document.getElementById('num_${k}').value=this.value;previewSettings()">`}
  <input type="number" id="num_${k}" min="${min}" max="${max}" required step="1" value="${run.config[k]}" oninput="previewSettings('${k}')"></div></div>`).join('')}
- <div class="note space">Rebuilding starts a new year under current rules and clears the active proposal and comparison. Save a draft from the designer to reuse it.</div>
+ <div class="note space">Rebuilding starts a new 2026 baseline. It replaces the last comparison and preserves the draft.</div>
  <div class="wrap"><button type="submit" class="primary">Simulate current rules →</button><span class="small" id="newEstimate"></span><button type="button" class="link" onclick="go(5)">Cancel</button></div></form>
  ${detailBtn('sample','Population method')} ${detailBtn('owners','Rental market assumptions')}${footer()}`
  previewSettings()

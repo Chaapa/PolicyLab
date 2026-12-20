@@ -21,7 +21,7 @@ async function inspect(name) {
   const stage = () => element('#stage').innerHTML
   const verify = expression => {
     run(expression)
-    for (const id of ['#stage', '#rail', '#voteArea', '#ranking', '#modal', '#case']) {
+    for (const id of ['#stage', '#rail', '#voteArea', '#ranking', '#modal', '#case', '#powerSummary', '#govDetail']) {
       const bad = /NaN|undefined|[+-]?Infinity|Unable to start/.exec(element(id).innerHTML)
       assert.ok(!bad, name + ' · ' + expression + ' · ' + id + ' · ' + (bad || [''])[0])
     }
@@ -32,7 +32,12 @@ async function inspect(name) {
   verify('showRules()')
   for (const key of ['owners','sample','budget','cash','power']) verify("explain('" + key + "')")
   for (const key of ['income','ledger','market','state','welfare']) verify("accountTab='" + key + "';go(5)")
-  for (const page of [6, 9, 1, 7, 3, 4, 2]) verify('go(' + page + ')')
+  for (const page of [6, 9, 1, 7, 3, 4, 2, 14]) verify('go(' + page + ')')
+  for (const view of ['map','vote','news','court']) verify("powerSwitch('" + view + "')")
+  verify("customCode='';draft={...data.base,wage:1700};powerSwitch('vote');setTrialSource('records')")
+  verify("powerSwitch('map');showInstitution('house');chooseVoteCase('review')")
+  verify("draft={...run.policy};powerSwitch('vote');chooseVoteCase('pass');setTrialSource('votes')")
+  verify("go(6);groupBudget(-1);guideBook();yearHelp()")
   for (const key of run('Object.keys(cuts)')) verify("chooser='" + key + "';go(6);groupBudget(0)")
   for (const key of run('Object.keys(metricLabel)')) verify("indicator='" + key + "';go(6)")
   for (const key of run('Object.keys(dimensions)')) verify("openEvidence('" + key + "')")

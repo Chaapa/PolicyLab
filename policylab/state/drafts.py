@@ -61,7 +61,7 @@ def parse_bill(text):
         elif len(numbers)==1:
             value=Decimal(numbers[0])
             invalid = (re.search(r"\b(?:by|из|с)\s*[$]?\d+",s)
-                       or re.search(r"\b(?:except|unless|кроме|только|исключая|при условии|не более чем на)\b",s)
+                       or re.search(r"\b(?:if|only|except|unless|below|above|under|excluding|кроме|только|исключая|если|при доходе|при условии|ниже|выше|не более чем на)\b",s)
                        or re.search(r"\b(?:billion|million|тыс|миллион\w*|тысяч\w*)\b",s)
                        or re.search(r"(?:подня|повыс|увелич|сниз|уменьш)\w*.*\bна\s*[$]?\d",s)
                        or re.search(r"ежегод|в год|a year|annual(?:ly)?|per year",s) and unit.startswith("USD")

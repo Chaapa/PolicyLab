@@ -1,30 +1,32 @@
 # PolicyLab
 
-## PolicyLab 0.5 • Colorado simulation atlas
+## PolicyLab 0.6 • Colorado policy simulation
 
 Double-click **Start-PolicyLab.cmd** on Windows with 64-bit Python 3.12. The launcher creates a local environment from bundled wheels when needed and opens [PolicyLab](http://127.0.0.1:8518/). It uses another available loopback port if this port is busy. The first launch builds a search index from the bundled Colorado archive. Keep the terminal open while using the app. Stop it with Ctrl+C.
 
 [Open the baseline offline](runs/colorado/overview.html) · [Open a worked comparison](runs/colorado/report.html) · [Compare packages](runs/colorado/menu.csv) · [See the model, assumptions and sources](docs/state-model.md)
 
 1. Select **Colorado** directly on the map, then choose **Open Colorado** in the bottom bar. Click more states or countries to add them to your selection. Click again to remove them. Use **Scales** for a world view, the contiguous United States, a model location or the full selection. Search in English or Russian. Only Colorado currently has a runnable simulation. **Open Colorado only** preserves other markers while running just that model. The [regional catalog](data/regions/US/CO/region.json) separates [laws](data/regions/US/CO/laws) from [population data](data/regions/US/CO/population).
-2. Start with **Overview** under **Current rules**. The first run has no proposed bill. Choose a month, quarter, year or custom range. Switch between totals and monthly averages. See how many residents cover their expenses, compare income bands and inspect earnings, market activity, living standards, government accounts and the cash ledger. **See baseline rules** links the ten modeled channels to their sources.
+2. Start with **Overview** under **Current rules**. The first run has no proposed bill. The model covers January through December 2026. Choose one month, a quarter or **Pick range** and two endpoints. **Start test** runs the baseline when the draft is empty. Switch between totals and monthly averages. See how many residents cover their expenses, compare income bands and inspect earnings, market activity, living standards, government accounts and the cash ledger. **See baseline rules** links the ten modeled channels to their sources.
 3. **Groups** ranks residents across twelve dimensions. Pick a measure and rank by mean, median or total. Select a group for the components of its shared budget. **Survey evidence** presents the observed population separately. **Ownership** shows concentration and the largest simulated holders. **Trends** lets you open a month from the chart or inspect monthly counts.
-4. Choose **Design a change**. Use **Adjust a rule** for 16 numeric or on/off controls, **Explore scenarios** for 14 starting points or **Write a bill** for a text proposal. In English or Russian, try “Minimum wage $20, child benefit $200”. Review each value and the start month. **Save bill** and **Open bill** use [small JSON files](bills/worker-tenant.json) containing changes only. Only **Run comparison** starts the direct comparison, assuming approval.
-5. The comparison highlights gains and losses for the same people and calendar months. Check **Count only changes ≥ $100** to separate large changes. Compare the mean with the median and inspect the six budget components. Switch back to **Baseline** at the same dates. **Ask** uses the displayed period. The [guide](docs/atlas.md) explains the local reader's scope.
-6. In **Power**, change committee decisions, chamber votes and executive action or test a ballot. **Run the decision outcome** respects the simulated vote. **Rank policy options** scores nine reference proposals plus unchanged rules under your own priorities. A completed custom proposal joins the ranking when the starting conditions and timing match.
-7. In **Laws**, search for `38-12-904`, inspect the section and choose **Edit in bill**. **Journal** traces one household and the results of its applications. **Model settings** changes the starting population, job supply, rental supply, owner portfolio size, rental costs or random seed. Rebuilding the current economy clears the comparison.
+4. Open **Change law**. Type “Pay $180 per child if household income is below 4500” under **Write or code**. Click **Check proposal**, choose July 1, 2026 and read **View amendment**. **Start test · Compare** applies the law assuming approval. **Open bill** also accepts [this example](bills/income-tested-child.json), and [plain instrument JSON](bills/worker-tenant.json). Use **Adjust a rule** for 16 controls or **Examples** for 14 starting points. **Add monthly formulas** lets you combine the controls with your own schedule.
+5. The comparison highlights gains and losses for the same people and calendar months. Inspect **Why did some gain and others lose?** with and without the $100 filter. Open an example under each column to see that household’s **Journal**. Use **Ask** to read results in English or Russian without editing the economy.
+6. In **Power**, inspect the authority map, try **Vote & odds**, **Court & cases** or **News**. Compare your support assumptions with a [2025 topic replay](docs/atlas.md#authority-vetoes-and-competing-interests). Run a single outcome to determine whether the economic rule applies. **Rank options** scores proposals under your own priorities.
+7. In **Laws**, search for 38-12-904 to inspect a statutory provision. In **Models**, choose a hiring rule and optional local language models for the drafter, reviewer or analyst. **Population & supply** changes household count, job supply, rental supply, owner portfolio size, rental costs or random seed. Rebuilding the current economy replaces the comparison and keeps the draft.
 
 The two offline HTML reports include saved month, quarter, half-year and year-to-date views. Launch the local app for custom periods, all journals, full-text search and new simulations. The server keeps an isolated opening baseline and the latest active experiment in memory. Reloading returns to the map and clears questions and unsaved edits. Another tab running an experiment can replace the active comparison.
 
 
 ### Rebuild or extend an experiment
 
-Run the first command in the extracted folder for the reference run, nine bills, a no-change control, 30 paired draws of the default bill, HTML report and Python tests. The remaining commands show independent experiments with an installed environment. Optional Node.js checks include `node tests/geography.cjs` for multi-selection, `node tests/views.cjs` for the offline views and `node tests/decisions.cjs` for voting rules.
+Run the first command in the extracted folder for the reference run, nine bills, a no-change control, 30 paired draws of the default bill, HTML report and Python tests. The remaining commands show independent experiments with an installed environment. Optional Node.js checks include `node tests/geography.cjs` for multi-selection, `node tests/views.cjs` for the offline views and `node tests/decisions.cjs` for voting rules. Run `node tests/council.cjs` for the simulations of passage, review and historical outcomes.
 
 ```powershell
 py -3.12 reproduce.py --state
 .\.venv\Scripts\python.exe -m policylab state --bill bills/worker-tenant.json --start 7 --seed 123 --out runs/july
 .\.venv\Scripts\python.exe -m policylab state --package "Tenant protection" --seeds 5 --out runs/tenants
+.\.venv\Scripts\python.exe -m policylab state --bill bills/income-tested-child.json --out runs/child
+.\.venv\Scripts\python.exe -m policylab state --program bills/worker-firm.txt --hiring-model 2 --out runs/custom
 .\.venv\Scripts\python.exe -m policylab.state.server --port 8518 --open
 ```
 

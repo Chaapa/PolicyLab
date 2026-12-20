@@ -1,0 +1,6 @@
+{
+  "text": "Pay $180 per child if household income is below 4500",
+  "changes": {},
+  "program": "child = 180 if income < 4500 else 0",
+  "start": 7
+}

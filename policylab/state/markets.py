@@ -117,6 +117,10 @@ def workforce(world, cfg, rule, rng, seats):
     value_to_worker = np.where(h.worker[:, None], value_to_worker, -1)
     tie = rng.get(ids, "interview", 10000)
     employer_rank = 1_000_000 * incumbent + 10 * h.skill[:, None] + tie[:, None] - dist
+    if cfg.hiring_model == 1:  # Same applicant draw at every firm, without incumbent advantage.
+        employer_rank = np.broadcast_to(tie[:, None], proposals.shape)
+    elif cfg.hiring_model == 2:
+        employer_rank = h.skill[:, None] * 100_000 + tie[:, None] - dist
     jobs = match(ids, proposals, value_to_worker, employer_rank, capacity)
     chosen = jobs.partner
     on = chosen >= 0

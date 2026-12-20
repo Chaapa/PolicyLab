@@ -17,6 +17,9 @@ from .policy import BASE, PACKAGES, RULES, WAGE_SOURCE, check_edition
 from .runner import DEFAULT, flat_tables, resident_tables
 from .drafts import parse_bill, local_model, OLLAMA
 from .periods import summary_window
+from .desk import model_names, prepare, consult
+from .news import headlines
+from .programs import compile_rules
 
 WEB = ROOT / "web"
 
@@ -27,6 +30,7 @@ def load(path):
 
 def schema():
     return dict(rules={k: dict(**asdict(item), url=item.url) for k, item in RULES.items()},
+                history=load(ACTIVE.laws/"session-2025.json"),
                 base=asdict(BASE), presets=PACKAGES, wage_source=WAGE_SOURCE,
                 statutes=load(ACTIVE.laws / "statutes.json"), acs=load(ACTIVE.people / "acs.json"),
                 evidence=load(ACTIVE.people / "evidence.json"), region=ACTIVE.code,
@@ -39,7 +43,7 @@ def extras(summary):
         path = DEFAULT / (name + ".json")
         if path.exists():
             data = load(path)
-            if key == "menu" or (data["config"] == summary["config"] and data["bill"] == summary["policy"]):
+            if key == "menu" or (data.get("program","")==summary.get("program","") and data["config"] == summary["config"] and data["bill"] == summary["policy"]):
                 out[key] = data
     return out
 
@@ -53,12 +57,12 @@ def html(boot=None):
 
     def combine(*files):
         return "\n".join((WEB/f).read_text(encoding="utf-8") for f in files)
-    return (template.replace("/*THEME*/", combine("style.css","atlas.css","explore.css"))
+    return (template.replace("/*THEME*/", combine("style.css","atlas.css","explore.css","workbench.css"))
             .replace("/*GEO*/null", combine("map.json").replace("<", "\\u003c"))
             .replace("/*DATA*/null", payload)
             .replace("/*MODELS*/null", json.dumps(models).replace("<", "\\u003c"))
             .replace("/*APP*/", combine("lab.js","institutions.js","economy.js","surveys.js","assistant.js",
-                                       "explore.js","designer.js","geography.js","atlas.js")))
+                                       "explore.js","designer.js","geography.js","workbench.js","council.js","session.js","atlas.js")))
 
 
 def make_report(paired, destination):
@@ -75,7 +79,7 @@ def make_report(paired, destination):
 
 def report():
     summary = load(DEFAULT/"summary.json")
-    make_report(simulate(Experiment(**summary["config"]),BASE.amend(summary["policy"])),DEFAULT/"report.html")
+    make_report(simulate(Experiment(**summary["config"]),BASE.amend(summary["policy"]),program=summary.get("program","")),DEFAULT/"report.html")
     make_report(simulate(Experiment(start=1),baseline_only=True),DEFAULT/"overview.html")
 
 
@@ -94,7 +98,7 @@ class Service:
         self.rate = max(0.1,load(path)["seconds"] if path.exists() else 4.0)
 
     def execute(self, payload):
-        if not isinstance(payload, dict) or set(payload) - {"config", "changes","region"}:
+        if not isinstance(payload, dict) or set(payload) - {"config", "changes","region","program"}:
             raise ValueError("Expected configuration and bill changes")
         select(payload.get("region",ACTIVE.code))
         options = payload.get("config", {})
@@ -104,9 +108,11 @@ class Service:
         if cfg.households > 15_000:
             raise ValueError("Use the command line for panels over 15,000 households")
         policy = BASE.amend(payload.get("changes", {}))
+        program = payload.get("program","")
+        rules = compile_rules(program)
         with self.lock:
             start = time.perf_counter()
-            baseline_only = policy == BASE
+            baseline_only = policy == BASE and not rules
             step, steps = 0, 12 if baseline_only else 25-cfg.start
             factor = (.12+.88*cfg.households/10000)*(steps/21)*(1+policy.entry/500)
             self.progress = dict(phase="Generating residents",step=0,steps=steps)
@@ -115,7 +121,7 @@ class Service:
                 step+=1
                 self.progress = dict(phase=phase,month=month,step=step,steps=steps,**ledger)
             try:
-                paired = simulate(cfg, policy, progress=tick, baseline_only=baseline_only)
+                paired = simulate(cfg, policy, progress=tick, baseline_only=baseline_only,program=program)
                 self.progress = dict(self.progress,phase="Balancing accounts")
                 result = summarize(paired)
                 window = summary_window(paired,cfg.start,12)
@@ -136,6 +142,10 @@ class Service:
         select(arg("region",ACTIVE.code))
         if route == "/api/progress":
             return self.progress
+        if route == "/api/models":
+            return dict(models=model_names())
+        if route == "/api/news":
+            return headlines(arg("refresh")=="1")
         if route == "/api/start":
             with self.lock:
                 if self.initial is None:
@@ -206,15 +216,21 @@ class Handler(BaseHTTPRequestHandler):
             self.send_data(dict(error=str(exc)), status=400)
 
     def do_POST(self):
-        if self.path not in ("/api/run","/api/draft") or not self.valid_host():
+        if self.path not in ("/api/run","/api/draft","/api/prepare","/api/advice") or not self.valid_host():
             return self.send_error(403)
         if self.headers.get("Origin") not in (None, "http://" + self.headers["Host"]):
             return self.send_error(403)
         try:
             size = int(self.headers.get("Content-Length", "0"))
-            if not 0 < size < 12_000 or self.headers.get_content_type() != "application/json":
+            if not 0 < size < 48_000 or self.headers.get_content_type() != "application/json":
                 raise ValueError("Use a small JSON bill.")
             payload=json.loads(self.rfile.read(size))
+            if self.path == "/api/prepare":
+                return self.send_data(prepare(payload))
+            if self.path == "/api/advice":
+                if not isinstance(payload,dict) or payload.get("job") not in ("court","analysis"):
+                    raise ValueError("Select the reviewer or analyst.")
+                return self.send_data(dict(answer=consult(payload.get("model"),payload["job"],payload.get("text"))))
             if self.path == "/api/draft":
                 if not isinstance(payload,dict) or set(payload)-{"text","model"}:
                     raise ValueError("Expected a text proposal")

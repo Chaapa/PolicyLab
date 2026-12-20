@@ -1,0 +1,116 @@
+body:not(.mapView) nav{gap:1px}
+body:not(.mapView) nav button{padding-inline:clamp(7px,1vw,16px)}
+.yearBox{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:15px 18px;margin:17px 0}
+.yearBox .eyebrow{font-size:10px}
+#scopeStatus{display:block;color:var(--ink);font-size:18px;margin:0;letter-spacing:-.03em}
+.yearBox .tabs{flex-wrap:wrap}
+.yearBox .tabs button{padding:5px 11px}
+.monthGrid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px}
+.monthGrid button{padding:8px 0;border-radius:6px;border-color:#e2ebec;color:var(--muted);background:#f6f9fa}
+.monthGrid button[aria-pressed=true]{color:#05674f;border-color:#bde6d9;background:#dff5ee}
+.monthGrid button:hover{background:#c9e6ef;color:#183d54;border-color:#518aab}
+.monthGrid .starts{box-shadow:inset 0 -3px #d3974a}
+.yearBox label{font-size:12px;color:var(--muted)}
+.yearBox select{color:var(--ink);font-weight:550;margin-left:3px}
+.writer textarea{display:block;resize:vertical;border:1px solid #afcac5;background:#f7fbfa;padding:14px;width:100%;margin:16px 0;border-radius:10px;font:15px/1.6 "Segoe UI",sans-serif;color:var(--ink)}
+.writer textarea:focus{outline:2px solid #51baa3;outline-offset:1px}
+.codeBox{padding:12px;background:#eff5f5;border:1px solid #dae7e8;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.55 Consolas,monospace;text-align:left;color:#164354;min-width:0;max-width:100%}
+.railSection,.guide,.modelRow>div,.powerSummary>div,.writer,.yearBox>div,.headline>div{min-width:0}
+.railSection{grid-template-columns:minmax(0,1fr)}
+.railSection .codeBox{font-size:12px;max-height:175px;overflow:auto;margin:0}
+.actionStack{display:grid;gap:8px;margin-top:12px}
+.actionStack .primary{padding:12px}
+.formulaHelp p,.checkItem p,#govDetail p,.modelRow p,.note p,.purpose p,#modal p{margin:8px 0 14px;overflow-wrap:anywhere}
+.lawText{line-height:1.75;font-family:Georgia,serif;font-size:16px;color:#213b49;padding:22px;border:1px solid var(--line);border-radius:8px;background:#fffefa}
+.modelRow{display:grid;grid-template-columns:36px minmax(0,1fr);gap:15px}
+.modelRow>span{display:grid;place-items:center;height:36px;border-radius:50%;background:#dbf4ea;color:#02644e;font-weight:650}
+.modelRow p{margin-bottom:5px}
+.modelRow .wrap{margin:15px 0 5px}
+.modelRow select{max-width:100%}
+.powerTabs{scrollbar-width:thin}
+.powerSummary{display:flex;gap:14px 22px;justify-content:space-between;align-items:center;flex-wrap:wrap;background:#133747;color:white;padding:15px 20px;margin:18px 0;border-radius:14px}
+.powerSummary small{color:#b4cfda}
+.powerSummary strong{display:block;font-size:16px}
+.powerSummary .up{color:#80efc8}
+.powerSummary .down{color:#ffb589}
+.powerSummary .primary{color:#164336;background:#a6f1d8;border:0}
+.powerSummary .primary:hover{background:#cdf6e7}
+.graphScroll{max-width:100%;overflow:auto;scrollbar-width:thin}
+.govMap{display:block;width:100%;min-width:700px;max-width:1150px;margin:14px auto 8px}
+.govNode{cursor:pointer;outline:none}
+.govNode rect{fill:white;stroke:#c6d6d9;stroke-width:1.2px}
+.govNode text{fill:var(--ink);font-weight:650;font-size:15px;letter-spacing:-.12px}
+.govNode text.sub{font-size:12px;font-weight:450;fill:#526774}
+.govEdge{fill:none;stroke:#829ea4;stroke-width:1.35px}
+.govEdge.soft{stroke-dasharray:4 3}
+.govEdge.chosen{stroke:#0a8f75;stroke-width:2.4px}
+.govNode.pass rect{fill:#e2faf0;stroke:#68b99e}
+.govNode.stop rect{fill:#fff0eb;stroke:#de875b}
+.govNode circle,.swatch{fill:var(--gain);background:var(--gain)}
+.govNode.stop circle{fill:var(--loss)}
+.govNode.pause circle{fill:#cf9149}
+.govNode.chosen rect{fill:#163f50;stroke:#163f50}
+.govNode.chosen text{fill:white}
+.govNode.chosen text.sub{fill:#c0e8ed}
+.govNode:hover rect,.govNode:focus-visible rect{stroke:var(--teal);stroke-width:2.8px}
+.lane{font-size:13px;fill:#465f6c;font-weight:650}
+.graphKey{justify-content:center;color:#59727b;font-size:12px}
+.swatch{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+#govDetail{margin-top:17px;padding:16px;background:#f4f8f9;border:1px solid var(--line);border-radius:10px}
+.sessionBox select{max-width:100%}
+.pastBills{max-height:375px;overflow:auto}
+.pastBills td:last-child{white-space:normal;min-width:190px}
+.oddsBig{font-size:38px;letter-spacing:-.05em;color:var(--teal);font-weight:650}
+.headline,.checkItem{display:flex;align-items:center;justify-content:space-between;gap:12px 20px;padding:16px 0;border-top:1px solid var(--line)}
+.headline{margin-top:10px;overflow-wrap:anywhere}
+.headline select{flex-shrink:0}
+.checkItem{display:block}
+.checkItem p{margin:4px 0}
+#courtAdvice{white-space:pre-wrap}
+.government+div .card{min-width:0}
+@media(min-width:841px) and (max-width:1100px){
+ body:not(.mapView) header{gap:10px;padding-inline:12px}
+ body:not(.mapView) nav button{padding-inline:6px;font-size:13px}
+}
+@media(max-width:1050px){
+ .voteInput{grid-template-columns:minmax(105px,1fr) minmax(80px,1.3fr) 26px}
+ .monthGrid{grid-template-columns:repeat(6,minmax(0,1fr))}
+ .powerSummary>div{flex:1 1 36%}
+}
+@media(min-width:841px) and (max-width:1180px){
+ #app.roomy{display:block}
+ #app.roomy aside{position:static;height:auto;width:100%;border:0;border-bottom:1px solid var(--line)}
+ #app.roomy .guide{display:none}
+ #app.roomy .mobileGuide{display:flex;align-items:center;gap:14px;padding:10px 24px;flex-wrap:wrap}
+ #app.roomy .mobileGuide button:nth-child(3){margin-right:auto}
+ #app.roomy .powerSummary>div{flex:1 1 16%}
+ #app.roomy .powerSummary{gap:12px}
+ #app.roomy .powerSummary strong{font-size:14px}
+ #app.roomy .draftGrid{grid-template-columns:minmax(0,1.35fr) minmax(295px,1fr);gap:14px}
+ #app.roomy #draftSummary{position:sticky;top:82px;max-height:calc(100vh - 100px)}
+ #app.roomy .scenarioGrid{grid-template-columns:1fr}
+ #app.roomy .voteLayout{grid-template-columns:1fr 1fr}
+ #app.roomy .cols{grid-template-columns:1fr 1fr}
+}
+@media(min-width:745px) and (max-width:840px){
+ #app.roomy .draftGrid{grid-template-columns:minmax(0,1.25fr) minmax(275px,1fr);gap:10px}
+ #app.roomy .scenarioGrid{grid-template-columns:1fr}
+}
+@media(max-width:744px){
+ #app.roomy aside{position:sticky;top:0;z-index:3}
+ #app.roomy .mobileGuide{padding:8px 12px}
+ .govMap{min-width:625px}
+}
+@media(max-width:650px){
+ .yearBox .dateInputs label{display:grid}
+ .yearBox .dateInputs{align-items:flex-end}
+ .headline{align-items:start;flex-direction:column}
+ .modelRow{grid-template-columns:1fr;gap:8px}
+ .modelRow>span{width:32px;height:32px}
+ .powerTabs{width:100%;flex-wrap:wrap}
+ .powerTabs button{padding:7px 10px}
+ .yearBox .tabs button{padding-inline:7px}
+ .powerSummary{padding:14px}
+ .powerSummary strong{font-size:14px}
+ .mobileGuide{gap:8px;font-size:13px}
+}
