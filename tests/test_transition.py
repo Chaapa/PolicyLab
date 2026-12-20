@@ -25,7 +25,7 @@ from tools.society_transition import verify, read, check_pairs, stability
 from tools.transition_panel import groups
 from tools.transition_rent import attribute, verify as verify_rent
 
-PUBLISHED = Path(__file__).resolve().parents[1]/"docs/review-0.31"
+PUBLISHED = Path(__file__).resolve().parents[1]/"docs/review-0.31.1"
 
 
 @pytest.mark.parametrize("bad",[-1,101,True,50.0,"100"])
@@ -44,6 +44,7 @@ def test_profiles_anchored_to_existing_cells_and_archives():
     assert len(d["profiles"])==len((people/"cells.csv").read_text().splitlines())-1==64
     for p in d["profiles"]:
         assert p["hourly"]>0 and p["records"]>=20 and len(p["mixes"])==4
+        assert 10000<=p["annualHoursBP"]<=520000 and type(p["pooledHours"]) is bool
         for mix in p["mixes"]:
             shares = [mix[k] for k in ("secondary","retirement","other")]
             assert min(shares)>=0 and sum(shares)<=d["scale"]
