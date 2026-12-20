@@ -20,7 +20,7 @@ from tools.contract_horizon import verify as verify_horizon
 from tools.care_access import MODES, observe, plan as capacity_plan, verify as verify_access
 from tools.society_families import opening
 
-PUBLISHED = Path(__file__).resolve().parents[1]/"docs/review-0.31.1"
+PUBLISHED = Path(__file__).resolve().parents[1]/"docs/review-0.32/income"
 
 
 @pytest.mark.parametrize("bad",[-1,4,True,2.0,"3"])
@@ -144,7 +144,7 @@ def test_zero_weight_preserves_published_opening_and_closing_indicators():
     def unchanged(folder):
         data = json.loads((folder/"changes.json").read_text(encoding="utf-8"))
         return [r for r in data["changes"] if r["weight"]==0]
-    archive = unchanged(PUBLISHED.with_name("review-0.31"))
+    archive = unchanged(PUBLISHED.parent.with_name("review-0.31"))
     assert len(archive)==80
     assert unchanged(PUBLISHED)==archive
 
