@@ -4,5 +4,13 @@
   "year": 2026,
   "simulation": true,
   "laws": "laws",
-  "population": "population"
+  "population": "population",
+  "layout": {
+    "committee": 11,
+    "districts": [
+      {"code": "N", "name": "North",   "local": "Север", "jobs": -180, "house": 22, "first": 6, "second": 6},
+      {"code": "C", "name": "Central", "local": "Центр", "jobs":  280, "house": 22, "first": 6, "second": 6},
+      {"code": "S", "name": "South",   "local": "Юг",    "jobs": -110, "house": 21, "first": 6, "second": 5}
+    ]
+  }
 }

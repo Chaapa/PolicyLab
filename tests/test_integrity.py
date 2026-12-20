@@ -211,7 +211,7 @@ def test_balances_investigations_and_real_officeholders(settled):
         row=f.history[-1]
         assert row["crimes"]==row["civilianCases"]+row["corruption"]
         assert row["convicted"]<=row["investigated"]<=row["casesReported"]<=row["crimes"]
-        assert row["illegalNet"]+row["restored"]==row["civilianLoss"]+row["publicLoss"]+row["bribeCash"]
+        assert row["illegalNet"]+row["restored"]==row["civilianLoss"]+row["publicLoss"]+row["bribeCash"]+row["kickbackCash"]
         assert row["auditCost"]==1500*row["investigated"]<=row["auditAvailable"]
         assert row["justiceNet"]==row["fines"]+row["publicRestored"]-row["auditCost"]-row["publicLoss"]
         assert row["crimeCash"]+row["justiceNet"]+row["auditCost"]==row["bribeCash"]

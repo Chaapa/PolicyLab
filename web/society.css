@@ -114,5 +114,16 @@
 .socMonthChart button[aria-pressed=true]{color:#05695e;background:#e6f4f1}
 .socMonthChart button:hover i,.socMonthChart button[aria-pressed=true] i{background:#128479}
 @media(max-width:680px){.socTraits{grid-template-columns:1fr;gap:9px}.socMonthChart{gap:1px}.socMonthChart button{padding:0 1px 3px;font-size:10px}.socTag{margin:5px 0}.socBody .socSub h2{width:100%}.socPlanBars>div{grid-template-columns:113px minmax(10px,1fr) 46px}}
+.socDealPicker{margin:14px 0 0;width:min(100%,440px)}
+.socTrail{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:15px 0 12px;gap:18px}
+.socTrail>div{display:grid;gap:4px;padding:13px 15px;position:relative;background:#eff4f9;border-radius:10px;color:#294560;align-content:start;overflow-wrap:anywhere}
+.socTrail>div:nth-child(2){background:#fcf1df;color:#89591d}
+.socTrail>div:last-child{background:#e5f4ef;color:#075e56}
+.socTrail>div+div:before{content:'→';position:absolute;left:-17px;top:calc(50% - 13px);color:#688092;font-size:17px}
+.socTrail b{font-size:17px;line-height:1.28}
+.socTrail span{font-size:13px}
+.socBody .socTrail small{color:inherit}
+@media(max-width:760px){.socTrail{grid-template-columns:1fr}.socTrail>div+div:before{content:'↓';left:22px;top:-23px}}
+
 
 

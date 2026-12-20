@@ -35,6 +35,7 @@ def mortality(age):
 class Families:
     def __init__(self, run, branch=0, follow=1, conditions=INITIAL):
         self.conditions = conditions
+        self.layout = run.layout
         self.seed = run.cfg.seed
         w = run.ending_worlds[branch]
         panel = run.law if branch else run.base
@@ -56,7 +57,7 @@ class Families:
             gross=z.copy(),stress=(a.bills+a.fees+a.rent_due)>0,fund=z.copy(),origin=z.copy(),
             inherited=z.copy(),harmed=z.copy(),business=z.copy(),line=a.id.copy())
         self.original = n
-        self.units = Properties(w,h,rng,conditions)
+        self.units = Properties(w,h,rng,conditions,self.layout.size)
         self.stock = len(self.units.owner)
 
         h.gross = (panel.households.wages.to_numpy().reshape(12,n).sum(axis=0)+a.other*12)//100
@@ -73,7 +74,7 @@ class Families:
         opening_employment(p,frame.focal.to_numpy(),rng)
         self.economy = Economy(run,branch,panel,p)
         self.budget = self.economy.initial_public
-        self.oversight = Integrity(p,rng)
+        self.oversight = Integrity(p,rng,self.layout)
         self.decisions = Decisions(p,rng)
         self.plants = Enterprises(run,branch,p,conditions)
         h.business = self.plants.wealth(n)
@@ -264,6 +265,7 @@ class Families:
         h.gross = wages+totals(home,pension,len(h.live))
         seniors = count(home[(p.age>=65)&p.alive],len(h.live))
         tax = np.maximum(0,h.gross-h.adults*15600)*rules.get("income",BASE.income)//10000
+        h.income_tax = tax.copy()
         grant = np.zeros_like(h.gross)
         for key, count_target in (("child",h.kids),("senior",seniors),("dividend",h.kids+h.adults)):
             eligible = (h.gross < 12*rules[key+"_below"]) if key+"_below" in rules else True
@@ -290,7 +292,7 @@ class Families:
 
         rng = Random(self.seed,0,year)
         p.age[p.alive] += 1
-        local = [int(np.median(b.rent[b.zone==z])) if (b.zone==z).any() else 1300 for z in range(3)]
+        local = [int(np.median(b.rent[b.zone==z])) if (b.zone==z).any() else 1300 for z in range(self.layout.size)]
         events = self.deaths(rng,rules)
         estate_loans = loan-int(h.loan.sum())
         self.plants.sites(self,local)
@@ -376,7 +378,7 @@ class Families:
                 loan=int(h.loan[focus]),wealth=int(money[focus]),inherited=int(h.inherited[focus]),
                 owner=int(b.title(h)[focus]),unit=int(h.unit[focus]+1),rank=int(q[focus]),
                 rentalUnits=int((b.investor==focus).sum()),crimeLoss=int(h.harmed[focus]),
-                proceeds=int(p.illegal[idx]),fines=int(p.penalty[idx]),record=int(p.record[idx]),
+                agreements=int(p.agreements[idx]),proceeds=int(p.illegal[idx]),fines=int(p.penalty[idx]),record=int(p.record[idx]),
                 barred=int(p.barred[idx]),decision=self.decisions.profile(p,idx) if p.alive[idx] else None,
                 business=int(h.business[focus]),employer=int(p.employer[idx]+1),
                 opened=int(self.plants.started[focus]) if year>2026 else 0,
@@ -387,7 +389,7 @@ class Families:
                           b.names,b.company_values()))]
         return dict(year=year,population=int(p.alive.sum()),homes=n,children=int(h.kids.sum()),
              seniors=int((p.alive & (p.age>=65)).sum()),employees=int((p.alive&p.work).sum()),
-             regions=count(h.region[p.home[p.alive]],3).tolist(),generations=count(p.generation[p.alive],3).tolist(),
+             regions=count(h.region[p.home[p.alive]],self.layout.size).tolist(),generations=count(p.generation[p.alive],3).tolist(),
              owners=int((h.live & (b.title(h)==SELF)).sum()),mortgages=int((h.loan>0).sum()),
              debt=int(h.loan.sum()),investment=int(h.fund.sum()),corporate=int(portfolios.sum()),
              biggest=int(portfolios.max()),units=len(b.owner),firms=firms,profile=profile,budget=self.budget,

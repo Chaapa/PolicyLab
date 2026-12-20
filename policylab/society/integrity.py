@@ -6,18 +6,21 @@ All amounts are whole dollars. An event never creates household or public money.
 import numpy as np
 
 from .choices import CIVIC
+from .shadow import Shadow
 
 
 class Integrity:
-    def __init__(self, p, rng):
-        self.seats = np.full(101, -1, dtype=int)
-        self.parties = np.full(101, -1, dtype=int)
+    def __init__(self, p, rng, layout):
+        self.layout = layout
+        self.shadow = Shadow()
+        self.seats = np.full(layout.house+layout.senate+1, -1, dtype=int)
+        self.parties = np.full(layout.house+layout.senate+1, -1, dtype=int)
         self.scandals = np.zeros(3)
         self.perceived = 0.0
         self.capture = 0.
         self.last = []
         p.risk = rng.get(p.id, "risk appetite", 1001)
-        for key in ("record", "barred", "illegal", "penalty"):
+        for key in ("record", "barred", "illegal", "penalty", "hiddenEmployer", "agreements"):
             setattr(p, key, np.zeros_like(p.id))
 
     def appoint(self, p, result, rng):
@@ -27,11 +30,12 @@ class Integrity:
         eligible = p.alive & (p.age >= 18) & (p.barred <= rng.year)
         keep = (self.seats >= 0) & eligible[self.seats] & (party == self.parties)
         if result["election"]:
-            rotation = rng.get(np.arange(101), "political retirement", 100)
-            keep[:65] &= rotation[:65] >= 22
-            keep[65:100] &= rotation[65:100] >= 11
+            house = self.layout.house
+            rotation = rng.get(np.arange(len(keep)), "political retirement", 100)
+            keep[:house] &= rotation[:house] >= 22
+            keep[house:-1] &= rotation[house:-1] >= 11
             if result["executive"]:
-                keep[100] = False
+                keep[-1] = False
         self.parties = party
         self.seats[~keep] = -1
         eligible[self.seats[keep]] = False
@@ -74,13 +78,26 @@ class Integrity:
         willingness = (1.65-1.3*p.honesty[adults]/100)*(.8+.4*p.ambition[adults]/100)
         odds = exposure * propensity*willingness / (deterrent * (1 + p.record[adults]))
         roll = rng.get(p.id[adults], "illegal opportunity", 10000)
-        actors = adults[roll < odds]
+        debar = rules.get("debar",cfg.debar)
+        check = rules.get("crosscheck",cfg.crosscheck)
+        linked = self.shadow.match(family,rng,office,signal,fine,ban,debar,check)
+        involved = np.zeros(len(p.id),bool)
+        involved[linked.actor] = True
+        actors = adults[(roll < odds) & ~involved[adults]]
+        payroll = linked.payroll
+        # The owner pays from actual received dividends, before theft or penalties.
+        payers = p.home[linked.partner]
+        np.add.at(h.cash,payers[~payroll],-linked.amount[~payroll])
+        if np.any(h.cash<0):
+            raise ArithmeticError("Unfunded kickback")
         public = office[actors] >= 0
         payer = p.home[actors]
         # An evaded assessment stays with the household instead of reaching
         # the tax account. Multiple adults cannot retain the same assessment.
         assessed = getattr(h,"assessed",np.zeros_like(h.cash))
-        evasion = ~public & (assessed[payer]>0) & (rng.get(p.id[actors],"misreport",100)<32)
+        remaining = assessed.copy()
+        np.add.at(remaining,p.home[linked.actor[payroll]],-linked.amount[payroll])
+        evasion = ~public & (remaining[payer]>0) & (rng.get(p.id[actors],"misreport",100)<32)
         filers = np.maximum(1,np.bincount(payer[evasion],minlength=len(h.live)))
         theft = ~public & ~evasion
         # Match without replacement. No victim is charged twice, and cash alone
@@ -100,8 +117,8 @@ class Integrity:
         bribe = public & (rng.get(p.id[actors], "conflict", 100)<40) & (b.controller[sponsor]!=payer)
         split = np.maximum(1, np.bincount(sponsor[bribe], minlength=b.n))
         fraction = rng.get(p.id[actors], "loss fraction", 1051) + 150
-        base = assessed[payer[evasion]]//filers[payer[evasion]]
-        missing = int((base*(fraction[evasion]*3)//10000).sum())
+        base = remaining[payer[evasion]]//filers[payer[evasion]]
+        missing = int((base*(fraction[evasion]*3)//10000).sum()+linked.amount[payroll].sum())
         # Actual tax collections, rather than assessments, fund investigations.
         resources = max(0,resources-missing)
         appropriation = min(resources,appropriation)
@@ -115,21 +132,43 @@ class Integrity:
         offenders, amount = actors[use], gross[use]
         public, victims, payer = public[use], victims[use], payer[use]
         evasion, theft = evasion[use], theft[use]
+        solo = len(offenders)
+        offenders = np.r_[offenders,linked.actor]
+        amount = np.r_[amount,linked.amount]
+        public = np.r_[public,~payroll]
+        payer = np.r_[payer,p.home[linked.actor]]
+        victims = np.r_[victims,np.full(len(payroll),-1,int)]
+        theft = np.r_[theft,np.zeros(len(payroll),bool)]
+        evasion = np.r_[evasion,payroll]
+        bribe = np.r_[bribe[use],np.zeros(len(payroll),bool)]
+        sponsor = np.r_[sponsor[use],linked.firm]
         slots = office[offenders]
-        bribe, sponsor = bribe[use], sponsor[use]
+        teamed = np.arange(len(amount))>=solo
+        kickback = teamed & public
+        joint_tax = teamed & ~public
+        partner = np.r_[np.full(solo,-1,int),linked.partner]
+        partner_share = np.where(joint_tax,amount//3,0)
+        personal = amount-partner_share
         np.add.at(b.balance, sponsor[bribe], -amount[bribe])
         parties = np.where(public, self.parties[slots], -1)
         n = len(amount)
-        gains = int(amount[public & ~bribe].sum())
+        gains = int(amount[public & ~bribe & ~kickback].sum())
         paid_bribes = int(amount[bribe].sum())
         unpaid = int(amount[evasion].sum())
         harm = int(amount[theft].sum())
         np.add.at(h.cash, victims[theft], -amount[theft])
-        np.add.at(h.cash, payer, amount)
-        p.illegal[offenders] += amount
+        np.add.at(h.cash,payer,personal)
+        np.add.at(h.cash,payers,partner_share[solo:])
+        p.illegal[offenders] += personal
+        np.add.at(p.illegal,linked.partner,partner_share[solo:])
+        np.add.at(p.agreements,linked.partner,1)
+        p.agreements[linked.actor] += 1
         # Initial leads, funded investigations and findings are distinct stages.
         ids = p.id[offenders]
         leads = rng.get(ids, "reported", 10000) < oversight * np.where(public, 94, 85)
+        screened = (evasion|kickback) & (rng.get(ids,"record match",100)<check)
+        extra = screened & ~leads
+        leads |= screened
         queue = np.flatnonzero(leads)
         if len(queue):
             rank = np.argsort(rng.get(ids[queue], "case priority", 2**40), kind="stable")
@@ -140,15 +179,26 @@ class Integrity:
         # Same-year restitution is secured from the proceeds. Fines are limited
         # by remaining cash. Multiple offenders in one family share that balance.
         returned = amount * proved
-        np.add.at(h.cash, payer, -returned)
+        np.add.at(h.cash,payer,-personal*proved)
+        np.add.at(h.cash,payers,-partner_share[solo:]*proved[solo:])
         np.add.at(h.cash, victims[theft], returned[theft])
-        p.illegal[offenders] -= returned
+        p.illegal[offenders] -= personal*proved
+        np.add.at(p.illegal,linked.partner,-partner_share[solo:]*proved[solo:])
+        np.add.at(p.record,linked.partner[proved[solo:]],1)
+        self.shadow.close(p,linked,proved[solo:],rng.year,debar)
         p.record[offenders[proved]] += 1
         penalty = np.zeros_like(amount)
+        joint_fine = np.zeros_like(amount)
         for i in queue[proved[queue]]:
-            penalty[i] = min(h.cash[payer[i]], amount[i] * fine // 100)
+            if joint_tax[i]:
+                owner = p.home[partner[i]]
+                joint_fine[i] = min(h.cash[owner],partner_share[i]*fine//100)
+                h.cash[owner] -= joint_fine[i]
+                p.penalty[partner[i]] += joint_fine[i]
+            penalty[i] = min(h.cash[payer[i]], personal[i] * fine // 100)
             h.cash[payer[i]] -= penalty[i]
         p.penalty[offenders] += penalty
+        penalty += joint_fine
         lost = np.zeros_like(h.cash)
         np.add.at(lost, victims[theft], (amount-returned)[theft])
         h.harmed += lost
@@ -157,7 +207,8 @@ class Integrity:
         self.seats[slots[removed]] = -1
         p.barred[banned] = rng.year + ban
         self.scandals = self.scandals * .58 + np.bincount(parties[removed], minlength=3)
-        self.perceived = .70*self.perceived + .30*int(proved.sum())/max(1, n)
+        # Hidden events are unavailable to observers estimating the risk of a finding.
+        self.perceived = .70*self.perceived + .30*int(proved.sum())/max(1,int(leads.sum()))
         self.capture = float(np.tanh((bribe & ~proved).sum()/5))
         owed = int(returned[public|evasion].sum())
         fines = int(penalty.sum())
@@ -167,22 +218,47 @@ class Integrity:
         error = cash_delta + justice + spent - paid_bribes
         retained = np.zeros_like(assessed)
         np.add.at(retained,payer[evasion],amount[evasion])
-        if (error or gains > available or unpaid!=missing or spent > appropriation or np.any(h.cash < 0)
+        if (error or np.any(remaining<0) or gains > available or unpaid!=missing or spent > appropriation or np.any(h.cash < 0)
                 or np.any(b.balance < 0) or np.any(retained>assessed)):
             raise ArithmeticError("Unbalanced transfer or enforcement budget")
         # A compact sample always prioritizes officeholders, plus the followed family.
         watched = p.home[family.subject]
-        focus = (victims == watched) | (payer == watched)
+        focus = (victims == watched) | (payer == watched) | (teamed & (p.home[partner]==watched))
         order = np.lexsort((ids, -amount, ~public, ~focus))
-        self.last = [dict(person=int(ids[j]), household=int(payer[j]+1),
+        checked = np.zeros(n,bool)
+        checked[queue] = True
+        def case(j):
+            return dict(person=int(ids[j]), household=int(payer[j]+1),
                           victim=int(victims[j]+1) if theft[j] else None,
-                          kind="bribe" if bribe[j] else "embezzlement" if public[j] else "tax" if evasion[j] else "theft",
+                          kind="contract" if kickback[j] else "payroll" if joint_tax[j] else
+                               "bribe" if bribe[j] else "embezzlement" if public[j] else "tax" if evasion[j] else "theft",
+                          partner=int(p.id[partner[j]]) if teamed[j] else None,
+                          business=int(sponsor[j]+1) if teamed[j] else None,
+                          owner=int(p.home[partner[j]]+1) if teamed[j] else None,
+                          repeat=bool(linked.repeated[j-solo]) if teamed[j] else False,
+                          partnerShare=int(partner_share[j]), matched=bool(extra[j]),
+                          wages=int(linked.wages[j-solo]) if joint_tax[j] else 0,
+                          orders=int(family.plants.tenders[sponsor[j]])/100 if kickback[j] else 0,
+                          until=rng.year+debar if kickback[j] and proved[j] and debar else None,
                           office=int(slots[j]+1) if public[j] else None, party=int(parties[j]),
                           sponsor=b.names[sponsor[j]] if bribe[j] else None,
                           amount=int(amount[j]), returned=int(returned[j]), fine=int(penalty[j]),
-                          status=("proved" if proved[j] else "dismissed" if j in queue else
-                                  "unfunded" if leads[j] else "hidden")) for j in order[:12]]
-        return dict(crimes=n, civilianCases=int((~public).sum()), corruption=int(public.sum()),
+                          status=("proved" if proved[j] else "dismissed" if checked[j] else
+                                  "unfunded" if leads[j] else "hidden"))
+        self.last = [case(j) for j in order[:12]]
+        # Store all political exchanges and a bounded sample of payroll cases.
+        joint = np.flatnonzero(joint_tax)
+        leaders = joint[np.lexsort((ids[joint],-amount[joint],~linked.repeated[payroll]))[:12]]
+        sample = [case(j) for j in np.r_[np.flatnonzero(kickback),leaders]]
+        return dict(jointCases=sample, undeclaredPay=int(linked.wages.sum()),
+                    payrollCases=int(joint_tax.sum()),payrollTax=int(amount[joint_tax].sum()),
+                    payrollBack=int(returned[joint_tax].sum()),ownerCut=int(partner_share.sum()),
+                    kickbacks=int(kickback.sum()),kickbackCash=int(amount[kickback].sum()),
+                    kickbackBack=int(returned[kickback].sum()),repeatDeals=int(linked.repeated.sum()),
+                    extraSignals=int(extra.sum()),linkedProved=int(proved[teamed].sum()),
+                    newBans=int(proved[kickback].sum()) if debar else 0,
+                    linkedFines=int(penalty[teamed].sum()),crosscheck=check,debar=debar,
+                    crimes=n, civilianCases=int((~public).sum()), corruption=int(public.sum()),
                     casesReported=int(leads.sum()), investigated=len(queue), convicted=int(proved.sum()),
                     removed=int(removed.sum()), civilianLoss=harm, publicLoss=gains+unpaid,
                     evasion=int(evasion.sum()),evasionLoss=unpaid, evasionBack=int(returned[evasion].sum()),embezzlement=gains,

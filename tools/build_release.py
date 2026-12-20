@@ -12,7 +12,7 @@ from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile
 
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "PolicyLab-0.18-Windows.zip"
+OUT = ROOT / "PolicyLab-0.19-Windows.zip"
 CO = Path("data/regions/US/CO")
 SOURCES = {
     "policylab": {".py", ".csv", ".css"},
@@ -128,6 +128,11 @@ def verify_society():
         if (int(row["forced"])!=sum(int(row[k]) for k in ("coop","buyouts","unsold"))
                 or not 0<=int(row["convicted"])<=int(row["investigated"])<=int(row["crimes"])):
             raise ValueError("Invalid property transfers or case totals")
+        if not (0<=int(row["kickbackBack"])<=int(row["kickbackCash"])
+                and 0<=int(row["payrollBack"])<=int(row["payrollTax"])<=int(row["undeclaredPay"])
+                and int(row["kickbacks"])<=int(row["corruption"])
+                and int(row["linkedProved"])<=int(row["convicted"])):
+            raise ValueError("Invalid matched transaction")
     for key, params in VARIANTS.items():
         subset = [r for r in variants if r["variant"]==key]
         means = {k:sum(int(r[k]) for r in subset)/len(subset) for k in variants[0] if k not in ("seed","variant")}
@@ -139,6 +144,11 @@ def verify_society():
     if (len(paths)!=len(expected) or {(int(r["seed"]),r["variant"]) for r in paths}!=expected
             or set(study["longRuns"])!=set(LONG) or any(int(r["error"]) for r in paths)):
         raise ValueError("Check individual decisions and long-run settlements")
+    for row in paths:
+        if (int(row["crimeError"]) or not 0<=float(row["favoredOrders"])<=float(row["orders"])
+                or (row["variant"]=="noDeals" and any(float(row[k]) for k in
+                    ("payrollCases","kickbacks","favoredOrders","newBans")))):
+            raise ValueError("Invalid long-run procurement or payroll counterfactual")
     for key, params in LONG.items():
         subset = [r for r in paths if r["variant"]==key]
         means = {k:sum(float(r[k]) for r in subset)/len(subset) for k in paths[0] if k not in ("seed","variant")}

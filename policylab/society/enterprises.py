@@ -52,6 +52,7 @@ class Enterprises:
     def __init__(self, run, branch, p, cfg):
         w = run.ending_worlds[branch]
         self.cfg = run.cfg
+        self.districts = run.layout.size
         self.f = f = deepcopy(w.f)
         self.market = market = deepcopy(w.industry) if w.industry else Industry(w.h,f,2)
         if not w.industry:
@@ -78,7 +79,7 @@ class Enterprises:
         self.government_change = 0
         self.initial_jobs = max(1,int(p.work.sum()))
         self.domestic_share = int((w.h.job>=0).sum())/self.initial_jobs
-        self.initial_staff = np.bincount(f.region*3+f.sector,weights=f.staff,minlength=9)
+        self.initial_staff = np.bincount(f.region*3+f.sector,weights=f.staff,minlength=self.districts*3)
         self.launched = []
         self.stock_before = None
         self.linked = w.industry is not None
@@ -107,9 +108,9 @@ class Enterprises:
 
     def signals(self):
         f = self.f
-        current = np.bincount(f.region*3+f.sector,weights=f.staff*~f.closed,minlength=9)
+        current = np.bincount(f.region*3+f.sector,weights=f.staff*~f.closed,minlength=self.districts*3)
         congestion = (self.initial_staff-current)/np.maximum(1,self.initial_staff)
-        return np.tanh(congestion.reshape(3,3)+self.market.system.demand[None,:]/6500)
+        return np.tanh(congestion.reshape(self.districts,3)+self.market.system.demand[None,:]/6500)
 
     def sites(self,family,regional):
         """Reserve last month's material lots and local construction shifts."""
@@ -121,7 +122,7 @@ class Enterprises:
         b.lots = int(f.stock[(f.sector==0)&~f.closed].sum())
         b.needs = np.maximum(1,np.asarray(regional)*174*22//self.material_quote)
         self.builders = p.alive & p.work & (p.trade==1)
-        b.crews = np.bincount(h.region[p.home[self.builders]],minlength=3)//12
+        b.crews = np.bincount(h.region[p.home[self.builders]],minlength=self.districts)//12
 
     def construction(self,family,rng):
         b,h,p,f = family.units,family.h,family.p,self.f
@@ -216,7 +217,7 @@ class Enterprises:
         candidates = h.region[p.home[applicants]]*3+p.trade[applicants]
         region = f.region*3+f.sector
         ability = p.potential[applicants]+(p.plan[applicants]==CAREER)*4800+rng.get(p.id[applicants],"interview",12000)
-        for k in range(9):
+        for k in range(self.districts*3):
             seeking = np.flatnonzero(candidates==k)
             companies = np.flatnonzero((region==k)&(seats>0))
             order = np.argsort(-f.base_wage[companies],kind="stable")
@@ -236,6 +237,8 @@ class Enterprises:
         market,bank = self.market,self.market.system
         rule = BASE.amend({k:rules[k] for k in ("wage","business","sharing","hiring") if k in rules})
         self.start(family,rng)
+        market.procurement = tenders = family.oversight.shadow.open(family,rng.year)
+        self.tenders = np.zeros_like(f.id)
         self.assign(p,h,rng,rule.wage)
         self.dividends = np.zeros_like(f.id)
         h.businessPay = np.zeros_like(h.cash)
@@ -313,6 +316,7 @@ class Enterprises:
             held = int(data["shared"].sum())
             supported += int(data["subsidy"].sum())
             taxes += int(data["corporate_tax"].sum())
+            self.tenders += data["procurement"]
             bought += int(data["procurement"].sum())
             sold += int(data["exports"].sum())
             trade += int(data["imported"].sum())+market.imported_bundles
@@ -327,6 +331,7 @@ class Enterprises:
             f.equity_in.fill(0)
         p.work[self.local] = ~f.closed[self.employers]
         p.employer[~p.work] = -1
+        self.local_wages = np.where(p.employer>=0,wage//100,0)
         p.wage = wage//100
         p.wage[:len(self.construction_wage)] += self.construction_wage
         h.business = self.wealth(len(h.live))
@@ -357,7 +362,16 @@ class Enterprises:
         launched = [dict(id=i+1,person=person,cost=cost,sector=int(f.sector[i]),closed=bool(f.closed[i]),
                          owner=int(self.lead[i]+1),dividend=int(self.dividends[i]),debt=int(f.loan[i]//100))
                     for i,person,cost,year in reversed(self.launched) if year==rng.year][:10]
-        return dict(months=ledger,companies=companies,founders=launched,plantsOpen=int((~f.closed).sum()),
+        if (self.tenders[tenders.excluded].any() or np.any(tenders.extra>self.tenders)
+                or self.tenders.sum()!=bought):
+            raise ArithmeticError("Invalid public contract")
+        suppliers = np.flatnonzero(tenders.preferred|tenders.excluded)
+        awards = [dict(firm=int(j+1),barred=bool(tenders.excluded[j]),orders=int(self.tenders[j])/100,
+                       extra=int(tenders.extra[j])/100) for j in suppliers]
+        return dict(months=ledger,companies=companies,founders=launched,
+                favoredFirms=int(tenders.preferred.sum()),barredFirms=int(tenders.excluded.sum()),
+                favoredOrders=int(tenders.extra.sum())/100,blockedOrders=tenders.unfilled/100,
+                tenderAwards=awards,plantsOpen=int((~f.closed).sum()),
                 sectorOutput=total("output"),stockLots=int(f.stock.sum()),
                 plantClosures=int(closing.sum()),newFirms=int((self.started>0).sum()),
                 ventureCash=int(self.invested.sum()),ownerPayments=int(h.businessPay.sum()),

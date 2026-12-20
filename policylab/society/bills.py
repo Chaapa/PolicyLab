@@ -26,6 +26,12 @@ class Instrument:
 
 
 CATALOG = {
+    "crosscheck": Instrument("Сверка доходов и закупок","justice","%",0,100,None,
+        "Сопоставлять сведения о зарплатах, налогах и контрактах. Дополнительные сигналы конкурируют за общий бюджет проверок.",
+        ("Работники","Предприятия","Аудиторы"),(("2-3-103","Проверить полномочия аудитора"),)),
+    "debar": Instrument("Отстранение подрядчика от закупок","justice","лет",0,50,None,
+        "После доказанного отката исключить поставщика из новых государственных закупок на указанный срок со следующего года.",
+        ("Подрядчики","Казна","Конкуренты"),(("18-8-404","Проверить нормы о злоупотреблении полномочиями"),)),
     "business": Instrument("Налог на прибыль компаний","tax","%",0,3000,BASE.business,
         "Начислять на прибыль производственных компаний с начала года. Сверять налог помесячно.",
         ("Предприниматели","Работники","Казна"),(("39-22-301","Налогообложение корпораций"),)),
@@ -109,6 +115,8 @@ USD = r"\$? ?#(?: ?(?:доллар(?:ов|а)?|usd|\$|dollars?))?"
 MONTH = r"(?: (?:в месяц|ежемесячно|per month|monthly|a month)|/мес|/month)?"
 PAY = r"(?:(?:ввести |установить )?(?:выплату |пособие )?|выплачивать |платить |pay |give )"
 PATTERNS = {
+    "crosscheck": (RATE+r"(?:сверку доходов и закупок|cross-check rate)"+TO+r"# ?%",),
+    "debar": (r"(?:отстранить подрядчиков от госзакупок на|exclude contractors from procurement for) # (?:лет|года?|years?)",),
     "business": (RATE+r"(?:налог на прибыль(?: компаний)?|корпоративный налог|corporate(?: income)? tax)"+TO+r"# ?%",),
     "sharing": (r"(?:платить|выплачивать|передавать) (?:сотрудникам|работникам) # ?% (?:чистой )?прибыли",
                 r"(?:share|distribute) # ?% of (?:after-tax )?profits? (?:with|to) (?:employees|workers)"),
@@ -251,7 +259,7 @@ def analyze(text):
     if schedule:
         start, end = int(schedule[1]), int(schedule[2]) if schedule[2] else None
         clean = schedule[3]
-    clauses = [s.strip(" .") for s in re.split(r"[\n;,]|\.\s+|\s+(?:and|и|а также)\s+",clean) if s.strip(" .")]
+    clauses = [s.strip(" .") for s in re.split(r"[\n;,]|\.\s+|\s+(?:and|и(?!\s+закупок\b)|а также)\s+",clean) if s.strip(" .")]
     rules, gaps, related = {}, [], []
     if not 2027<=start<=2076 or (end is not None and not start<=end<=2076):
         gaps.append(dict(clause=text, reason="Проверьте начало и конец действия в диапазоне 2027–2076."))

@@ -4,6 +4,7 @@ from types import SimpleNamespace
 import numpy as np
 import pandas as pd
 
+from .regions import ACTIVE
 from .inputs import TENURE, TIERS
 from .sampling import frame, balanced_cells, design
 from .markets import Random, total_by
@@ -81,7 +82,7 @@ class World:
     industry: Industry | None = None
 
 
-def population(cfg):
+def population(cfg,layout=ACTIVE.layout):
     cells = frame()
     ids = np.arange(1, cfg.households + 1, dtype=np.int64)
     rng = Random(cfg.seed, 0)
@@ -112,7 +113,7 @@ def population(cfg):
     hours = np.clip(np.rint(col("hours") * 4.25).astype(np.int64), 65, 160)
     skill = np.clip(wage_part // hours, 1275, 8000)
     track = np.searchsorted([2100, 3300, 4800], skill)
-    region = rng.get(ids, "district", 3)
+    region = rng.get(ids, "district", layout.size)
     place = rng.get(ids, "distance", 100)
     housing = np.rint(col("housing") * (8500 + rng.get(ids, "housing variation", 3001))/100).astype(np.int64)
     reserves = monthly * np.array([0, 15, 30, 55, 80, 130, 180, 280])[rng.get(ids, "reserves", 8)] // 100
@@ -129,9 +130,9 @@ def population(cfg):
     return hh
 
 
-def employers(h, rng, cfg):
+def employers(h, rng, cfg, layout=ACTIVE.layout):
     markets, staff = [], []
-    for m in range(12):
+    for m in range(layout.size*4):
         count = int((h.worker & (h.market == m)).sum())
         capacity = max(1, round(count * 1.035 * cfg.job_supply / 100))
         # Mix independent small businesses and larger employers in each market.
@@ -180,9 +181,9 @@ def enter(world, share, seed):
         world.industry.initialize(f,n)
 
 
-def landlords(h, rng, cfg):
+def landlords(h, rng, cfg, layout=ACTIVE.layout):
     regions, count, asks = [], [], []
-    for r in range(3):
+    for r in range(layout.size):
         tenants = np.flatnonzero((h.tenure == 3) & (h.region == r))
         order = tenants[np.argsort(h.rent[tenants], kind="stable")]
         blocks = np.array_split(order, max(1, len(order)//cfg.units_per_owner))
@@ -201,12 +202,12 @@ def landlords(h, rng, cfg):
                            escrow=total_by(h.landlord, h.deposit, len(ids)))
 
 
-def create(cfg):
+def create(cfg,layout=ACTIVE.layout):
     rng = Random(cfg.seed, 0)
-    h = population(cfg)
+    h = population(cfg,layout)
     h.survey_weight, _ = design(h.cell, cfg.balanced)
-    f = employers(h, rng, cfg)
-    l = landlords(h, rng, cfg)
+    f = employers(h, rng, cfg, layout)
+    l = landlords(h, rng, cfg, layout)
     book = register(h, f, l, rng, cfg.ownership_model)
     memory = Memory.initial(h.id, rng)
     h.caution = memory.caution
@@ -214,13 +215,13 @@ def create(cfg):
                  industry=Industry(h,f,cfg.economy_model) if cfg.economy_model else None)
 
 
-def profiles(h):
+def profiles(h,layout=ACTIVE.layout):
     return pd.DataFrame(dict(id=h.id, tenure=pd.Series(h.tenure).map(TENURE),
         income=np.array(TIERS)[np.searchsorted([35000, 70000, 120000, 200000], h.annual, side="right")],
         family=np.where(h.kids > 0, "With children", "Without children"),
         labor=np.where(~h.worker, "Outside modeled jobs", np.where(h.skill < 2100, "Lower wage", "Higher wage")),
         liquidity=np.where(h.cash == 0, "No savings", np.where(h.cash*12 < h.annual*100, "Under one month", "One month or more")),
-        district=np.array(["North", "Central", "South"])[h.region], children=h.kids, size=h.size,
+        district=np.array([d.name for d in layout.districts])[h.region], children=h.kids, size=h.size,
         donor_cell=h.cell, survey_weight=h.survey_weight,
         annual_start_usd=h.annual, opening_cash=h.cash, opening_escrow=h.deposit,
         continuity_preference=h.caution, company_count=h.company_count, rental_count=h.rental_count,

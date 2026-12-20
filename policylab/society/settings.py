@@ -29,6 +29,10 @@ class Conditions:
     orders: int = 55
     loanRate: int = 8
     creditSupply: int = 100
+    payrollRisk: int = 100
+    contractRisk: int = 100
+    crosscheck: int = 20
+    debar: int = 2
 
     def __post_init__(self):
         for key, value in asdict(self).items():
@@ -47,7 +51,8 @@ LIMITS = dict(cooperative=(0, 1000000), mortgages=(0, 1000000), offer=(0, 100),
               takeup=(0, 100), phase=(1, 25), oversight=(0, 100), audit=(0, 500),
               fine=(0, 500), citizen=(0, 500), official=(0, 500), ban=(0, 50),
               learning=(0, 100), peers=(0, 100), land=(0, 2000), exports=(25, 160),
-              imports=(50, 250), orders=(0, 250), loanRate=(0, 36), creditSupply=(0, 200))
+              imports=(50, 250), orders=(0, 250), loanRate=(0, 36), creditSupply=(0, 200),
+              payrollRisk=(0,500), contractRisk=(0,500), crosscheck=(0,100), debar=(0,50))
 INITIAL = Conditions()
 
 
@@ -55,7 +60,7 @@ def model_id():
     """Identify both code and opening data, including the program and ballot rules."""
     files = [*Path(__file__).parent.glob("*.py"), *(ROOT/"policylab/state").glob("*.py"),
              ROOT/"policylab/population.py", ROOT/"tools/society_study.py",
-             ACTIVE.people/"cells.csv", ACTIVE.people/"person-model.json",
+             ACTIVE.laws.parent/"region.json", ACTIVE.people/"cells.csv", ACTIVE.people/"person-model.json",
              ACTIVE.people/"evidence.json", ACTIVE.laws/"statutes.json"]
     signature = sha256()
     for path in sorted(files):

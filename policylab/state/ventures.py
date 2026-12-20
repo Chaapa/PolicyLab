@@ -21,7 +21,7 @@ def launch_firms(world,cfg,rng,controls):
     active = ~f.closed
     owners = f.founder[active & (f.founder>0)]
     eligible[owners-1]=False
-    capacity = np.bincount(f.market[active],weights=f.staff[active],minlength=12).astype(np.int64)
+    capacity = np.bincount(f.market[active],weights=f.staff[active],minlength=len(system.start_staff)).astype(np.int64)
     gap = np.maximum(0,(system.start_staff-capacity)*100//system.start_staff)
     enthusiasm = (np.maximum(1,score-32)//3 + 3*(h.job<0) + 2*gap[h.market]
                   + int(np.clip(system.demand.max()//1200,-5,6)))

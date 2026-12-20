@@ -37,6 +37,7 @@ class Economy:
     """Labor supply and eligibility, prior to matching to actual monthly employers."""
     def __init__(self, run, branch, panel, p):
         self.program = compile_rules(run.program if branch else "")
+        self.job_bias = np.array([d.jobs for d in run.layout.districts])
         self.jobs = int(p.work.sum())
         self.demand = 1.
         self.spending = 0
@@ -57,7 +58,7 @@ class Economy:
         vacancy_count = max(0, round(expected))
         # Reservation and hiring depend on skills, the past job, offer and cost.
         cost = np.maximum(0, floor - p.potential) // 14
-        advantage = (p.craft-50)*9 + (p.status-3)*90 + np.array([-180,280,-110])[h.region[p.home]]
+        advantage = (p.craft-50)*9 + (p.status-3)*90 + self.job_bias[h.region[p.home]]
         chance = .60 * typical + .40 * p.work * 10000 + advantage - cost + (p.plan==CAREER)*500
         score = chance - rng.get(p.id, "labor", 10000)
         candidates = np.flatnonzero(active & (score > 0))

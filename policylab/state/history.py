@@ -3,6 +3,7 @@ from types import SimpleNamespace
 import zipfile
 
 import numpy as np
+from .regions import ACTIVE
 import pandas as pd
 
 from .agents import Experiment, landlords
@@ -45,7 +46,7 @@ def project(rows, seed, n=3500):
     picked = rows.iloc[np.searchsorted(rows.WGTP.cumsum(), draws, side="right")]
     rent = picked.rent.to_numpy(copy=True)
     income = picked.monthly.to_numpy()
-    h = SimpleNamespace(id=ids, tenure=ids*0+3, landlord=ids*0-1, region=rng.get(ids, "district", 3),
+    h = SimpleNamespace(id=ids, tenure=ids*0+3, landlord=ids*0-1, region=rng.get(ids, "district", ACTIVE.layout.size),
                         place=rng.get(ids, "distance", 100), deposit=rent.copy(), home_cost=rent.copy(),
                         rent=rent, rent_due=ids*0, fees=ids*0, renewal=1+rng.get(ids, "anniversary", 12))
     world = SimpleNamespace(h=h, l=landlords(h, rng, cfg))

@@ -20,7 +20,8 @@ def totals(keys, values, n):
 
 
 class Properties:
-    def __init__(self, world, h, rng, conditions):
+    def __init__(self, world, h, rng, conditions, districts):
+        self.districts = districts
         a, l = world.h, world.l
         n = len(a.id)
         h.unit = np.arange(n)
@@ -29,9 +30,9 @@ class Properties:
         self.pool = n * conditions.cooperative
         self.development = 0  # Retained net rents, separate from the one-time buyout fund.
         self.deadline = None
-        self.land = count(h.region,3)*conditions.land//1000
+        self.land = count(h.region,self.districts)*conditions.land//1000
         self.crews = self.land.copy()
-        self.needs = np.zeros(3,dtype=np.int64)
+        self.needs = np.zeros(self.districts,dtype=np.int64)
         self.lots = 0
         self.n = max(1, round(n / 1250))
         self.names = [COMPANIES[i % len(COMPANIES)] + (f" {1+i//8}" if i>=8 else "")
@@ -120,7 +121,7 @@ class Properties:
 
     def departures(self,h,zones,ids,rng,regional):
         """Allocate vacancies first. The same saved dollar can fund only one build."""
-        free = count(self.zone,3)-count(h.region[h.live],3)
+        free = count(self.zone,self.districts)-count(h.region[h.live],self.districts)
         available = self.development
         capacity = np.minimum(self.land,self.crews)
         stock = self.lots
@@ -151,11 +152,11 @@ class Properties:
         # New units require a funded order. Retained rents can be spent next year.
         self.total_new = 0
         self.construction_cost = 0
-        self.built_here = np.zeros(3,dtype=np.int64)
+        self.built_here = np.zeros(self.districts,dtype=np.int64)
         self.cost_here = self.built_here.copy()
         left = np.ones(len(self.owner),bool)
         left[h.unit[h.live]] = False
-        for zone in range(3):
+        for zone in range(self.districts):
             vacancies = np.flatnonzero(left & (self.zone[:len(left)]==zone))
             incoming = new[h.region[new]==zone]
             more = len(incoming)-len(vacancies)
@@ -188,13 +189,15 @@ class Properties:
 
     def migrate(self,h,rng,regional):
         tenants = h.live & (self.title(h)!=SELF) & (self.title(h)!=FREE)
-        target = (h.region+1+rng.get(h.key,"destination",2))%3
+        if self.districts==1:
+            return np.zeros_like(h.live)
+        target = (h.region+1+rng.get(h.key,"destination",self.districts-1))%self.districts
         pressure = (self.rent[h.unit] > np.asarray(regional)[target]) + 2*(h.arrears>0)
         applicants = tenants & (rng.get(h.key,"relocate",1000) < 16+24*pressure)
         vacant = np.ones(len(self.owner),bool)
         vacant[h.unit[h.live]] = False
         moved = np.zeros(len(h.live),bool)
-        for zone in range(3):
+        for zone in range(self.districts):
             units = np.flatnonzero(vacant & (self.zone==zone))
             rows = np.flatnonzero(applicants & (target==zone))
             order = np.argsort(rng.get(h.key[rows],"move order",2**32))
@@ -447,8 +450,8 @@ class Properties:
         self.rent[~occupied_units] = self.ask[~occupied_units]
         # House prices react to the stock of substitute homes in this district.
         # Common location shocks remain uncertain, even to well-informed buyers.
-        empties = count(self.zone[vacant],3)
-        share = empties*10000//np.maximum(1,count(self.zone,3))
+        empties = count(self.zone[vacant],self.districts)
+        share = empties*10000//np.maximum(1,count(self.zone,self.districts))
         pressure = np.rint(320*np.tanh((400-share)/400)).astype(int)
         self.price += self.price*(rng.get(self.ids,"house prices",901)-420+
                                   pressure[self.zone]-vacant*210)//10000

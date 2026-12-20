@@ -5,6 +5,7 @@ import json
 
 from ..state.agents import Experiment
 from ..state.library import ROOT
+from ..state.regions import ACTIVE
 from ..state.production import MONETARY
 from ..state.policy import BASE
 from .bills import EXAMPLE, analyze
@@ -49,7 +50,7 @@ def calculate(run,proposal,*,years,follow,branch,channels,details=True,condition
     first = paths["base"]["rows"][0]
     threshold = proposal["rules"].get("cap")
     return dict(proposal=proposal,paths=paths,effective=passed,parties=PARTIES,plans=PLANS,
-                scope=dict(seed=run.cfg.seed,homes=run.cfg.households,people=first["population"],follow=follow,
+                scope=dict(region=ACTIVE.code,name=ACTIVE.name,layout=asdict(run.layout),seed=run.cfg.seed,homes=run.cfg.households,people=first["population"],follow=follow,
                            branch=branch,channels=channels,years=years,config=asdict(run.cfg),
                            conditions=asdict(conditions),model=model_id(),
                            carried=population.economy.economic_law,
@@ -76,7 +77,7 @@ def experiment(run,payload):
         raise ValueError("Проверьте горизонт от 1 до 50 лет, семью, исходную ветку и каналы влияния.")
     result = calculate(run,proposal,years=years,follow=follow,branch=branch,channels=channels,conditions=conditions)
     source = SAVED/"comparison.json"
-    if (source.is_file() and run.cfg==Experiment(start=1,**MONETARY) and not branch
+    if (source.is_file() and run.cfg==Experiment(start=1,**MONETARY) and not branch and run.layout==ACTIVE.layout
             and conditions==INITIAL and proposal["start"]==2027 and proposal["end"] is None
             and all(channels.values()) and years==DEFAULT_YEARS and proposal["rules"]=={"cap":100}):
         study = json.loads(source.read_text(encoding="utf-8"))

@@ -6,6 +6,7 @@ from functools import cached_property
 import numpy as np
 import pandas as pd
 
+from .regions import ACTIVE, Layout
 from .agents import Experiment, create, enter, profiles
 from .demography import residents
 from .housing import settle_housing
@@ -218,6 +219,7 @@ class Run:
     residents: pd.DataFrame
     program: str = ""
     ending_worlds: tuple = ()
+    layout: Layout = ACTIVE.layout
 
     @cached_property
     def indicators(self):
@@ -236,14 +238,14 @@ def assemble(rows, decisions=()):
                  pd.concat(decisions, ignore_index=True) if decisions else None)
 
 
-def simulate(cfg=Experiment(), policy=BASE, verify=True, progress=None, *, baseline_only=False, program=""):
+def simulate(cfg=Experiment(), policy=BASE, verify=True, progress=None, *, baseline_only=False, program="", layout=ACTIVE.layout):
     rules = compile_rules(program)
     if baseline_only and (policy != BASE or rules):
         raise ValueError("A baseline cannot contain a proposed change")
     if verify:
         check_edition()
-    common = create(cfg)
-    people = profiles(common.h)
+    common = create(cfg,layout)
+    people = profiles(common.h,layout)
     population = residents(common.h, cfg.seed)
     if cfg.agent_model:
         common.agents = PersonalAgents(common.h, population, cfg)
@@ -277,4 +279,4 @@ def simulate(cfg=Experiment(), policy=BASE, verify=True, progress=None, *, basel
             tick("Baseline" if not branches else "Proposed bill", month, events[-1])
         branches.append(assemble(events, records))
         ending_worlds.append(agents)
-    return Run(cfg, policy, people, branches[0], branches[-1], population, program.strip(), tuple(ending_worlds))
+    return Run(cfg, policy, people, branches[0], branches[-1], population, program.strip(), tuple(ending_worlds),layout)

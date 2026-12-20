@@ -41,7 +41,7 @@ class Finance:
         self.demand = np.zeros(3,dtype=np.int64)
         self.limits = np.array([14,12,16])
         self.liquidity = np.array([14,16,12])
-        self.start_staff = np.bincount(f.market,weights=f.staff,minlength=12).astype(np.int64)
+        self.start_staff = np.bincount(f.market,weights=f.staff).astype(np.int64)
         for k in ("founder","equity_in","odds","roll","lender"):
             setattr(f,k,np.zeros_like(f.id))
         f.lender.fill(-1)

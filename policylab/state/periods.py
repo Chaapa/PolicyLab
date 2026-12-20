@@ -251,5 +251,5 @@ def summary_window(run, lo, hi):
     return dict(lo=lo,hi=hi,all=population,groups=groups,actors=actor_groups(run,lo,hi),
                 beneficiaries=beneficiaries(run,a,b,lo,hi),
                 movement=movement(a,b,sizes),
-                renters={k:int(district_counts.get(k,0)) for k in ("North","Central","South")},
+                renters={k:int(district_counts.get(k,0)) for k in (d.name for d in run.layout.districts)},
                 holdings=[left,right],components=components,economy=[econ_a,econ_b])

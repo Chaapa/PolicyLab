@@ -45,14 +45,19 @@ async function inspect(name) {
     const decision=run('socState.out.paths.voted.rows.filter(r=>r.politics.vote).at(-1).politics')
     assert.match(social(),decision.actors.some(a=>a.flip)?/Исход меняют/:/Исключение одной группы/)
     assert.equal(run("socYears(3)"),'года')
-    for(const [tab,field,metrics,label] of [['justice','crimeMetric','socJusticeMetrics',/Дела и участники/],['market','marketMetric','socMarketMetrics',/Остаток на стройку/],['production','productionMetric','socProductionMetrics',/Сверка за/],['choice','planMetric','socPlanMetrics',/История решений семьи/]]){
+    for(const [tab,field,metrics,label] of [['shadow','shadowMetric','socShadowMetrics',/Участники сделки/],['justice','crimeMetric','socJusticeMetrics',/Дела и участники/],['market','marketMetric','socMarketMetrics',/Остаток на стройку/],['production','productionMetric','socProductionMetrics',/Сверка за/],['choice','planMetric','socPlanMetrics',/История решений семьи/]]){
       for(const key of run('Object.keys('+metrics+')')){
         verify("socState."+field+"="+JSON.stringify(key)+";socTab("+JSON.stringify(tab)+");socYear(1)")
         assert.match(social(),label)
         assert.match(social(),/socPlot/)
       }
     }
-    verify('socTab("choice");socYear(2)')
+    for(const kind of ['all','contract','payroll']){
+      verify("socState.dealType="+JSON.stringify(kind)+";socTab('shadow');socYear(1)")
+      assert.match(social(),/Влияние на закупки/)
+      assert.match(social(),/socTrail/)
+    }
+    verify("socTab('choice');socYear(2)")
     assert.match(social(),/Свой опыт/)
     assert.match(social(),/Пример знакомого/)
     for(const i of [1,6,12]){
@@ -72,11 +77,15 @@ async function inspect(name) {
     for(const level of [90,95,99])verify('socState.confidence='+level+';socTab("study")')
     assert.match(social(),/Проверка начальных условий/)
     assert.match(social(),/Проверка по доле собственников/)
+    assert.match(social(),/Сверка доходов и закупок/)
     assert.match(social(),/Что меняют опыт, рынок и ресурсы/)
     assert.equal(run('Object.keys(socState.out.study.sensitivity).length'),8)
     verify('let exported;saveText=(n,t)=>exported=t;socFile(true)')
     assert.equal(run('exported').split('\n').length,64)
     for (const key of ['mortgageError','buildingError','crimeError','corruption','deferred']) assert.ok(run('exported').includes(key))
+    verify('socDealsFile()')
+    assert.match(run('exported'),/partnerShare/)
+    assert.equal(run('exported').split('\n').length,1+run('Object.values(socState.out.paths).flatMap(p=>p.rows.slice(1).flatMap(r=>r.jointCases)).length'))
     verify('socMonthsFile()')
     assert.equal(run("exported").split('\n').length,721)
     assert.match(run('exported'),/payroll_cents/)

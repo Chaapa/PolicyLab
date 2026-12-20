@@ -40,7 +40,7 @@ class Decisions:
         # One other adult from this district, observed before anybody chooses.
         social = np.zeros_like(self.past)
         self.contact = np.full(len(idx),-1)
-        for k in range(3):
+        for k in range(family.layout.size):
             loc = np.flatnonzero(area==k)
             if len(loc)<2:
                 continue
@@ -56,8 +56,8 @@ class Decisions:
         surplus = h.cash[home]-h.arrears[home]-h.adults[home]*13200-h.kids[home]*6900
         stress = h.stress[home]
         # Only local asking rents, prices and last year's sector conditions are public.
-        yield_bp, values = np.zeros(3), np.zeros(3)
-        for k in range(3):
+        yield_bp, values = np.zeros(family.layout.size), np.zeros(family.layout.size)
+        for k in range(family.layout.size):
             properties = b.zone==k
             if properties.any():
                 values[k] = np.median(b.price[properties])

@@ -84,7 +84,7 @@ class PersonalAgents:
         self.streak = ids*0
         # A worker's contact is in the same labor market. Other circles use
         # the district, keeping young learners and other adults separate.
-        group = np.where(focal, h.market[home], 12 + h.region[home]*2 + self.adult)
+        group = np.where(focal, h.market[home], (int(h.region.max())+1)*4 + h.region[home]*2 + self.adult)
         self.peer = links(ids, group, rng)
         population["goal"] = np.asarray(GOALS)[self.goal]
         for name, value in (("initial_craft", self.craft), ("initial_team", self.team),

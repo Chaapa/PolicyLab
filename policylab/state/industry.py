@@ -178,7 +178,12 @@ class Industry:
             volumes = [self.bundle_count,business,government,int(requests[k])]
             for channel,demand in enumerate(volumes):
                 filled = min(demand,int(units.sum()))
-                shipped = allocate(filled,units,tie[sellers])
+                if channel==2 and getattr(self,"procurement",None) is not None:
+                    shipped = self.procurement(sellers,filled,units,tie[sellers],int(self.quote[k]))
+                    if (np.any(shipped<0) or np.any(shipped>units) or int(shipped.sum())>filled):
+                        raise ArithmeticError("Invalid public order allocation")
+                else:
+                    shipped = allocate(filled,units,tie[sellers])
                 orders[channel][sellers] = shipped
                 units -= shipped
                 if channel==0:

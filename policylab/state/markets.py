@@ -4,6 +4,9 @@ from dataclasses import dataclass
 import numpy as np
 
 from ..population import draw
+from .regions import ACTIVE
+
+NAMESPACE = ACTIVE.code.split("-",1)[-1]
 
 
 @dataclass(frozen=True)
@@ -13,7 +16,7 @@ class Random:
     year: int = 2026
 
     def get(self, ids, kind, n, slot=0):
-        return draw(self.seed, ids, f"CO-{self.year}-{self.month:02}", kind, slot) % n
+        return draw(self.seed, ids, f"{NAMESPACE}-{self.year}-{self.month:02}", kind, slot) % n
 
 
 def options(zones, suppliers, ids, rng, name, k=5, active=None):

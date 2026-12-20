@@ -4,6 +4,7 @@ import numpy as np
 
 from ..state.markets import Random
 from ..state.policy import BASE
+from ..state.regions import ACTIVE
 from .property import SELF, FREE, count
 from .choices import CIVIC
 
@@ -32,13 +33,13 @@ def bargain(house,senate,platform):
     for n in (1,2,3):
         for group in combinations(range(3),n):
             h,s = house[list(group)].sum(),senate[list(group)].sum()
-            if h>=33 and s>=18:
+            if h>house.sum()//2 and s>senate.sum()//2:
                 choices.append(((n,float(np.ptp(platform[list(group)])),-int(h+s)),group))
         if choices:
             return list(min(choices)[1])
 
 
-def passage(committee,house,senate,signed,ballot,yes,cast):
+def passage(committee,house,senate,signed,ballot,yes,cast,layout=ACTIVE.layout):
     checks = []
 
     def step(name,value,need):
@@ -46,11 +47,13 @@ def passage(committee,house,senate,signed,ballot,yes,cast):
         checks.append(dict(name=name,value=int(value),need=int(need),ok=ok))
         return ok
 
-    ok = step("Комитет",committee,6) and step("Палата",house,33) and step("Сенат",senate,18)
+    ok = (step("Комитет",committee,layout.committee//2+1) and step("Палата",house,layout.house//2+1)
+          and step("Сенат",senate,layout.senate//2+1))
     if ok and ballot:
         ok = step("Референдум",yes,cast//2+1)
     elif ok and not step("Подпись губернатора",int(signed),1):
-        ok = step("Повторно · Палата",house,44) and step("Повторно · Сенат",senate,24)
+        ok = (step("Повторно · Палата",house,(2*layout.house+2)//3)
+              and step("Повторно · Сенат",senate,(2*layout.senate+2)//3))
     return bool(ok), checks
 
 
@@ -68,7 +71,7 @@ def stakes(family,terms,idx):
     for k,v in terms.items():
         if k.endswith("_below") or k in ("phase","startYear","endYear"):
             continue
-        if k in ("oversight","fine","audit","ban"):
+        if k in ("oversight","fine","audit","ban","crosscheck","debar"):
             size = np.clip((v-getattr(family.conditions,k))/max(1,getattr(family.conditions,k)),-1.,1.)
             harmed = h.harmed[home]>0
             scale += (.08+.23*harmed-.30*(p.record[idx]>0))*size
@@ -184,8 +187,9 @@ class Politics:
         turnout_roll = rng.get(ids,"vote",10000)/10000
         draws = np.array([rng.get(ids,"election",10000,slot)/10000 for slot in range(3)])
         districts = h.region[home]
-        local = [np.flatnonzero(districts==i) for i in range(3)]
-        rolls = [rng.get(np.arange(n),"roll call",10000,n)/10000 for n in (11,65,35)]
+        layout = family.layout
+        local = [np.flatnonzero(districts==i) for i in range(layout.size)]
+        rolls = [rng.get(np.arange(n),"roll call",10000,n)/10000 for n in (layout.committee,layout.house,layout.senate)]
         governor_roll = float(rng.get([0],"veto",10000)[0])/10000
         voter_affinity = .16*(renter*1.-owner*.65)+.04*h.stress[home]-.10*(h.business[home]>0)
         influence = np.tanh(lobby/(total*5))*stances*.087
@@ -229,12 +233,12 @@ class Politics:
                 votes = (draws>=cum[0]).astype(int)+(draws>=cum[1])
                 def allocation(k,sizes):
                     return sum((seats(count(votes[k,j[eligible[j]]],3),s) for j,s in zip(local,sizes)),start=np.zeros(3,int))
-                house = allocation(0,(22,22,21))
+                house = allocation(0,layout.seats("house"))
                 cohorts = list(self.cohorts)
                 if part==0 or cohorts[0] is None:
-                    cohorts[0] = allocation(1,(6,6,6))
+                    cohorts[0] = allocation(1,layout.seats("first"))
                 if part==1 or cohorts[1] is None:
-                    cohorts[1] = allocation(1,(6,6,5))
+                    cohorts[1] = allocation(1,layout.seats("second"))
                 senate = cohorts[0]+cohorts[1]
                 pop_vote = count(votes[0,eligible],3)
                 governor = int(np.argmax(count(votes[2,eligible],3))) if executive else self.governor
@@ -250,12 +254,12 @@ class Politics:
             common = .50+.79*(support-.50)+pressure
             odds = np.clip(common+member_bias,.035,.965)
             by_party = []
-            for split,roll in zip((seats(house,11),house,senate),rolls):
+            for split,roll in zip((seats(house,layout.committee),house,senate),rolls):
                 label = np.repeat(np.arange(3),split)
                 by_party.append(count(label[roll<odds[label]],3))
             committee,lower,upper = [int(line.sum()) for line in by_party]
             sign = governor_roll<np.clip(common+platform[governor],.05,.95)
-            passed,steps = passage(committee,lower,upper,sign,proposal["ballot"],pro,ballots)
+            passed,steps = passage(committee,lower,upper,sign,proposal["ballot"],pro,ballots,layout)
             out = dict(year=year,election=election,executive=executive,electorate=len(idx),turnout=ballots,
                 support=round(support*100,3),prior=round(float(center.sum()*100/total),3),yes=pro,
                 house=house.tolist(),senate=senate.tolist(),votes=pop_vote.tolist(),alliance=alliance,governor=governor,
@@ -283,7 +287,7 @@ class Politics:
         family.decisions.election(family,elected,year)
         result["volunteers"] = int(((p.plan==CIVIC)&p.alive).sum())
         result["volunteersSeated"] = int((p.plan[elected]==CIVIC).sum())
-        governor = family.oversight.seats[100]
+        governor = family.oversight.seats[-1]
         result["governorPerson"] = int(p.id[governor]) if governor>=0 else None
         p.opinion[idx] = opinion
         self.cohorts = cohorts

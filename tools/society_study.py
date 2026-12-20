@@ -32,6 +32,9 @@ LONG = {
     "standard": {}, "ownOnly": dict(peers=0), "noLearning": dict(learning=0,peers=0),
     "downturn": dict(exports=65,imports=150), "noLand": dict(land=0),
     "noCredit": dict(creditSupply=0),
+    "noDeals": dict(payrollRisk=0,contractRisk=0),
+    "records": dict(crosscheck=90),
+    "recordsFunded": dict(crosscheck=90,audit=30),
 }
 
 
@@ -51,7 +54,10 @@ def compare_paths(run,proposal,reference):
         yield dict(seed=run.cfg.seed,variant=name,
             **{k:last[k] for k in ("employees","domesticJobs","plantsOpen","stressed","median","budget","owners","price","topInvestor")},
             **{k:sum(r[k] for r in rows[1:]) for k in ("newFirms","plantClosures","sectorOutput","built","deferred",
-                "learnedChoices","peerChoices","retrained","ventureCash","productionCredit","businessDefaults","recovered")},
+                "learnedChoices","peerChoices","retrained","ventureCash","productionCredit","businessDefaults","recovered","payrollCases","undeclaredPay","payrollTax",
+                "payrollBack","kickbacks","kickbackCash","kickbackBack","favoredOrders","blockedOrders","orders",
+                "newBans","extraSignals","linkedProved","repeatDeals","investigated","convicted","auditCost",
+                "illegalNet","crimeError","justiceNet")},
             error=max(abs(r["sectorError"]) for r in rows[1:]))
 
 
@@ -64,7 +70,8 @@ def compare_conditions(run,proposal,reference):
         r=family.history[1]
         trials.append(dict(seed=run.cfg.seed,variant=name,owners=r["owners"],
             **{k:r[k] for k in ("forced","buyouts","coop","unsold","excess","cooperativeCost","creditDenied",
-                    "crimes","corruption","bribes","publicLoss","civilianLoss","illegalNet","removed","restored",
+                    "crimes","corruption","bribes","kickbacks","kickbackCash","kickbackBack","undeclaredPay",
+                    "payrollCases","payrollTax","payrollBack","linkedProved","extraSignals","publicLoss","civilianLoss","illegalNet","removed","restored",
                     "fines","investigated","convicted","auditCost","complianceFines","justiceNet","budget","stressed")}))
         if name=="standard" and any(reference[k]!=v for k,v in trials[-1].items() if k not in ("seed","variant")):
             raise ArithmeticError("Sensitivity reference diverged from the full run")
@@ -88,7 +95,7 @@ def sample(run,proposal,years,scenarios=None,paths_out=None):
                unsold=law[1]["unsold"], capital=law[1]["cooperativeCost"],
                ownerGain=law[1]["owners"]-reference[1]["owners"],
                maxError=max(max(abs(r[k]) for k in ("error","mortgageError","firmError","lenderError","budgetError","crimeError","buildingError","sectorError","industrialError")) for branch in paths.values() for r in branch[1:]))
-    for k in ("owners","corporate","mortgages","debt","investment","gini","median","budget","population","stressed","opinion","campaign","lobby","employees","plantsOpen","domesticJobs","sectorOutput","publicDebt","crimes","evasion","corruption"):
+    for k in ("owners","corporate","mortgages","debt","investment","gini","median","budget","population","stressed","opinion","campaign","lobby","employees","plantsOpen","domesticJobs","sectorOutput","publicDebt","crimes","evasion","corruption","kickbacks","undeclaredPay","favoredOrders"):
         row["law_"+k] = law[-1][k]-reference[-1][k]
         row["voted_"+k] = vote[-1][k]-reference[-1][k]
     return row
