@@ -841,21 +841,22 @@ function socMonthsFile(){
  saveText('PolicyLab-months.csv',[labels.join(','),...rows.map(r=>names.map(k=>r[k]).join(','))].join('\r\n'),'text/csv')
 }
 
-const socJusticeMetrics={evasion:'Налоговые нарушения',evasionLoss:'Недоплата налога, $',crimes:'Все нарушения',corruption:'Коррупционные эпизоды',bribes:'Взятки',illegalNet:'Не возвращено, $',civilianLoss:'Ущерб семьям до возвратов, $',publicLoss:'Потери бюджета до возвратов, $',bribeCash:'Выплачено взяток, $',investigated:'Расследования',convicted:'Доказанные случаи',removed:'Отстранённые политики',auditCost:'Стоимость проверок, $',justiceNet:'Итог для бюджета, $'}
+const socJusticeMetrics={evasion:'Налоговые нарушения',evasionLoss:'Недоплата налога, $',crimes:'Все нарушения',corruption:'Коррупционные эпизоды',bribes:'Взятки',illegalNet:'Не возвращено по новым делам, $',civilianLoss:'Ущерб семьям до возвратов, $',publicLoss:'Потери бюджета до возвратов, $',bribeCash:'Выплачено взяток, $',investigated:'Новые расследования',convicted:'Доказано в год нарушения',removed:'Отстранённые политики',auditCost:'Расходы на надзор, $',justiceNet:'Итог для бюджета, $'}
 const socMarketMetrics={investorDebt:'Долг жилищных компаний, $',investorIssued:'Кредиты под залог за год, $',newSold:'Продано новостроек',housingGain:'Переоценка жилья, $',groupLargest:'Максимум у группы',hiddenBySplit:'Разница между прямым и общим лимитом',reassigned:'Передано дочерним компаниям',structureCost:'Расходы на дочерние компании, $',buyouts:'Выкупы жильцами',unsold:'Без сделки за год',excess:'Сверх лимита на конец года',creditDenied:'Отказы из-за нехватки кредита',defaults:'Взыскание жилья',topInvestor:'Крупнейший частный портфель',biggest:'Крупнейшая компания',rentMean:'Средняя аренда в месяц, $',pool:'Остаток фонда, $',credit:'Доступно для ипотеки, $',built:'Построено за год',deferred:'Отложили переезд из-за дефицита жилья',development:'Остаток на стройку, $',constructionCost:'Строительство за год, $'}
-const socShadowMetrics={undeclaredPay:'Скрытые зарплаты, $',payrollTax:'Недоплата с зарплат, $',payrollBack:'Возвращено налогов с зарплат, $',payrollCases:'Соглашения по зарплате',kickbacks:'Откаты подрядчиков',kickbackCash:'Сумма откатов, $',kickbackBack:'Изъято откатов, $',linkedProved:'Доказанные сговоры',extraSignals:'Новые сигналы после сверки',repeatDeals:'Повторные сделки',favoredFirms:'Подрядчики с приоритетом',favoredOrders:'Заказы за счёт связей, $',barredFirms:'Компании под запретом',blockedOrders:'Неразмещённые заказы, $'}
+const socShadowMetrics={undeclaredPay:'Скрытые зарплаты, $',payrollTax:'Недоплата с зарплат, $',payrollBack:'Возвращено налогов в год сделки, $',payrollCases:'Соглашения по зарплате',kickbacks:'Откаты подрядчиков',kickbackCash:'Сумма откатов, $',kickbackBack:'Изъято откатов в год сделки, $',linkedProved:'Сговоры, доказанные в том же году',extraSignals:'Новые сигналы после сверки',repeatDeals:'Повторные сделки',favoredFirms:'Подрядчики с приоритетом',favoredOrders:'Заказы за счёт связей, $',barredFirms:'Компании под запретом',blockedOrders:'Неразмещённые заказы, $'}
 const socCaseVerdicts={trial:'Передано в суд',proved:'Доказано',dismissed:'Не доказано',unfunded:'Нет средств',hidden:'Нет сигнала'}
 const socDealKinds={all:'Все сделки',contract:'Откаты подрядчиков',payroll:'Сокрытие зарплаты'}
 function socShadow(o,i){
  const s=socState,rows=o.paths[s.track].rows,r=rows[i]
  const heading=`<div class="spread socSub"><h2>Теневая экономика · ${r.year}</h2>${socTrack()}</div>`
  if(!i)return heading+`<section class="card"><p>Сделки начинаются после первого расчёта зарплат и закупок.</p>${socGoto('shadow',1,'Перейти к 2027 году')}</section>`
+ const status=x=>x.status==='unfunded'&&o.scope.conditions.caseYears?'В очереди':socCaseVerdicts[x.status]
  const list=r.jointCases.filter(x=>s.dealType==='all'||x.kind===s.dealType)
  const pick=Math.min(s.deal,Math.max(0,list.length-1)),x=list[pick]
  const intro=`<div class="socStats">
  ${socCard('Скрытые зарплаты','$'+socCompact(r.undeclaredPay),socNum(r.payrollCases)+' соглашений')}
  ${socCard('Откаты',socCash(r.kickbackCash),socNum(r.kickbacks)+' платежей чиновникам')}
- ${socCard('Сговор доказан',socNum(r.linkedProved),'Из '+socNum(r.payrollCases+r.kickbacks)+' сделок')}
+ ${socCard('Доказано в год сделки',socNum(r.linkedProved),'Из '+socNum(r.payrollCases+r.kickbacks)+' сделок')}
  ${socCard('Заказы за счёт связей','$'+socCompact(r.favoredOrders),'Поставщиков с приоритетом · '+r.favoredFirms)}</div>`
  const detail=()=>{
   if(!x)return '<p>По выбранному фильтру в этом году нет сделок.</p>'
@@ -868,18 +869,19 @@ function socShadow(o,i){
   <div><small>${tender?'Откат':'Удержанный налог'}</small><b>${socCash(x.amount)}</b><span>Фирма №${x.business}${x.repeat?' · повторно':''}</span></div>
   <div><small>${tender?'Должностное лицо':'Владелец фирмы'}</small><b>Житель №${tender?x.person:x.partner}</b>
   <span>Семья №${tender?x.household:x.owner} · ${tender?esc(o.parties[x.party]):'доля '+socCash(x.partnerShare)}</span></div></div>
-  <p><b>${socCaseVerdicts[x.status]}</b>${x.matched?' · сигнал поступил при сверке':''}. Возвращено в казну ${socCash(x.returned)}, штрафы ${socCash(x.fine)}.
+  <p><b>${status(x)}</b>${x.matched?' · сигнал поступил при сверке':''}. Возвращено в казну ${socCash(x.returned)}, штрафы ${socCash(x.fine)}.
   ${tender?outcome:'Из удержанного налога работнику приходилось '+socCash(x.amount-x.partnerShare)+', владельцу '+socCash(x.partnerShare)+'.'}</p>`
  }
  return heading+intro+`<section class="card"><div class="spread"><h2>Участники сделки</h2>
  <select aria-label="Вид сделки" onchange="socState.dealType=this.value;socState.deal=0;socRender()">${options(socDealKinds,s.dealType)}</select></div>
- ${list.length?`<select class="socDealPicker" aria-label="Выбрать сделку" onchange="socState.deal=Number(this.value);socRender()">${list.map((item,k)=>`<option value="${k}" ${k===pick?'selected':''}>${item.kind==='contract'?'Откат':'Зарплата'} · фирма №${item.business} · ${socCash(item.amount)} · ${socCaseVerdicts[item.status]}</option>`).join('')}</select>`:''}
+ ${list.length?`<select class="socDealPicker" aria-label="Выбрать сделку" onchange="socState.deal=Number(this.value);socRender()">${list.map((item,k)=>`<option value="${k}" ${k===pick?'selected':''}>${item.kind==='contract'?'Откат':'Зарплата'} · фирма №${item.business} · ${socCash(item.amount)} · ${status(item)}</option>`).join('')}</select>`:''}
  ${detail()}<small>Показаны все откаты и до 12 соглашений по зарплатам за год. В итогах учтены все сделки.</small>
+ ${r.courtMode?`<p>Здесь показаны новые сделки и платежи в год сделки. Поздние возвраты и штрафы входят в общие итоги суда за год окончательного решения.</p>${socGoto('justice',i,'К судебным решениям')}`:''}
  <button class="link" onclick="socDealsFile()">Выборка сделок по годам · CSV ↓</button></section>
  <div class="socGrid"><section class="card"><h2>Зарплаты и налоги</h2>
  ${socLine('Удержано из начисленного налога',socCash(r.payrollTax))}${socLine('Получили работники',socCash(r.payrollTax-r.ownerCut))}
  ${socLine('Получили владельцы',socCash(r.ownerCut))}${socLine('Возвращено в бюджет',socCash(r.payrollBack))}
- ${socLine('Осталось невзысканным',socCash(r.payrollTax-r.payrollBack))}
+ ${socLine('Не взыскано в год сделки',socCash(r.payrollTax-r.payrollBack))}
  <p>Зарплата уже выплачена предприятием. Участники делят экономию на налоге. Эта сумма входит в общую недоплату налогов.</p></section>
  <section class="card"><h2>Влияние на закупки</h2>
  ${socLine('Оплачено поставщикам',socCash(r.orders))}${socLine('Из них за счёт связей',socCash(r.favoredOrders))}

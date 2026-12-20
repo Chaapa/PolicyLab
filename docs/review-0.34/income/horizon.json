@@ -1,0 +1,441 @@
+{
+  "archive": "310851ddfe6d74e91b8bc5dd380c649949b5314919c526e17a69f3cd4cb6e250",
+  "csv": "d28ffe851184e6480df12ab97310e45d8e94556d262bbf96a21c8a430cb1e84c",
+  "generator": "cdbde86c57238c910932e645f06101c8afb31e8607af1add359512f91afb085e",
+  "model": "de4af082dbe7ae82ad32b683d3daf4a97b25a49b5a8af43326f9131787db8b94",
+  "results": {
+    "fresh.combined.0": {
+      "average": {
+        "jobs": 2874.524,
+        "outsidePct": 55.76234589708178,
+        "ownersPct": 43.475797082514234,
+        "population": 6551.928,
+        "stressedPct": 27.32565202227274,
+        "unmet": 9225.696
+      },
+      "final": {
+        "jobs": 2350.4,
+        "outsidePct": 49.232490495213845,
+        "ownersPct": 29.625294602682807,
+        "population": 5481.4,
+        "stressedPct": 41.88507837373584,
+        "unmet": 10176
+      },
+      "lastDecade": {
+        "jobs": 2453.78,
+        "outsidePct": 50.8523870615722,
+        "ownersPct": 31.27388301782976,
+        "population": 5747.96,
+        "stressedPct": 39.32805762357718,
+        "unmet": 10920.48
+      }
+    },
+    "fresh.combined.1": {
+      "average": {
+        "jobs": 2958.024,
+        "outsidePct": 55.00375819274279,
+        "ownersPct": 43.302072102294034,
+        "population": 6548.34,
+        "stressedPct": 26.681126303800554,
+        "unmet": 8998.848
+      },
+      "final": {
+        "jobs": 2470.6,
+        "outsidePct": 48.757397782975865,
+        "ownersPct": 29.46378232991109,
+        "population": 5469.8,
+        "stressedPct": 40.13191390270592,
+        "unmet": 8064
+      },
+      "lastDecade": {
+        "jobs": 2528.1,
+        "outsidePct": 50.217044727654965,
+        "ownersPct": 31.210459478344298,
+        "population": 5740.58,
+        "stressedPct": 37.77549364660521,
+        "unmet": 9650.88
+      }
+    },
+    "fresh.combined.2": {
+      "average": {
+        "jobs": 2980.176,
+        "outsidePct": 54.85764721052242,
+        "ownersPct": 44.05750636243325,
+        "population": 6560.536,
+        "stressedPct": 25.694390453379018,
+        "unmet": 8879.232
+      },
+      "final": {
+        "jobs": 2496,
+        "outsidePct": 47.35651750634244,
+        "ownersPct": 30.280282267907975,
+        "population": 5515.4,
+        "stressedPct": 39.511421338584384,
+        "unmet": 10440
+      },
+      "lastDecade": {
+        "jobs": 2571.58,
+        "outsidePct": 49.42475779486366,
+        "ownersPct": 32.01823891396648,
+        "population": 5771.24,
+        "stressedPct": 36.6183266626187,
+        "unmet": 10494
+      }
+    },
+    "fresh.combined.3": {
+      "average": {
+        "jobs": 2879.524,
+        "outsidePct": 55.273824946779186,
+        "ownersPct": 43.55141488432617,
+        "population": 6549.552,
+        "stressedPct": 27.468115238872368,
+        "unmet": 9219.744
+      },
+      "final": {
+        "jobs": 2504.4,
+        "outsidePct": 47.971804505521106,
+        "ownersPct": 29.528317724003323,
+        "population": 5474.8,
+        "stressedPct": 42.049811503374976,
+        "unmet": 10495.2
+      },
+      "lastDecade": {
+        "jobs": 2530.02,
+        "outsidePct": 49.96161762331647,
+        "ownersPct": 31.3462917523256,
+        "population": 5744.6,
+        "stressedPct": 39.49612442287079,
+        "unmet": 10389.84
+      }
+    },
+    "fresh.reference.0": {
+      "average": {
+        "jobs": 3026.408,
+        "outsidePct": 53.15152310511406,
+        "ownersPct": 48.386419674539354,
+        "population": 6557.496,
+        "stressedPct": 20.683523373249315,
+        "unmet": 0
+      },
+      "final": {
+        "jobs": 2563.4,
+        "outsidePct": 46.666154409521184,
+        "ownersPct": 35.59648956706381,
+        "population": 5498.6,
+        "stressedPct": 33.28313631382474,
+        "unmet": 0
+      },
+      "lastDecade": {
+        "jobs": 2577.38,
+        "outsidePct": 48.926332258936554,
+        "ownersPct": 37.4041815818737,
+        "population": 5758.96,
+        "stressedPct": 30.98912782154165,
+        "unmet": 0
+      }
+    },
+    "fresh.reference.1": {
+      "average": {
+        "jobs": 2983.628,
+        "outsidePct": 53.54007460417461,
+        "ownersPct": 47.931702608343656,
+        "population": 6553.032,
+        "stressedPct": 22.021588573944456,
+        "unmet": 0
+      },
+      "final": {
+        "jobs": 2543.4,
+        "outsidePct": 47.02797750104086,
+        "ownersPct": 34.531671604799904,
+        "population": 5473.6,
+        "stressedPct": 34.767595687665356,
+        "unmet": 0
+      },
+      "lastDecade": {
+        "jobs": 2563.98,
+        "outsidePct": 48.93238822891881,
+        "ownersPct": 36.407431821107686,
+        "population": 5745.04,
+        "stressedPct": 32.8626626664114,
+        "unmet": 0
+      }
+    },
+    "fresh.reference.2": {
+      "average": {
+        "jobs": 2943.728,
+        "outsidePct": 53.74613882010405,
+        "ownersPct": 47.79665212124579,
+        "population": 6556.552,
+        "stressedPct": 22.27405278942922,
+        "unmet": 0
+      },
+      "final": {
+        "jobs": 2460.8,
+        "outsidePct": 47.86634032229643,
+        "ownersPct": 34.540677688985575,
+        "population": 5487.8,
+        "stressedPct": 35.73381598984273,
+        "unmet": 0
+      },
+      "lastDecade": {
+        "jobs": 2472.22,
+        "outsidePct": 49.42291514861111,
+        "ownersPct": 36.34515283812522,
+        "population": 5753.22,
+        "stressedPct": 33.73674691745416,
+        "unmet": 0
+      }
+    },
+    "fresh.reference.3": {
+      "average": {
+        "jobs": 2943.728,
+        "outsidePct": 53.74613882010405,
+        "ownersPct": 47.79665212124579,
+        "population": 6556.552,
+        "stressedPct": 22.27405278942922,
+        "unmet": 0
+      },
+      "final": {
+        "jobs": 2460.8,
+        "outsidePct": 47.86634032229643,
+        "ownersPct": 34.540677688985575,
+        "population": 5487.8,
+        "stressedPct": 35.73381598984273,
+        "unmet": 0
+      },
+      "lastDecade": {
+        "jobs": 2472.22,
+        "outsidePct": 49.42291514861111,
+        "ownersPct": 36.34515283812522,
+        "population": 5753.22,
+        "stressedPct": 33.73674691745416,
+        "unmet": 0
+      }
+    },
+    "replication.combined.0": {
+      "average": {
+        "jobs": 2908.112,
+        "outsidePct": 55.09177262542121,
+        "ownersPct": 44.12508427870439,
+        "population": 6437.416,
+        "stressedPct": 26.795208878482313,
+        "unmet": 7649.856
+      },
+      "final": {
+        "jobs": 2478.6,
+        "outsidePct": 47.75755841195677,
+        "ownersPct": 30.232180812425877,
+        "population": 5343.2,
+        "stressedPct": 39.45715545346538,
+        "unmet": 9072
+      },
+      "lastDecade": {
+        "jobs": 2535,
+        "outsidePct": 49.6303256011722,
+        "ownersPct": 32.00446690315432,
+        "population": 5588.64,
+        "stressedPct": 37.14702576878972,
+        "unmet": 9780.72
+      }
+    },
+    "replication.combined.1": {
+      "average": {
+        "jobs": 2788.488,
+        "outsidePct": 56.159942214894656,
+        "ownersPct": 43.95737936196659,
+        "population": 6432.292,
+        "stressedPct": 27.946733953034656,
+        "unmet": 7496.4
+      },
+      "final": {
+        "jobs": 2409.4,
+        "outsidePct": 49.00723748074984,
+        "ownersPct": 29.621084777779124,
+        "population": 5333.2,
+        "stressedPct": 41.445252270195084,
+        "unmet": 6909.6
+      },
+      "lastDecade": {
+        "jobs": 2434.12,
+        "outsidePct": 50.457862237693426,
+        "ownersPct": 31.624145878275037,
+        "population": 5579.96,
+        "stressedPct": 38.96266574440613,
+        "unmet": 8843.04
+      }
+    },
+    "replication.combined.2": {
+      "average": {
+        "jobs": 2865.72,
+        "outsidePct": 55.33745516741922,
+        "ownersPct": 44.2219591678616,
+        "population": 6434.98,
+        "stressedPct": 27.209153221096695,
+        "unmet": 7452.768
+      },
+      "final": {
+        "jobs": 2466,
+        "outsidePct": 47.65818524990645,
+        "ownersPct": 30.345620421937838,
+        "population": 5335,
+        "stressedPct": 40.80305357333996,
+        "unmet": 10224
+      },
+      "lastDecade": {
+        "jobs": 2498.22,
+        "outsidePct": 49.56767925033281,
+        "ownersPct": 32.17879968804222,
+        "population": 5581,
+        "stressedPct": 38.215575084279436,
+        "unmet": 9676.56
+      }
+    },
+    "replication.combined.3": {
+      "average": {
+        "jobs": 2838.7,
+        "outsidePct": 55.34096407557666,
+        "ownersPct": 44.08821160911003,
+        "population": 6439.304,
+        "stressedPct": 26.90511962278372,
+        "unmet": 7587.984
+      },
+      "final": {
+        "jobs": 2424.4,
+        "outsidePct": 48.47145116096515,
+        "ownersPct": 30.14184539003315,
+        "population": 5345.2,
+        "stressedPct": 40.271058588971805,
+        "unmet": 8784
+      },
+      "lastDecade": {
+        "jobs": 2489.7,
+        "outsidePct": 49.96620905139634,
+        "ownersPct": 31.948170391804336,
+        "population": 5589.16,
+        "stressedPct": 37.97503402328684,
+        "unmet": 9116.4
+      }
+    },
+    "replication.reference.0": {
+      "average": {
+        "jobs": 2972.784,
+        "outsidePct": 53.41799153003796,
+        "ownersPct": 48.33992825342016,
+        "population": 6447.272,
+        "stressedPct": 21.31698741957108,
+        "unmet": 0
+      },
+      "final": {
+        "jobs": 2503.6,
+        "outsidePct": 46.72218875829405,
+        "ownersPct": 35.675291551900465,
+        "population": 5355.8,
+        "stressedPct": 32.526591476872596,
+        "unmet": 0
+      },
+      "lastDecade": {
+        "jobs": 2540.2,
+        "outsidePct": 48.23062966239546,
+        "ownersPct": 37.38383592760331,
+        "population": 5597.06,
+        "stressedPct": 30.877838958971818,
+        "unmet": 0
+      }
+    },
+    "replication.reference.1": {
+      "average": {
+        "jobs": 2952.86,
+        "outsidePct": 53.55993204296911,
+        "ownersPct": 47.88766709555327,
+        "population": 6453.42,
+        "stressedPct": 21.70871075985116,
+        "unmet": 0
+      },
+      "final": {
+        "jobs": 2457.4,
+        "outsidePct": 47.14507387800988,
+        "ownersPct": 35.162647193640176,
+        "population": 5385.2,
+        "stressedPct": 32.61476251515022,
+        "unmet": 0
+      },
+      "lastDecade": {
+        "jobs": 2523.14,
+        "outsidePct": 48.79898933817148,
+        "ownersPct": 36.84470160648071,
+        "population": 5620.62,
+        "stressedPct": 31.103732505696723,
+        "unmet": 0
+      }
+    },
+    "replication.reference.2": {
+      "average": {
+        "jobs": 2973.66,
+        "outsidePct": 53.333926137055066,
+        "ownersPct": 48.291058065744245,
+        "population": 6447.984,
+        "stressedPct": 20.7714863934875,
+        "unmet": 0
+      },
+      "final": {
+        "jobs": 2470,
+        "outsidePct": 47.231878284188966,
+        "ownersPct": 35.265834020863366,
+        "population": 5368.2,
+        "stressedPct": 32.23307515924472,
+        "unmet": 0
+      },
+      "lastDecade": {
+        "jobs": 2535.4,
+        "outsidePct": 48.463305216788584,
+        "ownersPct": 37.14744110564626,
+        "population": 5602.86,
+        "stressedPct": 30.23119016131374,
+        "unmet": 0
+      }
+    },
+    "replication.reference.3": {
+      "average": {
+        "jobs": 2973.66,
+        "outsidePct": 53.333926137055066,
+        "ownersPct": 48.291058065744245,
+        "population": 6447.984,
+        "stressedPct": 20.7714863934875,
+        "unmet": 0
+      },
+      "final": {
+        "jobs": 2470,
+        "outsidePct": 47.231878284188966,
+        "ownersPct": 35.265834020863366,
+        "population": 5368.2,
+        "stressedPct": 32.23307515924472,
+        "unmet": 0
+      },
+      "lastDecade": {
+        "jobs": 2535.4,
+        "outsidePct": 48.463305216788584,
+        "ownersPct": 37.14744110564626,
+        "population": 5602.86,
+        "stressedPct": 30.23119016131374,
+        "unmet": 0
+      }
+    }
+  },
+  "samples": {
+    "fresh": [
+      242,
+      243,
+      244,
+      245,
+      246
+    ],
+    "replication": [
+      142,
+      143,
+      144,
+      145,
+      146
+    ]
+  },
+  "size": 3000
+}

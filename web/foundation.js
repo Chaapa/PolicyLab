@@ -13,7 +13,7 @@ const foundationMetrics={
  auditRequested:'Лимит надзора, $',auditReserve:'Зарезервировано, $',auditAvailable:'Доступно на надзор, $',auditCost:'Потрачено на надзор, $',
  casesReported:'Новые сигналы',investigated:'Проверено новых',convicted:'Доказано новых',pendingCases:'Осталось в очереди',
  expiredCases:'Срок истёк',unavailableCases:'Выбыло из-за смерти или выезда',lateInvestigated:'Проверено из очереди',
- lateConvicted:'Доказано из очереди',lateRestored:'Возвращено по старым делам, $',latePublicRestored:'Из них в казну, $',
+ lateConvicted:'Обвинительные решения по прошлым делам',lateRestored:'Возвращено по старым делам, $',latePublicRestored:'Из них в казну, $',
  lateFines:'Штрафы по старым делам, $',lateRemoved:'Отстранено по старым делам',warningCount:'Сигналы напряжения в экономике'
 }
 const foundationWarnings={
