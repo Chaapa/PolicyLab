@@ -1,0 +1,13 @@
+[browser]
+gatherUsageStats = false
+[server]
+address = "127.0.0.1"
+headless = true
+fileWatcherType = "none"
+[theme]
+base = "light"
+primaryColor = "#00796C"
+backgroundColor = "#F5F6F2"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#162E39"
+font = "sans serif"

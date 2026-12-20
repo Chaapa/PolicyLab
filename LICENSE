@@ -1,0 +1,84 @@
+PolicyLab Public Benefit License 1.0
+
+Copyright (c) 2026 Chaapa and the PolicyLab contributors
+
+1. Scope and permission
+
+This license covers original PolicyLab software, documentation, examples and
+other original material distributed with it (the Work). Each copyright holder
+grants you a worldwide, royalty-free, nonexclusive license, for the duration
+of their copyright, to study, run, copy, modify, display, host and distribute
+the Work and adaptations of it solely for the purposes in section 2 and
+subject to sections 3 and 4. These limits apply to all versions, including
+modified copies, components and integrations. Each recipient receives this
+offer directly from the copyright holders.
+
+2. Permitted purposes
+
+Use must be both noncommercial and for public benefit. This includes personal
+learning, teaching, independent experimentation, reproducing or challenging
+research, public-interest journalism, civic participation, public service,
+evaluation of public policy, and developing freely accessible community tools
+or improvements to PolicyLab. A learner or volunteer need not publish private
+notes, experiments or personal data. A salary, scholarship, donation or grant
+does not alone make a project commercial if the work serves these purposes
+and provides no commercial product, paid service or private business advantage.
+
+3. Excluded purposes
+
+No permission is granted for any of the following, directly or indirectly,
+on your own behalf or on behalf of another party.
+
+  a. Commercial use, including selling or licensing access, charging for
+     hosting or consulting based on the Work, using it in a revenue-generating
+     product or advertising service, or applying it internally for commercial
+     advantage, cost savings or proprietary business decisions.
+
+  b. Financial trading or investment operations, including using the Work
+     to generate or distribute trading signals, recommend or execute trades,
+     allocate real investment portfolios, or design, train, optimize, backtest
+     or operate trading strategies or bots. This applies to personal and
+     institutional use, including free tools and paper trading, across markets
+     such as securities, derivatives, commodities, currencies and cryptoassets.
+
+  c. Running the Work to supply outputs, a hosted service, an interface,
+     a model or another intermediary for an excluded purpose.
+
+Studying markets, financial crises or regulation for a permitted purpose is
+allowed if it does not involve the activities in section 3. No exception
+arises from the user's organizational form or nonprofit status.
+
+4. Sharing and attribution
+
+When distributing the Work or an adaptation, include this license, keep
+copyright and third-party notices, identify material changes and their dates,
+and provide the covered material under these same terms without further
+restrictions or fees. When offering an interactive service based on the Work,
+give users a visible link to these terms and credit PolicyLab. Do not imply
+endorsement. Independent works merely distributed alongside PolicyLab keep
+their own licenses.
+
+5. Rights retained
+
+Third-party material, including data, fonts, maps and dependencies, remains
+subject to its own terms. This license grants no trademark rights, imposes no
+ownership claim over independent facts or findings, and limits no rights
+available without permission under applicable law. It does not withdraw
+permissions independently granted under repository hosting terms. Rights
+outside this license require separate permission from the relevant holders.
+
+6. Termination
+
+Your rights under this license end automatically upon violation. For a first
+violation, they are reinstated prospectively if you stop the violation and
+remedy it within 30 days of becoming aware of it. Reinstatement does not
+waive claims for earlier violations. Recipients who comply retain their
+own licenses. Sections 5 through 7 survive termination.
+
+7. No warranty
+
+To the fullest extent allowed by law, the Work is supplied as is, without
+warranties of accuracy, fitness, merchantability or noninfringement. The
+copyright holders and contributors accept no liability for loss or damage
+arising from the Work. Simulated outcomes are conditional on assumptions
+and are unsuitable as the sole basis for real-world decisions.

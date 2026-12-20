@@ -1,0 +1,17 @@
+{
+  "rule_id": "us-co-prop111-apr",
+  "jurisdiction": "US-CO",
+  "effective_from": "2019-02-01",
+  "product": "deferred_deposit",
+  "operation": "cap_apr",
+  "annual_rate": 0.36,
+  "source": "Colorado 2018 Blue Book, Proposition 111, printed pp. 79-81",
+  "url": "https://content.leg.colorado.gov/sites/default/files/2018_english_final_for_internet_1.pdf#page=85",
+  "status": "needs_review",
+  "active": false,
+  "open_questions": [
+    "Applicable pre-reform and post-reform contract versions and exceptions",
+    "Full statutory APR, fees, precision, renewals and early payment",
+    "Separate historical scope and schedules under section 5-2-214"
+  ]
+}

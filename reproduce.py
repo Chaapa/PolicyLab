@@ -1,0 +1,60 @@
+"""One-command local bootstrap, simulation and test run. Standard library only."""
+import argparse
+from pathlib import Path
+import os
+import socket
+import subprocess
+import sys
+import venv
+
+ROOT = Path(__file__).resolve().parent
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Reproduce the PolicyLab synthetic demo")
+    parser.add_argument("--env", type=Path, default=ROOT / ".venv")
+    parser.add_argument("--online", action="store_true", help="Allow installing dependencies from PyPI")
+    parser.add_argument("--app", action="store_true", help="Serve the verified local run")
+    parser.add_argument("--port", type=int, default=8517)
+    options = parser.parse_args()
+    os.chdir(ROOT)
+    windows = os.name == "nt"
+    py = options.env / ("Scripts/python.exe" if windows else "bin/python")
+    if not py.is_file():
+        print(f"Creating a local Python environment at {options.env}", flush=True)
+        venv.create(options.env, with_pip=True)
+
+    def invoke(*args):
+        subprocess.run([str(py), *args], check=True)
+
+    check = ("from importlib.metadata import version; import pathlib,sys; "
+             "specs=pathlib.Path(sys.argv[1]).read_text().splitlines(); "
+             "sys.exit(0 if all(version(k)==v for k,v in (s.split('==') for s in specs)) else 1)")
+    locked = windows and sys.version_info[:2] == (3, 12)
+    requirements = "requirements-win312.lock" if locked else "requirements.txt"
+    installed = subprocess.run([str(py), "-c", check, requirements], stderr=subprocess.DEVNULL)
+    if installed.returncode:
+        if not (options.online or (ROOT / ".wheels").is_dir()):
+            parser.error("Provide the local .wheels directory or use --online for the first install")
+        if subprocess.run([str(py), "-c", "import pip"], stderr=subprocess.DEVNULL).returncode:
+            invoke("-m", "ensurepip")
+        source = [] if options.online else ["--no-index", "--find-links", ".wheels"]
+        invoke("-m", "pip", "install", "--disable-pip-version-check", "--only-binary=:all:",
+               *source, "-r", requirements)
+
+    invoke("-m", "policylab", "demo", "--households", "10000", "--seed", "42", "--out", "runs/demo")
+    invoke("-m", "pytest", "-q")
+    if options.app:
+        port = options.port
+        with socket.socket() as test:
+            try:
+                test.bind(("127.0.0.1", port))
+            except OSError:
+                test.bind(("127.0.0.1", 0))
+                port = test.getsockname()[1]
+        invoke("-m", "streamlit", "run", "app.py", "--server.address", "127.0.0.1",
+               "--server.port", str(port), "--server.headless", "false")
+
+
+if __name__ == "__main__":
+    main()

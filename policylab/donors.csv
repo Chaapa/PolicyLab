@@ -1,0 +1,7 @@
+profile,housing,sector,adults,children,age_1,age_2,child_1,child_2,wage_1,wage_2,transfer,shift_pct,housing_cost
+Solo renter,Rent,Office,1,0,29,0,0,0,2300,0,0,6,1040
+Two earners,Rent,Services,2,2,38,35,7,10,2440,1900,0,8,1570
+Single parent,Rent,Care,1,1,33,0,6,0,2470,0,180,11,1010
+Retired couple,Owned,Pension,2,0,68,71,0,0,0,0,2140,0,530
+Variable hours,Rent,Retail,1,0,24,0,0,0,2100,0,0,24,900
+Home buyers,Mortgage,Industry,2,1,41,40,9,0,2820,1460,0,7,1860
