@@ -66,7 +66,7 @@ def html(boot=None):
                                        "reports.js","cohorts.js","models.js","interface.js","atlas.js")))
 
 
-def make_report(paired, destination):
+def make_report(paired, destination, *, authority_copy=None):
     summary = summarize(paired)
     intervals = [(1,12),(1,6),(7,12),(paired.cfg.start,12)]
     intervals += [(m,m+2) for m in (1,4,7,10)]+[(m,m) for m in range(1,13)]
@@ -76,12 +76,15 @@ def make_report(paired, destination):
                 window=views[f"{paired.cfg.start}-12"],
                 examples={k:trace(paired,v) for k,v in summary["examples"].items()})
     destination.write_text(html(boot),encoding="utf-8")
+    if authority_copy is not None:
+        authority_copy.write_text(html(dict(boot, startView="authority")), encoding="utf-8")
 
 
 def report():
     summary = load(DEFAULT/"summary.json")
     make_report(simulate(Experiment(**summary["config"]),BASE.amend(summary["policy"]),program=summary.get("program","")),DEFAULT/"report.html")
-    make_report(simulate(Experiment(start=1),baseline_only=True),DEFAULT/"overview.html")
+    make_report(simulate(Experiment(start=1),baseline_only=True), DEFAULT/"overview.html",
+                authority_copy=DEFAULT/"authority.html")
 
 
 class Service:

@@ -20,14 +20,13 @@ body:not(.mapView) nav button{padding-inline:clamp(7px,1vw,16px)}
 .railSection .codeBox{font-size:12px;max-height:175px;overflow:auto;margin:0}
 .actionStack{display:grid;gap:8px;margin-top:12px}
 .actionStack .primary{padding:12px}
-.formulaHelp p,.checkItem p,#govDetail p,.modelRow p,.note p,.purpose p,#modal p{margin:8px 0 14px;overflow-wrap:anywhere}
+.formulaHelp p,.checkItem p,.modelRow p,.note p,.purpose p,#modal p{margin:8px 0 14px;overflow-wrap:anywhere}
 .lawText{line-height:1.75;font-family:Georgia,serif;font-size:16px;color:#213b49;padding:22px;border:1px solid var(--line);border-radius:8px;background:#fffefa}
 .modelRow{display:grid;grid-template-columns:36px minmax(0,1fr);gap:15px}
 .modelRow>span{display:grid;place-items:center;height:36px;border-radius:50%;background:#dbf4ea;color:#02644e;font-weight:650}
 .modelRow p{margin-bottom:5px}
 .modelRow .wrap{margin:15px 0 5px}
 .modelRow select{max-width:100%}
-.powerTabs{scrollbar-width:thin}
 .powerSummary{display:flex;gap:14px 22px;justify-content:space-between;align-items:center;flex-wrap:wrap;background:#133747;color:white;padding:15px 20px;margin:18px 0;border-radius:14px}
 .powerSummary small{color:#b4cfda}
 .powerSummary strong{display:block;font-size:16px}
@@ -35,28 +34,7 @@ body:not(.mapView) nav button{padding-inline:clamp(7px,1vw,16px)}
 .powerSummary .down{color:#ffb589}
 .powerSummary .primary{color:#164336;background:#a6f1d8;border:0}
 .powerSummary .primary:hover{background:#cdf6e7}
-.graphScroll{max-width:100%;overflow:auto;scrollbar-width:thin}
-.govMap{display:block;width:100%;min-width:700px;max-width:1150px;margin:14px auto 8px}
-.govNode{cursor:pointer;outline:none}
-.govNode rect{fill:white;stroke:#c6d6d9;stroke-width:1.2px}
-.govNode text{fill:var(--ink);font-weight:650;font-size:15px;letter-spacing:-.12px}
-.govNode text.sub{font-size:12px;font-weight:450;fill:#526774}
-.govEdge{fill:none;stroke:#829ea4;stroke-width:1.35px}
-.govEdge.soft{stroke-dasharray:4 3}
-.govEdge.chosen{stroke:#0a8f75;stroke-width:2.4px}
-.govNode.pass rect{fill:#e2faf0;stroke:#68b99e}
-.govNode.stop rect{fill:#fff0eb;stroke:#de875b}
-.govNode circle,.swatch{fill:var(--gain);background:var(--gain)}
-.govNode.stop circle{fill:var(--loss)}
-.govNode.pause circle{fill:#cf9149}
-.govNode.chosen rect{fill:#163f50;stroke:#163f50}
-.govNode.chosen text{fill:white}
-.govNode.chosen text.sub{fill:#c0e8ed}
-.govNode:hover rect,.govNode:focus-visible rect{stroke:var(--teal);stroke-width:2.8px}
-.lane{font-size:13px;fill:#465f6c;font-weight:650}
-.graphKey{justify-content:center;color:#59727b;font-size:12px}
-.swatch{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
-#govDetail{margin-top:17px;padding:16px;background:#f4f8f9;border:1px solid var(--line);border-radius:10px}
+.swatch{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;background:var(--gain)}
 .sessionBox select{max-width:100%}
 .pastBills{max-height:375px;overflow:auto}
 .pastBills td:last-child{white-space:normal;min-width:190px}
@@ -67,7 +45,6 @@ body:not(.mapView) nav button{padding-inline:clamp(7px,1vw,16px)}
 .checkItem{display:block}
 .checkItem p{margin:4px 0}
 #courtAdvice{white-space:pre-wrap}
-.government+div .card{min-width:0}
 @media(min-width:841px) and (max-width:1100px){
  body:not(.mapView) header{gap:10px;padding-inline:12px}
  body:not(.mapView) nav button{padding-inline:6px;font-size:13px}
@@ -99,7 +76,6 @@ body:not(.mapView) nav button{padding-inline:clamp(7px,1vw,16px)}
 @media(max-width:744px){
  #app.roomy aside{position:sticky;top:0;z-index:3}
  #app.roomy .mobileGuide{padding:8px 12px}
- .govMap{min-width:625px}
 }
 @media(max-width:650px){
  .yearBox .dateInputs label{display:grid}
@@ -107,8 +83,6 @@ body:not(.mapView) nav button{padding-inline:clamp(7px,1vw,16px)}
  .headline{align-items:start;flex-direction:column}
  .modelRow{grid-template-columns:1fr;gap:8px}
  .modelRow>span{width:32px;height:32px}
- .powerTabs{width:100%;flex-wrap:wrap}
- .powerTabs button{padding:7px 10px}
  .yearBox .tabs button{padding-inline:7px}
  .powerSummary{padding:14px}
  .powerSummary strong{font-size:14px}

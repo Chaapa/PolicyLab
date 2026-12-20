@@ -21,13 +21,32 @@ async function inspect(name) {
   const stage = () => element('#stage').innerHTML
   const verify = expression => {
     run(expression)
-    for (const id of ['#stage', '#rail', '#voteArea', '#ranking', '#modal', '#case', '#powerSummary', '#govDetail', '#reportPlot', '#cohortResult']) {
+    for (const id of ['#stage', '#rail', '#voteArea', '#ranking', '#modal', '#case', '#powerSummary', '#govMap', '#govDetail', '#reportPlot', '#cohortResult']) {
       const bad = /NaN|undefined|[+-]?Infinity|Unable to start/.exec(element(id).innerHTML)
       assert.ok(!bad, name + ' · ' + expression + ' · ' + id + ' · ' + (bad || [''])[0])
     }
   }
   await run(script)
   assert.equal(run('comparing()'), name === 'report')
+  if (name === 'authority') {
+    assert.match(stage(), /Who decides in Colorado/)
+    assert.match(element('#govDetail').innerHTML, /<h2>Governor<\/h2>/)
+    assert.match(report, /data:image\/jpeg;base64,/)
+    assert.match(report, /<symbol id="ph-pen-nib"/)
+    verify("showInstitution('house')")
+    assert.equal(run('govHistory.at(-1)'), 'governor')
+    assert.equal((element('#govMap').innerHTML.match(/data-node=/g) || []).length, 4)
+    verify('setGovOverview(true)')
+    assert.equal((element('#govMap').innerHTML.match(/data-node=/g) || []).length, 20)
+    verify("chooseVoteCase('review')")
+    assert.equal(run('selectedAuthority'), 'district')
+    assert.match(element('#govDetail').innerHTML, /Invalidated after a challenge/)
+    verify("setGovOverview(false);chooseVoteCase('override')")
+    assert.equal(run('selectedAuthority'), 'senate')
+    assert.match(element('#govDetail').innerHTML, /Override · 24 of 35/)
+    console.log('authority · offline entry, navigation, vote and review checked')
+    return
+  }
   assert.match(stage(), name === 'overview' ? /Colorado under current rules/ : /Who gains from the decision/)
   assert.match(stage(), /class="regionHero"/)
   assert.match(stage(), /class="wheel"/)
@@ -99,7 +118,7 @@ async function inspect(name) {
   }
   console.log(name + ' · all saved intervals and views checked')
 }
-inspect('overview').then(() => inspect('report')).catch(e => {
+inspect('overview').then(() => inspect('report')).then(() => inspect('authority')).catch(e => {
   console.error(e.message.slice(0, 350))
   process.exitCode = 1
 })

@@ -71,7 +71,7 @@ function refLink(key){
  const [title,url]=references[key]
  return `<a target="_blank" rel="noopener noreferrer" href="${url}">${title} ↗</a>`
 }
-let selectedAuthority='supreme'
+let selectedAuthority='governor'
 const authority={
  people:['Residents & groups','Testify · organize','Workers, companies, unions and owners can advocate and testify. Financial gains are reported separately from voting authority.','votes'],
  voters:['Voters','Elect · petition · retain','Elect representatives and executive officers. Decide statutory ballot measures and judicial retention questions.','ballot'],
@@ -79,9 +79,9 @@ const authority={
  counsel:['Sponsors & counsel','Request · draft','A legislator can request a bill from the Office of Legislative Legal Services. The proposal editor is a research draft with no official sponsor.','counsel'],
  committee:['Committees','Hear · amend · hold','Hear testimony, amend measures and decide whether to advance them. A committee hold ends this simulated session for the bill.','votes'],
  budget:['Budget review','Fiscal impact','Fiscal staff estimate costs. The Joint Budget Committee develops budget recommendations. A funding warning signals that an appropriation may need further work.','structure'],
- house:['House','65 seats · 33 yes','Must agree on the same text as the Senate. This statutory exercise uses 33 votes for passage and 44 to override a veto. Either chamber can originate an ordinary bill subject to constitutional limits.','constitution'],
- senate:['Senate','35 seats · 18 yes','Must also approve the text. This exercise uses 18 votes for passage and 24 to override a veto. Disagreement can stop a proposal.','constitution'],
- governor:['Governor','Sign · veto · appoint','May sign, veto or let an ordinary bill take effect without signature. An override needs both chambers. The governor appoints judges from nominees.','votes'],
+ house:['House','Needs 33 of 65','The House and Senate must approve the same text. In this model, the House needs 33 votes for passage and 44 to override a veto. Either chamber can introduce an ordinary bill, subject to constitutional limits.','constitution'],
+ senate:['Senate','Needs 18 of 35','The Senate must approve the same text as the House. In this model, it needs 18 votes for passage and 24 to override a veto.','constitution'],
+ governor:['Governor','Sign · veto · appoint','The governor can sign, veto or let a bill take effect unsigned. An override needs both chambers. The governor also appoints judges from nominees.','votes'],
  agencies:['Departments','Administer','Most executive departments answer to the governor. Agencies implement enacted requirements within delegated powers.','structure'],
  tax:['Revenue & labor','Collect · enforce','Revenue and labor agencies administer particular requirements. The simulation treats their modeled collections and wage rules as implemented on the effective date.','tax'],
  officers:['Elected officers','Independent offices','The attorney general, treasurer and secretary of state lead separate departments. Voters elect these officers. Their responsibilities differ from those of the governor.','structure'],
@@ -95,61 +95,318 @@ const authority={
  effect:['Implementation','Monthly accounts','After approval, the economic engine applies the policy from the chosen month. A modeled order blocking the entire law before implementation leaves current rules in place.','constitution']
 }
 
-const seats=[
+// The direction of each relationship is shared by the graph and its text equivalent.
+const edges=[
+ ['people','counsel','Propose a bill'],['people','voters','Advocate',1],['charter','voters','Reserved powers',1],
+ ['voters','officers','Elect'],['voters','title','Petition'],
+ ['charter','selection','Sets rules',1],['selection','supreme','Appoint & retain',1],
+ ['counsel','committee','Introduce'],['budget','committee','Fiscal review',1],['committee','house','Release bill'],
+ ['house','senate','Sends text'],['senate','governor','Sends bill'],['senate','ballot','Refers to voters'],
+ ['governor','house','Can veto',1],['governor','agencies','Directs'],['governor','tax','Oversees',1],
+ ['title','ballot','Qualifies'],['title','supreme','Title dispute',1],
+ ['ballot','agencies','Approval'],['agencies','tax','Administer'],
+ ['tax','effect','Implement'],['agencies','effect','Apply'],['effect','party','Affects'],
+ ['party','district','Files suit'],['district','appeals','Appeal'],['appeals','supreme','Review'],
+ ['district','agencies','Court order',1]
+]
+const govBranches={
+ legislative:['Legislative', {counsel:'note-pencil',committee:'chats',budget:'coins',house:'bank',senate:'lectern'}],
+ executive:['Executive', {governor:'pen-nib',agencies:'buildings',tax:'hand-coins',officers:'identification-card'}],
+ judicial:['Judicial', {selection:'user-check',district:'gavel',appeals:'books',supreme:'scales'}],
+ public:['Public participation', {people:'megaphone',voters:'users-three',party:'user',title:'file-magnifying-glass',ballot:'check-square'}],
+ rules:['Rules & implementation', {charter:'scroll',effect:'seal-check'}]
+}
+const govMeta=Object.fromEntries(Object.entries(govBranches).flatMap(([group,[title,icons]])=>
+ Object.entries(icons).map(([k,symbol])=>[k,{group,title,symbol}])))
+const govCheck={Committees:'committee',House:'house',Senate:'senate',Governor:'governor',Voters:'ballot',
+ Initiative:'title','Judicial review':'district','House override':'house','Senate override':'senate'}
+const govLinks=k=>edges.filter(([a,b])=>a===k||b===k)
+const govOther=([a,b],k)=>k===a?b:a
+const govStateIcon={pass:'check-circle',pause:'arrow-u-up-left',stop:'x-circle'}
+const govIcon=(key,size=18)=>`<svg width="${size}" height="${size}" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><use href="#ph-${key}"/></svg>`
+
+let govOverview=false,govHistory=[],govSteps=[],lastDecision=''
+function govPath(v){
+ const steps=v.checks.map(({name,detail,ok})=>({key:govCheck[name],name,detail,state:ok===null?'pause':ok?'pass':'stop'}))
+ if(v.pass)steps.push({key:'effect',name:'Implementation',detail:'In force',state:'pass'})
+ return steps
+}
+function authorityMap(v){
+ govSteps=govPath(v)
+ // A changed vote should open at its deciding step, including failed overrides.
+ const fingerprint=JSON.stringify(govSteps)
+ if(fingerprint!==lastDecision){
+  selectedAuthority=govCheck[v.decider]
+  govHistory=[]
+  lastDecision=fingerprint
+ }
+ const jump=Object.values(govBranches).map(([title,items])=>`<optgroup label="${title}">${Object.keys(items)
+  .map(k=>`<option value="${k}">${authority[k][0]}</option>`).join('')}</optgroup>`).join('')
+ return `<section class="government" aria-label="Colorado authority and review network">
+ <div id="govDock"><div class="govWorkspace">
+  <div class="govSheet">
+   <div class="govTools">
+    <div role="group" aria-label="Map view" class="govModes">
+     <button id="govLocal" onclick="setGovOverview(false)">${govIcon('share-network')}Connections</button>
+     <button id="govAll" onclick="setGovOverview(true)">${govIcon('graph')}Full map</button>
+    </div>
+    <div class="govToolsRight">
+     <button class="govTool" id="govBack" title="Previous institution" aria-label="Previous institution" onclick="showInstitution(govHistory.pop(),'back')">${govIcon('arrow-left')}</button>
+     <label class="govJump">${govIcon('list-magnifying-glass',19)}<select aria-label="Jump to institution" onchange="showInstitution(this.value,'jump');this.value=''"><option value="" disabled selected>Jump to…</option>${jump}</select></label>
+     <button class="govTool" id="govExpand" onclick="expandGovMap()" aria-label="Expand map" title="Expand map">${govIcon('arrows-out-simple',19)}</button>
+    </div>
+   </div>
+   <div class="govViewport"><div id="govMap" role="group" aria-label="Institution connections"></div></div>
+   <div class="govKey"><span><i></i>Procedure or authority</span><span><i></i>Review or influence</span></div>
+  </div>
+  <div id="govDetail" aria-live="polite" aria-atomic="true"></div>
+ </div></div>
+ <dialog id="govLarge" aria-label="Expanded authority map" onclose="restoreGovMap()"></dialog>
+ <div class="govRoute"><div><small>Manual vote</small><strong class="${v.pass?'up':'down'}">${v.pass?'In force':'Blocked'}</strong></div>
+ <ol>${govSteps.map(({key,name,detail,state})=>`<li><button class="${state}" title="${name} · ${detail}" data-step="${key}" aria-label="${name} · ${detail}" onclick="showInstitution('${key}','step')">${govIcon(govStateIcon[state],18)}${name}</button></li>`).join('')}</ol>
+ <button onclick="powerSwitch('vote')" class="primary">Test a vote ${icon('arrow',16)}</button></div></section>`
+}
+function authoritySummary(stats,ready,decider){
+ return `<div class="govContext">
+ <div><small>${ready?'Draft · '+months[config.start-1]+' 1, 2026':'Illustrative case'}</small><b>${ready?packageName(draft):pendingText?'Unchecked text':'No bill staged'}</b></div>
+ <div><small>Manual decision</small><b>${decider}</b></div>
+ <div><small>${stats.historical?'2025 replay':'Vote trials'} · approved</small><b>${pct(stats.approval)}</b></div>
+ <div><small>In force after review</small><b>${pct(stats.force)}</b></div>
+ <button class="link" onclick="powerSwitch('court')">Court & cases ${icon('arrow',15)}</button></div>
+ <details class="govNotes"><summary>How to read this map & sources</summary>
+ <p>Select any participant to see its immediate connections. Arrows run from the source to the recipient. The full map shows all ${Object.keys(authority).length} participants and ${edges.length} relationships in this model. It shows one possible chamber order.</p>
+ <p>Committees can hold a bill. Either chamber can defeat it. Both chambers can override a veto. On a ballot route the final approval belongs to voters. A court order can separately prevent enforcement. Staff and independent officers have no modeled veto.</p>
+ <p>The manual vote follows your scenario. Trial percentages use simulated assumptions and may differ from the manual result.</p>
+ <div class="wrap small">${Object.keys(references).map(refLink).join('')}</div>
+ <p>Photography by Carol M. Highsmith · <a href="https://www.loc.gov/resource/highsm.48747/" target="_blank" rel="noopener noreferrer">Colorado State Capitol</a> and <a href="https://loc.gov/pictures/resource/highsm.33514/" target="_blank" rel="noopener noreferrer">Denver skyline</a>. Gates Frontiers Fund Colorado Collection within the Carol M. Highsmith Archive, Library of Congress, Prints and Photographs Division.</p></details>`
+}
+function govInspector(k){
+ const [name,,note,ref]=authority[k],{title,group}=govMeta[k]
+ const links=govLinks(k)
+ const capitol=group==='legislative'||group==='executive'
+ return `<div class="govPhoto ${capitol?'capitol':'city'}" role="img" aria-label="${capitol?'Colorado State Capitol':'Denver skyline'}"></div>
+ <div class="govBio"><div class="govSection ${group}">${title}</div><h2>${name}</h2><p>${note}</p>
+ <div class="govEvidence">${refLink(ref)}
+ ${govSteps.filter(step=>step.key===k).map(({name,detail,state})=>`<div class="govResult ${state}">${govIcon(govStateIcon[state],16)} <span>${name.includes('override')?'Override · ':''}${detail}</span></div>`).join('')}</div>
+ <div class="govRelated"><h3>Connections <span>${links.length}</span></h3>
+ ${links.map(edge=>{
+  const [a,b,t,dashed]=edge,peer=govOther(edge,k)
+  return `<button data-peer="${peer}" onclick="showInstitution('${peer}','peer')" aria-label="${authority[a][0]} → ${t} → ${authority[b][0]}. Go to ${authority[peer][0]}">
+   <span class="govWay ${a===k?'':'reverse'} ${dashed?'soft':''}">${icon('arrow',16)}</span><b>${authority[peer][0]}</b><span>${t}</span></button>`
+ }).join('')}</div></div>`
+}
+
+// Fixed lanes keep the same node in the same position while exploring the full map.
+// Columns follow legislation, executive action, public decisions and judicial review.
+const govLanes=[
+ ['counsel','people','voters','charter','selection'],
+ ['committee','budget','officers','title','supreme'],
+ ['house','senate',null,'ballot','appeals'],
+ [null,'governor',null,'agencies','district'],
+ [null,null,'tax','effect','party']
+]
+const govPortrait=[
  ['people','voters','charter','selection'],
  ['counsel','officers','title','supreme'],
  ['committee','budget','ballot','appeals'],
- ['house','governor','agencies','district'],
- ['senate','tax','effect','party']
+ ['house','senate',null,null],
+ [null,'governor','agencies','district'],
+ [null,'tax','effect','party']
 ]
-const edges=[
- ['people','counsel','Propose a measure'],['people','voters','Advocacy',1],['charter','voters','Reserved powers',1],
- ['voters','officers','Elect'],['voters','title','Initiate',0,'M398 38H418V146H428'],
- ['charter','selection','Selection rules',1],['selection','supreme','Appointment and retention',1],
- ['counsel','committee','Introduce'],['budget','committee','Fiscal review',1],['committee','house','Release'],
- ['house','senate','Same text'],['senate','governor','Ordinary bill',0,'M187 434H211V368H275V357'],
- ['senate','ballot','Referral',0,'M187 423H202V279H518V273'],
- ['governor','house','Return veto',1],['governor','agencies','Direct'],['governor','tax','Supervise',1],
- ['title','ballot','If qualified'],['title','supreme','Title dispute',1],
- ['ballot','agencies','Approve'],['agencies','tax','Administration',0,'M518 357V377H308V407'],
- ['tax','effect','Implement'],['agencies','effect','Apply'],['effect','party','Affects'],
- ['party','district','Suit'],['district','appeals','Appeal'],['appeals','supreme','Review'],
- ['district','agencies','Court order',1]
-]
-function authorityMap(v){
- const status={Committees:'committee',House:'house',Senate:'senate',Governor:'governor',Voters:'ballot',Initiative:'title','Judicial review':'district','House override':'house','Senate override':'senate'}
- const shade=Object.fromEntries(v.checks.map(o=>[status[o.name],o.ok===false?'stop':o.ok===null?'pause':'pass']))
- if(v.pass)shade.effect='pass'
- const point={}
- seats.forEach((row,i)=>row.forEach((k,j)=>{point[k]=[97+211*j,[38,146,245,329,435][i]]}))
- const links=edges.map(([a,b,label,dashed,route])=>{
- const [x,y]=point[a],[u,w]=point[b]
- const dx=Math.sign(u-x)*90,dy=Math.sign(w-y)*28
- const d=route||`M${x+dx} ${y+dy}L${u-dx} ${w-dy}`
- return `<path class="govEdge ${dashed?'soft':''}" data-pair="${a} ${b}" d="${d}" marker-end="url(#arrowGov)"><title>${label}</title></path>`
- }).join('')
- const nodes=Object.entries(point).map(([k,[x,y]])=>`<g role="button" class="govNode ${shade[k]||''}" tabindex="0" aria-label="${authority[k][0]}" id="gov_${k}" transform="translate(${x} ${y})" onclick="showInstitution('${k}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showInstitution('${k}')}">
- <rect x="-90" y="-28" width="180" height="56" rx="10"/><text text-anchor="middle" y="-3">${authority[k][0]}</text><text class="sub" text-anchor="middle" y="16">${authority[k][1]}</text>${shade[k]?`<circle cx="80" cy="-18" r="4"/>`:''}</g>`).join('')
- return `<section class="card government"><div class="spread"><h2>Authority & checks</h2><small>Select an institution to inspect its role</small></div>
- <div class="graphScroll"><svg class="govMap" viewBox="0 0 827 472" aria-label="Colorado authority and review network" role="group">
- <defs><marker id="arrowGov" markerWidth="7" markerHeight="7" refX="6.8" refY="3.5" orient="auto"><path fill="#78928f" d="M0 0L7 3.5L0 7Z"/></marker></defs>
- ${['Legislative','Executive & staff','Ballot & administration','Judiciary'].map((t,i)=>`<rect x="${211*i}" y="77" width="194" height="394" rx="15" fill="${['#f0f5fa','#edf7f4','#f8f6ef','#f3f1fa'][i]}"/>`).join('')}
- ${links}${['Legislative','Executive & staff','Ballot & administration','Judiciary'].map((t,i)=>`<text x="${97+211*i}" y="101" class="lane" text-anchor="middle" stroke="${['#f0f5fa','#edf7f4','#f8f6ef','#f3f1fa'][i]}" stroke-width="8" stroke-linejoin="round" paint-order="stroke">${t}</text>`).join('')}${nodes}</svg></div>
- <div class="wrap graphKey"><span><i class="swatch"></i>Manual path</span><span><i class="swatch" style="background:var(--loss)"></i>Stopped</span><span>→ Procedure or authority</span><span>⇢ Review or influence</span></div>
- <div id="govDetail" aria-live="polite"></div></section>
- <div class="cols"><section class="card"><h2>Who can stop a proposal?</h2><p>Committees can hold it. Either chamber can defeat it. A veto can be overridden. On a ballot route the final approval belongs to voters. A court order can separately prevent enforcement.</p><button onclick="powerSwitch('vote')">Test a veto or override →</button></section>
- <section class="card"><h2>How much power do judges have?</h2><p>Judges act in cases. Explore a real title dispute and change a hypothetical ruling to see when the same bill leaves the economy untouched.</p><button onclick="powerSwitch('court')">Court & cases →</button></section></div>
- <section class="card"><h3>Scope & sources</h3><p>This network shows selected relationships. A link can represent review, participation or administration. Branches exercise different legal powers. Budget staff advise the legislature. No veto by staff or independent officers is modeled. The diagram shows one possible chamber order.</p>
- <div class="wrap small">${Object.keys(references).map(refLink).join('')}</div></section>`
+function govPositions(k,all,narrow){
+ const pos={}
+ if(all){
+  const rows=narrow?govPortrait:govLanes
+  rows.forEach((lane,i)=>lane.forEach((id,j)=>{
+   if(id)pos[id]=[100*(j+.5)/lane.length,100*(i+.35)/rows.length]
+  }))
+  if(narrow){
+   pos.governor[0]=24
+   pos.tax[0]=16
+   pos.effect[0]=52
+  }
+  return pos
+ }
+ // Split neighbors across two banks. Rotate the layout for portrait screens.
+ const peers=govLinks(k).map(e=>govOther(e,k))
+ const split=Math.ceil(peers.length/2)
+ pos[k]=narrow?[50,43]:[peers.length===1?73:50,43]
+ const banks=[peers.slice(0,split),peers.slice(split)]
+ banks.forEach((bank,i)=>{
+  bank.forEach((key,j)=>{
+   const spots=[[],[43],[19,70],[10,43,74]]
+   pos[key]=narrow?[(j+.5)*100/bank.length,i?82:9]:[peers.length===1?27:i?84:16,spots[bank.length][j]]
+  })
+ })
+ if(narrow&&peers.length===1){pos[k]=[50,63];pos[peers[0]]=[50,23]}
+ return pos
 }
-function showInstitution(k){
+function govNode(k){
+ const [name,role]=authority[k],{group,symbol}=govMeta[k]
+ const current=selectedAuthority===k
+ const status=govSteps.findLast(s=>s.key===k)
+ const edge=govLinks(selectedAuthority).find(e=>govOther(e,selectedAuthority)===k)
+ const action=current?'setGovOverview(!govOverview)':`showInstitution('${k}','node')`
+ return `<button type="button" class="govNode ${group} ${current?'chosen':edge?'near':''}" id="gov_${k}" data-node="${k}"
+ aria-label="${name}" aria-pressed="${current}" title="${current?govOverview?'Show connections':'Show full map':name+' · '+role}" onclick="${action}">
+ <span class="govSeal">${govIcon(symbol,32)}</span>
+ <span class="govCaption"><b>${name}</b><small>${role}</small></span>
+ ${status?`<span class="govMark ${status.state}" title="${status.detail}">${govIcon(govStateIcon[status.state],17)}</span>`:''}</button>`
+}
+function govConnector(p,q,all,narrow,width){
+ // The anchor boxes include wrapped text. Vertical lines always clear the captions.
+ // Half-pixel rounding of different seal sizes must not bend a horizontal line.
+ const dx=Math.sign(Math.round(q.x-p.x)),dy=Math.sign(Math.round(q.y-p.y))
+ const side=(n,dir)=>[n.x+dir*(n.r+5),n.y]
+ const end=(n,dir)=>[n.x,dir>0?n.bottom+6:n.y-n.r-6]
+ let start,finish,fromSide,toSide
+ if(all){
+  const pair=p.key+' '+q.key
+  fromSide=!dy||pair==='governor house'||pair==='senate ballot'||(!narrow&&pair==='agencies tax')
+  toSide=!dy||pair==='voters title'||(!narrow&&pair==='governor tax')
+  start=fromSide?side(p,dx):end(p,dy)
+  finish=toSide?side(q,-dx):end(q,-dy)
+  // Keep the two lines out of Voters and the two lines into Revenue distinct.
+  if(pair==='voters title')start[0]+=15
+  if(pair==='agencies tax'){
+   if(narrow){start[0]-=13;finish[0]+=13}
+   else start[1]+=14
+  }
+  if(narrow&&pair==='governor tax')finish[0]-=8
+  if(narrow&&pair==='senate ballot')finish[0]-=15
+ }else if(narrow){
+  start=end(p,dy);finish=end(q,-dy)
+  if(p.key===selectedAuthority)start[0]+=dx*24
+  if(q.key===selectedAuthority)finish[0]-=dx*24
+ }else{
+  fromSide=toSide=true
+  start=side(p,dx);finish=side(q,-dx)
+  if(p.key===selectedAuthority)start[1]+=dy*16
+  if(q.key===selectedAuthority)finish[1]-=dy*16
+ }
+ const [x,y]=start,[u,v]=finish
+ const factor=fromSide===toSide ? .49 : .66
+ const c1=fromSide?[x+(u-x)*factor,y]:[x,y+(v-y)*factor]
+ const c2=toSide?[u+(x-u)*factor,v]:[u,v+(y-v)*factor]
+ // Move labels along the curve to clear the captions below upper nodes.
+ let t=.5
+ if(narrow&&width<360)t=p.key===selectedAuthority ? .64 : .36
+ else if(!narrow&&width<705&&dy)t+=dy*.16
+ const s=1-t
+ const at=i=>s**3*start[i]+3*s*s*t*c1[i]+3*s*t*t*c2[i]+t**3*finish[i]
+ return {path:`M${x} ${y}C${c1} ${c2} ${u} ${v}`,x:at(0),y:at(1)}
+}
+function drawGovLinks(){
+ const map=$('#govMap')
+ if(!map?.clientWidth)return
+ const compact=map.clientWidth<545
+ const pos=govPositions(selectedAuthority,govOverview,compact)
+ const coords={}
+ // Position first, then measure once per redraw. ResizeObserver handles font and viewport changes.
+ for(const [k,[x,y]] of Object.entries(pos)){
+  const node=$('#gov_'+k)
+  node.style.left=x+'%';node.style.top=y+'%'
+ }
+ const frame=map.getBoundingClientRect()
+ for(const k of Object.keys(pos)){
+  const node=$('#gov_'+k),seal=node.querySelector('.govSeal').getBoundingClientRect()
+  coords[k]={key:k,x:seal.left-frame.left+seal.width/2,y:seal.top-frame.top+seal.height/2,
+   r:seal.width/2,bottom:node.getBoundingClientRect().bottom-frame.top}
+ }
+ const links=govOverview?edges:govLinks(selectedAuthority)
+ const markers=['direct','review','faint'].map(id=>`<marker id="gov-${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="${id}" d="M1 1L9 5L1 9" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></marker>`).join('')
+ let labels=''
+ const paths=links.map(([a,b,label,dashed])=>{
+  const line=govConnector(coords[a],coords[b],govOverview,compact,frame.width)
+  const active=a===selectedAuthority||b===selectedAuthority
+  const cls=active?(dashed?'review':'direct'):'faint'
+  if(!govOverview)labels+=`<span class="govLabel ${cls}" data-pair="${a} ${b}" style="left:${line.x}px;top:${line.y}px">${label}</span>`
+  return `<path data-pair="${a} ${b}" class="govEdge ${cls} ${dashed?'soft':''}" marker-end="url(#gov-${cls})" d="${line.path}"><title>${authority[a][0]} → ${label} → ${authority[b][0]}</title></path>`
+ }).join('')
+ $('#govInk').innerHTML=`<svg width="100%" height="100%"><defs>${markers}</defs>${paths}</svg>${labels}`
+}
+
+function govHighlight(key){
+ const root=$('.govWorkspace')
+ if(!root)return
+ for(const el of root.querySelectorAll('[data-pair],[data-peer],[data-node]')){
+  const {pair,peer,node}=el.dataset
+  const ends=pair?.split(' ')
+  const match=key&&(ends?ends.includes(key):key===peer||key===node)
+  el.classList.toggle('traced',!!match)
+  el.classList.toggle('muted',!!key&&!match&&node!==selectedAuthority)
+ }
+}
+function renderGovSelection(){
+ const map=$('#govMap')
+ const ids=Object.keys(govPositions(selectedAuthority,govOverview,false))
+ $('#govLocal').setAttribute?.('aria-pressed',String(!govOverview))
+ $('#govAll').setAttribute?.('aria-pressed',String(govOverview))
+ $('#govBack').disabled=!govHistory.length
+ map.classList.toggle('overview',govOverview)
+ map.classList.toggle('dense',ids.length===6)
+ map.innerHTML='<div id="govInk" aria-hidden="true"></div>'+ids.map(govNode).join('')
+ $('#govDetail').innerHTML=govInspector(selectedAuthority)
+ for(const step of document.querySelectorAll?.('[data-step]')||[]){
+  step.classList.toggle('current',step.dataset.step===selectedAuthority)
+ }
+ drawGovLinks()
+}
+function showInstitution(k,from){
+ if(!authority[k])return
+ if(k!==selectedAuthority&&from!=='back'){
+  govHistory.push(selectedAuthority)
+  if(govHistory.length>40)govHistory.shift()
+ }
  selectedAuthority=k
- const [name,role,note,ref]=authority[k]
- const links=edges.filter(([a,b])=>a===k||b===k)
- for(const node of document.querySelectorAll?.('.govNode')||[])node.classList.toggle('chosen',node.id==='gov_'+k)
- for(const edge of document.querySelectorAll?.('.govEdge')||[])edge.classList.toggle('chosen',edge.dataset.pair.split(' ').includes(k))
- $('#govDetail').innerHTML=`<div class="spread"><h2>${name}</h2>${refLink(ref)}</div><p>${note}</p>
- <div class="wrap">${links.map(([a,b,t])=>`<button class="compact" onclick="showInstitution('${a===k?b:a}')">${a===k?t+' → '+authority[b][0]:authority[a][0]+' → '+t}</button>`).join('')}</div>`
+ renderGovSelection()
+ const node=$('#gov_'+k)
+ if(from==='node'||from==='peer'||from==='step'||from==='back'&&!govHistory.length)node.focus({preventScroll:true})
+ if(from==='peer'||from==='step'||(govOverview&&(from==='jump'||from==='back')))node.scrollIntoView({block:'nearest',inline:'nearest'})
+}
+function setGovOverview(all){
+ const onNode=document.activeElement?.classList.contains('govNode')
+ govOverview=all
+ renderGovSelection()
+ if(onNode)$('#gov_'+selectedAuthority).focus({preventScroll:true})
+}
+function mountAuthorityMap(){
+ renderGovSelection()
+ const root=$('.govWorkspace'),map=$('#govMap')
+ if(!root.addEventListener)return
+ const observer=new ResizeObserver(()=>{
+  if(!map.isConnected)observer.disconnect()
+  else drawGovLinks()
+ })
+ observer.observe(map)
+ document.fonts?.ready.then(()=>{if(map.isConnected)drawGovLinks()})
+ function trace(target){
+  const el=target?.closest?.('[data-node],[data-peer]')
+  const k=el?.dataset.node||el?.dataset.peer
+  govHighlight(k&&k!==selectedAuthority?k:null)
+ }
+ for(const type of ['pointerover','focusin'])root.addEventListener(type,e=>trace(e.target))
+ for(const type of ['pointerout','focusout'])root.addEventListener(type,e=>trace(e.relatedTarget))
+}
+function expandGovMap(){
+ const dialog=$('#govLarge'),button=$('#govExpand')
+ if(dialog.open)return dialog.close()
+ dialog.append($('.govWorkspace'))
+ button.innerHTML=govIcon('arrows-in-simple',19)
+ button.title='Exit expanded map'
+ button.setAttribute('aria-label',button.title)
+ dialog.showModal()
+ button.focus()
+ drawGovLinks()
+}
+function restoreGovMap(){
+ const button=$('#govExpand')
+ $('#govDock').append($('.govWorkspace'))
+ button.innerHTML=govIcon('arrows-out-simple',19)
+ button.title='Expand map'
+ button.setAttribute('aria-label',button.title)
+ button.focus({preventScroll:true})
+ drawGovLinks()
 }
 const manualCases={
  pass:['Passage',{}],hold:['Committee hold',{committee:false}],veto:['Veto',{governor:'veto'}],

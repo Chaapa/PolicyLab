@@ -3,7 +3,11 @@ let decisionRecord=null
 let powerPanel='map'
 function powerLinks(){
  const buttons={map:'Authority map',vote:'Vote & odds',court:'Court & cases',news:'News',rank:'Rank options'}
- return `<div class="topSwitch powerTabs">${Object.entries(buttons).map(([k,t])=>`<button class="${(page===2?'rank':powerPanel)===k?'selected':''}" onclick="powerSwitch('${k}')">${t}</button>`).join('')}</div>`
+ const short={map:'Map',vote:'Vote',court:'Court',news:'News',rank:'Rank'}
+ const active=page===2?'rank':powerPanel
+ const tabs=Object.entries(buttons).map(([k,t])=>`<button ${active===k?'class="selected" aria-current="page"':''} aria-label="${t}" onclick="powerSwitch('${k}')"><span>${t}</span><span class="powerShort">${short[k]}</span></button>`).join('')
+ return `<div class="govHeading"><h1>${active==='rank'?'Policy priorities':'Who decides in Colorado?'}</h1>
+ <div class="powerTabs" role="group" aria-label="Power">${tabs}</div></div>`
 }
 function powerSwitch(k){
  if(k==='rank')return go(2)
@@ -61,8 +65,9 @@ function leverage(p,tax){
 function taxReferral(){return ['income','business','sales'].some(k=>draft[k]>data.base[k])||/^\s*levy\s*=/m.test(customCode)}
 function activeProposal(){return draftCount()>0&&!pendingText}
 function institutions(){
- $('#stage').innerHTML=powerLinks()+head('Who decides in Colorado?', 'Follow a proposal through the institutions that can change, approve, administer or block it. Vote counts and probabilities are scenario assumptions.')+
- `<div id="powerSummary"></div><div id="voteArea"></div>${footer()}`
+ $('#stage').innerHTML=powerLinks()+(powerPanel==='map'
+  ? '<div id="voteArea"></div><div id="powerSummary"></div>'
+  : '<p>Vote counts and probabilities are scenario assumptions.</p><div id="powerSummary"></div><div id="voteArea"></div>')+footer()
  updateDecision()
 }
 function voteChange(k,v){
@@ -73,12 +78,17 @@ function updateDecision(){
  const tax=taxReferral(),v=decision(civic,tax)
  const stats=powerTrials()
  const ready=activeProposal()
+ const box=$('#voteArea')
+ if(powerPanel==='map'){
+  box.innerHTML=authorityMap(v)
+  mountAuthorityMap()
+  $('#powerSummary').innerHTML=authoritySummary(stats,ready,v.decider)
+  return
+ }
  $('#powerSummary').innerHTML=`<div class="powerSummary"><div><small>${ready?'Draft · '+months[config.start-1]+' 1, 2026':'Illustrative case'}</small><strong>${ready?packageName(draft):pendingText?'Unchecked text':'No bill staged'}</strong></div>
  <div><small>Manual vote</small><strong class="${v.pass?'up':'down'}">${v.pass?'In force':'Blocked'} · ${v.decider}</strong></div>
  <div><small>${stats.historical?'2025 replay':'Vote trials'} · approved</small><strong>${pct(stats.approval)}</strong></div><div><small>In force after review</small><strong>${pct(stats.force)}</strong></div>
  <button class="primary" onclick="${powerPanel==='vote'?(ready?'runVote()':'go(8)'):"powerSwitch('vote')"}" ${fixed&&powerPanel==='vote'?'disabled':''}>${powerPanel==='vote'?(ready?'Run manual outcome':'Change law'):'Test a vote →'}</button></div>`
- const box=$('#voteArea')
- if(powerPanel==='map'){box.innerHTML=authorityMap(v);showInstitution(selectedAuthority);return}
  if(powerPanel==='court'){box.innerHTML=courtView(v);if(!fixed)reviewCourt();return}
  if(powerPanel==='news'){box.innerHTML=headlineView(stats);return}
  box.innerHTML=votePanel(tax,v)+sessionPanel(v,stats)+oddsPanel(stats,v)+leveragePanel(tax)

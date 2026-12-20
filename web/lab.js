@@ -261,7 +261,7 @@ function contest(){
  menu.values.push({name:'Custom bill',won:h.won,lost:h.lost,household:h.change/100,low_income:l.change/100,landlords:(b.landlords-a.landlords)/100,companies:(b.companies-a.companies)/100,treasury:(b.treasury-a.treasury)/100,workers:(b.payroll-a.payroll)/100,jobs:b.jobs-a.jobs})
  }
  const note=menu?`${fmt(menu.config.households)} matched households · ${menu.values.length} options including the status quo · seed ${menu.config.seed} · ${months[menu.config.start-1]} start. ${matched?'Includes the last completed run.':'Reference menu only. Restore its population, supply and timing to include a custom bill.'}`:'No comparable reference menu loaded.'
- $('#stage').innerHTML=powerLinks()+head('Which option fits your priorities?',note)+`
+ $('#stage').innerHTML=powerLinks()+`<p>${note}</p>
  <div class="note warn space">A weight sets how much a result matters to you. Choose 0 to ignore it or 2 to count it twice as much as 1. Moving these sliders reorders existing results. No proposal is applied.</div>
  <section class="card"><div class="spread"><h2>What matters to you?</h2>${detailBtn('power','How scores work')}${detailBtn('owners','Rental owners')}<button class="compact" onclick="weights=[1,1,1,1,1,1];contest()">Equal criteria</button></div>
  <div class="panel-menu weights space">${goals.map(([key,label],i)=>`<div class="line"><label for="w${i}">${label}</label><input id="w${i}" type="range" min="0" max="10" step=".1" value="${weights[i]}" oninput="weights[${i}]=Number(this.value);rank()"><b id="weight${i}"></b></div>`).join('')}</div>

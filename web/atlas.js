@@ -11,7 +11,7 @@ function showAtlas(){
  mapController.show()
 }
 
-async function enterRegion(region){
+async function enterRegion(region,section=5){
  if(openingRegion||busy)return
  openingRegion=true
  mapController?.pending(true)
@@ -29,13 +29,17 @@ async function enterRegion(region){
  baselineView=true;groupOrder='mean'
  if(scopeData.lo!==1||scopeData.hi!==12)scopeData=await request('window?run='+data.serial+'&from=1&to=12')
  }
- go(5)
+ go(section)
  mapController?.hide()
  $('#app').hidden=false;$('#nav').hidden=false;$('#backMap').hidden=false
  $('#atlasLabel').hidden=true;$('#atlas').hidden=true
  document.body.classList.remove('mapView')
  }catch(e){
- if(!fixed)toast(e.message)
+ if(!fixed){
+  if(!mapController)mapController=createAtlas(atlasGeometry,modelRegions,enterRegion)
+  mapController.show()
+  toast(e.message)
+ }
  else{
  document.body.classList.remove('mapView')
  $('#app').hidden=false;$('#atlas').hidden=true
@@ -73,4 +77,7 @@ function startProgress(onlyBase=false){
  const timer=setInterval(pull,220);pull()
  return ()=>{done=true;clearInterval(timer);box.close()}
 }
-if(fixed)enterRegion(initialData.region);else showAtlas()
+// A direct link for the Colorado authority map, also available in a saved report.
+if(initialData?.startView==='authority'||globalThis.location?.hash==='#authority')enterRegion(initialData?.region||'US-CO',7)
+else if(fixed)enterRegion(initialData.region)
+else showAtlas()

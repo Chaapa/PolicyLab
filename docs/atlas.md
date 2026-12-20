@@ -1,4 +1,4 @@
-# PolicyLab 0.8 • Interpreting a run
+# PolicyLab 0.9 • Interpreting a run
 
 ## Regional scope
 
@@ -70,6 +70,12 @@ For each group and the complement, we recompute the gap for all 80 person replic
 **Skin tone** uses bounds because the inputs lack linked Colorado observations. A [national Pew survey of Hispanic adults](https://www.pewresearch.org/race-and-ethnicity/2021/11/04/majority-of-latinos-say-skin-color-impacts-opportunity-in-america-and-shapes-daily-life/) supplies the initial example share. It cannot establish Colorado prevalence. Given a group of k people among n simulated adults, averaging the bottom and top k changes produces the extreme feasible means. If w people gain, the number gaining in a group of size k ranges from max(0, w + k − n) to min(k, w). The slider never assigns skin tone or derives it from race.
 
 ## Authority, vetoes and competing interests
+
+Open [the authority map](../runs/colorado/authority.html) or select **Power** in the app. **Connections** shows one participant and its direct neighbors. Follow the arrowheads to see who acts on whom. Solid lines indicate a procedure or formal authority. Dashed lines indicate review or influence. The side panel lists the same relationships with their directions and links to a source. Select a neighbor, use **Jump to…** or return with **Previous institution**.
+
+**Full map** keeps the position of each participant fixed while you select different parts of the network. Select **Connections** to isolate the current participant again. You can also click the selected participant to switch views. **Expand map** opens a larger view. Press Escape to return.
+
+The manual vote below the map follows the steps reached in the current scenario. A check marks a successful step, a return arrow marks a veto sent back for an override and a cross marks the final stop. Select any step to see the vote details. A chamber may appear twice because the initial vote and the override have different thresholds. **Vote & odds** lets you change assumptions. The lines show possible relationships even when the current vote did not take that route.
 
 The [state organization chart](https://content.leg.colorado.gov/sites/default/files/fy2023_acfr_.pdf#page=11) and [constitutional requirements](https://content.leg.colorado.gov/agencies/office-legislative-legal-services/constitutional-requirements) guide the three-branch diagram. The [bill process](https://content.leg.colorado.gov/sites/default/files/how_a_bill_becomes_a_law_accessible_2.pdf) is simplified to committee clearance, final passage by both chambers, then executive action or a ballot. Final passage uses 33 of 65 and 18 of 35. A veto override uses 44 and 24. A legislative referral bypasses the governor. Initiative qualification can be assumed or denied. Tax-rate increases and additional household levies in a package trigger a ballot under the [TABOR scenario](https://content.leg.colorado.gov/agencies/legislative-council-staff/tabor). A court challenge can separately invalidate an adopted policy.
 
