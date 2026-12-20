@@ -11,9 +11,9 @@ function showAtlas(){
  mapController.show()
 }
 function renderNavigation(){
- const nav=[5,6,9,1,...(fixed?[]:[8]),7,3,4,...(fixed?[]:[10]),14]
- const labels={5:'Overview',6:'Groups',9:'Ownership',1:'Trends',7:'Power',3:'Laws',4:'Journal',10:'Ask',8:'Change law',14:'Models'}
- const active={0:6,2:7,11:6,12:1,13:14}[page]??page
+ const nav=[5,15,6,...(fixed?[]:[8]),7,3,4,...(fixed?[]:[10]),14]
+ const labels={5:'Overview',15:'Reports',6:'Groups',9:'Ownership',1:'Trends',7:'Power',3:'Laws',4:'Journal',10:'Ask',8:'Change law',14:'Models'}
+ const active={0:6,2:7,11:6,1:5,9:5,12:5,13:14,16:6}[page]??page
  $('#nav').innerHTML=nav.map(i=>`<button class="${active===i?'current':''}" onclick="${i===7?"powerSwitch('map')":'go('+i+')'}">${labels[i]}</button>`).join('')
 }
 async function enterRegion(region){

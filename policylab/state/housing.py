@@ -4,7 +4,7 @@ import numpy as np
 from .markets import match, options, payment, total_by
 
 
-def settle_housing(world, rng, rule, funds, gross):
+def settle_housing(world, rng, rule, funds, gross, model=0):
     h, l = world.h, world.l
     renter = h.tenure == 3
     previous = h.landlord.copy()
@@ -32,6 +32,10 @@ def settle_housing(world, rng, rule, funds, gross):
     income_ok = gross[:, None] * 100 >= asks * rule.screen
     liquid = funds[:, None] >= required
     preference = 900_000 - asks - np.abs(h.place[:, None] - l.place[offers])*400 - required//5
+    if model==1:
+        preference = 900_000 - asks - required/1_000_000
+    elif model==2:
+        preference = 900_000 - required - asks/1_000_000
     ok = seeking[:, None] & income_ok & liquid
     preference = np.where(ok, preference, -1)
     # Income is used only as a binary screen. Equal eligibility gets a lottery.

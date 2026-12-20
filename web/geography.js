@@ -236,11 +236,11 @@ function createAtlas(geometry, models, openModel){
   const first=ready[0]
   const target=first?first.id:''
   const action=first?(ready.length>1?'Choose model':'Open '+first.name+(waiting.length?' only':'')):''
-  const capacity=count?ready.length+' of '+count+' ready':''
-  const chips=selectedItems().slice(0,4)
+  const capacity=count?ready.length+' ready · '+waiting.length+' map only':''
+  const chips=[...ready,...waiting].slice(0,4)
   $('#selectionBar').innerHTML=count?`<button class="viewChosen" data-menu="chosen" aria-expanded="${currentMenu==='chosen'}" aria-controls="selectionList">
    <span><b>${summary} selected</b><small>${capacity}</small></span>${geoIcon('up',14)}</button>
-   <div class="geoChips">${chips.map(r=>`<button class="geoChip ${r.model?'ok':''}" aria-label="Remove ${esc(r.name)}" data-remove="${r.id}">${esc(r.name)} ${geoIcon('close',13)}</button>`).join('')}
+   <div class="geoChips">${chips.map(r=>`<button class="geoChip ${r.model?'ok':''}" title="${esc(r.name)} · ${r.model?'Ready to simulate':'Map only, excluded from the run'}" aria-label="Remove ${esc(r.name)}" data-remove="${r.id}">${esc(r.name)} ${geoIcon('close',13)}</button>`).join('')}
    ${count>chips.length?`<button data-menu="chosen" class="extraCount">+${count-chips.length}</button>`:''}</div>
    <button class="clearMap" data-clear>Clear</button>
    ${first?`<button class="launchArea" ${ready.length>1?'data-menu="chosen"':'data-open="'+target+'"'}>${esc(action)} ${geoIcon('arrow')}</button>`:`<button class="noData" data-menu="chosen">Map only ${geoIcon('up',14)}</button>`}`:

@@ -20,7 +20,7 @@ function yearHelp(){
  <button class="link space" onclick="methods()">Data & assumptions →</button>`)
 }
 function guideBook(){
- const items=[['Overview','See the whole modeled population. A gain in a comparison is a larger budget margin for the same person over the same months.'],['Groups','Choose who to compare. Overall covers all eligible people, including groups too small for a headline.'],['Ownership & Trends','See who holds balances at period end and how payments or jobs evolved each month.'],['Change law','Write a proposal or adjust a rule. Start test applies the checked edits assuming approval.'],['Power','Trace who can stop the draft, model a vote and run the economy under the outcome.'],['Laws','Look up a statute or inspect the existing assumptions attached to it.'],['Journal','Inspect one family’s monthly history. H271 means household #271. P, F and L refer to residents, companies and rental owners. These IDs distinguish simulated records within a run. A new seed can change who has a given number.'],['Ask','Ask about the completed results. Questions never apply changes.'],['Models','Choose hiring rules and optional language agents. Model settings controls population, supply and seed.']]
+ const items=[['Overview','See the whole modeled population. A gain in a comparison is a larger budget margin for the same person over the same months.'],['Reports','Inspect monthly purchasing power and stability, change weights, export CSV or a standalone report.'],['Groups','Choose who to compare. Overall covers all eligible people, including groups too small for a headline.'],['Ownership & Trends','See who holds balances at period end and how payments or jobs evolved each month.'],['Change law','Write a proposal or adjust a rule. Start test applies the checked edits assuming approval.'],['Power','Trace who can stop the draft, model a vote and run the economy under the outcome.'],['Laws','Look up a statute or inspect the existing assumptions attached to it.'],['Journal','Inspect one family’s monthly history. H271 means household #271. P, F and L refer to residents, companies and rental owners. These IDs distinguish simulated records within a run. A new seed can change who has a given number.'],['Ask','Ask about the completed results. Questions never apply changes.'],['Models','Choose hiring rules and optional language agents. Model settings controls population, supply and seed.']]
  modal('How to use PolicyLab',items.map(([t,d])=>`<h3>${t}</h3><p class="space">${d}</p>`).join(''))
 }
 function clearWriting(){
@@ -64,7 +64,7 @@ function reviseText(s){
  reviewDraft();rail()
 }
 function proposalWriter(){
- const reader=agentModels.draft||'Built-in reader'
+ const reader=agentModels.draft||deskModes.draft[agentMode.draft]
  return `<section class="card writer">
  <div class="spread"><h2>${formulaEdit?'Edit monthly formulas':'Propose a law'}</h2><button class="hintBtn" onclick="go(14)">${esc(formulaEdit?'Formula checker':reader)} ⓘ</button></div>
  <p>${formulaEdit?'Keep the existing slider values and replace the formula schedule.':'Describe an outcome in English or Russian, or write your own monthly rules. Checking a new proposal replaces the previous terms. Ask reads the results of a completed test.'}</p>
@@ -104,15 +104,16 @@ async function checkWriting(){
  writing=true;pendingText=true;preparedCopy=null;designer();rail()
  try{
  const code=/^\s*(resident|child|senior|worker|company|levy)\s*=/.test(input)
- const p=await request('prepare',mode?{...lawPayload(),text:submittedText===customCode?'':submittedText,program:input}:{text:input,model:code?'':agentModels.draft,start:config.start,interpret:true})
+ if(!mode&&!agentModels.draft&&agentMode.draft==='code'&&!code)throw Error('Use target = amount or choose the bilingual reader in Models.')
+ const p=await request('prepare',!mode&&!agentModels.draft&&agentMode.draft==='code'?{program:input,start:config.start}:mode?{...lawPayload(),text:submittedText===customCode?'':submittedText,program:input}:{text:input,model:code?'':agentModels.draft,start:config.start,interpret:true})
  if(input!==proposalInput||mode!==formulaEdit||stage!==JSON.stringify(lawPayload()))return
  preparedCopy=p
  if(p.ready)stageProposal(p)
  }catch(e){toast(e.message)}
  finally{writing=false;if(page===8)designer();rail()}
 }
-function saveText(name,txt){
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain;charset=utf-8'}))
+function saveText(name,txt,mime="text/plain"){
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:mime+';charset=utf-8'}))
  a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
 }
 let openCopy=null
@@ -126,10 +127,7 @@ async function openDocument(){
  <pre class="lawText">${esc(p.document)}</pre>`)
  }catch(e){toast(e.message)}
 }
-function modelSelect(job,base){
- const v=agentModels[job]
- return `<select aria-label="${job} model" onchange="agentModels['${job}']=this.value">${options(Object.fromEntries([['',base],...[...new Set([...localModels,...(v?[v]:[])])].map(m=>[m,m+' · Ollama'])]),v)}</select>`
-}
+
 async function detectModels(){
  const button=$('#detectModels');button.disabled=true;button.textContent='Checking…'
  try{
@@ -138,31 +136,4 @@ async function detectModels(){
  }catch(err){modelStatus=err.message}
  if(page===14)modelsPage()
 }
-function modelsPage(){
- const hiring=run.config.hiring_model||0
- const stages=[
- ['01','Population','2024 ACS cell sampling','Weighted household cells, survey margins and seeded draws generate residents. Firms, portfolios and shocks are synthetic.'],
- ['02','Proposal','Bilingual reader','Convert explicit targets to rule values. A separate numerical parser checks formulas before use. Review the translation before starting.','draft'],
- ['03','News','Colorado RSS reader','Collect dated headlines on demand. Only the support assumptions you assign in Power enter the vote trials.'],
- ['04','Legislature','Voting thresholds & Monte Carlo','Committee release, chamber majorities, ballot or veto and overrides. Repeated trials share a support shock across institutions.'],
- ['05','Judicial review','Rule checklist','Check funding, subject and tax flags. A conditional challenge model in Power determines enforcement. An optional legal reviewer can suggest questions.','court'],
- ['06','Hiring',hiringChoices[hiring],'Applicants propose to employers. Firms keep their best candidates up to capacity. Rejected workers try another opening. Both paths use the same hiring model.'],
- ['07','Housing & trade','Capacity-constrained matching','Rental owners check income and deposits. Eligible applicants compete for units. Shoppers compare price and distance. Unprofitable firms can close.'],
- ['08','Settlement','Monthly cash accounting','Settle taxes, transfers, rent, debt and profits in cents. Check that transfers net to zero. Shared events keep the baseline comparable.'],
- ['09','Ask','Measured answers','Look up the selected period and groups. Optional language models receive a question and a short local summary. They cannot change results.','analysis']]
- $('#stage').innerHTML=head('Models & agents','Follow a proposal from text to voting and monthly accounts. Each stage has a defined job. The simulation runs locally with the built-in models.')+
- `<section class="card"><div class="spread"><h2>Active run · 2026</h2>${badge('Seed '+run.config.seed)}</div>
- <p>${fmt(run.config.households)} households · ${fmt(run.firms_start)} initial firms · ${hiringChoices[hiring]} · maximum ledger error ${money(run.max_error,2)}</p>
- ${fixed?'':`<div class="wrap space"><button onclick="go(13)">Population & supply</button><button onclick="go(7)">Vote assumptions</button><button class="link" onclick="methods()">Data & methods</button></div>
- <h3>Optional language models</h3><p>${esc(modelStatus)} Only installed model names on 127.0.0.1:11434 are offered. Choices apply to this tab. Generated suggestions need review.</p>
- <button id="detectModels" onclick="detectModels()">Find local models</button>`}</section>
- <div class="stageList">${stages.map(([id,n,b,d,role])=>`<section class="card modelRow"><span>${id}</span><div><div class="spread"><h2>${n}</h2>${role&&!fixed?modelSelect(role,b):badge(b,true)}</div><p>${d}</p>
- ${id==='06'&&!fixed?`<div class="wrap"><select id="hireChoice" aria-label="Hiring model">${options(hiringChoices,config.hiring_model||0)}</select><button class="primary" onclick="setHiring()">Run new baseline</button></div>
- <small>Lottery removes the incumbent advantage. Skill first prioritizes productivity. A new baseline replaces the last comparison and preserves the proposal.</small>`:''}</div></section>`).join('')}</div>${footer()}`
-}
-async function setHiring(){
- const previous=config.hiring_model,id=data.serial
- config.hiring_model=+$('#hireChoice').value
- await launch(true)
- if(id===data.serial)config.hiring_model=previous
-}
+

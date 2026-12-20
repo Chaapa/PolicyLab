@@ -18,12 +18,15 @@ class Experiment:
     units_per_owner: int = 12
     upkeep: int = 42
     hiring_model: int = 0
+    shop_model: int = 0
+    lease_model: int = 0
 
     def __post_init__(self):
         if not (100 <= self.households <= 50_000 and 0 <= self.seed < 2**63
                 and 1 <= self.start <= 12 and 65 <= self.job_supply <= 145
                 and 100 <= self.rental_supply <= 155 and 2 <= self.units_per_owner <= 100
-                and 0 <= self.upkeep <= 150 and self.hiring_model in (0, 1, 2)):
+                and 0 <= self.upkeep <= 150 and self.hiring_model in (0, 1, 2)
+                and self.shop_model in (0,1,2) and self.lease_model in (0,1,2)):
             raise ValueError("Invalid population, start month, seed or supply settings")
 
 

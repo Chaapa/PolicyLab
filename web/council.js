@@ -191,7 +191,8 @@ async function reviewCourt(){
  if(!activeProposal()){box.innerHTML='<button onclick="go(8)">Prepare a law for review →</button>';return}
  try{
  const p=await request('prepare',lawPayload())
- box.innerHTML=p.checks.map(c=>`<div class="checkItem"><b>${esc(c.title)}</b><p>${esc(c.note)}</p><a href="${esc(c.url)}" target="_blank" rel="noopener">Official source ↗</a></div>`).join('')+
+ const mode=agentModels.court?'both':agentMode.court
+ box.innerHTML=(mode==='review'?'':fundingAssessment(p))+(mode==='finance'?[]:p.checks).map(c=>`<div class="checkItem"><b>${esc(c.title)}</b><p>${esc(c.note)}</p><a href="${esc(c.url)}" target="_blank" rel="noopener">Official source ↗</a></div>`).join('')+
  `<div class="wrap"><button onclick="openDocument()">View amendment</button>${agentModels.court?`<button onclick="reviewWithModel(this)">Ask ${esc(agentModels.court)}</button>`:'<button class="link" onclick="go(14)">Choose optional review model</button>'}</div><p id="courtAdvice"></p>`
  }catch(e){box.textContent=e.message}
 }

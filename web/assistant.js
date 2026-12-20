@@ -1,8 +1,8 @@
 let conversation=[],reading=false
-const askSamples=['Кто выигрывает по доходу?','У кого сосредоточен капитал?','Кто получает больше — работники или компании?','Почему люди проиграли?', 'How much did the state collect?','Кто выигрывает по возрасту?']
+const askSamples=['Кто выигрывает по доходу?','У кого сосредоточен капитал?','Кто получает больше — работники или компании?','Как изменилась покупательная способность?', 'Какова стабильность системы?', 'Почему люди проиграли?', 'How much did the state collect?','Кто выигрывает по возрасту?']
 function assistantView(){
  $('#stage').innerHTML=contextTop('Ask about results','Read the last completed run. Questions leave your laws and simulation untouched. Flow amounts are totals for the selected period.',false)+
- `<section class="card"><div class="spread"><h2>Ask a question</h2><button class="hintBtn" onclick="go(14)">${esc(agentModels.analysis||'Built-in analyst')} ⓘ</button></div>
+ `<section class="card"><div class="spread"><h2>Ask a question</h2><button class="hintBtn" onclick="go(14)">${esc(agentModels.analysis||deskModes.analysis[agentMode.analysis])} ⓘ</button></div>
  <p>Ask in English or Russian about jobs, earnings, capital, group differences or voting. To change the economy, use Change law.</p>
  <form onsubmit="event.preventDefault();submitDesk()" class="deskForm">
  <textarea rows="3" maxlength="2000" id="deskInput" aria-label="Question" placeholder="Кто выигрывает по возрасту?" required></textarea>
@@ -57,7 +57,7 @@ async function submitDesk(){
  const value=$('#deskInput').value.trim(),model=agentModels.analysis
  if(!value)return
  const source=windowName()+' · '+(comparing()?packageName(run.policy):'Current rules')+' · seed '+run.config.seed+' · '+fmt(run.config.households)+' homes'
- const facts=answerQuestion(value.toLowerCase().replaceAll('ё','е'))
+ const facts=agentAnswer(value.toLowerCase().replaceAll('ё','е'))
  const line={value,source,answer:facts}
  reading=true;$('#askNow').disabled=true
  try{

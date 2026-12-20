@@ -128,6 +128,8 @@ def main(args=None):
     cli.add_argument("--upkeep", type=int, default=42)
     cli.add_argument("--out", type=Path, default=DEFAULT)
     cli.add_argument("--hiring-model",type=int,choices=(0,1,2),default=0)
+    cli.add_argument("--shop-model",type=int,choices=(0,1,2),default=0)
+    cli.add_argument("--lease-model",type=int,choices=(0,1,2),default=0)
     cli.add_argument("--program", type=Path, help="Monthly formula file. Uses baseline unless paired with --bill.")
     cli.add_argument("--menu", action="store_true")
     cli.add_argument("--seeds", type=int, default=1)
@@ -140,7 +142,7 @@ def main(args=None):
         proposal=prepare(changes)
         changes,program,args.start=proposal["changes"],proposal["program"],proposal["start"]
     cfg = Experiment(args.households, args.seed, args.start, args.job_supply, args.rental_supply,
-                     args.units_per_owner, args.upkeep, args.hiring_model)
+                     args.units_per_owner, args.upkeep, args.hiring_model,args.shop_model,args.lease_model)
     policy = BASE.amend(changes)
     save(cfg, policy, args.out, program)
     if args.menu:

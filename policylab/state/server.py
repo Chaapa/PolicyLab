@@ -16,7 +16,7 @@ from .regions import ACTIVE, available_models, select
 from .policy import BASE, PACKAGES, RULES, WAGE_SOURCE, check_edition
 from .runner import DEFAULT, flat_tables, resident_tables
 from .drafts import parse_bill, local_model, OLLAMA
-from .periods import summary_window
+from .periods import summary_window, custom_cohort
 from .desk import model_names, prepare, consult
 from .news import headlines
 from .programs import compile_rules
@@ -57,12 +57,13 @@ def html(boot=None):
 
     def combine(*files):
         return "\n".join((WEB/f).read_text(encoding="utf-8") for f in files)
-    return (template.replace("/*THEME*/", combine("style.css","atlas.css","explore.css","workbench.css"))
+    return (template.replace("/*THEME*/", combine("style.css","atlas.css","explore.css","workbench.css","reports.css"))
             .replace("/*GEO*/null", combine("map.json").replace("<", "\\u003c"))
             .replace("/*DATA*/null", payload)
             .replace("/*MODELS*/null", json.dumps(models).replace("<", "\\u003c"))
             .replace("/*APP*/", combine("lab.js","institutions.js","economy.js","surveys.js","assistant.js",
-                                       "explore.js","designer.js","geography.js","workbench.js","council.js","session.js","atlas.js")))
+                                       "explore.js","designer.js","geography.js","workbench.js","council.js","session.js",
+                                       "reports.js","cohorts.js","models.js","atlas.js")))
 
 
 def make_report(paired, destination):
@@ -134,6 +135,16 @@ class Service:
                             rate=self.rate, **extras(self.result))
             finally:
                 self.progress = dict(phase="Ready",step=0)
+
+    def cohort(self,payload):
+        if not isinstance(payload,dict) or set(payload)!={"run","lo","hi","filters"}:
+            raise ValueError("Check population and period.")
+        with self.lock:
+            serial=payload["run"]
+            active=self.baseline if serial==0 else self.current
+            if type(serial) is not int or active is None or serial not in (0,self.serial):
+                raise ValueError("The simulation has changed. Run again to refresh the population.")
+            return custom_cohort(active,payload["lo"],payload["hi"],payload["filters"])
 
     def get(self, route, query):
         def arg(k, default=""):
@@ -216,7 +227,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_data(dict(error=str(exc)), status=400)
 
     def do_POST(self):
-        if self.path not in ("/api/run","/api/draft","/api/prepare","/api/advice") or not self.valid_host():
+        if self.path not in ("/api/run","/api/draft","/api/prepare","/api/advice","/api/cohort") or not self.valid_host():
             return self.send_error(403)
         if self.headers.get("Origin") not in (None, "http://" + self.headers["Host"]):
             return self.send_error(403)
@@ -225,6 +236,8 @@ class Handler(BaseHTTPRequestHandler):
             if not 0 < size < 48_000 or self.headers.get_content_type() != "application/json":
                 raise ValueError("Use a small JSON bill.")
             payload=json.loads(self.rfile.read(size))
+            if self.path == "/api/cohort":
+                return self.send_data(self.server.lab.cohort(payload))
             if self.path == "/api/prepare":
                 return self.send_data(prepare(payload))
             if self.path == "/api/advice":

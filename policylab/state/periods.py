@@ -90,7 +90,7 @@ def describe(a,b):
                 largeWin=int((threshold>=10000).sum()),largeLoss=int((threshold<=-10000).sum()))
 
 
-def cohorts(run,lo,hi,a,b):
+def cohorts(run,lo,hi,a,b,selection=None):
     pop=run.residents
     homes=pop.home.to_numpy()-1
     sizes=run.people["size"].to_numpy()[homes]
@@ -124,6 +124,34 @@ def cohorts(run,lo,hi,a,b):
                     jobsA=100*float(jobs_a[focal].mean())/months if len(focal) else None,
                     jobsB=100*float(jobs_b[focal].mean())/months if len(focal) else None)
 
+    if selection is not None:
+        if not isinstance(selection,dict) or not selection or set(selection)-set(DIMENSIONS)-set(LEVELS):
+            raise ValueError("Choose at least one valid dimension.")
+        selected=np.ones(len(pop),dtype=bool)
+        for key,picks in selection.items():
+            values=pop[key] if key in LEVELS else pd.Series(run.people[key].to_numpy()[homes])
+            if (not isinstance(picks,list) or not 1<=len(picks)<=16
+                    or not all(isinstance(s,str) for s in picks) or set(picks)-set(values.unique())):
+                raise ValueError("This population does not include every chosen category. Review your filters.")
+            selected &= values.isin(picks).to_numpy()
+        focus=np.flatnonzero(selected)
+        other=np.flatnonzero(~selected)
+        def segment(label,ix):
+            if not len(ix):
+                return None
+            row=group(label,ix)
+            row["homes"]=int(len(np.unique(homes[ix])))
+            row["timeline"]=[]
+            for panel in [run.base,run.law]:
+                values=panel.households
+                totals=[]
+                for col in ["disposable","margin"]:
+                    amounts=values[col].to_numpy().reshape(12,len(run.people))
+                    totals.append((amounts[:,homes[ix]]/sizes[ix]).mean(axis=1))
+                row["timeline"].append([dict(income=float(x),net=float(y)) for x,y in zip(*totals)])
+            return row
+        return dict(focus=segment("Selected residents",focus),other=segment("Everyone else",other),
+                    lo=lo,hi=hi,n=len(pop))
     groups={}
     for key in [*DIMENSIONS,*LEVELS]:
         values=pop[key] if key in LEVELS else pd.Series(run.people[key].to_numpy()[homes])
@@ -131,6 +159,14 @@ def cohorts(run,lo,hi,a,b):
         order=TIERS if key=="income" else by_label
         groups[key]=[group(label,by_label[label]) for label in order if label in by_label]
     return group("All residents",np.arange(len(pop))),groups
+
+
+def custom_cohort(run,lo,hi,selection):
+    if type(lo) is not int or type(hi) is not int or not 1<=lo<=hi<=12 or selection is None:
+        raise ValueError("Select a period and at least one category.")
+    a=budgets(run.base,lo,hi)
+    b=a if run.base is run.law else budgets(run.law,lo,hi)
+    return cohorts(run,lo,hi,a,b,selection)
 
 
 def actor_groups(run,lo,hi):

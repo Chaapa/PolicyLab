@@ -146,7 +146,7 @@ def workforce(world, cfg, rule, rng, seats):
                 job_options=jobs.eligible, moved=moved), jobs, capacity, bid
 
 
-def goods(world, rng, funds, rule, staff, bid):
+def goods(world, rng, funds, rule, staff, bid, model=0):
     h, f = world.h, world.f
     ids = h.id
     price = np.maximum(15_000, f.price + (bid - f.base_wage) * 6)
@@ -155,6 +155,10 @@ def goods(world, rng, funds, rule, staff, bid):
     gross = price + payment(price, rule.sales)
     travel = np.abs(h.place[:, None] - f.place[offers]) * 42
     utility = 250_000 - gross[offers] - travel
+    if model==1:  # Same affordability and seller priorities, prefer the cheapest quote.
+        utility = 250_000 - gross[offers] - travel/10000
+    elif model==2:
+        utility = 250_000 - travel - gross[offers]/250_000
     utility = np.where(gross[offers] <= funds[:, None], utility, -1)
     ranks = rng.get(ids, "checkout", 1_000_000)[:, None] - travel
     sales = match(ids, offers, utility, ranks, capacity)

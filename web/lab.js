@@ -92,6 +92,7 @@ async function launch(asBase=false){
  ++querySerial
  try{
  const next=await request('run',payload)
+ cohortCache=null;calendarOpen=false;reportPoint=0
  data={...data,...next,uncertainty:next.uncertainty||null};run=next.result
  scopeData=next.window;baselineView=asBase||!hasLaw();chooser='income';indicator='margin';intervalType='total';materialOnly=false
  chosen=0;caseData=null;caseSerial++;month=12;calendarAnchor=0;rangeMode=false;decisionRecord=null
@@ -106,7 +107,7 @@ function head(title,sub){
  return `<div class="head"><div class="eyebrow">Colorado &nbsp; / &nbsp; 2026 &nbsp; · &nbsp; Model estimates</div><h1>${title}</h1><p>${sub}</p></div>`
 }
 function go(next){
- stop();page=next
+ stop();if(page!==next){rangeMode=false;calendarAnchor=0;calendarOpen=false;reportPoint=0}page=next
  scrollTo(0,0);draw()
 }
 function draw(){
@@ -126,6 +127,8 @@ function draw(){
  if(page===12)markets()
  if(page===13)settingsView()
  if(page===14)modelsPage()
+ if(page===15)indicatorView()
+ if(page===16)cohortView()
 }
 function segmentChart(){
  const measures={jobs:'Jobs filled',short:'Households short',homeless_temp:'Temporary housing',closed:'Firms closed',rent_late:'Rent overdue',openings:'Job slots'}

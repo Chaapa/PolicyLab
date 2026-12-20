@@ -13,7 +13,7 @@ const readMoney=v=>money(v,Math.abs(v)<10000?2:0)
 const flow=(key,i=branch())=>run.timelines[i].slice(scopeData.lo-1,scopeData.hi).reduce((a,r)=>a+r[key],0)
 const atEnd=(key,i=branch())=>run.timelines[i][scopeData.hi-1][key]
 const metricLabel={margin:'Money left after expenses',disposable:'Take-home resources',wages:'Worker pay',taxes:'Taxes & premiums',housing:'Housing costs',needs:'Other essential costs',benefits:'Direct transfers',funds:'Closing net funds'}
-const cuts={income:'Starting income',age:'Age',sex:'Sex',race:'Race',origin:'Hispanic origin',education:'Education',disability:'Disability',tenure:'Housing',labor:'Work',family:'Children',liquidity:'Savings',district:'District'}
+const cuts={income:'Starting income',age:'Age',sex:'Sex',race:'Race',origin:'Origin · ACS survey',education:'Education',disability:'Disability',tenure:'Housing tenure',labor:'Work profile',family:'Children at home',liquidity:'Starting savings',district:'Simulated district'}
 const assetNames={cash:'Household cash',capital:'Company capital',units:'Rental units',sales:'Retail sales'}
 const timelineLabels={payroll:'Worker pay',companies:'Company profit',landlords:'Rental owner profit',treasury:'State balance',net:'Money left after expenses',benefits:'Direct transfers',consumption:'Retail sales',jobs:'Jobs filled',rent_collected:'Rent & fees collected',short:'Homes in shortfall',debt:'Unpaid debt',closed:'Closed companies',homeless_temp:'Temporary accommodation',income_tax:'Income tax',corporate_tax:'Corporate tax'}
 const stockKeys=['jobs','short','closed','homeless_temp','debt']
@@ -41,7 +41,7 @@ function showRules(){
 
 function rail(){
  const n=draftCount()
- $('#app').classList.toggle('roomy', [7,8,2,14].includes(page))
+ $('#app').classList.add('roomy')
  const proposal=page===8||page===7
  const code=proposal?customCode:run.program
  const changeFields=proposal?draft:run.policy
@@ -63,11 +63,13 @@ function rail(){
  <div class="railSection"><h3>Inside this model</h3>
  ${[['Residents',scopeData.all.n],['Workers',run.labor_pool],['Initial companies',run.firms_start],['Rental owners',run.landlords]].map(([k,v])=>`<div class="mini"><span>${k}</span><b>${fmt(v)}</b></div>`).join('')}
  ${detailBtn('sample','Where do counts come from?')}</div>
- <div class="railLinks"><button class="link" onclick="guideBook()">Help & definitions</button>${fixed?'':`<button class="link" onclick="go(13)">Model settings</button>`}<button class="link" onclick="methods()">Data & assumptions</button></div></div>
- <div class="mobileGuide"><button class="link" onclick="visitBase()">Baseline</button><button class="link" onclick="showRules()">Rules</button>
+ <div class="railLinks"><button class="link" onclick="go(9)">Ownership</button><button class="link" onclick="go(1)">Trends</button><button class="link" onclick="guideBook()">Help & definitions</button>${fixed?'':`<button class="link" onclick="go(13)">Model settings</button>`}<button class="link" onclick="methods()">Data & assumptions</button></div></div>
+ <div class="mobileGuide"><button class="locationPin" onclick="showRules()" title="See the modeled rules"><span class="pinDot"></span>Colorado <span>2026</span></button>
+ <button class="link" onclick="go(9)">Ownership</button><button class="link" onclick="go(1)">Trends</button>
+ <button class="link toolbarData" onclick="methods()">Sources</button>
  <button class="link" onclick="guideBook()">Help</button>
  ${fixed?'':`<button class="compact" onclick="go(13)">Settings</button>`}
- ${hasLaw()?'<button class="compact" onclick="visitImpact()">Compare</button>':''}
+ ${hasLaw()&&![1,4,5,6,9,10,15,16].includes(page)?'<button class="compact" onclick="visitImpact()">Compare</button>':''}
  ${fixed?'':`${page!==8?'<button class="compact" onclick="go(8)">Edit rules</button>':''}<button class="primary compact" onclick="startTest()">${page===8&&pendingText?'Check proposal first':page!==8&&n?'Review & test':'Start test'}</button>`}</div>`
 }
 async function setWindow(lo,hi,next=null){
@@ -80,7 +82,7 @@ async function setWindow(lo,hi,next=null){
  const w=fixed?data.windows[lo+'-'+hi]:await request('window?run='+id+'&from='+lo+'&to='+hi)
  if(serial!==querySerial||data.serial!==id)return
  if(!w)throw Error('Start the local app for a custom date range.')
- scopeData=w;rangeMode=false
+ scopeData=w;rangeMode=false;reportPoint=0;calendarOpen=false;cohortCache=null
  if(next!=null&&page===was)go(next);else draw()
  }catch(err){if(serial===querySerial){toast(err.message);draw()}}
 }
@@ -96,30 +98,31 @@ function chooseYearPart(v){
  const [a,b]=v.split('-').map(Number)
  if(a&&b)setWindow(a,b)
 }
+let calendarOpen=false
 function rangePicker(allowAverage=true){
  const w=scopeData,range=w.lo+'-'+w.hi
  const common={'1-12':'Full year','1-3':'Q1','4-6':'Q2','7-9':'Q3','10-12':'Q4'}
  const m=Object.fromEntries(months.map((t,i)=>[i+1,t+' 2026']))
  const first=calendarAnchor||w.lo,last=calendarAnchor||w.hi
  return `<section class="periodBox yearBox" aria-label="Reporting calendar">
- <div class="spread"><div><div class="eyebrow">Reporting period</div><b id="scopeStatus" role="status">${calendarAnchor?months[calendarAnchor-1]+' 2026 · Choose end month':windowName()}</b></div>
+ <div class="spread"><button class="monthTool" aria-label="Reporting period · ${windowName()}" onclick="calendarOpen=!calendarOpen;rangeMode=false;calendarAnchor=0;draw()" aria-expanded="${calendarOpen}" title="Choose a reporting period"><svg width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M16 3V8M8 3V8M3 11H21"/></svg><b id="scopeStatus" role="status">${calendarAnchor?months[calendarAnchor-1]+' 2026 · Choose end month':windowName()}</b> <span>${calendarOpen?'⌃':'⌄'}</span></button>
  <div class="wrap"><div class="tabs">${Object.entries(common).map(([v,t])=>`<button class="${!calendarAnchor&&v===range?'current':''}" onclick="chooseYearPart('${v}')">${t}</button>`).join('')}</div>
  ${allowAverage?pills({total:'Total',monthly:'Per month'},intervalType,'setIntervalType'):''}</div></div>
- <div class="monthGrid">${months.map((t,i)=>`<button title="${t} 2026" aria-label="${t} 2026" aria-pressed="${i+1>=first&&i+1<=last}" class="${comparing()&&i+1===run.config.start?'starts':''}" onclick="pickMonth(${i+1})">${t}</button>`).join('')}</div>
+ <div class="calendarExtra" ${calendarOpen?'':'hidden'}><div class="monthGrid">${months.map((t,i)=>`<button title="${t} 2026" aria-label="${t} 2026" aria-pressed="${i+1>=first&&i+1<=last}" class="${comparing()&&i+1===run.config.start?'starts':''}" onclick="pickMonth(${i+1})">${t}</button>`).join('')}</div>
  <div class="spread">
  ${fixed?`<select aria-label="Period" onchange="chooseYearPart(this.value)">${options(Object.fromEntries(Object.keys(data.windows).map(k=>[k,windowName(...k.split('-').map(Number))])),range)}</select>`:`<div class="dateInputs"><label>From <select aria-label="From month" onchange="setWindow(+this.value,Math.max(+this.value,${w.hi}))">${options(m,w.lo)}</select></label><label>Through <select aria-label="Through month" onchange="setWindow(Math.min(+this.value,${w.lo}),+this.value)">${options(m,w.hi)}</select></label>
  <button class="link" onclick="toggleRange()">${rangeMode?'Cancel range':'Pick range'}</button></div>`}
  ${comparing()?`<button class="link small" onclick="setWindow(${run.config.start},12)">Since law took effect · ${months[run.config.start-1]} 1</button>`:''}
  <button class="hintBtn" onclick="yearHelp()">Why 2026? ⓘ</button></div>
- ${rangeMode?'<small>Choose the first and last month. Results still show '+windowName()+' until you finish.</small>':''}</section>`
+ ${rangeMode?'<small>Choose the first and last month. Results still show '+windowName()+' until you finish.</small>':''}</div></section>`
 }
 function setIntervalType(v){intervalType=v;draw()}
 function contextTop(title,description,average=true){
  const current=comparing()
  const notice=!current?'':scopeData.hi<run.config.start?'The entire selection is before implementation. All outcomes must match.':scopeData.lo<run.config.start?'The selected range includes shared months before the change.':''
- return `<div class="spread"><div class="eyebrow">Colorado &nbsp;/&nbsp; ${current?'Policy comparison':'Current rules'} &nbsp;·&nbsp; Simulated</div>${hasLaw()?`<div class="tabs"><button class="${current?'':'current'}" onclick="baselineView=true;draw()">Baseline</button><button class="${current?'current':''}" onclick="baselineView=false;draw()">Compare</button></div>`:badge('No reform applied',true)}</div>
+ return `<div class="spread"><div class="eyebrow">Colorado &nbsp;/&nbsp; ${current?'Policy comparison':'Current rules'} &nbsp;·&nbsp; Model year 2026 <button class="microInfo" onclick="yearHelp()" aria-label="About 2026">i</button></div>${hasLaw()?`<div class="tabs"><button class="${current?'':'current'}" onclick="baselineView=true;draw()">Baseline</button><button class="${current?'current':''}" onclick="baselineView=false;draw()">Compare</button></div>`:badge('No reform applied',true)}</div>
  <h1>${title}</h1><p class="subtitle">${description}</p>
- ${current?`<div class="changeNote"><b>From ${months[run.config.start-1]} 2026</b> · ${Object.entries(changes(run.policy)).map(([k,v])=>data.rules[k].label+' '+valueLabel(k,data.base[k])+' → <b>'+valueLabel(k,v)+'</b>').join(' &nbsp; · &nbsp; ')}${codeBox(run.program)}</div>`:''}
+ ${current?`<div class="changeNote"><b>From ${months[run.config.start-1]} 2026</b>${Object.keys(changes(run.policy)).length?' · ':''}${Object.entries(changes(run.policy)).map(([k,v])=>data.rules[k].label+' '+valueLabel(k,data.base[k])+' → <b>'+valueLabel(k,v)+'</b>').join(' &nbsp; · &nbsp; ')}${codeBox(run.program)}</div>`:''}
  ${rangePicker(average)}${notice?'<div class="note warn space">'+notice+'</div>':''}`
 }
 function explain(key){
@@ -230,7 +233,7 @@ function flowsTable(){
  const tips={welfare:'Each person receives an equal share of their household’s take-home resources. Gini = 0 for equal shares and approaches 1 when resources concentrate. Counts refer to unique agents over the period.',income:'Pay is gross. Profits and the state balance are net. Earnings also enter residents’ budgets, so these rows overlap. Use the cash ledger to see non-overlapping flows.',market:'Sales include outside orders and local retail transactions. Output is sales minus purchased inputs. This partial economy omits many sectors. Ratios, unit prices and counts of companies use the full period.',state:'Net receipts subtract the simulated transfers and credits. The public leave fund is kept separate.',ledger:'Each transfer has a payer and recipient. These seven changes must sum to zero. Opening balances and new capital at entry are outside this flow table.'}
  return `<section class="card"><div class="spread"><h2>Where the money goes</h2>${pills({income:'Earnings',market:'Activity',welfare:'Living standards',state:'Government',ledger:'Cash ledger'},accountTab,'showAccounts')}</div>
  ${numbersTable(periodLabel(),Object.entries(metrics[accountTab]).map(([k,t])=>rowNumbers(t,flow(k,0)/unitDiv(),flow(k,1)/unitDiv(),!['worked','purchases'].includes(k))).concat(extraAccounts()))}
- <p>${tips[accountTab]}</p><div class="wrap spacer">${detailBtn('owners','Rental owners') }${detailBtn('public','Government')}</div></section>`
+ <p>${tips[accountTab]}</p><div class="wrap spacer">${detailBtn('owners','Rental owners') }${detailBtn('public','Government')} <button class="hintBtn" onclick="modal('State balance',fiscalExplanation())">Reconcile the balance →</button></div></section>`
 }
 function showAccounts(k){accountTab=k;draw()}
 function actorTable(){
@@ -276,15 +279,15 @@ function overview(){
  const compNames=Object.values(partsOfBudget)
  const drivers=contributions.map((k,i)=>({name:compNames[i],v:(scopeData.components[k][1]-scopeData.components[k][0])*(i<3?1:-1)/d})).sort((a,b)=>Math.abs(b.v)-Math.abs(a.v))
  $('#stage').innerHTML=contextTop(compare?'Who gains from the decision?':'Colorado under current rules',compare?'The same residents and starting resources face two sets of rules. A gain means more money left after expenses.':'Start with one year under the modeled rules. See who can cover expenses, who earns a profit and who owns the assets.')+
- decisionBanner()+`<div class="grid4">${primary}</div>
+ decisionBanner()+`<div class="grid4 primaryGrid">${primary}</div><div class="wrap briefLinks"><button class="link" onclick="modal('State balance',fiscalExplanation())">How is the state balance calculated?</button><button class="link" onclick="go(15)">Reports & exports →</button></div>
  ${compare?`<div class="spread thresholdNote">${sizeFilter()}<span>Median change · ${delta(s.medianChange/d,true)} per person</span><button class="link" onclick="go(1)">See each month →</button></div>`:''}
- <div class="portalGrid"><section class="card">${groupSummary()}</section><section class="card">${timeline()}</section></div>
+ ${overviewIndicators()}<div class="portalGrid"><section class="card">${groupSummary()}</section><section class="card">${timeline()}</section></div>
  ${compare?`<section class="card"><div class="spread"><h2>What changed residents’ budgets?</h2>${detailBtn('budget','Calculation')}</div>
  <p>Contributions to the change across all residents. Lower costs add money back. Higher costs subtract it.</p>
  ${table(['Component','Contribution','Per resident'],drivers.map(r=>`<tr><td>${r.name}</td><td>${delta(r.v,true)}</td><td>${delta(r.v/n,true)}</td></tr>`).join('')+`<tr class="picked"><td><b>Combined change</b></td><td>${delta((s.b-s.a)/d,true)}</td><td>${delta((s.meanB-s.meanA)/d,true)}</td></tr>`)}
  <div class="spread"><span>Gains · ${changeCash(s.gains/d)} &nbsp; Losses · ${changeCash(-s.losses/d)} · all changes</span><button class="link" onclick="go(4)">Inspect an agent →</button></div></section>`:
  `<section class="guideStrip"><div><b>The top 10% of households hold ${pct(assets.assets.cash.top10)} of household cash.</b><p>Explore cash and rental units at the end of ${months[scopeData.hi-1]}, plus company sales for the selected months.</p></div><button onclick="go(9)">Explore ownership →</button></section>`}
- ${compare?impactBreakdown():''}${flowsTable()}${actorTable()}
+ ${compare?impactBreakdown():''}${flowsTable()}${accountTab==='state'?fiscalExplanation():''}${actorTable()}
  <div class="wrap">${fixed?'':`<button class="primary" onclick="go(8)">${compare?'Adjust the proposal':'Test a new rule'} →</button>`}<button onclick="go(7)">Who decides?</button><button onclick="go(1)">Explore the year</button>${detailBtn('sample','Source data')}</div>
  ${compare&&scopeData.lo===run.config.start&&scopeData.hi===12?uncertainty():''}${footer()}`
 }
@@ -322,10 +325,10 @@ function groupView(){
  const intro=compare?'Compare the same people before and after the rule change.':'Rank groups under the current rules. Each resident receives an equal share of their home’s budget.'
  const active=scopeData.all.stats[indicator],wage=indicator==='wages'
  $('#stage').innerHTML=contextTop('Outcomes by group',intro,indicator!=='funds')+
- `<section class="card"><div class="wrap filters"><label>Group by<select aria-label="Group by" onchange="chooser=this.value;groupView()">${options(cuts,chooser)}</select></label>
+ `${cohortLaunch()}<section class="card"><div class="wrap filters"><label>Group by<select aria-label="Group by" onchange="chooser=this.value;groupView()">${options(cuts,chooser)}</select></label>
  <label>Measure<select aria-label="Outcome" onchange="indicator=this.value;groupView()">${options(metricLabel,indicator)}</select></label>
  <label>Rank by<select aria-label="Rank by" onchange="groupOrder=this.value;groupView()">${options({mean:'Mean',median:'Median',total:'Group total'},groupOrder)}</select></label></div>
- <div class="note space">${leader&&worst&&leader!==worst&&rank(leader.s)!==rank(worst.s)?`<b>${compare?'Most favorable change':cost?'Lowest cost':'Highest value'} · ${leader.label}</b> &nbsp; ${money(rank(leader.s)/div,2)} &nbsp;&nbsp; ${compare?'Least favorable':cost?'Highest cost':'Lowest value'} · ${worst.label} &nbsp; ${money(rank(worst.s)/div,2)}`:'No distinct ranking among groups with at least 30 observations.'}</div>
+ ${dimensionGuide(chooser)}<div class="note space">${leader&&worst&&leader!==worst&&rank(leader.s)!==rank(worst.s)?`<b>${compare?'Most favorable change':cost?'Lowest cost':'Highest value'} · ${leader.label}</b> &nbsp; ${money(rank(leader.s)/div,2)} &nbsp;&nbsp; ${compare?'Least favorable':cost?'Highest cost':'Lowest value'} · ${worst.label} &nbsp; ${money(rank(worst.s)/div,2)}`:'No distinct ranking among groups with at least 30 observations.'}</div>
  <div class="spread"><h3>${metricLabel[indicator]} · ${caption.toLowerCase()}</h3>
  ${compare?sizeFilter():''}</div>
  ${table(compare?['Group','N','Base mean','New mean','Mean Δ','Median Δ','Total Δ','Gained','Same¹','Lost']:['Group','N','Mean','Median','Total','Above $0','Zero','Below $0'],[...(active?[{label:wage?'Overall · workers':'Overall · residents',s:active,index:-1}]:[]),...rows].map(({label,s,index})=>{

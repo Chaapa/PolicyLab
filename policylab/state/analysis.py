@@ -109,6 +109,7 @@ def sector(panel, start):
 
 
 def summarize(run):
+    from .indicators import indices
     cfg = run.cfg
     a, b = [measures(panel, cfg.start) for panel in (run.base, run.law)]
     meta = run.people.set_index("id")
@@ -133,7 +134,7 @@ def summarize(run):
                 firms_start=int(len(run.base.firms[run.base.firms.month == 1])),
                 landlords=int(run.base.landlords.id.nunique()),
                 baseline_totals=sector(run.base, cfg.start), policy_totals=sector(run.law, cfg.start),
-                monthly_outcomes=monthly_outcomes(run),
+                monthly_outcomes=monthly_outcomes(run),indicators=indices(run),
                 timelines=[p.ledger.to_dict("records") for p in (run.base, run.law)],
                 max_error=max(int(p.ledger[["residual", "household_error"]].abs().max().max())
                               for p in (run.base, run.law)))

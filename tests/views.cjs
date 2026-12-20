@@ -21,7 +21,7 @@ async function inspect(name) {
   const stage = () => element('#stage').innerHTML
   const verify = expression => {
     run(expression)
-    for (const id of ['#stage', '#rail', '#voteArea', '#ranking', '#modal', '#case', '#powerSummary', '#govDetail']) {
+    for (const id of ['#stage', '#rail', '#voteArea', '#ranking', '#modal', '#case', '#powerSummary', '#govDetail', '#reportPlot', '#cohortResult']) {
       const bad = /NaN|undefined|[+-]?Infinity|Unable to start/.exec(element(id).innerHTML)
       assert.ok(!bad, name + ' · ' + expression + ' · ' + id + ' · ' + (bad || [''])[0])
     }
@@ -29,6 +29,40 @@ async function inspect(name) {
   await run(script)
   assert.equal(run('comparing()'), name === 'report')
   assert.match(stage(), name === 'overview' ? /Colorado under current rules/ : /Who gains from the decision/)
+  verify('go(15)')
+  assert.equal(run('Object.keys(indexSpecs).length'), 19)
+  assert.equal(run('Object.values(indexSubjects).flatMap(v=>v[1]).length'), 19)
+  assert.match(stage(), /How the state balance adds up/)
+  assert.match(stage(), /Who receives the money/)
+  for (const k of run('Object.keys(indexSpecs)')) {
+    verify("selectIndicator('" + k + "')")
+    assert.match(stage(), /indexPlot/)
+    verify('reportTable=true;focusMonth(scopeData.lo)')
+    assert.match(element('#reportPlot').innerHTML, /<table>/)
+    verify('reportTable=false;focusMonth(scopeData.hi)')
+  }
+  for (const side of [0,1]) {
+    const [taxes,cash,grants,balance]=run('fiscalRows('+side+')')
+    assert.equal(taxes+cash+grants, balance)
+  }
+  verify("chooseSubject('choice');setIndexWeight('choice','jobs2',0)")
+  assert.equal(run("indexStats('choice').last"),run("indexStats('shops2').last"))
+  assert.equal(run("composite({x:null,y:10},{x:1,y:1})"),null)
+  assert.equal(run("composite({x:null,y:10},{x:0,y:1})"),10)
+  verify("resetIndex('choice');chooseSubject('stability');setIndexWeight('stability','working',2)")
+  assert.match(stage(), /40% weight/)
+  verify("resetIndex('stability');selectIndicator('real')")
+  const paper=run("documentReport('')").split('</style>')[1]
+  assert.doesNotMatch(paper,/onclick=|<script|NaN|undefined|[+-]?Infinity/)
+  assert.match(paper,/Economic choice/)
+  assert.equal(paper.includes('Why do residents gain or lose?'),name==='report')
+  for (const key of run('Object.keys(cuts)')) assert.ok(run("dimensionGuide('"+key+"')").includes('How it affects'))
+  for (const role of ['draft','court','analysis']) {
+    assert.ok(run("modelSelect('"+role+"')").match(/<option/g).length>=2)
+  }
+  assert.match(run("agentMode.analysis='audit';agentAnswer('как изменилась покупательная способность?')"),/индекс цен × 100/)
+  assert.match(run("agentAnswer('how did stability change?')"), /Weighted average/)
+  assert.match(run("agentMode.analysis='brief';agentAnswer('price index')"), /Real take-home income/)
   verify('showRules()')
   for (const key of ['owners','sample','budget','cash','power']) verify("explain('" + key + "')")
   for (const key of ['income','ledger','market','state','welfare']) verify("accountTab='" + key + "';go(5)")
@@ -46,6 +80,8 @@ async function inspect(name) {
   for (const k of run('Object.keys(data.windows)')) {
     verify("scopeData=data.windows['" + k + "'];go(5)")
     assert.match(stage(), /Where the money goes/)
+    verify('go(15)')
+    assert.match(stage(), /Monthly average/)
   }
   if (name === 'report') {
     verify('go(0);go(12);go(5);materialOnly=true;draw()')
