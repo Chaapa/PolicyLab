@@ -227,6 +227,7 @@ function incomeView(o){
  const s=socState,x=o.paths[s.track].rows[1].incomeBridge
  const key=s.incomeGroup||'fixedJobs',a=x[key]
  const weight=o.scope.conditions.incomeLink||0
+ const mode=o.scope.conditions.incomeCycle||0
  const before=weight?['focal','openPay','openPension','openOther','unassigned','prior']:['focal','other','prior']
  const after=['local','external','site','pension',...(weight?['continuedOther']:[]),'gross']
  const group=(b,n)=>`<div class="socGrid"><div><h3>Декабрь 2026 · за весь год</h3>
@@ -245,6 +246,7 @@ function incomeView(o){
  ${group(a,a.n)}
  ${typeof workView==='function'?'<button class="link" onclick="workOpen(2)">Сравнить договоры, часы и ставки →</button>':''}
  <p>Вес исходных доходов · <b>${weight}%</b>. ${weight?'Состав поступлений за 2026 год оценён по группам семей из обследования ACS. Суммы без получателя или источника остаются в 2026 году. Местный труд оплачивается по договору, внешний заработок учитывает непрерывность работы.':'В 2026 году прочие поступления объединены на уровне семьи. В 2027 году модель заново рассчитывает заработки взрослых и пенсии.'}</p>
+ ${weight?`<p><b>${incomeModes[mode]}</b>. ${mode?'С 2028 года работник, прошедший отбор, может сохранить внешнюю работу. ':''}${mode>=2?'График на полный год учитывает число отработанных недель в обследовании. ':''}${mode>=3?(o.scope.conditions.timeHours?'Для ухода за детьми взрослые сначала используют часы, свободные от прежних смен.':'Расписание отключено. Уход за детьми не влияет на рабочий график.'):''}</p>`:''}
  ${breakdown(x)}
  <small>Группы вложены. Для арендаторов нужен положительный доход в обоих годах. В последней строке проверяется занятость каждого человека на конец обоих лет. Смена дохода может отражать сам переход между моделями.</small>
  <div class="repButtons"><button onclick="incomeExport()">Разложение по веткам CSV</button></div></section>
@@ -260,9 +262,9 @@ function incomeView(o){
  <small>Каждая сопоставимая семья имеет одинаковый вес. Результаты этой таблицы фиксированы и не меняются при выборе проекта.</small></section>`:''}`
 }
 function incomeAnnualExport(){
- const o=socState.out,lines=['path,year,incomeLink,'+incomeYearKeys.join(',')+',externalTotal,comparable,largeChanges']
+ const o=socState.out,lines=['path,year,incomeLink,incomeCycle,'+incomeYearKeys.join(',')+',externalTotal,comparable,largeChanges']
  for(const [path,p] of Object.entries(o.paths))for(const r of p.rows.slice(1)){
-  lines.push([path,r.year,o.scope.conditions.incomeLink,...incomeYearKeys.map(k=>r[k]),
+  lines.push([path,r.year,o.scope.conditions.incomeLink,o.scope.conditions.incomeCycle,...incomeYearKeys.map(k=>r[k]),
    r.outsidePay+r.pensions+r.continuedOther,r.incomeComparable??'',r.incomeJumps??''].join(','))
  }
  saveText('PolicyLab-income-annual.csv',lines.join('\r\n'),'text/csv')

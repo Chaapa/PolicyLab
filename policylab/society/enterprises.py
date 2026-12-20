@@ -231,9 +231,11 @@ class Enterprises:
         need = round(len(workers)*self.domestic_share)
         preference = incumbents*2+local+rng.get(p.id[workers],"job preference",1000)/1000
         if hasattr(p,"outsideJob"):
-            # Match both types of incumbent before reassigning workers across sectors.
-            # Eligibility and the domestic pool size still depend on this year's demand.
-            preference -= 2*p.outsideJob[workers]
+            # Only the original external contract has terms carried from the survey.
+            # A worker pursuing a career change after a bad year may seek a local offer.
+            search = (p.plan[workers]==CAREER) & (p.experience[workers]<0)
+            renew = p.outsideJob[workers] & (p.linkPay[workers]>0) & ~search
+            preference -= 2*renew
         applicants = workers[np.argsort(-preference,kind="stable")[:need]]
         self.pool_size = len(applicants)
         p.work[applicants] = False

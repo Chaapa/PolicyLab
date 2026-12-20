@@ -7,6 +7,7 @@ const foundationPreset={
 const foundationPriority=['После выплат','Пропорционально','Сначала надзор']
 const foundationPurchase=['Как в 0.29 · бонус к цели','Без бонуса · 2,4%','Сравнение с арендой']
 const foundationActive=c=>!!(c.purchaseMode||c.spendingPriority||c.caseYears)
+const incomeModes=['Как в 0.31','Продление внешней работы','Продление и рабочие недели','Продление, недели и уход']
 const foundationMetrics={
  purchaseEligible:'Проходят условия выкупа',purchaseApplicants:'Заявки жильцов',cheaperToBuy:'Семей, которым доступен выкуп дешевле аренды',
  auditRequested:'Лимит надзора, $',auditReserve:'Зарезервировано, $',auditAvailable:'Доступно на проверки, $',auditCost:'Потрачено на проверки, $',
@@ -22,9 +23,9 @@ const foundationWarnings={
 }
 function foundationSettings(s,item){
  const select=(k,labels)=>`<label>${socAssumptions[k][0]}<select aria-label="${socAssumptions[k][0]}" onchange="socState.conditions['${k}']=Number(this.value);socChanged()">${options(labels,s.conditions[k])}</select></label>`
- return `<div class="spread"><h3>Переход от доходов 2026 года</h3><button type="button" onclick="foundationSet(100)">Общий эксперимент 0.31</button></div>
- <div class="socSettings">${item(['incomeLink',socAssumptions.incomeLink])}</div>
- <small>При 0% сохраняется прежний расчёт. При 100% модель использует оценки по обследованию Колорадо для непрерывной внешней работы, пенсий и других поступлений. Местные фирмы платят по своим договорам. Кнопка 0.31 включает общий эксперимент 0.30 с весом 100%.</small>
+ return `<div class="spread"><h3>Переход от доходов 2026 года</h3><button type="button" onclick="foundationSet(100)">Общий эксперимент 0.31.1</button></div>
+ <div class="socSettings">${item(['incomeLink',socAssumptions.incomeLink])}${select('incomeCycle',incomeModes)}</div>
+ <small>При весе 0% продление отключено. При положительном весе каждый следующий режим добавляет одно условие. Внешнюю работу можно продлить со второго года. Число рабочих недель влияет на график и оплату. Учёт ухода требует включённого расписания. Кнопка 0.31.1 включает все три изменения и вес 100%.</small>
  <div class="spread"><h3>Бюджет, надзор и жильё</h3><button type="button" onclick="foundationSet()">Общий эксперимент 0.30</button></div>
  <div class="socSettings">${select('spendingPriority',foundationPriority)}${item(['caseYears',socAssumptions.caseYears])}${select('purchaseMode',foundationPurchase)}</div>
  <small>Кнопка заменит начальные условия и сохранит ваш проект. Включатся торги, найм в течение года, инициативы депутатов, лимит долга, вклады, планы, расписание, уход, обучение и возврат банков. Перенос дел на 0 лет закрывает непроверенные сигналы сразу.</small>`

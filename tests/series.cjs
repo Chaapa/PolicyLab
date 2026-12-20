@@ -145,13 +145,20 @@ async function main(){
   for(const path of ['absent','base','voted','law']){
     run("socState.track='"+path+"';socYear(1)")
     check('#socResults',/Без получателя или источника/)
+    check('#socResults',/Продление, недели и уход/)
     check('#socResults',/Сколько поступает извне/)
     assert.ok(run("socState.out.paths."+path+".rows[1].continuedOther>0"))
   }
   run('incomeExport()')
   assert.match(run('saved'),/openPay,openPension,openOther,unassigned,continuedOther/)
   run('incomeAnnualExport()')
-  assert.match(run('saved'),/absent,2027,100,/)
+  assert.match(run('saved'),/absent,2027,100,3,/)
   assert.doesNotMatch(run('saved'),/undefined|NaN|Infinity/)
+  run('socState.conditions.incomeCycle=0')
+  await run('socRunOne()')
+  assert.equal(run('socState.error'),'')
+  check('#socResults',/Как в 0\.31/)
+  run('incomeAnnualExport()')
+  assert.match(run('saved'),/absent,2027,100,0,/)
 }
 main().then(()=>console.log('Series, filters, historical checks and exports OK'+(port?' · live pause, resume, replay and family OK':''))).catch(e=>{console.error(e.stack.slice(0,900));process.exitCode=1})
