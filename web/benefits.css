@@ -1,0 +1,93 @@
+/* Household comparison, journal and rental replay */
+#stage .incTrial{display:flex;align-items:center;gap:12px 24px;flex-wrap:wrap;margin:18px 0;background:#f3faf7;border-color:#bddcd2}
+.incTrial>div{flex:1 1 420px}
+.incTrial p{margin:5px 0 0;line-height:1.55}
+.incTrial button{display:inline-flex;align-items:center;gap:6px;white-space:normal}
+#stage .incDefinition{font-size:13px;margin:10px 0;line-height:1.55}
+.incStandards .scroll{margin-top:12px}
+.incVoice{display:flex;align-items:center;flex-wrap:wrap;gap:10px 18px;margin-top:18px;padding:17px;border-radius:12px;background:#f2f6fb}
+.incVoice>div{flex:1 1 400px}
+#stage .incVoice p{margin:5px 0 0}
+.incLayout,.incLedgers{display:grid;grid-template-columns:minmax(0,1.58fr) minmax(312px,1fr);gap:18px}
+#stage .incLayout>.card{margin:0;min-width:0}
+#stage .incLayout{margin:18px 0}
+.incControls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:12px;margin:17px 0}
+.incControls label{display:grid;gap:6px;color:var(--muted);font-size:12px;font-weight:510;min-width:0}
+.incControls select{width:100%;font-size:13px;font-weight:540;min-width:0;height:38px;text-overflow:ellipsis}
+.incUnit small,.incHint,.incOutcome{color:var(--muted);font-size:12px;line-height:1.55}
+.incBars{display:grid;gap:5px;margin:15px -5px 16px}
+#stage .incRow{display:grid;grid-template-columns:minmax(105px,1.2fr) minmax(65px,2fr) 87px 14px;align-items:center;text-align:left;gap:10px;width:100%;border:1px solid transparent;border-radius:9px;padding:12px 9px;background:transparent;white-space:normal;color:var(--ink);font-weight:500;line-height:1.4}
+#stage .incRow:hover{background:#f4f7fb}
+#stage .incRow[aria-pressed=true]{background:#edf9f7;border-color:#aadfd3}
+.incRow strong,.incRow b{font-size:13px;font-weight:620;font-variant-numeric:tabular-nums}
+.incRow small{display:block;color:var(--muted);font-size:11.5px;margin-top:3px}
+.incRow b{text-align:right}
+.incRow .uiIcon{color:#8095a8}
+.incTrack{height:13px;position:relative;background:#edf1f6;border-radius:3px}
+.incTrack:before{content:'';position:absolute;inset:-5px auto -5px var(--origin);width:1px;background:#a0aebd}
+.incTrack i{height:100%;border-radius:3px;position:absolute;top:0}
+.incHint{border-top:1px solid var(--line);padding-top:16px}
+#stage .incDetail{background:linear-gradient(155deg,#f3fbf9 0%,white 48%);border-color:#d0e5e3}
+#stage .incDetail h2{font-size:23px;margin-top:4px;line-height:1.2}
+.incHero{display:flex;align-items:center;gap:14px;margin:16px 0 5px}
+.incHero strong,.pastLead strong{font-size:clamp(34px,3.2vw,48px);font-weight:620;letter-spacing:-.05em;line-height:1.15;color:#066c62}
+.incHero span{max-width:145px;color:#425870;font-size:13px;line-height:1.35}
+.incPair{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0;border-block:1px solid var(--line);padding:14px 0}
+.incPair b{display:block;font-size:19px;font-weight:610;letter-spacing:-.03em}
+.incPair small{font-size:11.5px;color:var(--muted)}
+#stage .incDetail h3{margin:0 0 8px}
+.incFraction{display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:12px;margin:8px 0}
+.incFraction div{grid-column:1/-1;background:#edf1f6;height:5px;border-radius:6px}
+.incFraction i{display:block;height:100%;border-radius:6px}
+#stage .incDetail p{font-size:11.5px;margin:10px 0}
+.incLedgers{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px;margin-top:15px}
+.incLedgers>div{min-width:0}
+.incLedgers .scroll{max-width:100%}
+#stage .incLedgers table{font-variant-numeric:tabular-nums;width:100%;min-width:0}
+#stage .incLedgers :is(th,td){padding:9px 7px;font-size:12px}
+#stage .incLedgers :is(th,td):first-child{white-space:normal;line-height:1.4;min-width:90px;padding-left:2px}
+#stage .incLedgers h3{font-weight:620;margin:3px 0 9px}
+.incPositions{padding:12px 14px;color:#4e6178;border-radius:8px;background:#f2f6fa;font-size:12px}
+.incPositions b{font-size:15px;color:var(--ink)}
+.incPositions b+b{margin-left:14px}
+.pastLead{display:flex;align-items:center;flex-wrap:wrap;gap:10px 24px;padding:20px;margin-block:18px;border-radius:12px;background:#eff8f6;line-height:1.65}
+.pastLead span{flex:1;min-width:min(310px,100%);color:#39556b}
+.pastLegend{display:flex;flex-wrap:wrap;gap:10px 20px;margin:20px 0;font-weight:600;font-size:12px;color:#08786f}
+.pastLegend span:nth-child(2){color:#395994}
+.pastLegend span:nth-child(3){color:#6b748a}
+.rentScale,.rentRow{display:grid;grid-template-columns:50px 1fr 83px;gap:18px;align-items:center;margin:15px 0;font-size:13px;font-variant-numeric:tabular-nums}
+.rentRow strong{text-align:right}
+.rentScale div{grid-column:2;position:relative;display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin:0 -17px}
+.rentLine{height:40px;position:relative;background:linear-gradient(#e4ecf1,#e4ecf1) center/100% 1px no-repeat}
+.rentGap,.rentLine i{position:absolute;top:50%;display:block}
+.rentGap{height:4px;margin-top:-2px;background:#a2ccc3}
+.rentLine i{width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:100%;border:2px solid white;box-shadow:0 1px 5px #2545702b}
+.rentLine .rentFlat{background:white;border-color:#92a1b6}
+.rentLine .rentPrediction{background:#395994;border-radius:3px;transform:rotate(45deg)}
+.rentLine .rentObserved{background:#08786f}
+#stage .pastRent,#stage .pathIntro{margin-top:17px}
+.pathChart svg{display:block;width:100%;max-height:310px;overflow:visible}
+.pathStatus{display:grid;gap:6px;margin-top:12px;color:var(--muted)}
+.pathStatus progress{width:100%;accent-color:var(--teal)}
+.pathChart select{max-width:100%}
+@media(max-width:1180px){
+ .incLedgers{grid-template-columns:1fr;gap:8px}
+ .incLayout{grid-template-columns:minmax(0,1.45fr) minmax(285px,1fr);gap:12px}
+ #stage .incRow{grid-template-columns:minmax(95px,1fr) minmax(40px,1.25fr) 76px 12px;gap:6px}
+}
+@media(max-width:940px){
+ .incLayout{grid-template-columns:1fr}
+ .incHero span{max-width:none}
+}
+@media(max-width:555px){
+ .incControls{grid-template-columns:1fr;gap:8px}
+ #stage .incRow{grid-template-columns:1fr auto 16px;gap:5px 9px;padding:10px}
+ .incTrack{grid-row:2;grid-column:1/-1;height:8px}
+ .incRow small{display:inline;margin-left:6px;font-size:11px}
+ .incTrack:before{top:-3px;bottom:-3px}
+ .incHero span{max-width:145px}
+ .rentRow,.rentScale{grid-template-columns:34px 1fr 63px;gap:15px;font-size:11px}
+ .rentScale span:nth-child(even){display:none}
+ .pastLegend{font-size:11px;gap:8px}
+ .pastLead{padding:14px}
+}

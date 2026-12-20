@@ -46,7 +46,7 @@ function oddsPanel(stats,v){
  <p>${fmt(stats.approved)} approved. Of these, ${fmt(stats.challenged)} faced a challenge. Most frequent stop · ${lost.length?lost[0][0]:'none'}.</p></div></div>
  <details><summary>See every failure point and the algorithm</summary>
  ${table(['Final stop','Trials','Share of all trials'],lost.map(([k,n])=>`<tr><td>${k}</td><td>${fmt(n)}</td><td>${pct(100*n/stats.n)}</td></tr>`).join(''))}
- ${stats.historical?'App draws one bill ID uniformly with replacement per trial. A veto or failed bill stops here. Independent challenge and adverse outcome draws apply to enacted measures. Judicial outcomes are hypothetical. The same seed and pool reproduce the sample.':`<p>Each vote starts at the support set above. Add the headline adjustment, then a normal shock in percentage points with the chosen spread. The shock combines a shared draw × 0.8 and an independent draw × 0.6. Clip to the chamber size and round. Other probabilities use independent yes/no draws. Review can stop only an approved and challenged law. The initiative route includes the ballot access assumption.</p>
+ ${stats.historical?'App draws one bill ID uniformly with replacement per trial. A veto or failed bill stops here. Independent challenge and adverse outcome draws apply to enacted measures. Judicial outcomes are hypothetical. The same seed and pool reproduce the sample.':`<p>Each vote starts at the support set above. Add the headline and household advocacy adjustments, then a normal shock in percentage points with the chosen spread. The shock combines a shared draw × 0.8 and an independent draw × 0.6. Clip to the chamber size and round. Other probabilities use independent yes/no draws. Review can stop only an approved and challenged law. The initiative route includes the ballot access assumption.</p>
  <p>The same seed repeats the draws. The draft determines whether a tax referral applies. Other proposals with the same route and inputs have the same odds. The model has no polling or individual legislator predictions.</p>`}</details>
 
  <div class="spread"><label>Trial to apply <input type="number" min="1" max="${stats.n}" step="1" value="${stats.index}" onchange="setRisk('trial',Math.min(5000,Math.max(1,Math.round(+this.value))))"></label>
@@ -473,7 +473,7 @@ function headlineView(stats){
  const entries=headlines?.items||[]
  const active=entries.map((r,i)=>({...r,i,relevant:relevantTitle(r.title)})).sort((a,b)=>+b.relevant-+a.relevant)
  const visible=allHeadlines?active:active.filter(h=>h.relevant||newsVotes[h.url])
- const base=trialSummary(civic,taxReferral(),risk,config.seed,0)
+ const base=trialSummary(civic,taxReferral(),risk,config.seed,stats.response?.shift||0)
  if(stats.historical)stats=trialSummary(civic,taxReferral(),risk,config.seed,newsShift())
  const feeds=headlines?.feeds.map(f=>`<small>${esc(f.source)} · ${f.at?new Date(f.at).toLocaleString('en-US'):'unavailable'}${f.stale?' · stale or offline':''}</small>`).join('')||''
  return `<section class="card"><div class="spread"><h2>Colorado headlines</h2>${badge('Opt-in RSS')}</div>

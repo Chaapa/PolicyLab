@@ -6,6 +6,8 @@ import pandas as pd
 
 from .inputs import DATA, TENURE, TIERS
 from .markets import Random, total_by
+from .behavior import Memory
+from .ownership import Register, register
 
 
 @dataclass(frozen=True)
@@ -20,13 +22,18 @@ class Experiment:
     hiring_model: int = 0
     shop_model: int = 0
     lease_model: int = 0
+    behavior_model: int = 0
+    ownership_model: int = 0
+    payout: int = 0
 
     def __post_init__(self):
         if not (100 <= self.households <= 50_000 and 0 <= self.seed < 2**63
                 and 1 <= self.start <= 12 and 65 <= self.job_supply <= 145
                 and 100 <= self.rental_supply <= 155 and 2 <= self.units_per_owner <= 100
                 and 0 <= self.upkeep <= 150 and self.hiring_model in (0, 1, 2)
-                and self.shop_model in (0,1,2) and self.lease_model in (0,1,2)):
+                and self.shop_model in (0,1,2) and self.lease_model in (0,1,2)
+                and self.behavior_model in (0,1) and self.ownership_model in (0,1,2)
+                and type(self.payout) is int and 0 <= self.payout <= 100):
             raise ValueError("Invalid population, start month, seed or supply settings")
 
 
@@ -36,6 +43,8 @@ class World:
     f: SimpleNamespace
     l: SimpleNamespace
     firms_at_start: int
+    register: Register
+    memory: Memory
 
 
 def population(cfg):
@@ -156,7 +165,11 @@ def create(cfg):
     rng = Random(cfg.seed, 0)
     h = population(cfg)
     f = employers(h, rng, cfg)
-    return World(h, f, landlords(h, rng, cfg), len(f.id))
+    l = landlords(h, rng, cfg)
+    book = register(h, f, l, rng, cfg.ownership_model)
+    memory = Memory.initial(h.id, rng)
+    h.caution = memory.caution
+    return World(h, f, l, len(f.id), book, memory)
 
 
 def profiles(h):
@@ -166,4 +179,6 @@ def profiles(h):
         labor=np.where(~h.worker, "Outside modeled jobs", np.where(h.skill < 2100, "Lower wage", "Higher wage")),
         liquidity=np.where(h.cash == 0, "No savings", np.where(h.cash*12 < h.annual*100, "Under one month", "One month or more")),
         district=np.array(["North", "Central", "South"])[h.region], children=h.kids, size=h.size,
-        annual_start_usd=h.annual, opening_cash=h.cash, opening_escrow=h.deposit))
+        annual_start_usd=h.annual, opening_cash=h.cash, opening_escrow=h.deposit,
+        continuity_preference=h.caution, company_count=h.company_count, rental_count=h.rental_count,
+        rental_units=h.rental_units))

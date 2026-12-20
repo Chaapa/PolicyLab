@@ -1,0 +1,130 @@
+"""Bundle the offline Windows app and optionally verify a clean local installation."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile
+
+
+ROOT = Path(__file__).resolve().parents[1]
+OUT = ROOT / "PolicyLab-0.10-Windows.zip"
+CO = Path("data/regions/US/CO")
+SOURCES = {
+    "policylab": {".py", ".csv", ".css"},
+    "tools": {".py", ".cjs"},
+    "tests": {".py", ".cjs"},
+    "web": {".html", ".js", ".css", ".json", ".txt"},
+    "docs": {".md", ".csv", ".json"},
+    "bills": {".json", ".txt"},
+}
+RUN = """baseline_firms.parquet baseline_households.parquet baseline_landlords.parquet
+baseline_ledger.csv baseline_outcomes.parquet beneficiaries.csv beneficiaries.json bill_firms.parquet
+bill_households.parquet bill_landlords.parquet bill_ledger.csv bill_outcomes.parquet examples.json
+groups.csv horizon.json manifest.json performance.json residents.csv seeds.csv summary.json
+synthetic_households.parquet synthetic_residents.parquet uncertainty.json"""
+REPORTS = """authority.html benefits.html overview.html report.html economic-outlook.csv
+economic-outlook.html menu.csv menu.json policy-impact-group.csv policy-impact.csv policy-impact.html"""
+DEMO = """annual.parquet balances.parquet before_cap.json before_cap.parquet before_repeal.json
+before_repeal.parquet contracts.parquet events.parquet firms.parquet groups.parquet households.parquet
+manifest.json manual.parquet manual_balances.parquet metrics.json outcomes.parquet performance.json
+periods.parquet persons.parquet population_quality.json report.html traces.parquet"""
+
+
+def contents():
+    for name in ("README.md", "reproduce.py", "app.py", "Start-PolicyLab.cmd", "Start-Credit-Demo.cmd",
+                 "requirements.txt", "requirements-win312.lock", ".gitignore", ".streamlit/config.toml"):
+        yield ROOT / name
+    for folder, suffixes in SOURCES.items():
+        for path in (ROOT / folder).rglob("*"):
+            if path.suffix in suffixes and "__pycache__" not in path.parts:
+                yield path
+    wheels = sorted((ROOT / ".wheels").glob("*.whl"))
+    if not wheels:
+        raise FileNotFoundError("Prepare the local Windows wheels before building.")
+    yield from wheels
+    for name in ("region.json", "laws/crs2026-htm.zip", "laws/statutes.json", "laws/session-2025.json",
+                 "population/cells.csv", "population/acs.json", "population/person-model.json",
+                 "population/evidence.json", "population/gender.json", "population/csv_hco.zip",
+                 "population/history/2022-housing.zip", "population/history/2023-housing.zip",
+                 "population/history/rent-check.json"):
+        yield ROOT / CO / name
+    for folder, names in (("demo", DEMO), ("diagnostics", "draws.csv monte_carlo.csv settings.json"),
+                          ("colorado", RUN + " " + REPORTS), ("sharing", RUN)):
+        for name in names.split():
+            yield ROOT / "runs" / folder / name
+
+
+def digest(path):
+    with path.open("rb") as f:
+        return hashlib.file_digest(f, "sha256").hexdigest()
+
+
+def verify_runs(files):
+    for folder in ("colorado", "sharing"):
+        run = ROOT / "runs" / folder
+        meta = json.loads((run / "manifest.json").read_text(encoding="utf-8"))
+        for name, sha in meta["hashes"].items():
+            path = ROOT / name
+            if path not in files or digest(path) != sha:
+                raise ValueError(f"{folder} has missing or changed inputs at {name}")
+        rows = json.loads((run / "horizon.json").read_text(encoding="utf-8"))
+        if len(rows) != meta["years"] or any(p["error"] for row in rows for p in row["paths"]):
+            raise ValueError(f"Check annual totals for {folder}")
+        draws = json.loads((run / "uncertainty.json").read_text(encoding="utf-8"))
+        if any(draws[key] != meta[key] for key in ("config", "program", "bill")):
+            raise ValueError(f"Rebuild the repeated draws for {folder}")
+
+
+def smoke(archive, target):
+    """Use only the extracted app and wheels. Require Windows Python 3.12 and Node."""
+    with ZipFile(archive) as package:
+        package.extractall(target)
+    root = target / "PolicyLab"
+    python = root / ".venv/Scripts/python.exe"
+    commands = [
+        [sys.executable, "reproduce.py", "--state", "--quick"],
+        [python, "-m", "policylab.state.library"],
+        [python, "-m", "pytest", "-q"],
+        *[["node", "tests/" + name + ".cjs"] for name in ("views", "geography", "decisions", "council")],
+    ]
+    for command in commands:
+        subprocess.run(command, cwd=root, check=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--smoke", action="store_true", help="Install and test in a clean temporary folder")
+    args = parser.parse_args()
+    files = set(contents())
+    for path in files:
+        if not path.is_file() or not path.resolve().is_relative_to(ROOT) or path.is_symlink():
+            raise ValueError(f"Missing file or unexpected source {path}")
+    verify_runs(files)
+    runs = ROOT / "runs"
+    if runs.resolve() != runs:
+        raise ValueError("Build in the local runs directory")
+    with tempfile.TemporaryDirectory(dir=runs, prefix="release-") as directory:
+        tmp = Path(directory).resolve()
+        if tmp.parent != runs:
+            raise ValueError("Unexpected temporary directory")
+        archive = tmp / OUT.name
+        with ZipFile(archive, "x", compression=ZIP_DEFLATED, compresslevel=6) as package:
+            for path in sorted(files):
+                mode = ZIP_STORED if path.suffix in {".whl", ".zip"} else ZIP_DEFLATED
+                package.write(path, "PolicyLab/" + path.relative_to(ROOT).as_posix(), compress_type=mode)
+        with ZipFile(archive) as package:
+            bad = package.testzip()
+            if bad or len(package.namelist()) != len(files):
+                raise ValueError(f"Archive verification failed at {bad}")
+        print(f"Verified {len(files)} files, {archive.stat().st_size:,} bytes.", flush=True)
+        if args.smoke:
+            smoke(archive, tmp / "clean")
+        archive.replace(OUT)
+    print(OUT, digest(OUT))
+
+
+if __name__ == "__main__":
+    main()

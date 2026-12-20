@@ -69,7 +69,7 @@ def test_period_aggregation_and_person_counts(paired):
         for g in rows:
             for j, side in enumerate(["a", "b"]):
                 components = g["budget"]
-                net = sum(values[j] * (1 if k in {"wages", "other_income", "benefits"} else -1)
+                net = sum(values[j] * (1 if k in {"wages", "other_income", "benefits", "owner_pay", "profit_pay"} else -1)
                           for k, values in components.items())
                 assert net == pytest.approx(g["stats"]["margin"][side], abs=.01)
         for key in ["margin", "taxes", "benefits", "wages", "housing", "needs"]:

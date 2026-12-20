@@ -1,0 +1,69 @@
+{
+  "flatMae": 9090.098324061735,
+  "mae": 7632.201276427702,
+  "rows": [
+    {
+      "base": 156422.72340480814,
+      "end": 2023,
+      "error": -10187.49419440233,
+      "flatError": -11509.561550208338,
+      "maximum": 158349.50997422464,
+      "minimum": 156879.04384125757,
+      "observed": 167932.28495501648,
+      "prediction": 157744.79076061415,
+      "start": 2022,
+      "temporary": 2.968571428571429
+    },
+    {
+      "base": 167932.28495501648,
+      "end": 2024,
+      "error": -5076.9083584530745,
+      "flatError": -6670.635097915132,
+      "maximum": 170452.65668691183,
+      "minimum": 168795.66993292517,
+      "observed": 174602.92005293161,
+      "prediction": 169526.01169447854,
+      "start": 2023,
+      "temporary": 3.0142857142857147
+    }
+  ],
+  "sample": 3500,
+  "seeds": [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51
+  ],
+  "sources": [
+    {
+      "mean": 156422.72340480814,
+      "records": 6179,
+      "sha256": "8861b9de072baa5b3e1d32eb302d992bacb8044b7ab2bd623bff59f2a0569796",
+      "url": "https://www2.census.gov/programs-surveys/acs/data/pums/2022/1-Year/csv_hco.zip",
+      "weighted": 769735,
+      "year": 2022
+    },
+    {
+      "mean": 167932.28495501648,
+      "records": 6318,
+      "sha256": "ba31d3c012494e11a5fea8431787aa53c7ec1f475aee3b102c15f14e22620163",
+      "url": "https://www2.census.gov/programs-surveys/acs/data/pums/2023/1-Year/csv_hco.zip",
+      "weighted": 808296,
+      "year": 2023
+    },
+    {
+      "mean": 174602.92005293161,
+      "records": 6416,
+      "sha256": "f6a433765c4f3bf91d5e16e189f98bd9a17f282bfdf8129bcaa9119a32639045",
+      "url": "https://www2.census.gov/programs-surveys/acs/data/pums/2024/1-Year/csv_hco.zip",
+      "weighted": 816903,
+      "year": 2024
+    }
+  ]
+}

@@ -1,5 +1,8 @@
 // Static line drawings. Icons are hidden from speech when the parent carries the label.
 const symbols={
+  19:'M3 19V5M3 19h18M6 14l5-6 4 3 6-7M17 4h4v4',
+  17:'M12 3v18 M3 6h18 M5 6l-4 9h8L5 6 M19 6l-4 9h8l-4-9 M8 21h8',
+  18:'M4 10a8 8 0 1 1 1 7 M4 4v6h6 M12 7v5l4 2',
   5:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
   15:'M5 3h10l4 4v14H5z M14 3v5h5 M9 17v-3m3 3v-6m3 6v-4',
   6:'M15 20v-1a5 5 0 0 0-5-5H8a5 5 0 0 0-5 5v1 M9 4a3.5 3.5 0 1 0 .01 7A3.5 3.5 0 0 0 9 4 M16 4.5a3.4 3.4 0 0 1 0 6.5 M18 14a5 5 0 0 1 3 5v1',
@@ -35,10 +38,10 @@ function icon(name,size=18){
  return `<svg class="uiIcon" width="${size}" height="${size}" viewBox="0 0 24 24" fill="${name==='play'?'currentColor':'none'}" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${symbols[name]||symbols.dot}"/></svg>`
 }
 const coloradoFlag='<svg viewBox="0 0 36 24" width="25" height="17" aria-hidden="true" class="stateFlag"><path fill="#28499a" d="M0 0h36v24H0z"/><path fill="#fff" d="M0 8h36v8H0z"/><path fill="#cb3446" d="M22 8a9 9 0 1 0 0 8h-8V8z"/><circle cx="14" cy="12" r="4.3" fill="#ffc44b"/></svg>'
-const menuPages={5:'Overview',1:'Trends',15:'Reports',6:'Groups',9:'Ownership',8:'Change law',7:'Power',3:'Laws',4:'Journal',10:'Ask',14:'Models'}
+const menuPages={5:'Overview',17:'Who benefits?',18:'History check',19:'Long run',1:'Trends',15:'Reports',6:'Groups',9:'Ownership',8:'Change law',7:'Power',3:'Laws',4:'Journal',10:'Ask',14:'Models'}
 const currentSection=()=>({0:6,2:7,11:6,12:5,13:14,16:6}[page]??page)
 function menuLinks(compact=false){
- const categories=[['Analysis',[5,15,6,1,9]],['Policy',[...(fixed?[]:[8]),7,3,4]],['Tools',[...(fixed?[]:[10]),14]]]
+ const categories=[['Analysis',[5,17,15,6,1,9,19]],['Policy',[...(fixed?[]:[8]),7,3,4]],['Tools',[...(fixed?[]:[10]),14,18]]]
  const close=compact?"$('#modal').close();":''
  return categories.map(([group,items])=>`<div class="navSet"><div class="navGroup">${group}</div>${items.map(i=>`<button class="sectionLink" ${i===currentSection()?'aria-current="page"':''} onclick="${close}${i===7?"powerSwitch('map')":'go('+i+')'}">${icon(i,19)}<span>${menuPages[i]}</span></button>`).join('')}</div>`).join('')
 }

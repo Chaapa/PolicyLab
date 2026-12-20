@@ -28,6 +28,8 @@ RULES = {
     "wage": Instrument("Minimum wage", "Work", "Art. XVIII §15", "cents/hour", 0, 5000,
         "2026 statewide adult non-tipped rate from CDLE. Municipal floors and special coverage excluded.",
         "cost of living increases"),
+    "sharing": Instrument("Worker profit sharing", "Work", "", "bp", 0, 10000,
+        "Share positive monthly profit after corporate tax equally among filled positions before owner distributions. Whole cents only. No extra personal tax in this scenario."),
     "sick": Instrument("Paid sick leave", "Work", "8-13.3-403", "hours/year", 0, 160,
         "One hour per 30 worked, current employer only. No emergency supplement.",
         "forty-eight hours"),
@@ -74,6 +76,7 @@ WAGE_SOURCE = "https://cdle.colorado.gov/sites/cdle/files/2026_comps_order_poste
 @dataclass(frozen=True)
 class Policy:
     wage: int = 1516
+    sharing: int = 0
     sick: int = 48
     premium: int = 88
     income: int = 440

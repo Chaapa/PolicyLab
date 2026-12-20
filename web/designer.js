@@ -1,6 +1,6 @@
 let designMode='text',focusRule='wage'
 const ruleExamples={
- wage:[1600,1800,2000,2500],sick:[0,40,80,120],premium:[0,50,100,150],
+ wage:[1600,1800,2000,2500],sharing:[500,1000,2000,5000],sick:[0,40,80,120],premium:[0,50,100,150],
  income:[0,350,500,600],business:[300,500,600,800],sales:[0,200,350,400],
  deposit:[0,50,100,150],screen:[0,100,150,300],late:[0,1],frequency:[6,18,24,36],rent_growth:[0,200,300,500],
  child:[100,200,300,500],hiring:[100,250,350,500],dividend:[50,75,150,300],senior:[100,200,250,500],entry:[5,10,20,50]
@@ -19,9 +19,9 @@ const scenarioNotes={
  'Rent freeze':'Track renewals and the balance between owners and renters.',
  'Child payment only':'Isolate a monthly transfer without a tax increase.',
  'No leave premiums':'Compare wage deductions, company profits and the leave fund.',
- 'More paid leave':'Measure how paid absences affect take-home pay and costs.'
+ 'More paid leave':'Measure how paid absences affect take-home pay and costs.', 'Worker profit sharing':'Distribute 20% of positive after-tax profit equally among employees. See what stays in the business.'
 }
-const extraScenarios={'No sales tax':{sales:0},'Rent freeze':{rent_growth:0},'Child payment only':{child:200},'No leave premiums':{premium:0},'More paid leave':{sick:96}}
+const extraScenarios={'No sales tax':{sales:0},'Rent freeze':{rent_growth:0},'Child payment only':{child:200},'No leave premiums':{premium:0},'More paid leave':{sick:96},'Worker profit sharing':{sharing:2000}}
 function setDesigner(mode){designMode=mode;designer()}
 function selectRule(key){focusRule=key;designer()}
 function setRule(key,val){

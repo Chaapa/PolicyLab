@@ -6,6 +6,7 @@ from .demography import LEVELS
 from .inputs import TIERS
 from .programs import direct_extras
 from .welfare import economic, gini
+from .beneficiaries import distribution as beneficiaries
 
 DIMENSIONS = ["income","tenure","liquidity","family","labor","district"]
 
@@ -43,7 +44,7 @@ def ownership(panel, lo, hi):
                   units=concentration(owners.units,"L"),
                   sales=concentration(observed,"F"))
     # Net proceeds retained by each owner. Rent deposits are tenant assets.
-    owners_ytd = l[l.month<=hi].groupby("id").profit.sum()
+    owners_ytd = owners.balance
     accounts = {
         "residents": int(end.cash.sum()), "business": int(firms.capital.clip(lower=0).sum()),
         "owners": int(owners_ytd.clip(lower=0).sum()),
@@ -62,15 +63,17 @@ def ownership(panel, lo, hi):
 def budgets(panel,lo,hi):
     h=within(panel.households,lo,hi)
     totals=h.groupby("id")[["margin","wages","disposable","tax","sales_tax","emp_fee","benefits","rent","fee",
-                             "outside_home","employed","missed","shopping","unmet","ordinary","shock","other_income"]].sum()
+                             "outside_home","employed","missed","shopping","unmet","ordinary","shock","other_income",
+                             "owner_pay","profit_pay","rental_result","company_result"]].sum()
     last=h[h.month==hi].set_index("id").reindex(totals.index)
     totals["funds"]=last.equity
+    totals["company_capital"]=last.company_capital
     totals["debt"]=last.debt
     totals["ever_short"]=totals.missed > 0
     totals["taxes"]=totals.tax+totals.emp_fee+totals.sales_tax
     totals["housing"]=totals.rent+totals.fee+totals.outside_home
     totals["needs"]=totals.ordinary+totals.shock+totals.shopping+totals.unmet
-    if not (totals.margin==totals.wages+totals.other_income+totals.benefits-totals.taxes-totals.housing-totals.needs).all():
+    if not (totals.margin==totals.wages+totals.other_income+totals.profit_pay+totals.owner_pay+totals.benefits-totals.taxes-totals.housing-totals.needs).all():
         raise ArithmeticError("Window budget failed")
     return totals
 
@@ -106,7 +109,7 @@ def cohorts(run,lo,hi,a,b,selection=None):
              for name in ("margin","disposable","funds","taxes","housing","needs")}
     # Reconstruct a shared budget for explanations, including people who have no earnings.
     shared={name:(a[name].to_numpy()[homes]/sizes,b[name].to_numpy()[homes]/sizes)
-            for name in ("wages","other_income","benefits","taxes","housing","needs")}
+            for name in ("wages","other_income","benefits","owner_pay","profit_pay","taxes","housing","needs")}
     metrics["benefits"]=(np.zeros(len(pop)),direct)
     metrics["wages"]=(a.wages.to_numpy()[homes],b.wages.to_numpy()[homes])
     jobs_a,jobs_b=a.employed.to_numpy()[homes],b.employed.to_numpy()[homes]
@@ -210,8 +213,8 @@ def monthly_outcomes(run):
 def movement(a,b,sizes):
     """Partition people by budget change. A component is an accounting contribution."""
     out={}
-    keys=["wages","benefits","other_income","taxes","housing","needs"]
-    parts=(b[keys]-a[keys]).to_numpy()*np.array([1,1,1,-1,-1,-1])
+    keys=["wages","benefits","other_income","owner_pay","profit_pay","taxes","housing","needs"]
+    parts=(b[keys]-a[keys]).to_numpy()*np.array([1,1,1,1,1,-1,-1,-1])
     diff=(b.margin-a.margin).to_numpy()
     if not np.array_equal(parts.sum(axis=1),diff):
         raise ArithmeticError("Components do not reconcile")
@@ -243,9 +246,10 @@ def summary_window(run, lo, hi):
     left=ownership(run.base,lo,hi)
     right=left if run.base is run.law else ownership(run.law,lo,hi)
     components={k:[int(a[k].sum()),int(b[k].sum())] for k in
-                ("wages","other_income","benefits","taxes","housing","needs","margin")}
+                ("wages","other_income","benefits","owner_pay","profit_pay","taxes","housing","needs","margin")}
     district_counts = run.people[run.people.tenure=="Renter"].groupby("district").size().to_dict()
     return dict(lo=lo,hi=hi,all=population,groups=groups,actors=actor_groups(run,lo,hi),
+                beneficiaries=beneficiaries(run,a,b,lo,hi),
                 movement=movement(a,b,sizes),
                 renters={k:int(district_counts.get(k,0)) for k in ("North","Central","South")},
                 holdings=[left,right],components=components,economy=[econ_a,econ_b])

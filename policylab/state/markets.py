@@ -10,9 +10,10 @@ from ..population import draw
 class Random:
     seed: int
     month: int
+    year: int = 2026
 
     def get(self, ids, kind, n, slot=0):
-        return draw(self.seed, ids, f"CO-2026-{self.month:02}", kind, slot) % n
+        return draw(self.seed, ids, f"CO-{self.year}-{self.month:02}", kind, slot) % n
 
 
 def options(zones, suppliers, ids, rng, name, k=5):
@@ -91,7 +92,7 @@ def payment(amount, bp):
     return (amount * bp + 5_000) // 10_000
 
 
-def workforce(world, cfg, rule, rng, seats):
+def workforce(world, cfg, rule, rng, seats, plan=None):
     h, f = world.h, world.f
     ids, fid = h.id, f.id
     # Expected wage bill versus gross value of a filled position. Shops react
@@ -113,7 +114,8 @@ def workforce(world, cfg, rule, rng, seats):
     proposals = np.column_stack((previous, proposals))
     incumbent = (proposals == previous[:, None]) & (proposals >= 0)
     dist = (np.abs(h.place[:, None] - f.place[proposals]) % 23) * 6
-    value_to_worker = bid[proposals] - dist + 145 * incumbent - h.reserve_wage[:, None]
+    plan = plan or world.memory.plan(h, cfg.behavior_model)
+    value_to_worker = bid[proposals] - dist + plan.continuity[:, None] * incumbent - plan.reservation[:, None]
     value_to_worker = np.where(h.worker[:, None], value_to_worker, -1)
     tie = rng.get(ids, "interview", 10000)
     employer_rank = 1_000_000 * incumbent + 10 * h.skill[:, None] + tie[:, None] - dist
@@ -146,7 +148,7 @@ def workforce(world, cfg, rule, rng, seats):
                 job_options=jobs.eligible, moved=moved), jobs, capacity, bid
 
 
-def goods(world, rng, funds, rule, staff, bid, model=0):
+def goods(world, rng, funds, rule, staff, bid, model=0, plan=None):
     h, f = world.h, world.f
     ids = h.id
     price = np.maximum(15_000, f.price + (bid - f.base_wage) * 6)
@@ -154,7 +156,8 @@ def goods(world, rng, funds, rule, staff, bid, model=0):
     offers = options(h.region, f.region, ids, rng, "shops", 6)
     gross = price + payment(price, rule.sales)
     travel = np.abs(h.place[:, None] - f.place[offers]) * 42
-    utility = 250_000 - gross[offers] - travel
+    distance_cost = travel if plan is None else travel*(100-plan.price_priority[:,None])//100
+    utility = 250_000 - gross[offers] - distance_cost
     if model==1:  # Same affordability and seller priorities, prefer the cheapest quote.
         utility = 250_000 - gross[offers] - travel/10000
     elif model==2:

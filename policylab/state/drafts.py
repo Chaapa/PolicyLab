@@ -8,6 +8,7 @@ import re
 from .policy import BASE, RULES
 
 PATTERNS = {
+    "sharing": r"(?:worker|employee) profit[- ]shar(?:e|ing)|(?:share|pay|distribute|give)\b.*?\bprofits?\b.*?\b(?:employees|workers)\b|(?:дол\w*|част\w*) прибыли (?:для )?(?:работник\w*|сотрудник\w*)|(?:делить|отда\w*|направ\w*|распредел\w*|выплач\w*|платить|переда\w*).*?(?:прибыл\w*.*?(?:работник\w*|сотрудник\w*)|(?:работник\w*|сотрудник\w*).*?прибыл\w*)",
     "wage": r"minimum wage|wage floor|hourly wage|минимальн\w* (?:оплат\w*|ставк\w*|зарплат\w*|заработн\w*)|минималк\w*|мрот|оплат\w* труда",
     "sales": r"sales tax|налог\w* (?:с|на) продаж\w*",
     "business": r"corporate (?:income )?tax|business tax|налог\w* на прибыль|корпоративн\w* налог\w*|налог\w* (?:на|для) компани\w*",
@@ -51,6 +52,10 @@ def parse_bill(text):
             s=re.sub(r"(?:старше|от)\s*65|65\+","",s)
         unit = RULES[key].unit
         numbers = re.findall(r"-?\d+(?:\.\d+)?",s)
+        if key == "sharing" and (not re.search(r"\d\s*%", s)
+                or re.search(r"\$|\b(?:revenue|gross|annual|quarterly|before tax|loss|losses)\b|выручк|убыт|годов|квартал|до налог", s)):
+            rejected.append(raw.strip())
+            continue
         waived = re.search(r"ban\b|abolish|no late|waive|remove|отмен\w*|запрет\w*|убрат\w*|без штраф\w*|обнул\w*",s)
         if waived and numbers:
             value=None

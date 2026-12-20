@@ -1,0 +1,90 @@
+"""Paired, fixed-cohort stress paths. Each request advances at most one year."""
+from copy import deepcopy
+
+import numpy as np
+
+from .engine import settle
+from .policy import BASE
+from .programs import compile_rules
+
+
+def year_totals(margin, last, balances, treasury, closed, short, jobs, payments, errors):
+    return dict(mean=float(margin.mean()), median=float(np.median(margin)),
+                debt=int(last.debt.sum()), above=int((margin>0).sum()),
+                funds=int(last.equity.sum()), capital=int(balances),
+                treasury=int(treasury), closed=int(closed), short=int(short.sum()),
+                jobs=int(jobs), profit_pay=int(payments), error=int(errors))
+
+
+def opening(panel, n):
+    frame=panel.households
+    ledger=panel.ledger
+    margin=frame.margin.to_numpy().reshape(12,n).sum(axis=0)
+    short=frame.missed.to_numpy().reshape(12,n).any(axis=0)
+    totals=year_totals(margin,frame[frame.month==12],
+                       panel.firms.loc[panel.firms.month==12,"capital"].clip(lower=0).sum(),
+                       ledger.treasury.sum(),ledger.closed.iat[-1],short,ledger.jobs.iat[-1],
+                       ledger.profit_pay.sum(),max(ledger.residual.abs().max(),ledger.household_error.max()))
+    return margin,totals
+
+
+def advance(world, cfg, rule, program, year):
+    # Preserve outstanding bills, escrow, current employers, failed firms and behavioral state.
+    for field in (world.f.profit_ytd,world.f.tax_ytd,world.h.income_ytd,world.h.tax_ytd,
+                  world.h.leave_credit,world.h.leave_taken):
+        field.fill(0)
+    margin=np.zeros(cfg.households,dtype=np.int64)
+    short=np.zeros(cfg.households,dtype=bool)
+    treasury=payments=error=0
+    for m in range(1,13):
+        h,f,_,led=settle(world,cfg,rule,m,program,year=year)
+        margin+=h.margin.to_numpy()
+        short|=h.missed.to_numpy()
+        treasury+=led["treasury"]
+        payments+=led["profit_pay"]
+        error=max(error,abs(led["residual"]),led["household_error"])
+    return margin,year_totals(margin,h,f.capital.clip(lower=0).sum(),treasury,
+                              led["closed"],short,led["jobs"],payments,error)
+
+
+class Horizon:
+    """Retain two terminal states and a short annual series. Never mutate the journal."""
+
+    def __init__(self, run):
+        if not run.ending_worlds:
+            raise ValueError("Rebuild the simulation before extending the horizon.")
+        self.cfg, self.rule, self.program = run.cfg, run.policy, compile_rules(run.program)
+        self.worlds=run.ending_worlds
+        self.rows=[]
+        self.cumulative=np.zeros(run.cfg.households,dtype=np.int64)
+        self.first=[opening(run.base,run.cfg.households)]
+        if len(self.worlds)==2:
+            self.first.append(opening(run.law,run.cfg.households))
+        self._record(self.first)
+
+    def _record(self, paths):
+        a,b=paths[0],paths[-1]
+        delta=b[0]-a[0]
+        self.cumulative+=delta
+        self.rows.append(dict(year=2026+len(self.rows),paths=[a[1],b[1]],
+                              gained=int((delta>0).sum()),lost=int((delta<0).sum()),
+                              cumulative_gain=int((self.cumulative>0).sum()),
+                              cumulative_loss=int((self.cumulative<0).sum()),
+                              cumulative_mean=float(self.cumulative.mean())))
+
+    def step(self, horizon):
+        if type(horizon) is not int or not 1<=horizon<=50 or horizon>len(self.rows)+1:
+            raise ValueError("Request the next simulation year, up to 50 years in total.")
+        if horizon>len(self.rows):
+            # Commit only after both paths settle in full, even if a formula fails mid-year.
+            next_worlds=deepcopy(self.worlds)
+            observations=[advance(w,self.cfg,self.rule if i else BASE,self.program if i else None,
+                                  2025+horizon) for i,w in enumerate(next_worlds)]
+            self._record(observations)
+            self.worlds=next_worlds
+        return self.rows[horizon-1]
+
+    def through(self, horizon):
+        if type(horizon) is not int or not 1<=horizon<=50:
+            raise ValueError("Use a horizon between 1 and 50 years.")
+        return [self.step(i) for i in range(1,horizon+1)]

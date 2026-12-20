@@ -191,13 +191,13 @@ function exactRow(label,a,b){
  return `<tr><td>${label}</td><td>${money(a,2)}</td>${comparing()?`<td>${money(b,2)}</td><td>${formatIndex('net',b-a,true)}</td>`:''}</tr>`
 }
 function reportAccounts(){
- const flows={net:'Residents · after expenses',payroll:'Workers · gross pay',companies:'Companies · cash profit',landlords:'Rental owners · cash profit',treasury:'State · net receipts'}
+ const flows={net:'Residents · after expenses',payroll:'Workers · gross pay',company_profit:'Companies · cash profit',rental_profit:'Rental owners · cash profit',treasury:'State · net receipts'}
  const movements=Object.entries(flows).map(([k,label])=>({label,a:flow(k,0),b:flow(k,1)}))
  const up=movements.filter(r=>r.b>r.a).length,down=movements.filter(r=>r.b<r.a).length
  const movementsNote=up===5?'All five totals rise.':down===5?'All five totals fall.':!up&&!down?'The five totals are unchanged.':`Higher totals · ${up}. Lower totals · ${down}. Unchanged · ${5-up-down}.`
  const use=comparing(),assets=scopeData.holdings[branch()].assets
  const gains=scopeData.movement.won,losses=scopeData.movement.lost
- const named=[['wages','Worker pay'],['benefits','Payments shared at home'],['other_income','Other earnings'],['taxes','Taxes and premiums'],['housing','Housing costs'],['needs','Other expenses']]
+ const named=[['wages','Worker pay'],['benefits','Payments shared at home'],['other_income','Other earnings'],['owner_pay','Owner payments'],['profit_pay','Employee profit share'],['taxes','Taxes and premiums'],['housing','Housing costs'],['needs','Other expenses']]
  const per=(x,v)=>x.n?formatIndex('net',v/x.n,true):'—'
  const sources=(x,sign)=>{
  if(!x.n)return ''
@@ -213,7 +213,7 @@ function reportAccounts(){
  <p>${use?movementsNote+' ':''}These totals overlap. Gross pay also enters household budgets. Profit is cash remaining after modeled costs.</p>
  ${numbersTable('Period totals',movements.map(r=>exactRow(r.label,r.a,r.b)))}
  <h3>Who holds the assets in ${months[scopeData.hi-1]}?</h3>
- <p>The largest 10% of holders in each market own <b>${pct(assets.cash.top10)}</b> of household cash, <b>${pct(assets.capital.top10)}</b> of company operating capital and <b>${pct(assets.units.top10)}</b> of rental units. Each ranking uses its own holders. The model omits property values and ultimate ownership of companies.</p></section>`
+ <p>The largest 10% of holders in each market own <b>${pct(assets.cash.top10)}</b> of household cash, <b>${pct(assets.capital.top10)}</b> of company operating capital and <b>${pct(assets.units.top10)}</b> of rental units. Each ranking uses its own holders. The ownership register assigns synthetic household stakes. Property values are outside the model.</p></section>`
 }
 function fiscalExplanation(){
  const a=fiscalRows(0),b=fiscalRows(1),active=branch()?b:a
@@ -245,9 +245,9 @@ function reportContext(){
 function reportDetails(){
  const a=run.config
  return `<section class="card sources"><h2>Scope & reproducibility</h2><p>Colorado · 2026 · ${fmt(a.households)} synthetic households · seed ${a.seed} · ${comparing()?'policy effective '+months[a.start-1]+' 1':'current rules'} · maximum accounting error ${money(run.max_error,2)}.</p>
- <p>Hiring · ${hiringChoices[a.hiring_model||0]} / Shopping · ${shopChoices[a.shop_model||0]} / Renting · ${rentChoices[a.lease_model||0]}. Accounts use the entire selected period. Index cards show the final month and each plotted observation is monthly.</p>
+ <p>Owner payout · ${a.payout}% / Ownership · ${marketOptions.ownership_model[2][a.ownership_model]} / Behavior · ${marketOptions.behavior_model[2][a.behavior_model]}. Hiring · ${hiringChoices[a.hiring_model||0]} / Shopping · ${shopChoices[a.shop_model||0]} / Renting · ${rentChoices[a.lease_model||0]}. Accounts use the entire selected period. Index cards show the final month and each plotted observation is monthly.</p>
  <p>The real income calculation follows the approach of <a target="_blank" rel="noopener" href="https://www.bls.gov/cpi/factsheets/income.htm">BLS on constant-dollar income</a> applied to one simulated nonfood product. It cannot measure statewide inflation. Weights are modeling choices. See the <a target="_blank" rel="noopener" href="https://www.oecd.org/content/dam/oecd/en/publications/reports/2008/08/handbook-on-constructing-composite-indicators-methodology-and-user-guide_g1gh9301/9789264043466-en.pdf">OECD composite indicator handbook</a>. A national <a target="_blank" rel="noopener" href="https://www.fraserinstitute.org/sites/default/files/2026-11/economic-freedom-of-the-world-2026.pdf">economic freedom index</a> covers broader institutions.</p>
- <p>Population based on <a href="https://www.census.gov/programs-surveys/acs/microdata/access.2024.html" target="_blank" rel="noopener">2024 ACS public files</a>. Laws from the <a target="_blank" rel="noopener" href="${esc(data.statute_source)}">2026 Colorado law library</a>. Conditional scenarios with synthetic behavior. No historical validation of economic outcomes.</p></section>`
+ <p>Population based on <a href="https://www.census.gov/programs-surveys/acs/microdata/access.2024.html" target="_blank" rel="noopener">2024 ACS public files</a>. Laws from the <a target="_blank" rel="noopener" href="${esc(data.statute_source)}">2026 Colorado law library</a>. Conditional scenarios with synthetic behavior. Historical checks cover contract rent only. The effects of this policy have no historical validation.</p></section>`
 }
 function reportTools(){
  return `<div class="reportTools"><button onclick="exportBrief()">${icon('export',15)} Save report</button><button onclick="exportMeasures()">${icon(15,15)} CSV</button><button onclick="printReport()">${icon('print',15)} Print / PDF</button></div>`

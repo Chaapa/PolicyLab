@@ -2,6 +2,8 @@
 
 See the [atlas guide](atlas.md) for survey comparisons, residents, institutional decisions and text proposals.
 
+The [agent and accounting audit](agent-audit.md) follows the decisions, employee payments, owner distributions and annual rollovers in the [saved profit-sharing comparison](../runs/colorado/benefits.html).
+
 ## What the simulator compares
 
 A matched run follows two copies of one synthetic population through December 2026. Until the effective month the histories are shared. The engine copies cash, contracts, vacancies, debts, tax accounts, accumulated leave and firm capital. Both branches use the same event draws keyed by seed, entity, month and purpose. A changed allocation can alter the next month's choices. Outcomes can diverge even among households the bill does not target.
@@ -24,6 +26,7 @@ The browser accepts human-readable units. [JSON bills](../bills/worker-tenant.js
 
 | Field | Default in JSON | Mechanism in this experiment |
 |---|---:|---|
+| `sharing` | 0 | Hypothetical employee share of positive monthly profit after corporate tax in basis points. Divide equally across filled jobs and leave residual cents at the firm. |
 | `wage` | 1516 | Cents per hour for adult non-tipped jobs. [Constitution, Art. XVIII §15](https://olls.info/crs/crs2026-title-00.htm) and [CDLE's 2026 notice](https://cdle.colorado.gov/sites/cdle/files/2026_comps_order_poster_russian_accessible.pdf) supply the reference. |
 | `sick` | 48 | Hours per year, earned at one per 30 worked. Starts fresh with a new employer. No carryover or public health supplement. [§8-13.3-403](https://olls.info/crs/crs2026-title-08.htm) |
 | `premium` | 88 | Total family leave premium in basis points. Employee pays half. Employer contributes the other half for at least ten reference positions. No benefits simulated. [§8-13.3-507](https://olls.info/crs/crs2026-title-08.htm) |
@@ -54,7 +57,7 @@ The response coefficients in [agents](../policylab/state/agents.py), [matching](
 
 ## Rental ownership assumptions
 
-[Portfolio creation](../policylab/state/agents.py) ranks renters by starting rent in each of three synthetic districts. Divide each district's renter count by the target units per operator, round down with a minimum of one operator, then distribute renters evenly between those portfolios. Extra units are distributed across operators. The default 3,328 renters yield 276 modeled rental owners and 3,497 rental units at 105 units per 100 renters and a target of 12 renters per portfolio. The count is a simulation choice. Owners are separate accounting agents with no assigned household identity.
+[Portfolio creation](../policylab/state/agents.py) ranks renters by starting rent in each of three synthetic districts. Divide each district's renter count by the target units per operator, round down with a minimum of one operator, then distribute renters evenly between those portfolios. Extra units are distributed across operators. The default 3,328 renters yield 276 modeled rental owners and 3,497 rental units at 105 units per 100 renters and a target of 12 renters per portfolio. The count is a simulation choice. Each operating account stays separate. The [synthetic ownership register](agent-audit.md) assigns each rental portfolio to one household.
 
 Monthly upkeep equals initial mean asking rent times managed units times the operating cost share, rounded down to cents. Empty units still incur costs. Owner profits include collected rent and fees, less upkeep. Refundable deposits are excluded. Financing, property appreciation and other ownership taxes are outside this calculation. Vary `--units-per-owner` (2–100) and `--upkeep` (0–150 percent, default 42) or use **Model settings** to test sensitivity. These settings apply to both branches.
 
@@ -74,7 +77,7 @@ Each paired household gains if the selected result improves. Lower debt, fewer s
 
 The [reference folder](../runs/colorado) contains the run manifest, group and menu CSV files, 30 independent paired draws, monthly sector ledgers, example journals, synthetic profiles and paired household, company and landlord Parquet panels. Panel currency is in integer cents. The menu and `avg_usd` use dollars. Household IDs begin at one. Displayed firm and landlord IDs add one to stored zero-based IDs. A negative stored ID indicates no match.
 
-[The manifest](../runs/colorado/manifest.json) records the configuration, policy, source mappings and hashes. [The uncertainty table](../runs/colorado/uncertainty.json) reports seed variation alone. Replicating the simulation does not validate its treatment of behavior. A stronger evaluation would calibrate prices, vacancy responses and mobility on earlier observations and hold out independent years for validation.
+[The manifest](../runs/colorado/manifest.json) records the configuration, policy, source mappings and hashes. [The uncertainty table](../runs/colorado/uncertainty.json) reports seed variation alone. The [rental history check](agent-audit.md#rental-history) compares one market against later surveys. The next step is to assess wages, vacancy responses and moves on separately reserved observations.
 
 To refresh the source inputs from their publishers, run `python -m policylab.state.inputs --fetch` in the installed environment. Existing archives are reused. The packaged app needs no source downloads. To rebuild search alone use `python -m policylab.state.library`. If an edition changes, review each legal mapping before adopting its new digest.
 

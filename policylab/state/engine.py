@@ -1,6 +1,7 @@
 """One monthly settlement. No behavior looks ahead to a later policy or draw."""
 from copy import deepcopy
 from dataclasses import dataclass
+from functools import cached_property
 
 import numpy as np
 import pandas as pd
@@ -11,6 +12,7 @@ from .housing import settle_housing
 from .markets import Random, goods, payment, total_by, workforce
 from .policy import BASE, Policy, check_edition
 from .programs import amount, compile_rules, household_rules
+from .ownership import distribute
 
 
 def books(world, rng, rule, work, jobs, capacity, bid, goods_data, sales, price, rules=None, month=1):
@@ -37,7 +39,15 @@ def books(world, rng, rule, work, jobs, capacity, bid, goods_data, sales, price,
     tax_due = payment(np.maximum(f.profit_ytd, 0), rule.business)
     tax = tax_due - f.tax_ytd
     f.tax_ytd = tax_due
-    profit = gross - tax
+    # Split the after-tax pool equally in cents. Unallocated cents stay at the firm.
+    before_sharing = gross - tax
+    pool = np.maximum(0, before_sharing) * rule.sharing // 10_000
+    per_job = pool // np.maximum(1, staff)
+    sharing = per_job * staff
+    work["profit_pay"] = np.where(h.job >= 0, per_job[h.job], 0)
+    if not np.array_equal(total_by(h.job, work["profit_pay"], n), sharing):
+        raise ArithmeticError("Profit payments do not match employees")
+    profit = before_sharing - sharing
     f.capital += profit
     f.feedback = np.clip(gross // f.staff, -140000, 32_000)
     closing = (f.capital <= 0) & ~f.closed
@@ -49,14 +59,15 @@ def books(world, rng, rule, work, jobs, capacity, bid, goods_data, sales, price,
                 payroll=payroll, contribution=contribution, subsidy=subsidy,
                 price=price, transactions=sales.filled, customer_bids=sales.applicants,
                 revenue=revenue, exports=external, inputs=variable, fixed=overhead,
-                taxable_profit=gross, corporate_tax=tax, profit=profit, capital=f.capital.copy())
+                taxable_profit=gross, corporate_tax=tax, shared=sharing, profit=profit, capital=f.capital.copy())
 
 
-def settle(world, cfg, rule, month, rules=None):
+def settle(world, cfg, rule, month, rules=None, *, year=2026):
     h, f = world.h, world.f
-    rng = Random(cfg.seed, month)
+    rng = Random(cfg.seed, month, year)
     start_cash, old_debt, old_escrow = h.cash.copy(), h.bills + h.rent_due + h.fees, h.deposit.copy()
-    work, jobs, capacity, bid = workforce(world, cfg, rule, rng, f.staff)
+    plan = world.memory.plan(h, cfg.behavior_model)
+    work, jobs, capacity, bid = workforce(world, cfg, rule, rng, f.staff, plan)
     gross = work["wages"] + h.other
     child_payment = h.kids * rule.child * 100
     dividend = h.size * rule.dividend * 100
@@ -87,10 +98,16 @@ def settle(world, cfg, rule, month, rules=None):
     paid = np.minimum(cash, due)
     h.bills = due - paid
     cash -= paid
-    shopping, sales, price = goods(world, rng, cash, rule, jobs.filled, bid, cfg.shop_model)
+    shopping, sales, price = goods(world, rng, cash, rule, jobs.filled, bid, cfg.shop_model, plan)
     h.cash = cash - shopping["shopping"] - shopping["sales_tax"]
     firms = books(world, rng, rule, work, jobs, capacity, bid, shopping, sales, price, rules, month)
+    allocation = distribute(world, firms, owners, cfg.payout)
+    settlement = allocation["owner_pay"] + work["profit_pay"]
+    net += settlement
+    h.cash += settlement
     debt = h.bills + h.rent_due + h.fees
+    missed = (debt > 0) | (shopping["unmet"] > 0)
+    world.memory.record(h, work, missed)
     bill_cost = new_bills + housing["rent"] + housing["fee"]
     basket = shopping["shopping"] + shopping["sales_tax"] + shopping["unmet"]
     margin = net - bill_cost - basket
@@ -110,8 +127,8 @@ def settle(world, cfg, rule, month, rules=None):
     external = int(paid.sum() + firms["fixed"].sum() + firms["inputs"].sum()
                    + owners["upkeep"].sum() - firms["exports"].sum() - h.other.sum())
     household_change = int((h.cash - start_cash).sum())
-    firms_change = int(firms["profit"].sum())
-    owner_change = int(owners["profit"].sum())
+    firms_change = int(firms["profit"].sum() - firms["distribution"].sum())
+    owner_change = int(owners["profit"].sum() - owners["distribution"].sum())
     escrow_change = int(owners["escrow_delta"].sum())
     sector = (household_change + firms_change + owner_change + escrow_change + state
               + leave_fund + external)
@@ -121,9 +138,12 @@ def settle(world, cfg, rule, month, rules=None):
         opening=start_cash, other_income=h.other, child_payment=child_payment, tax=income_tax,
         disposable=net, dividend=dividend, senior_payment=senior_payment, benefits=benefits,
         shock=shock, ordinary=h.essentials, bills_paid=paid, other_due=h.bills,
-        cash=h.cash, debt=debt, missed=(debt > 0) | (shopping["unmet"] > 0),
+        cash=h.cash, debt=debt, missed=missed, **allocation, **vars(plan),
         margin=margin, equity=h.cash+h.deposit-debt))
     ledger = dict(month=month, households=household_change, companies=firms_change,
+                  company_profit=int(firms["profit"].sum()), rental_profit=int(owners["profit"].sum()),
+                  owner_pay=int(allocation["owner_pay"].sum()),
+                  profit_pay=int(work["profit_pay"].sum()),
                   landlords=owner_change, deposits=escrow_change, treasury=state, leave_fund=leave_fund,
                   external=external, residual=sector, household_error=int(np.abs(residual).max()),
                   income_tax=int(income_tax.sum()), sales_tax=int(shopping["sales_tax"].sum()),
@@ -161,6 +181,13 @@ class Run:
     law: Panel
     residents: pd.DataFrame
     program: str = ""
+    ending_worlds: tuple = ()
+
+    @cached_property
+    def indicators(self):
+        # All windows of this completed journal use the same district mix and price anchor.
+        from .indicators import indices
+        return indices(self)
 
 
 def assemble(rows):
@@ -190,7 +217,7 @@ def simulate(cfg=Experiment(), policy=BASE, verify=True, progress=None, *, basel
     for month in range(1, cfg.start):
         history.append(settle(common, cfg, BASE, month))
         tick("Shared history", month, history[-1])
-    branches = []
+    branches, ending_worlds = [], []
     for rule in ((BASE,) if baseline_only else (BASE, policy)):
         agents = deepcopy(common)
         enter(agents, rule.entry, cfg.seed)
@@ -203,4 +230,5 @@ def simulate(cfg=Experiment(), policy=BASE, verify=True, progress=None, *, basel
             events.append(settle(agents, cfg, rule, month, rules if branches else None))
             tick("Baseline" if not branches else "Proposed bill", month, events[-1])
         branches.append(assemble(events))
-    return Run(cfg, policy, people, branches[0], branches[-1], population, program.strip())
+        ending_worlds.append(agents)
+    return Run(cfg, policy, people, branches[0], branches[-1], population, program.strip(), tuple(ending_worlds))

@@ -27,7 +27,53 @@ async function inspect(name) {
     }
   }
   await run(script)
-  assert.equal(run('comparing()'), name === 'report')
+  assert.equal(run('comparing()'), ['report','benefits'].includes(name))
+  if(name==='benefits'){
+    assert.match(stage(),/Who benefits\?/)
+    assert.ok(run('run.policy.sharing===2000 && run.config.payout===50 && run.config.behavior_model===1'))
+    assert.ok(run('scopeData.beneficiaries.total.paths[1].profit_pay>0'))
+    assert.equal(run('rolePreview().reduce((s,r)=>s+r.homes,0)'),10000)
+    verify("powerSwitch('vote');setAdvocacy(-1,10)")
+    assert.match(element('#voteArea').innerHTML,/without advocacy/)
+    assert.ok(run('powerTrials().response.shift>0'))
+    const shift=run('powerTrials().response.shift')
+    verify("go(17);benefitField='purchasing_monthly';selectBenefit(0)")
+    assert.match(stage(),/\$3,874.57/)
+    assert.match(stage(),/assumed advocacy weight/)
+    await run('setWindow(1,3)')
+    assert.equal(run('powerTrials().response.shift'),shift)
+    assert.equal(run('scopeData.beneficiaries.total.won'),0)
+    verify("draft.sharing=3000;updateDecision()")
+    assert.equal(run('powerTrials().response.shift'),0)
+    verify("draft.sharing=2000;updateDecision();setTrialSource('records')")
+    assert.ok(run('powerTrials().historical && !powerTrials().response'))
+    verify("setTrialSource('votes');go(17);selectBenefit(1)")
+    assert.match(stage(),/Employee profit share/)
+    verify("go(18)")
+    assert.match(stage(),/mean absolute error/)
+    await run('setWindow(4,12,17)')
+    verify("let output;saveText=(n,t)=>{output=t};exportBenefits()")
+    assert.match(run('output'),/profit_pay_USD/)
+    assert.match(run('output'),/purchasing_monthly_USD/)
+    assert.match(run('output'),/tax_burden_pct/)
+    assert.match(run("agentAnswer('who benefits?')"),/Worker and owner/)
+    assert.match(run("agentAnswer('кому это выгодно?')"),/Работники с долей собственности/)
+    verify("go(19);exportPath()")
+    assert.match(stage(),/Through 2030/)
+    assert.match(run('output'),/cumulative_mean_change_USD/)
+    assert.match(run('output'),/^"2030","proposal","10000","42",/m)
+    assert.equal(run('output').trim().split(/\r?\n/).length,11)
+    assert.equal(run("pathRows.at(-1).cumulative_gain"),7530)
+    for (const key of run('Object.keys(pathMetrics)')) verify("pathKey='"+key+"';pathView()")
+    verify('go(18)')
+    verify("rentCSV()")
+    assert.match(run('output'),/2024/)
+    verify("benefitCut='roles';selectBenefit(1);openHome(benefitPlan().focus.example)")
+    assert.match(element('#case').innerHTML,/Decisions and ownership/)
+    assert.match(element('#case').innerHTML,/Portfolio/)
+    console.log('benefits · roles, political response, questions, journal, history, five-year path and CSV checked')
+    return
+  }
   if (name === 'authority') {
     assert.match(stage(), /Who decides in Colorado/)
     assert.match(element('#govDetail').innerHTML, /<h2>Governor<\/h2>/)
@@ -52,6 +98,27 @@ async function inspect(name) {
   assert.match(stage(), /class="wheel"/)
   assert.match(stage(), /class="signedTrack"/)
   assert.equal((element('#rail').innerHTML.match(/aria-current="page"/g) || []).length, 1)
+  verify('go(17)')
+  for(const key of run('Object.keys(benefitCuts)')){
+    verify("benefitCut='"+key+"';benefitView();selectBenefit(0)")
+    assert.match(stage(),/Household budget/)
+  }
+  for(const key of run('Object.keys(benefitFields)')){
+    verify("benefitField='"+key+"';benefitScaleSet('mean');benefitScaleSet('total')")
+  }
+  for(const key of run('Object.keys(benefitRates)')){
+    verify("benefitField='"+key+"';benefitView()")
+    assert.match(stage(),/shares and living standards/)
+  }
+  verify("benefitField='purchasing_monthly';benefitView()")
+  assert.equal(run("benefitDisplay(benefitField,null,true)"),'—')
+  assert.equal(run("benefitDisplay('tax_burden_pct',0,true)"),'0.00 pp')
+  verify('go(18)')
+  assert.match(stage(),/2023 → 2024/)
+  verify('go(19)')
+  assert.match(stage(),/Through 2030/)
+  assert.equal(run('pathRows.length'),5)
+  assert.equal(stage().includes('With change'),name==='report')
   verify('go(6)')
   assert.match(stage(), /class="plotRow"/)
   verify('go(15)')
@@ -118,7 +185,7 @@ async function inspect(name) {
   }
   console.log(name + ' · all saved intervals and views checked')
 }
-inspect('overview').then(() => inspect('report')).then(() => inspect('authority')).catch(e => {
+inspect('overview').then(() => inspect('report')).then(() => inspect('authority')).then(()=>inspect('benefits')).catch(e => {
   console.error(e.message.slice(0, 350))
   process.exitCode = 1
 })

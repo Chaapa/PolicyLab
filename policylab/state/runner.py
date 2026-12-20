@@ -10,6 +10,9 @@ import pandas as pd
 from ..experiments import measure
 from .agents import Experiment
 from .analysis import measures, summarize, trace
+from .beneficiaries import distribution
+from .periods import budgets
+from .horizon import Horizon
 from .engine import simulate
 from .library import ROOT, digest, write_json
 from .regions import ACTIVE, select
@@ -32,16 +35,25 @@ def resident_tables(summary):
                          for key, rows in summary["society"]["groups"].items() for row in rows])
 
 
-def save(cfg, policy, output=DEFAULT, program=''):
+def save(cfg, policy, output=DEFAULT, program='', years=1):
     t = time.perf_counter()
     output.mkdir(parents=True, exist_ok=True)
     paired = simulate(cfg, policy,program=program)
     result = summarize(paired)
+    write_json(output / "horizon.json", Horizon(paired).through(years))
     write_json(output / "summary.json", result)
     flat_tables(result).to_csv(output / "groups.csv", index=False)
     resident_tables(result).to_csv(output / "residents.csv", index=False)
     paired.people.to_parquet(output / "synthetic_households.parquet", index=False)
     paired.residents.to_parquet(output / "synthetic_residents.parquet", index=False)
+    claims = distribution(paired, budgets(paired.base, cfg.start, 12),
+                          budgets(paired.law, cfg.start, 12), cfg.start, 12)
+    write_json(output / "beneficiaries.json", claims)
+    pd.DataFrame([dict(dimension=key, group=row["label"], homes=row["homes"],
+                       residents=row["residents"], rental_units=row["units"], scenario=side, **path)
+                  for key, rows in claims["groups"].items() for row in rows
+                  for side, path in zip(("baseline","proposal"), row["paths"])]
+                 ).to_csv(output / "beneficiaries.csv", index=False)
     for name, branch in [("baseline", paired.base), ("bill", paired.law)]:
         for field in ("households", "firms", "landlords"):
             getattr(branch, field).to_parquet(output / f"{name}_{field}.parquet",
@@ -51,9 +63,10 @@ def save(cfg, policy, output=DEFAULT, program=''):
     write_json(output / "examples.json", {label: trace(paired, hid) for label, hid in result["examples"].items()})
     files = [*sorted(Path(__file__).parent.glob("*.py")), ACTIVE.people/"cells.csv", ACTIVE.laws/"statutes.json",
              ACTIVE.people/"acs.json", ACTIVE.people/"person-model.json", ACTIVE.people/"evidence.json",
-             ACTIVE.people/"gender.json", ACTIVE.laws/"session-2025.json", ACTIVE.laws.parent/"region.json",
+             ACTIVE.people/"gender.json", ACTIVE.people/"history"/"rent-check.json",
+             ACTIVE.laws/"session-2025.json", ACTIVE.laws.parent/"region.json",
              Path(__file__).parents[1]/"population.py"]
-    manifest = dict(status="Synthetic agents, survey-informed inputs, simplified statutory channels",
+    manifest = dict(status="Synthetic agents, survey-informed inputs, simplified statutory channels", years=years,
                     currency="USD cents unless field explicitly names another unit",
                     region=ACTIVE.code, program=paired.program, config=asdict(cfg), baseline=asdict(BASE), bill=asdict(policy),
                     sources={k: asdict(r) for k, r in RULES.items()},
@@ -130,9 +143,13 @@ def main(args=None):
     cli.add_argument("--hiring-model",type=int,choices=(0,1,2),default=0)
     cli.add_argument("--shop-model",type=int,choices=(0,1,2),default=0)
     cli.add_argument("--lease-model",type=int,choices=(0,1,2),default=0)
+    cli.add_argument("--behavior-model", type=int, choices=(0,1), default=0)
+    cli.add_argument("--ownership-model", type=int, choices=(0,1,2), default=0)
+    cli.add_argument("--payout", type=int, default=0)
     cli.add_argument("--program", type=Path, help="Monthly formula file. Uses baseline unless paired with --bill.")
     cli.add_argument("--menu", action="store_true")
     cli.add_argument("--seeds", type=int, default=1)
+    cli.add_argument("--years", type=int, choices=range(1,51), default=1, metavar="1..50")
     args = cli.parse_args(args)
     select(args.region)
     program = args.program.read_text(encoding="utf-8-sig") if args.program else ""
@@ -142,9 +159,10 @@ def main(args=None):
         proposal=prepare(changes)
         changes,program,args.start=proposal["changes"],proposal["program"],proposal["start"]
     cfg = Experiment(args.households, args.seed, args.start, args.job_supply, args.rental_supply,
-                     args.units_per_owner, args.upkeep, args.hiring_model,args.shop_model,args.lease_model)
+                     args.units_per_owner, args.upkeep, args.hiring_model,args.shop_model,args.lease_model,
+                     args.behavior_model, args.ownership_model, args.payout)
     policy = BASE.amend(changes)
-    save(cfg, policy, args.out, program)
+    save(cfg, policy, args.out, program, args.years)
     if args.menu:
         compare_packages(cfg, args.out)
     if args.seeds > 1:

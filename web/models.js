@@ -12,6 +12,9 @@ const modelNotes={
  analysis:{answer:'Read the selected period, policy and measure from the last run.',audit:'Explain the chosen indicator using the current inputs. Other questions include margin and treasury calculations.',brief:'Add the selected month’s price, purchasing power and stability summary to answers.'}
 }
 const marketOptions={
+ behavior_model:['Households','Decision strategy',{0:'Fixed preferences',1:'Adaptive memory'},['Keep the same wage threshold and continuity bonus through the year.','Unemployment and recent shortfalls lower the wage threshold. Tenure increases loyalty. A missed need shifts the default shopping rule toward price.']],
+ ownership_model:['Ownership','Ownership allocation',{0:'Equal draw',1:'Weighted by cash',2:'Top tenth by cash'},['Every household has the same chance per draw. The register keeps owners fixed across both paths.','Draw owners in proportion to opening cash in whole dollars plus one.','Draw only from the tenth of homes with the most starting cash. This is a concentration stress test.']],
+ payout:['Owner payments','Profit payout',{0:'Retain all',25:'Pay 25%',50:'Pay 50%',75:'Pay 75%',100:'Pay 100%'},Object.fromEntries([0,25,50,75,100].map(v=>[v,v?'Distribute '+v+'% of positive monthly profits after purchases, limited by available funds. Owners can spend the payment next month.':'Keep all profits in each business. Ownership alone does not increase spendable income.']))],
  hiring_model:['Employers','Hiring',hiringChoices,['Favor incumbents, then combine skill, interview score and proximity.','Rank job candidates by a seeded interview draw without the employer continuity bonus.','Rank by skill first. Resolve ties with the interview score and proximity.']],
  shop_model:['Shoppers','Shopping',shopChoices,['Consider the amount including sales tax together with travel cost.','Choose the lowest affordable receipt. Break ties by distance.','Choose the closest affordable store. Break ties by price.']],
  lease_model:['Renters','Rental choice',rentChoices,['Balance asking rent, distance and the required deposit.','Prefer the smallest monthly rent among eligible listings.','Prefer the smallest upfront deposit among eligible listings.']]
@@ -52,7 +55,7 @@ function modelsPage(){
  <p>The economic choices below apply to both paths on the next run. The same population faces the same draws.</p>
  ${Object.entries(marketOptions).map(([k,[who,label,opts,descriptions]])=>{
  const v=marketDraft[k],current=run.config[k]||0
- return `<div class="marketRow"><div><h3>${icon({hiring_model:'work',shop_model:'shop',lease_model:'home'}[k])} ${who}</h3><div class="liveModel">Current · ${opts[current]}</div></div><div><select aria-label="${label} model" ${fixed?'disabled':''} onchange="setMarketMode('${k}',this.value)">${options(opts,v)}</select><p>${descriptions[v]}</p></div></div>`
+ return `<div class="marketRow"><div><h3>${icon({hiring_model:'work',shop_model:'shop',lease_model:'home',ownership_model:'scale',payout:'wallet',behavior_model:6}[k])} ${who}</h3><div class="liveModel">Current · ${opts[current]}</div></div><div><select aria-label="${label} model" ${fixed?'disabled':''} onchange="setMarketMode('${k}',this.value)">${options(opts,v)}</select><p>${descriptions[v]}</p></div></div>`
  }).join('')}
  ${fixed?'<p>Open the live application to change behavior.</p>':`<div class="spread"><div class="wrap"><button class="link" onclick="restoreMarkets()">Use defaults</button><button class="link" onclick="go(13)">Population & supply</button></div>
  <div class="wrap"><button class="${!draftCount()?'primary':''}" onclick="runMarkets(true)">Run new baseline</button>${draftCount()&&!pendingText?'<button class="primary" onclick="runMarkets(false)">Run with draft →</button>':''}</div></div>
@@ -67,6 +70,8 @@ function modelsPage(){
  ['Population','Weighted household cells and conditional draws generate the synthetic residents.','How sampling works',"explain('sample')"],
  ['Votes & news','The manual procedure, vote trials or 2025 topic replay determine whether the proposal applies. News has no effect unless you assign one.','Choose procedure',"powerSwitch('vote')"],
  ['Settlement','Each payment has a counterparty. The largest cash mismatch is '+money(run.max_error,2)+'.','Inspect accounts',"accountTab='ledger';go(5)"],
+ ['Past rents','Compare the rental engine with two later Colorado surveys.','Check history','go(18)'],
+ ['Ownership','Trace profit and separate owner payments from retained earnings.','Who benefits?', 'go(17)'],
  ['Indicators','The monthly model produces receipt prices and income. You can edit index weights without rebuilding the economy.','View calculations','go(15)']
  ].map(([n,d,l,f])=>`<div><h3>${n}</h3><p>${d}</p><button class="link" onclick="${f}">${l} →</button></div>`).join('')}</div></section>${footer()}`
 }

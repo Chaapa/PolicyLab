@@ -15,9 +15,9 @@ const atEnd=(key,i=branch())=>run.timelines[i][scopeData.hi-1][key]
 const metricLabel={margin:'Money left after expenses',disposable:'Take-home resources',wages:'Worker pay',taxes:'Taxes & premiums',housing:'Housing costs',needs:'Other essential costs',benefits:'Direct transfers',funds:'Closing net funds'}
 const cuts={income:'Starting income',age:'Age',sex:'Sex',race:'Race',origin:'Origin · ACS survey',education:'Education',disability:'Disability',tenure:'Housing tenure',labor:'Work profile',family:'Children at home',liquidity:'Starting savings',district:'Simulated district'}
 const assetNames={cash:'Household cash',capital:'Company capital',units:'Rental units',sales:'Retail sales'}
-const timelineLabels={payroll:'Worker pay',companies:'Company profit',landlords:'Rental owner profit',treasury:'State balance',net:'Money left after expenses',benefits:'Direct transfers',consumption:'Retail sales',jobs:'Jobs filled',rent_collected:'Rent & fees collected',short:'Homes in shortfall',debt:'Unpaid debt',closed:'Closed companies',homeless_temp:'Temporary accommodation',income_tax:'Income tax',corporate_tax:'Corporate tax'}
+const timelineLabels={payroll:'Worker pay',company_profit:'Company profit',rental_profit:'Rental owner profit',owner_pay:'Payments to owners',profit_pay:'Employee profit share',treasury:'State balance',net:'Money left after expenses',benefits:'Direct transfers',consumption:'Retail sales',jobs:'Jobs filled',rent_collected:'Rent & fees collected',short:'Homes in shortfall',debt:'Unpaid debt',closed:'Closed companies',homeless_temp:'Temporary accommodation',income_tax:'Income tax',corporate_tax:'Corporate tax'}
 const stockKeys=['jobs','short','closed','homeless_temp','debt']
-const partsOfBudget={wages:'Worker pay',benefits:'Transfers shared at home',other_income:'Other earnings',taxes:'Taxes and premiums',housing:'Housing',needs:'Other essentials'}
+const partsOfBudget={wages:'Worker pay',benefits:'Transfers shared at home',other_income:'Other earnings',owner_pay:'Payments to owners',profit_pay:'Employee profit share',taxes:'Taxes and premiums',housing:'Housing',needs:'Other essentials'}
 function groupBudget(index){
  const row=index===-1?scopeData.all:scopeData.groups[chooser][index],m=row.stats.margin
  const divisor=row.n*unitDiv(),compare=comparing()
@@ -98,10 +98,10 @@ function explain(key){
  owners:['Where rental owners come from',`A rental owner is a simulated operator of one portfolio. The three districts are fictional. We sort renters within each district by starting rent. We divide the renter count by ${cfg.units_per_owner}, round down and keep at least one portfolio in each district. The actual units include spare capacity.`,
  table(['District','Renters','Owners'],Object.entries(scopeData.renters).map(([name,n])=>`<tr><td>${name}</td><td>${fmt(n)}</td><td>${Math.max(1,Math.floor(n/cfg.units_per_owner))}</td></tr>`).join('')),
  `This gives ${run.landlords} operators managing ${fmt(h.assets.units.total)} units. Monthly upkeep equals ${cfg.upkeep}% of each portfolio’s initial asking rent times its unit count, including empty units. Cash profit = rent and fees received − upkeep. Refundable deposits are held separately. Financing, property values, capital gains and additional taxes are omitted. Changing these assumptions changes who earns a profit.`],
- budget:['Money left after expenses','Gross wages + other earnings + cash transfers − employee premiums − personal and sales tax − housing billed − essential costs. A missed basket still counts as a need. Within a home, the balance is split equally across residents for distributional analysis.',
+ budget:['Money left after expenses','Gross wages + other earnings + cash transfers + employee profit shares + owner payments − employee premiums − personal and sales tax − housing billed − essential costs. A missed basket still counts as a need. Within a home, the balance is split equally across residents for distributional analysis.',
  'A positive balance leaves resources after needs. A shortfall can be covered from prior savings. In a comparison, a gain means the balance is higher than it was under the original rules for the same people and months. Even a person with a deficit can gain.'],
  cash:['Cash, assets and control','The cash chart counts each positive modeled balance once, including company operating capital. Deposits belong to tenants. The government balance and rental owners’ receipts start at zero in January. Households and firms have opening balances. These starting choices affect the shares.',
- 'Company capital is unspent operating funds. Rental portfolios count housing units. There is no valuation of individual properties, mortgages, shareholdings, pension funds or public infrastructure. The model cannot identify the ultimate owners of company shares or estimate total state wealth.'],
+ 'Company capital is unspent operating funds. Rental portfolios count housing units. There is no valuation of individual properties, mortgages, shareholdings, pension funds or public infrastructure. Who benefits? traces modeled claims to synthetic owners. Their allocation is a scenario assumption. Total state wealth remains unknown.'],
  public:['How public money is counted','State balance = modeled personal, sales and company tax receipts − cash benefits − small-company credits. The leave fund is separate. A cash surplus indicates net receipts, independent of formal authority. Only the modeled programs are counted.'],
  power:['How policy scores work','Each criterion uses the change from the same reference population. The worst value receives 0 and the best receives 100, with linear scaling in between. A constant criterion receives 50. The score is the weighted mean of those points. Equal scores follow menu order.',
  'Weights are your preferences, independent of votes. Giving extra weight to low incomes or pay deliberately overlaps with household outcomes. Expanding the option list can change the scale. Rental owners are ranked by cash profit after modeled upkeep.']
@@ -202,7 +202,7 @@ function residentHistory(){
  <p>Amounts are per person. ${compare?'Other includes zero changes and those below the chosen threshold. The threshold applies separately each month here.':''}</p></section>`
 }
 function flowsTable(){
- const metrics={welfare:{disposable:'Total take-home resources',benefits:'Direct transfers',net:'Money left after expenses'},income:{payroll:'Worker pay',companies:'Company profit',landlords:'Rental owner profit',treasury:'Net state receipts',net:'Residents after expenses'},
+ const metrics={welfare:{disposable:'Total take-home resources',benefits:'Direct transfers',net:'Money left after expenses'},income:{payroll:'Worker pay',company_profit:'Company profit',rental_profit:'Rental owner profit',owner_pay:'Payments to owners',profit_pay:'Employee profit share',treasury:'Net state receipts',net:'Residents after expenses'},
  market:{exports:'External sales',consumption:'Local retail sales',inputs:'Cost of goods',rent_collected:'Rent and fees paid',worked:'Hours worked',purchases:'Baskets purchased'},
  state:{income_tax:'Income tax',corporate_tax:'Corporate tax',sales_tax:'Sales tax',child_outlay:'Child allowance',senior_outlay:'Senior allowance',resident_outlay:'Resident dividend',worker_outlay:'Worker transfers',credits:'Employer credits & grants',treasury:'State balance',leave_fund:'Separate leave fund'},
  ledger:{households:'Household cash',companies:'Company cash',landlords:'Rental owner cash',deposits:'Deposit escrow',treasury:'State treasury',leave_fund:'Leave fund',external:'Outside economy',residual:'Unmatched flows'}}
@@ -251,12 +251,12 @@ function overview(){
  const assets=scopeData.holdings[branch()]
  const contributions=Object.keys(partsOfBudget)
  const compNames=Object.values(partsOfBudget)
- const drivers=contributions.map((k,i)=>({name:compNames[i],v:(scopeData.components[k][1]-scopeData.components[k][0])*(i<3?1:-1)/d})).sort((a,b)=>Math.abs(b.v)-Math.abs(a.v))
+ const drivers=contributions.map((k,i)=>({name:compNames[i],v:(scopeData.components[k][1]-scopeData.components[k][0])*(['taxes','housing','needs'].includes(k)?-1:1)/d})).sort((a,b)=>Math.abs(b.v)-Math.abs(a.v))
  $('#stage').innerHTML=contextTop('Colorado under current rules','')+decisionBanner()+overviewStats()+`
  ${compare?`<div class="spread thresholdNote">${sizeFilter()}<span>Median change · ${delta(s.medianChange/d,true)} per person</span><button class="link" onclick="go(1)">See each month →</button></div>`:''}
  <div class="insightGrid"><section class="card timelinePanel">${timeline()}</section>${outcomeWheel()}</div>
  ${overviewIndicators()}
- <div class="wrap briefLinks"><button class="link" onclick="modal('State balance',fiscalExplanation())">How is the state balance calculated?</button><button class="link" onclick="go(15)">Reports & exports →</button></div>
+ <div class="wrap briefLinks"><button class="link" onclick="go(17)">Who benefits? →</button><button class="link" onclick="modal('State balance',fiscalExplanation())">How is the state balance calculated?</button><button class="link" onclick="go(15)">Reports & exports →</button></div>
  <section class="card incomePlot">${groupSummary()}</section>
  ${compare?`<section class="card"><div class="spread"><h2>What changed residents’ budgets?</h2>${detailBtn('budget','Calculation')}</div>
  <p>Contributions to the change across all residents. Lower costs add money back. Higher costs subtract it.</p>
@@ -370,7 +370,7 @@ function wealthView(){
  ${comparing()?`<div class="note space">Current rules · ${pct(a.assets[k][shareCut])} &nbsp; With change · ${pct(b.assets[k][shareCut])} &nbsp; ${a.assets[k][shareCut]==null||b.assets[k][shareCut]==null?'':fmt(b.assets[k][shareCut]-a.assets[k][shareCut])+' percentage points'}. Each path ranks its own holders.</div>`:''}
  ${table(['Largest holders','Amount','Share'],obj.leaders.map(r=>`<tr><td>${r.id[0]==='H'&&!fixed?`<button class="link" onclick="openHome(${+r.id.slice(1)})">${agentName(r.id)} →</button>`:agentName(r.id)}</td><td>${amount(r.value)}</td><td>${pct(r.share)}</td></tr>`).join(''))}
  <p>Numbers distinguish simulated agents of the same type. Open a household to see its journal. Top fractions round the holder count up. Ties follow the agent ID. A dash means no positive balance.</p>
- <div class="wrap spacer">${detailBtn('owners','Why this many rental owners?')}${detailBtn('cash','Asset definitions')}</div></section>
+ <div class="wrap spacer"><button class="link" onclick="go(17)">Household stakes →</button>${detailBtn('owners','Why this many rental owners?')}${detailBtn('cash','Asset definitions')}</div></section>
  <section class="card"><h2>Who controls available funds in ${months[scopeData.hi-1]}?</h2>
  <p>These are positive closing balances. Residents and companies start with money. State and rental owner accounts begin at zero in January. The balances do not measure total wealth or political power.</p>
  ${table(['Account','Current rules',...(comparing()?['With change','Difference']:[]),'Share'],Object.entries(labels).map(([key,t])=>`<tr><td>${t}</td><td>${compactCash(a.pools[key].amount)}</td>${comparing()?`<td>${compactCash(b.pools[key].amount)}</td><td>${changeCash(b.pools[key].amount-a.pools[key].amount)}</td>`:''}<td>${pct(h.pools[key].share)}</td></tr>`).join(''))}
@@ -382,6 +382,6 @@ function baseCase(h,a,m,ledger,narrative){
  const x=a[m]
  $('#case').innerHTML=`<article class="card"><h2>Household #${h.id} · ${h.tenure} · ${h.income}</h2><p>${h.labor} · ${h.size} people · ${h.district} district</p>
  ${table(['Month','Employer','Take-home','Money left','Cash','Debt'],a.slice(scopeData.lo-1,scopeData.hi).map(r=>{const i=r.month-1;return `<tr class="${m===i?'picked':''}"><td><button class="link" onclick="caseMonth=${i+1};showCase()">${months[i]}</button></td><td>${r.job<0?'—':'Employer #'+(r.job+1)}</td><td>${money(r.disposable,2)}</td><td>${money(r.margin,2)}</td><td>${money(r.cash,2)}</td><td>${money(r.debt,2)}</td></tr>`}).join(''))}</article>
- <section class="card"><h2>${months[m]} · Current rules</h2><p>${narrative(x)}</p>
+ ${agentRecord(h,x,x)}<section class="card"><h2>${months[m]} · Current rules</h2><p>${narrative(x)}</p>
  ${table(['Payment or balance','USD'],Object.entries(ledger).map(([k,t])=>`<tr><td>${t}</td><td>${money(x[k],2)}</td></tr>`).join(''))}${detailBtn('budget')}</section>`
 }

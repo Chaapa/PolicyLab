@@ -1,5 +1,5 @@
 // Build printable examples with the same report templates as the live workbench.
-// Run after the reference Colorado run and the two interactive HTML snapshots.
+// Run after the reference Colorado run and the interactive HTML snapshots.
 'use strict'
 const fs = require('node:fs')
 const path = require('node:path')

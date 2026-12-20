@@ -92,6 +92,7 @@ async function launch(asBase=false){
  ++querySerial
  try{
  const next=await request('run',payload)
+ if(asBase||!rolePreview()){coalition.strength=0;coalition.weights={}}
  cohortCache=null;calendarOpen=false;reportPoint=0
  data={...data,...next,uncertainty:next.uncertainty||null};run=next.result
  scopeData=next.window;baselineView=asBase||!hasLaw();chooser='income';indicator='margin';intervalType='total';materialOnly=false
@@ -129,6 +130,9 @@ function draw(){
  if(page===14)modelsPage()
  if(page===15)indicatorView()
  if(page===16)cohortView()
+ if(page===17)benefitView()
+ if(page===18)historyCheck()
+ if(page===19)pathView()
 }
 function segmentChart(){
  const measures={jobs:'Jobs filled',short:'Households short',homeless_temp:'Temporary housing',closed:'Firms closed',rent_late:'Rent overdue',openings:'Job slots'}
@@ -437,11 +441,12 @@ function showCase(){
  if(comparing()&&run.program){
  ledger.extra_worker='Additional worker payment';ledger.extra_levy='Of personal tax, new charge'
  }
+ ledger.profit_pay='Employee profit share at month end'; ledger.owner_pay='Owner payments at month end'
  if(!comparing())return baseCase(h,a,m,ledger,narrative)
  $('#case').innerHTML=`<article class="card"><h2>Household #${h.id} · ${h.tenure} · ${h.income}</h2><p>${h.labor} · ${h.size} people · ${h.children} children · ${h.district} district</p><details class="residentsInHome"><summary>Residents in this home</summary>${table(['Resident','Age','Sex','Race','Origin','Education','Disability'],caseData.members.map(p=>`<tr><td>Resident #${p.person} ${p.focal?'· job seeker':''}</td>${['age','sex','race','origin','education','disability'].map(k=>'<td>'+esc(p[k])+'</td>').join('')}</tr>`).join(''))}</details>
  ${table(['Month','Base job','Bill job','Base margin','Bill margin','Difference','Shortfall · base / bill'],a.slice(scopeData.lo-1,scopeData.hi).map(r=>{const i=r.month-1;return `<tr class="${i===m?'picked':''}"><td><button class="link" onclick="caseMonth=${i+1};showCase()">${months[i]}</button></td><td>${job(r)}</td><td>${job(b[i])}</td><td>${money(r.margin,2)}</td><td>${money(b[i].margin,2)}</td><td>${delta(b[i].margin-r.margin,true)}</td><td>${r.missed?'Yes':'No'} / ${b[i].missed?'Yes':'No'}</td></tr>`}).join(''))}
  <small>Choose a month to see the competing offers and payments below.</small></article>
- <div class="cols"><div class="card"><h3>${months[m]} · Baseline</h3><p>${narrative(x)}</p></div><div class="card"><h3>${months[m]} · With bill</h3><p>${narrative(y)}</p></div></div>
+ ${agentRecord(h,x,y)}<div class="cols"><div class="card"><h3>${months[m]} · Baseline</h3><p>${narrative(x)}</p></div><div class="card"><h3>${months[m]} · With bill</h3><p>${narrative(y)}</p></div></div>
  <article class="card"><div class="spread"><h2>${months[m]} · Budget ledger</h2><button class="link" onclick="terms()">View bill</button></div>
  ${table(['USD','Baseline','With bill','Difference'],Object.entries(ledger).map(([k,t])=>`<tr class="${x[k]===y[k]?'':'picked'}"><td>${t}</td><td>${money(x[k]??0,2)}</td><td>${money(y[k]??0,2)}</td><td>${money((y[k]??0)-(x[k]??0),2)}</td></tr>`).join(''))}
  <div class="note">Margin equals take-home income minus housing billed, new late fees, basic expenses, the emergency bill and the required retail basket. Closing net funds equal cash plus escrow minus unpaid balances. Paid amounts may settle prior debt.</div></article>`

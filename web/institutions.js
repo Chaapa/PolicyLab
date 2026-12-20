@@ -91,7 +91,7 @@ function updateDecision(){
  <button class="primary" onclick="${powerPanel==='vote'?(ready?'runVote()':'go(8)'):"powerSwitch('vote')"}" ${fixed&&powerPanel==='vote'?'disabled':''}>${powerPanel==='vote'?(ready?'Run manual outcome':'Change law'):'Test a vote →'}</button></div>`
  if(powerPanel==='court'){box.innerHTML=courtView(v);if(!fixed)reviewCourt();return}
  if(powerPanel==='news'){box.innerHTML=headlineView(stats);return}
- box.innerHTML=votePanel(tax,v)+sessionPanel(v,stats)+oddsPanel(stats,v)+leveragePanel(tax)
+ box.innerHTML=votePanel(tax,v)+coalitionPanel(stats)+sessionPanel(v,stats)+oddsPanel(stats,v)+leveragePanel(tax)
 }
 function votePanel(tax,v){
  const slider=(k,title,max)=>`<label class="voteInput"><span>${title}</span><input aria-label="${title}" type="range" min="0" max="${max}" value="${civic[k]}" oninput="this.nextElementSibling.textContent=this.value" onchange="voteChange('${k}',Number(this.value))"><b>${civic[k]}</b></label>`
@@ -126,7 +126,7 @@ async function runVote(sample=false){
  const proposal=lawPayload(),before=data.serial
  const stats=powerTrials()
  const v=sample?stats.sample:decision(civic,taxReferral())
- const record={proposal,v,sample,trial:stats.index,stats,settings:{...risk,source:stats.historical?'2025 replay':'votes',subjects:stats.tags||[]},votes:{...civic},headlines:stats.historical?[]:chosenNews(),seed:config.seed}
+ const record={proposal,v,sample,trial:stats.index,stats,settings:{...risk,source:stats.historical?'2025 replay':'votes',subjects:stats.tags||[],advocacy:stats.response||null,experiment:{...config}},votes:{...civic},headlines:stats.historical?[]:chosenNews(),seed:config.seed}
  await launch(!v.pass)
  if(data.serial!==before){decisionRecord={serial:data.serial,...record};overview()}
 }

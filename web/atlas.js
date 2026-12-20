@@ -78,6 +78,8 @@ function startProgress(onlyBase=false){
  return ()=>{done=true;clearInterval(timer);box.close()}
 }
 // A direct link for the Colorado authority map, also available in a saved report.
-if(initialData?.startView==='authority'||globalThis.location?.hash==='#authority')enterRegion(initialData?.region||'US-CO',7)
+if(globalThis.location?.hash==='#history')enterRegion(initialData?.region||'US-CO',18)
+else if(globalThis.location?.hash==='#benefits'||initialData?.startView==='benefits')enterRegion(initialData?.region||'US-CO',17)
+else if(initialData?.startView==='authority'||globalThis.location?.hash==='#authority')enterRegion(initialData?.region||'US-CO',7)
 else if(fixed)enterRegion(initialData.region)
 else showAtlas()

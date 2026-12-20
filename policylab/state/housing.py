@@ -16,8 +16,12 @@ def settle_housing(world, rng, rule, funds, gross, model=0):
              & (rng.get(h.id, "move", 100) < 32))
     continuing = anniversary & (previous >= 0) & ~leave
     increase = np.minimum(l.growth[previous], rule.rent_growth)
-    raised = continuing & (rule.frequency <= 12)
+    if not hasattr(h, "review_age"):
+        h.review_age = 12-h.renewal
+    h.review_age += 1
+    raised = continuing & (h.review_age >= rule.frequency)
     h.rent += raised * payment(h.rent, increase)
+    h.review_age[raised] = 0
     refunded = leave * h.deposit
     h.deposit -= refunded
     h.landlord[leave] = -1
@@ -42,6 +46,8 @@ def settle_housing(world, rng, rule, funds, gross, model=0):
     lottery = rng.get(h.id, "lease lottery", 1_000_000)
     matching = match(h.id, offers, preference, np.broadcast_to(lottery[:, None], offers.shape), vacant)
     assigned = matching.partner >= 0
+    h.renewal[assigned] = rng.month
+    h.review_age[assigned] = 0
     h.landlord[assigned] = matching.partner[assigned]
     leased = h.landlord >= 0
     h.rent[assigned] = l.ask[h.landlord[assigned]]

@@ -1,5 +1,5 @@
 let conversation=[],reading=false
-const askSamples=['Кто выигрывает по доходу?','У кого сосредоточен капитал?','Кто получает больше — работники или компании?','Как изменилась покупательная способность?', 'Какова стабильность системы?', 'Почему люди проиграли?', 'How much did the state collect?','Кто выигрывает по возрасту?']
+const askSamples=['Кому это выгодно?','Кто выигрывает по доходу?','У кого сосредоточен капитал?','Кто получает больше — работники или компании?','Как изменилась покупательная способность?', 'Какова стабильность системы?', 'Почему люди проиграли?', 'How much did the state collect?','Кто выигрывает по возрасту?']
 function assistantView(){
  $('#stage').innerHTML=contextTop('Ask about results','Read the last completed run. Questions leave your laws and simulation untouched. Flow amounts are totals for the selected period.',false)+
  `<section class="card"><div class="spread"><h2>Ask a question</h2><button class="hintBtn" onclick="go(14)">${esc(agentModels.analysis||deskModes.analysis[agentMode.analysis])} ⓘ</button></div>
@@ -12,11 +12,21 @@ function assistantView(){
  <div class="wrap"><button onclick="go(6)">Inspect group results</button><button onclick="designMode='text';go(8)">Write a new bill →</button></div>`
  showConversation()
 }
+function roleAnswer(compare,t){
+ const {total,groups}=scopeData.beneficiaries
+ const labels={'Worker only':'Только работники','Worker and owner':'Работники с долей собственности','Owner only':'Только владельцы','Neither role':'Прочие домохозяйства'}
+ const value=g=>(compare?g.paths[1].margin-g.paths[0].margin:g.paths[0].margin)/g.homes
+ const intro=compare?t('Homes with more left / less / unchanged ','У домохозяйств осталось больше / меньше / столько же ')+[total.won,total.lost,total.homes-total.won-total.lost].map(fmt).join(' / '):t('Homes above costs ','Домохозяйств с положительным остатком ')+fmt(total.paths[0].positive)+t(' of ',' из ')+fmt(total.homes)
+ return intro+'. '+(compare?t('Mean change per home','Среднее изменение остатка на домохозяйство'):t('Mean left per home','Средний остаток на домохозяйство'))+' · '+
+  [...groups.roles].sort((a,b)=>value(b)-value(a)).map(g=>t(g.label,labels[g.label])+' ('+fmt(g.homes)+') '+money(value(g),2)).join(' · ')
+}
 function answerQuestion(q){
  const ru=/[а-яё]/i.test(q),t=(en,r)=>ru?r:en
  const compare=comparing(),s=scopeData.all.stats.margin,h=scopeData.holdings[branch()]
  const signed=v=>(v>0?'+':'')+money(v,2)
+ if(/^(who benefits|who gains|who wins|кому (это )?выгодно|кто (от этого )?(выиграет|выигрывает|выиграл))[\s?!.]*$|по ролям|by (economic )?role/.test(q))return roleAnswer(compare,t)
  const amount=k=>compare?money(flow(k,0))+' → '+money(flow(k,1))+' ('+signed(flow(k,1)-flow(k,0))+')':money(flow(k,0))
+ if(/profit.shar|owner pay|выплат.*владельц|дел[ияи].*прибыл|прибыл.*работник|дол[яю].*прибыл/.test(q))return t('Employee profit share ','Работники получили из прибыли ')+amount('profit_pay')+t('. Cash distributed to business and rental owners ','. Владельцы компаний и арендного жилья получили ')+amount('owner_pay')+t('. The remaining profit stays in the businesses. See Who benefits? for the breakdown.','. Остаток прибыли остаётся в бизнесе. Разбивка по группам доступна в Who benefits?.')
  const dim=Object.entries({age:/возраст|молод|пенсион|age|senior/,race:/рас[аеуыо]|race|racial/,origin:/латино|происхож|hispanic|origin/,sex:/полу|мужчин|женщин|по пол|sex|male|women|men\b/,disability:/инвалид|disab/,education:/образован|education|college/,tenure:/арендатор|tenant|renter/,family:/дет[ьяией]|child|famil/,district:/район|district/,liquidity:/сбереж|saving/,labor:/по работ|by work/,income:/доход|income/}).find(([k,r])=>r.test(q))?.[0]
  if(/skin|color|цвет.*кож|оттен/.test(q))return t('Individual skin tone is unavailable. Groups → Skin tone bounds shows the range of possible results after a comparison.','В данных нет оттенка кожи. После сравнения в Groups → Skin tone bounds можно проверить диапазон возможных результатов.')
  if(/гендер|gender/.test(q))return t('Colorado Health Access Survey weighted adult shares. ','Доли взрослых в Colorado Health Access Survey. ')+run.society.gender.groups.map(g=>g.label+' '+pct(g.share)).join(' · ')
@@ -25,7 +35,7 @@ function answerQuestion(q){
  if(/почему|\bwhy\b/.test(q)&&compare&&/проигр|потер|хуже|lost|lose|worse/.test(q)){
  const x=scopeData.movement[materialOnly?'lostLarge':'lost']
  if(!x.n)return t('No losses in this selection.','В выбранном периоде потерь нет.')
- const names=['Трудовые доходы','Выплаты','Прочие доходы','Налоги и взносы','Жильё','Остальные расходы']
+ const names=['Трудовые доходы','Выплаты','Прочие доходы','Выплаты владельцам','Доля прибыли у работников','Налоги и взносы','Жильё','Остальные расходы']
  return t('Mean contributions per losing resident. ','Средний вклад в изменение бюджета одного проигравшего жителя. ')+Object.entries(x.parts).map(([k,v],i)=>(ru?names[i]:partsOfBudget[k])+' '+signed(v/x.n)).join(' · ')+t('. Household example #','. Пример домохозяйства №')+x.example
  }
  if(/вероятност|odds|probabilit|chance/.test(q)){
@@ -38,7 +48,7 @@ function answerQuestion(q){
  }
  if(/бюджет штат|казн|собрал|налог|collect|tax|treasury|revenue|budget/.test(q))return t('Income tax ','Подоходный налог ')+amount('income_tax')+t(', sales tax ',', налог с продаж ')+amount('sales_tax')+t(', corporate tax ',', налог на прибыль ')+amount('corporate_tax')+t('. Net state balance ','. Баланс штата ')+amount('treasury')+'.'
  if(dim||/выигр|проигр|побед|жител|населен|результат|gained|winner|loser|who benefits|who wins|population|residents/.test(q)){
- const key=/зарплат|зарабат|earn|wage|salary/.test(q)?'wages':/пособ|выплат|benefit|transfer/.test(q)?'benefits':'margin'
+ const key=/зарплат|зарабат|earn|wage|salary/.test(q)?'wages':/пособ|выплат|benefit|transfer/.test(q.replace('who benefits',''))?'benefits':'margin'
  const stats=scopeData.groups[dim||'income'].map(r=>({label:r.label,x:r.stats[key]})).filter(r=>r.x&&r.x.n>=30)
  const n=x=>compare?x.meanB-x.meanA:x.meanA
  const metric=key==='wages'?t('pay per worker','зарплата на работника'):key==='benefits'?t('direct payments per person','прямые выплаты на человека'):t('money left per resident','остаток на жителя')
@@ -48,7 +58,7 @@ function answerQuestion(q){
  }
  if(/пособ|выплат|помощ|пенси|benefit|transfer/.test(q))return t('Total direct payments ','Прямые выплаты ')+amount('benefits')+t('. Child, senior, worker and resident payments ','. Детям, пожилым, работникам и всем жителям соответственно ')+['child_outlay','senior_outlay','worker_outlay','resident_outlay'].map(amount).join(' / ')+'.'
  if(/рабочи[хе] мест|занят|безработ|employment|jobs?|лишил|потерял[аи]? работ/.test(q))return t('Jobs filled at period end ','Занятых рабочих мест на конец периода ')+fmt(atEnd('jobs',0))+(compare?' → '+fmt(atEnd('jobs',1)):'')+t('. Participating workers ','. Участников рынка труда ')+fmt(run.labor_pool)+'.'
- if(/компан|фирм|профит|прибыл|работник|зарплат|государств|бизнес|profit|business|workers?|compan|wage|landlord|арендодател/.test(q))return t('Gross pay ','Зарплаты до вычетов ')+amount('payroll')+t(', company profit ',', прибыль компаний ')+amount('companies')+t(', rental profit ',', прибыль собственников ')+amount('landlords')+t(', state balance ',', бюджет штата ')+amount('treasury')+t('. These measures overlap.','. Эти показатели пересекаются.')
+ if(/компан|фирм|профит|прибыл|работник|зарплат|государств|бизнес|profit|business|workers?|compan|wage|landlord|арендодател/.test(q))return t('Gross pay ','Зарплаты до вычетов ')+amount('payroll')+t(', company profit ',', прибыль компаний ')+amount('company_profit')+t(', rental profit ',', прибыль собственников ')+amount('rental_profit')+t(', state balance ',', бюджет штата ')+amount('treasury')+t('. These measures overlap.','. Эти показатели пересекаются.')
  return t('Try a question about income, jobs, profits, capital, transfers, taxes, group differences or voting.','Могу сравнить доходы, работу, прибыль, капитал, выплаты, налоги, группы и результаты голосования.')
 }
 
@@ -62,7 +72,7 @@ async function submitDesk(){
  reading=true;$('#askNow').disabled=true
  try{
  if(model){
- const summary=['jobs','payroll','companies','landlords','treasury','benefits'].map(k=>k+' '+(k==='jobs'?fmt(atEnd(k)):money(flow(k)))).join(' / ')
+ const summary=['jobs','payroll','company_profit','rental_profit','treasury','benefits'].map(k=>k+' '+(k==='jobs'?fmt(atEnd(k)):money(flow(k)))).join(' / ')
  line.comment=(await request('advice',{job:'analysis',model,text:[source,summary,facts,value].join('\n')})).answer
  line.model=model
  }

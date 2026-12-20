@@ -14,13 +14,13 @@ function pickMonth(m){
  setWindow(Math.min(calendarAnchor,m),Math.max(calendarAnchor,m))
 }
 function yearHelp(){
- modal('The 2026 calendar',`<h3>One simulation year</h3><p>January through December 2026 is the available Colorado model. The law library uses the 2026 edition. Starting households use 2024 American Community Survey cells. These monthly outcomes are simulated.</p>
+ modal('The 2026 calendar',`<h3>One year in detail</h3><p>The detailed Colorado model covers January through December 2026. Long run extends the same agents in a separate fixed-population stress test. The law library uses the 2026 edition. Starting households use 2024 American Community Survey cells. These monthly outcomes are simulated.</p>
  <h3>Reporting period</h3><p>Choose a month, quarter or the full year. A range includes both endpoints. Totals add payments over the period. Per month divides by the number of selected months. Stocks such as cash or jobs use the closing month.</p>
  <h3>Effective date</h3><p>Change law sets when the proposal begins. Both paths share the earlier months. Selecting those months should show zero impact. Changing a reporting period only changes the results on display.</p>
  <button class="link space" onclick="methods()">Data & assumptions →</button>`)
 }
 function guideBook(){
- const items=[['Overview','See the whole modeled population. A gain in a comparison is a larger budget margin for the same person over the same months.'],['Reports','Inspect monthly purchasing power and stability, change weights, export CSV or a standalone report.'],['Groups','Choose who to compare. Overall covers all eligible people, including groups too small for a headline.'],['Ownership & Trends','See who holds balances at period end and how payments or jobs evolved each month.'],['Change law','Write a proposal or adjust a rule. Start test applies the checked edits assuming approval.'],['Power','Trace who can stop the draft, model a vote and run the economy under the outcome.'],['Laws','Look up a statute or inspect the existing assumptions attached to it.'],['Journal','Inspect one family’s monthly history. H271 means household #271. P, F and L refer to residents, companies and rental owners. These IDs distinguish simulated records within a run. A new seed can change who has a given number.'],['Ask','Ask about the completed results. Questions never apply changes.'],['Models','Choose how employers, shoppers and renters make decisions. Set up built-in assistants or local language models. Settings controls population, supply and seed.']]
+ const items=[['Overview','See the whole modeled population. A gain in a comparison is a larger budget margin for the same person over the same months.'],['Who benefits?','Compare work, ownership and cash payments by household. Select a row to trace a budget and inspect a portfolio.'],['Long run','Follow balances and household outcomes for several years while holding the composition fixed.'],['History check','Compare the rental model with later survey observations.'],['Reports','Inspect monthly purchasing power and stability, change weights, export CSV or a standalone report.'],['Groups','Choose who to compare. Overall covers all eligible people, including groups too small for a headline.'],['Ownership & Trends','See who holds balances at period end and how payments or jobs evolved each month.'],['Change law','Write a proposal or adjust a rule. Start test applies the checked edits assuming approval.'],['Power','Trace who can stop the draft, model a vote and run the economy under the outcome.'],['Laws','Look up a statute or inspect the existing assumptions attached to it.'],['Journal','Inspect one family’s monthly history. H271 means household #271. P, F and L refer to residents, companies and rental owners. These IDs distinguish simulated records within a run. A new seed can change who has a given number.'],['Ask','Ask about the completed results. Questions never apply changes.'],['Models','Choose how employers, shoppers and renters make decisions. Set up built-in assistants or local language models. Settings controls population, supply and seed.']]
  modal('How to use PolicyLab',items.map(([t,d])=>`<h3>${t}</h3><p class="space">${d}</p>`).join(''))
 }
 function clearWriting(){
@@ -43,6 +43,7 @@ function reviewVote(){
  powerSwitch('vote')
 }
 const sampleProposals=[
+ ['Profit sharing','Distribute 20% of positive after-tax profit to employees'],
  ['Child benefit','Pay $180 per child if household income is below 4500'],
  ['Русский пример','Минимальная зарплата 20 долларов, пособие на ребёнка 200 долларов'],
  ['Income supplement','worker = min(300, max(0, 2500 - wages)) if month <= 9 else 0\nlevy = max(0, income - 8500) * 0.02'],

@@ -7,6 +7,7 @@ from .inputs import TIERS
 from .policy import BASE
 from .welfare import incidence
 from .periods import monthly_outcomes
+from .beneficiaries import example_ids
 
 GROUPS = ["income", "tenure", "labor", "family", "liquidity", "district"]
 OUTCOMES = {"margin": 1, "disposable": 1, "equity": 1, "employed": 1, "missed": -1, "temp": -1,
@@ -102,14 +103,14 @@ def sector(panel, start):
         competed=int(totals.outbid), lease_won=int(totals.contracts),
         lease_denied=int((seeking.lease_outcome > 1).sum()),
         by_reason={str(i): int((seeking.lease_outcome == i).sum()) for i in range(1, 6)},
-        **{key: int(totals[key]) for key in ["treasury", "leave_fund", "companies", "landlords",
+        companies=int(totals.company_profit), landlords=int(totals.rental_profit),
+        **{key: int(totals[key]) for key in ["treasury", "leave_fund", "owner_pay", "profit_pay",
             "income_tax", "sales_tax", "corporate_tax", "credits", "child_outlay", "payroll", "net",
             "benefits","resident_outlay","worker_outlay","senior_outlay","consumption","exports","inputs","disposable",
             "rent_collected","worked","purchases","households","external","deposits"]})
 
 
 def summarize(run):
-    from .indicators import indices
     cfg = run.cfg
     a, b = [measures(panel, cfg.start) for panel in (run.base, run.law)]
     meta = run.people.set_index("id")
@@ -125,6 +126,7 @@ def summarize(run):
         if indicator.any():
             sub = diff[indicator].margin.sort_values(kind="stable")
             examples[label] = int(sub.index[len(sub)//2])
+    examples.update(example_ids(run.people))
     return dict(config=asdict(cfg), program=run.program, policy=asdict(run.policy), baseline=asdict(BASE),
                 groups=distribution(meta, a, b, 13-cfg.start), actors=actors(run), examples=examples,
                 society=incidence(run, a, b),
@@ -134,7 +136,7 @@ def summarize(run):
                 firms_start=int(len(run.base.firms[run.base.firms.month == 1])),
                 landlords=int(run.base.landlords.id.nunique()),
                 baseline_totals=sector(run.base, cfg.start), policy_totals=sector(run.law, cfg.start),
-                monthly_outcomes=monthly_outcomes(run),indicators=indices(run),
+                monthly_outcomes=monthly_outcomes(run),indicators=run.indicators,
                 timelines=[p.ledger.to_dict("records") for p in (run.base, run.law)],
                 max_error=max(int(p.ledger[["residual", "household_error"]].abs().max().max())
                               for p in (run.base, run.law)))
@@ -169,4 +171,10 @@ def trace(run, hid):
                                           count=len(signed), ids=signed.head(3).tolist()))
         paths.append(rows)
     members=run.residents.loc[run.residents.home==hid].to_dict("records")
-    return dict(profile=profile, members=members, paths=paths)
+    businesses = run.base.firms[run.base.firms.month==1]
+    units = run.base.landlords[run.base.landlords.month==1]
+    positions = [dict(kind="Company", id=int(r.id)+1, percent=70 if r.lead_home==hid else 30)
+                 for r in businesses.itertuples() if hid in (r.lead_home,r.partner_home)]
+    positions += [dict(kind="Rental operator", id=int(r.id)+1, percent=100, units=int(r.units))
+                  for r in units.itertuples() if r.lead_home==hid]
+    return dict(profile=profile, members=members, paths=paths, positions=positions)

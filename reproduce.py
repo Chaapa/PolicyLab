@@ -46,7 +46,11 @@ def main():
 
     if not options.quick:
         if options.state:
-            invoke("-m", "policylab", "state", "--menu", "--seeds", "30")
+            invoke("-m", "policylab.state.history")
+            invoke("-m", "policylab", "state", "--menu", "--seeds", "30", "--years", "5")
+            invoke("-m", "policylab", "state", "--bill", "bills/profit-sharing.json",
+                   "--ownership-model", "1", "--behavior-model", "1", "--payout", "50",
+                   "--years", "5", "--seeds", "10", "--out", "runs/sharing")
             invoke("-m", "policylab.state.server", "--report")
         else:
             invoke("-m", "policylab", "demo", "--households", "10000", "--seed", "42", "--out", "runs/demo")
