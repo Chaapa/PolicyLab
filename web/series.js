@@ -20,7 +20,12 @@ const repMetrics={...(typeof foundationView==='function'?foundationMetrics:{}),.
  banksReopened:'Повторно открыто банков',reopenDenied:'Ожидают финансирования',reopenSpent:'Повторное открытие, $',
  returnBase:'Семей со вкладом в год закрытия всех банков',returnPresent:'Из них ведут бюджет',returnSavers:'Снова со вкладом в этом году',returnEver:'Вернулись к вкладам хотя бы раз',
  nurseryUsed:'Детские сады, ч',nannyUsed:'Няни, ч',nurseryPaid:'Оплата детских садов, $',nannyPaid:'Оплата нянь, $',
- careBuyers:'Оплатили уход, семей',careWaiting:'Не хватило мест, семей',skillGain:'Прибавка к навыкам, баллы',skilled:'Повысили навык на курсе',
+ careBuyers:'Получили услуги ухода, семей',careWaiting:'Не хватило мест, семей',skillGain:'Прибавка к навыкам, баллы',skilled:'Повысили навык на курсе',
+ careStaff:'Работники по уходу',careStaffHours:'Оплаченные смены ухода, ч',carePayroll:'Зарплаты работников по уходу, $',
+ careInputs:'Помещения и материалы, $',careSurplus:'Остаток поставщиков, $',careBudget:'Лимит на уход, $',
+ careAuthorized:'Доступно на уход, $',carePublic:'Расходы штата на уход, $',careUnused:'Неиспользованные средства на уход, $',
+ careDiscount:'Скидки семьям, $',careExpansion:'Расширение услуг, $',careAdded:'Дополнительные часы ухода',
+ careHelped:'Семьи со скидкой',careShortHomes:'Семьи с нехваткой ухода',careNoRequest:'Из них без заявки',
  bankAid:'Вложения внешнего фонда, $',plansMet:'Семей с целевым резервом',plansMissed:'Семей с пропущенным сроком',
  planExtra:'Дополнительные взносы семей, $',planChoices:'План изменил выбор, человек',investment:'Сбережения семей, $',
  depositors:'Вкладчики',placed:'На счетах в январе, $',rushClaims:'Запрошено досрочно, $',rushPaid:'Выдано досрочно, $',
@@ -107,7 +112,7 @@ function repEditor(){
  <div class="socSettings">${num('count','Повторов',1,100)}${num('seed','Первое начальное число',0,Number.MAX_SAFE_INTEGER-100)}${num('size','Семей в каждой выборке',100,15000)}</div>
  <p>Для каждого повтора начальное число увеличивается на один. Горизонт, ветка 2026 года и номер семьи берутся из «Условий». Все четыре траектории начинаются с одной и той же выборки.</p>
  <div class="repButtons">${x.pinned?`<button onclick="repPin('single')">Убрать вариант А</button>`:`<button onclick="repPin('laws')">Зафиксировать закон А</button><button onclick="repPin('assumptions')">Зафиксировать условия А</button>`}</div>
- ${x.pinned?`<div class="repSaved"><b>А · ${esc(repName(x.pinned.draft))}</b><p>${info}</p></div>`:'<small>Без варианта А в серию попадёт текущий закон из редактора.</small>'}
+ ${x.pinned?`<div class="repSaved"><b>А · ${esc(repName(x.pinned.draft))}</b><p>${info}</p>${x.mode==='assumptions'&&x.pinned.conditions.careMode!==socState.conditions.careMode?`<p>Уход за детьми · А — ${careModes[x.pinned.conditions.careMode]}, Б — ${careModes[socState.conditions.careMode]}</p>`:''}</div>`:'<small>Без варианта А в серию попадёт текущий закон из редактора.</small>'}
  <div class="repButtons"><button class="primary" ${locked?'disabled':''} onclick="repAction('start')">${x.pinned?'Сравнить А и Б':'Запустить серию'}</button>
  <button ${locked?'disabled':''} onclick="document.getElementById('repFile').click()">Повторить из плана JSON</button>
  <input type="file" id="repFile" hidden accept=".json,application/json" onchange="repImport(this.files[0])"></div>
@@ -188,6 +193,9 @@ function repSetResult(out){
  const x=repState
  x.result=out;x.pair=out.spec.mode==='single'?'A.process':'BA.law';x.filter='all';x.year=out.spec.years
  x.metric='tenants';x.seedDetail=out.rows[0]?.seed;x.focus=out.spec.follow;x.detail=out.detail||null
+ if(out.spec.mode==='assumptions'&&out.spec.plans[0].conditions.careMode!==out.spec.plans[1].conditions.careMode){
+  x.pair='BA.absent';x.metric='timeShort';x.year=1
+ }
  if(x.detail)x.focus=x.detail.focus
 }
 function repExample(){
@@ -272,9 +280,9 @@ function repReport(){
  const rate=(letter,k)=>rows.filter(r=>r.dates[letter][k]!=null&&r.dates[letter][k]<=year).length
  const plan=(p,j)=>`<div><b>${j?'Б':'А'} · ${esc(repName(p.draft))}</b><div class="socKey"><span>В ветке с голосованием</span>${[['approved','Одобрены'],['effective','Вступили в силу'],['applied','Применены']].map(([key,title])=>`<span>${title} · ${rate(j?'B':'A',key)} из ${rows.length}</span>`).join('')}</div></div>`
  const fixedExample=fixed||x.example?.id===o.id&&!x.task
- const diff=spec.mode==='assumptions'?Object.keys(spec.plans[0].conditions).filter(k=>spec.plans[0].conditions[k]!==spec.plans[1].conditions[k]).map(k=>socAssumptions[k][0]+' · '+spec.plans[0].conditions[k]+' → '+spec.plans[1].conditions[k]).concat(Object.keys(socChannels).filter(k=>spec.plans[0].channels[k]!==spec.plans[1].channels[k]).map(k=>socChannels[k]+' · '+(spec.plans[0].channels[k]?'вкл. → выкл.':'выкл. → вкл.'))):[]
+ const diff=spec.mode==='assumptions'?Object.keys(spec.plans[0].conditions).filter(k=>spec.plans[0].conditions[k]!==spec.plans[1].conditions[k]).map(k=>k==='careMode'?'Поддержка ухода · '+careModes[spec.plans[0].conditions[k]]+' → '+careModes[spec.plans[1].conditions[k]]:socAssumptions[k][0]+' · '+spec.plans[0].conditions[k]+' → '+spec.plans[1].conditions[k]).concat(Object.keys(socChannels).filter(k=>spec.plans[0].channels[k]!==spec.plans[1].channels[k]).map(k=>socChannels[k]+' · '+(spec.plans[0].channels[k]?'вкл. → выкл.':'выкл. → вкл.'))):[]
  const subsetDate=r=>Object.values(r.dates).map(d=>d.approved??'—').join(' / ')
- const direction=groups.includes(metric)||['owners','median','employees','domesticJobs'].includes(metric)?1:['stressed','defaults','crimes','publicDebt'].includes(metric)?-1:0
+ const direction=groups.includes(metric)||['owners','median','employees','domesticJobs'].includes(metric)?1:['stressed','defaults','crimes','publicDebt','timeShort','careShortHomes'].includes(metric)?-1:0
  const details=subset.map(r=>{
   const v=snapshot(r),id=v.examples[metric]??spec.follow
   return socRow([r.seed,subsetDate(r),repChange(metric,v.delta[metric]),groups.includes(metric)?socNum(v.matched[metric])+' / '+socNum(r.groups[metric]):'—',

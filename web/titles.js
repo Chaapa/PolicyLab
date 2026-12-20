@@ -207,7 +207,7 @@ function titleExport(mode='all',id){
  saveText('PolicyLab-titles-'+mode+'.csv',lines.join('\r\n'),'text/csv')
 }
 const incomeGroups={accounts:'Бюджет семьи сохранился',tenants:'Платят аренду оба года',stable:'Те же арендаторы и состав семьи',fixedJobs:'Те же люди работают'}
-const incomeParts={prior:'Доход в 2026',focal:'Основной работник',other:'Другие поступления',gross:'Доход в 2027',local:'Местные предприятия',external:'Внешние работодатели',site:'Работа на стройке',pension:'Пенсии',
+const incomeParts={prior:'Доход в 2026',focal:'Основной работник',other:'Другие поступления',gross:'Доход в 2027',local:'Местная работа, включая уход',external:'Внешние работодатели',site:'Работа на стройке',pension:'Пенсии',
  openPay:'Остальной заработок',openPension:'Пенсионные поступления',openOther:'Прочие поступления',unassigned:'Без получателя или источника',continuedOther:'Сохранившиеся прочие поступления'}
 const incomeYearKeys=['income','payroll','outsidePay','pensions','continuedOther']
 function incomeYears(o){

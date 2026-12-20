@@ -84,6 +84,8 @@ const socAssumptions={
  purchaseMode:['Выкуп жилья',0,0,2],spendingPriority:['Порядок расходов',0,0,2],caseYears:['Перенос дел, лет',0,0,5]}:{}),
  ...(typeof recoveryView==='function'?{
  reopenYears:['Полных лет до открытия банка',0,0,5],courseScale:['Отдача от обучения',0,0,1],
+ careMode:['Поддержка ухода',0,0,4],careWage:['Ставка работника, $ за час',20,1,100],
+ careOverhead:['Материалы и помещение, $ за час ухода',2,1,50],careBudget:['Годовой лимит, $ на исходную семью',100,0,10000],
  nurseryHours:['Детский сад, ч на 100 семей',0,0,30000],nannyHours:['Няни, ч на 100 семей',0,0,30000],
  nurseryRate:['Сад, $ за час',6,1,100],nannyRate:['Няня, $ за час',14,1,100]}:{})
 }
@@ -101,6 +103,7 @@ function socParameters(s){
  const inputs=Object.entries(socAssumptions)
  return `<h3>Начальные условия</h3><div class="socExamples">${Object.entries({...socPresets,...socLongPresets}).map(([k,[name]])=>`<button onclick="socPreset('${k}')">${name}</button>`).join('')}</div>
  <p>Выбор сценария заменяет значения ниже для всех четырёх траекторий. Нажмите «Рассчитать». Для проверки отдельной реформы оставьте здесь исходные значения и измените текст закона.</p>
+ ${typeof careSettings==='function'?careSettings(s,item):''}
  ${typeof foundationView==='function'?foundationSettings(s,item):''}
  ${typeof recoveryView==='function'?recoverySettings(s,item):''}
  ${typeof lifeView==='function'?lifeSettings(s,item):''}
@@ -366,6 +369,9 @@ async function socRun(preview=false,parliament=false,convert=false,stress=false,
   if(out.paths&&!parliament&&!stress&&!inspect&&s.conditions.incomeLink){
    s.tab='handoff';s.track='law';s.index=1
   }
+  if(out.paths&&!parliament&&!stress&&!inspect&&s.conditions.careMode){
+   s.tab='recovery';s.recoveryPage=0;s.track='absent';s.index=1
+  }
   s.lifePick='focus';s.lifeUseID=!!inspect
   s.titleUnit=null;s.titleFirm=null;s.titleKind='all';s.titlePage=0
   s.member=null;s.division='initiative'
@@ -397,7 +403,7 @@ function socView(){
  <label>Баланс на декабрь<select onchange="socState.branch=Number(this.value);socChanged()">${options(hasLaw()?{0:'Исходные правила',1:'После поправок 2026'}:{0:'Исходные правила'},s.branch)}</select></label></div>
  <div class="wrap">${Object.entries(socChannels).map(([k,label])=>`<label><input type="checkbox" ${s.channels[k]?'checked':''} onchange="socState.channels['${k}']=this.checked;socChanged()"> ${label}</label>`).join('')}</div>${socParameters(s)}</details>
  </fieldset></section>`
- $('#stage').innerHTML=`<div class="socBody" lang="ru"><div class="spread socHeading"><div><div class="eyebrow">${esc(s.out?.scope?.name||'Colorado')} · PolicyLab ${typeof repNav==='function'?(typeof foundationView==='function'?'0.31.1':typeof recoveryView==='function'?'0.29':typeof lifeView==='function'?'0.28':typeof walletView==='function'?'0.27':typeof crisisView==='function'?'0.26':typeof workView==='function'?'0.25':typeof titleView==='function'?'0.24':'0.23'):'· Перезапустите сервер для новых функций'}</div><h1>Общество и законы</h1></div>
+ $('#stage').innerHTML=`<div class="socBody" lang="ru"><div class="spread socHeading"><div><div class="eyebrow">${esc(s.out?.scope?.name||'Colorado')} · PolicyLab ${typeof repNav==='function'?(typeof foundationView==='function'?'0.32':typeof recoveryView==='function'?'0.29':typeof lifeView==='function'?'0.28':typeof walletView==='function'?'0.27':typeof crisisView==='function'?'0.26':typeof workView==='function'?'0.25':typeof titleView==='function'?'0.24':'0.23'):'· Перезапустите сервер для новых функций'}</div><h1>Общество и законы</h1></div>
  <div class="socCaption"><b>${socNum(run.config.households)} семей · seed ${run.config.seed}</b><small>${saved} · 2026–${last}</small></div></div>
  ${typeof repNav==='function'?repNav():''}${socMode()==='history'||(fixed&&socMode()==='many')?'':editor}
  <div id="repPane"></div><div id="socResults" aria-live="polite"></div></div>`

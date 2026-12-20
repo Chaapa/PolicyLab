@@ -48,15 +48,15 @@ async function inspect(name) {
     assert.match(social(),/Выбор депутатов/)
     assert.equal(run('socState.out.scope.conditions.discipline'),run('socInitial().discipline'))
     assert.equal(run('socInitial().agenda'),0)
-    assert.equal(run('Object.keys(socInitial()).length'),66)
-    assert.equal(run('Object.keys(socState.out.scope.conditions).length'),66)
+    assert.equal(run('Object.keys(socInitial()).length'),70)
+    assert.equal(run('Object.keys(socState.out.scope.conditions).length'),70)
     assert.equal(run('socInitial().incomeCycle'),3)
-    for (const key of ['purchaseMode','caseYears','spendingPriority','incomeLink']) {
+    for (const key of ['purchaseMode','caseYears','spendingPriority','incomeLink','careMode']) {
       assert.equal(run('socInitial().'+key),0)
     }
     assert.equal(run('Object.entries(socInitial()).every(([k,v])=>socState.out.scope.conditions[k]===v)'),true)
     const inputs=run('socParameters(socState)')
-    for(const k of ['companies','concentration','divorce','maintenance','arrivals','exits','leverage','opaque','investorFund','publicLimit','shockYear','shockYears','shockDepth','rollover','resolution','safetyFund','planning','accountLimit','panic','insuredLimit','insurancePool','depositYears','timeHours','studyHours','careHours','nurseryHours','nannyHours','nurseryRate','nannyRate','reopenYears','courseScale']){
+    for(const k of ['companies','concentration','divorce','maintenance','arrivals','exits','leverage','opaque','investorFund','publicLimit','shockYear','shockYears','shockDepth','rollover','resolution','safetyFund','planning','accountLimit','panic','insuredLimit','insurancePool','depositYears','timeHours','studyHours','careHours','nurseryHours','nannyHours','nurseryRate','nannyRate','reopenYears','courseScale','careMode','careWage','careOverhead','careBudget']){
       assert.equal(inputs.split("socState.conditions['"+k+"']").length,2)
     }
     for (const track of ['base','voted','law']){
@@ -206,6 +206,13 @@ async function inspect(name) {
       walletExport('family')
       const row=exported.split('\\n')[1]
       if(!row.startsWith('law,2028,5,501,2,2000,0,2029,2000,'))throw Error(row)
+      student.providerHours=20
+      student.worked.fill(67)
+      lifeExport('time')
+      if(!exported.split('\\n')[0].trim().endsWith(',providerHours')||
+         !exported.split('\\n').slice(1).every(line=>line.trimEnd().endsWith(',180,67,0,40,53,0,0,20')))throw Error(exported)
+      delete student.providerHours
+      student.worked.fill(87)
       lifeExport('time')
       s.out=prior
       s.lifeUseID=false

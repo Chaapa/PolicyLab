@@ -1,4 +1,22 @@
 // Banks returning to service, childcare and course outcomes.
+const careModes=['Места без расчёта персонала · 0.31.1','Персонал без поддержки','Дополнительные места','Скидка 50%','Оплата недостающих часов']
+const careFields=['careMode','careWage','careOverhead','careStaff','careStaffHours','carePayroll','careInputs','careSurplus','careBudget','careAuthorized','carePublic','careUnused','careDiscount','careExpansion','careAdded','careHelped','careShortHomes','careNoRequest']
+function carePreset(){
+ const s=socInit()
+ if(s.loading||fixed)return
+ s.conditions={...socInitial(),...foundationPreset,incomeLink:100,careMode:4}
+ s.open=true;s.dirty=true;s.error=''
+ socView()
+}
+function careSettings(s,item){
+ if(typeof foundationView!=='function')return ''
+ const mode=s.conditions.careMode||0
+ return `<div class="spread"><h3>Оплата ухода за детьми</h3><button type="button" onclick="carePreset()">Общий эксперимент 0.32</button></div>
+ <div class="socSettings">
+ <label>Поддержка ухода<select aria-label="Поддержка ухода" onchange="socState.conditions['careMode']=Number(this.value);socChanged()">${options(careModes,mode)}</select></label>
+ ${['careWage','careOverhead','careBudget'].map(k=>item([k,socAssumptions[k]])).join('')}</div>
+ <small>Кнопка 0.32 включает расписание, найм и адресную помощь. Закон сохраняется. При учёте персонала тарифы ниже задают минимальную цену. Фактическая цена зависит от ставки и стоимости материалов. Штат оплачивает открытие дополнительных мест, половину тарифа или только часы, на которые у семьи нет ни времени, ни средств. Оплата проходит до ежегодных выплат.</small>`
+}
 function recoverySettings(s,item){
  const fields=['nurseryHours','nurseryRate','nannyHours','nannyRate','reopenYears']
  return `<h3>Сады, курсы и банки</h3><div class="socSettings">
@@ -6,7 +24,7 @@ function recoverySettings(s,item){
  <label>Отдача от обучения<select aria-label="Отдача от обучения" onchange="socState.conditions['courseScale']=Number(this.value);socChanged()">${options(['Одинаковая для всех курсов','Зависит от часов учёбы'],s.conditions.courseScale)}</select></label></div>
  <small>Часы сада и нянь указаны за месяц на 100 исходных семей района. Для ухода и курсов включите расписание ниже. Нулевой срок отключает повторное открытие банка. При сроке от 1 до 5 лет выберите процедуру закрытия и размер внешнего фонда в «Кризисе и планах».</small>`
 }
-const recoveryActive=c=>!!(c.reopenYears||c.nurseryHours||c.nannyHours||c.courseScale)
+const recoveryActive=c=>!!(c.careMode||c.reopenYears||c.nurseryHours||c.nannyHours||c.courseScale)
 const recoveryCases={base:'Без открытия',restart:'Открытие через год',nursery:'Добавлен сад',both:'Сад и няня',short:'Курс по 20 ч',scaled:'Навык по часам'}
 const recoveryPairs={restart:'Открытие банков',nursery:'Детские сады',nanny:'Няни',hours:'Длительность курса',scale:'Отдача от часов'}
 const recoveryFields=['banksClosed','banksReopened','reopenDenied','reopenSpent','bankAid','safetyOpening','safetyLeft','returnYear','returnBase','returnPresent','returnSavers','returnEver','depositors','newDeposits','careBuyers','careWaiting','careNeeded','careUsed','timeShort','nurseryUsed','nannyUsed','nurseryPaid','nannyPaid','careReceipts','trainees','skilled','skillGain','workStudents','studyUsed','workHours']
@@ -40,8 +58,9 @@ async function recoveryRun(mode,id){
    Object.assign(c,{depositYears:3,timeHours:180,studyHours:20,careHours:60,accountLimit:2000,
     panic:100,insuredLimit:500,insurancePool:60,planning:2,hiringCycle:2,funding:1,publicLimit:15000,
     shockYear:2030,shockYears:2,shockDepth:65,rollover:66,resolution:1,safetyFund:100,
-    nurseryHours:750,nannyHours:300,nurseryRate:6,nannyRate:14,courseScale:1,reopenYears:1})
-  }else if(mode==='nanny')c.nannyHours=c.nannyHours?0:300
+    careMode:0,nurseryHours:750,nannyHours:300,nurseryRate:6,nannyRate:14,courseScale:1,reopenYears:1})
+  }else if(mode==='policy')c.careMode=id
+  else if(mode==='nanny')c.nannyHours=c.nannyHours?0:300
   else if(mode==='nursery')c.nurseryHours=c.nurseryHours?0:750
   else if(mode==='study')c.studyHours=c.studyHours===20?40:20
   else if(mode==='scale')c.courseScale=1-c.courseScale
@@ -101,7 +120,7 @@ function recoveryReceipt(a,id,example=false){
  <div class="spread"><h2>${socNum(a.need)} ч ухода в месяц</h2><strong>${socCash(fee)} за год</strong></div>
  ${a.need?`<div class="walletStrip" aria-hidden="true">${hours.map((h,j)=>`<i class="walletPart${j}" style="width:${100*h/a.need}%"></i>`).join('')}</div>
  <div class="walletKey">${labels.map((n,j)=>`<div><span><i class="walletPart${j}"></i>${n}</span><b>${socNum(hours[j])} ч</b></div>`).join('')}</div>`:'<p>Уход за детьми в этом году не требуется.</p>'}
- ${nursery&&a.need?table(['Услуга','Запрошено, ч/мес.','Куплено, ч/мес.','Оплачено за год, $'],[nursery,nanny].map((x,j)=>socRow([labels[j+1],x.requested,x.hours,socNum(x.fee)])).join('')):''}
+ ${nursery&&a.need?table(['Услуга','Запрошено, ч/мес.','Получено, ч/мес.','Семья за год, $','Скидка за год, $'],[nursery,nanny].map((x,j)=>socRow([labels[j+1],x.requested,x.hours,socNum(x.fee),socNum(x.subsidy||0)])).join('')):''}
  ${a.people.map(p=>socLine('Житель №'+p.person,'Уход '+p.care+' ч · Учёба '+p.study+' ч в месяц')).join('')}
  ${example&&!fixed?`<button class="link" onclick="recoveryRun('inspect',${id})">Закрепить семью №${id} →</button>`:
  `<div class="repButtons"><button onclick="lifeOpen(1)">Расписание взрослых</button><button onclick="socState.lifePick='focus';lifeOpen(0)">Расходы и капитал</button>
@@ -116,17 +135,56 @@ function recoveryCoverage(r){
  ${r.careNeeded?`<p>Всем семьям штата требовалось <b>${socNum(r.careNeeded)} ч</b> ухода за год.</p>
  <div class="walletStrip" aria-hidden="true">${hours.map((h,j)=>`<i class="walletPart${j}" style="width:${share(h)}%"></i>`).join('')}</div>
  <div class="walletKey">${labels.map((n,j)=>`<div><span><i class="walletPart${j}"></i>${n}</span><b>${socNum(hours[j])} ч · ${socNum(share(hours[j]),1)}%</b></div>`).join('')}</div>
- <small>В очередь попадают только семьи с заявкой, которую они могли оплатить. Нехватка часов учитывается и у тех, кто не подал заявку.</small>`:'<p>В этом году потребность в уходе равна нулю.</p>'}
+ <p>После распределения часов без полного ухода остались <b>${socNum(r.careShortHomes)} семей</b>. Из них без заявки с доступной оплатой — ${socNum(r.careNoRequest)}.</p>
+ <small>Очередь учитывает заявки, которые семья могла оплатить с учётом поддержки. Взрослые могут закрыть часть очереди своими часами.</small>`:'<p>В этом году потребность в уходе равна нулю.</p>'}
+ </section>`
+}
+async function compareCare(){
+ if(fixed||repState.busy||repWorking()||socState.loading||socState.dirty)return
+ repPin('assumptions')
+ repState.pinned.conditions.careMode=1
+ await repEnter('many')
+}
+function careAccounts(r){
+ if(!r.careMode)return ''
+ const bar=r.careBudget?100*r.carePublic/r.careBudget:0
+ const family=r.nurseryPaid+r.nannyPaid
+ return `<section class="card recProviders">
+ <div class="spread"><h2>Кто оплатил уход</h2><strong>${careModes[r.careMode]}</strong></div>
+ <div class="socGrid">
+ <div><h3>Бюджет штата</h3>
+ ${socLine('Годовой лимит',socCash(r.careBudget))}
+ ${socLine('Доступно с учётом долга',socCash(r.careAuthorized))}
+ ${socLine('Израсходовано',socCash(r.carePublic))}
+ <div class="crisisProgress"><i style="width:${bar}%"></i></div>
+ ${socLine('Не использовано из доступного',socCash(r.careUnused))}
+ ${socLine('Открытие мест',socCash(r.careExpansion))}
+ ${socLine('Дополнительные часы',socNum(r.careAdded))}
+ ${socLine('Скидки для '+socNum(r.careHelped)+' семей',socCash(r.careDiscount))}
+ </div>
+ <div><h3>Сады и няни</h3>
+ ${socLine('От семей',socCash(family))}
+ ${socLine('От штата',socCash(r.carePublic))}
+ ${socLine('Получено всего',socCash(r.careReceipts))}
+ ${socLine('Зарплаты',socCash(r.carePayroll))}
+ ${socLine('Помещения и материалы',socCash(r.careInputs))}
+ ${socLine('Остаток поставщиков',socCash(r.careSurplus))}
+ ${socLine('Расхождение',socCash(r.careReceipts-r.carePayroll-r.careInputs-r.careSurplus))}
+ </div></div>
+ <p><b>${socNum(r.careStaff)} работников</b> отработали ${socNum(r.careStaffHours)} ч за год по ${socCash(r.careWage)} в час. Их заработок вошёл в доходы семей. Эти часы заняты в личных расписаниях.</p>
+ <small>В расчёте один работник сада обслуживает группу из пяти детей, няня — одного ребёнка. Общий персонал района сначала занимает смены в более дешёвой услуге. Тариф покрывает зарплату и ${socCash(r.careOverhead)} расходов за час на ребёнка. Временное место требует ещё столько же.</small>
+ ${fixed?'':`<div class="repButtons">${careModes.slice(1).map((label,i)=>`<button ${i+1===r.careMode?'disabled':''} onclick="recoveryRun('policy',${i+1})">${label}</button>`).join('')}</div><small>Кнопка меняет только поддержку ухода и пересчитывает все годы и ветки.</small>`}
+ ${!fixed&&typeof repEnter==='function'&&r.careMode>1?`<div class="repButtons"><button onclick="compareCare()" ${repWorking()||repState.busy?'disabled':''}>Сравнить с режимом без поддержки</button></div><small>В серии прогонов вариант А получит тот же персонал без субсидий. Вариант Б сохранит текущую программу. Выберите число повторов и нажмите «Сравнить А и Б».</small>`:''}
  </section>`
 }
 function recoveryCare(c,r){
  const t=lifeTarget(r),a=t?.calendar,example=r.careCase
  if(!c.timeHours)return '<section class="card"><h3>Расписание выключено</h3><p>Для распределения ухода укажите часы на взрослого в «Условиях» или запустите пример.</p></section>'
  const bought=r.nurseryUsed+r.nannyUsed
- const cards=`<div class="socStats">${socCard('Оплатили уход',socNum(r.careBuyers),'Семей за год')}
+ const cards=`<div class="socStats">${socCard('Получили уход',socNum(r.careBuyers),'Семей за год')}
  ${socCard('Купили часов',socNum(bought),'Сад и няня за год')}
  ${socCard('Не хватило мест',socNum(r.careWaiting),'Семей с неполной заявкой')}
- ${socCard('Не покрыто уходом',socNum(r.timeShort)+' ч','После распределения часов')}</div>${recoveryCoverage(r)}`
+ ${socCard('Не покрыто уходом',socNum(r.timeShort)+' ч','После распределения часов')}</div>${recoveryCoverage(r)}${careAccounts(r)}`
  const show=example&&example.household!==t?.household&&!socState.lifeUseID
  const receipt=show?recoveryReceipt(example,example.household,true):''
  const selected=a?recoveryReceipt(a,t.household):'<section class="card">У выбранной семьи в этом году нет расписания. Выберите другой год или бюджет.</section>'
@@ -147,9 +205,9 @@ function recoveryCare(c,r){
  return socRow([j+1,socNum(a.capacity[j]-a.used[j]),socNum(b.capacity[j]-b.used[j]),socNum(a.receipts[j]+b.receipts[j])])
  }).join(''))}</details>
  <p>Сады принимают детей от 2 до 5 лет включительно. Няни доступны до 18 лет. Один оплаченный час покрывает час ухода за одним ребёнком. Более дешёвую услугу семья пробует первой.</p>
- <small>Приоритет у семей, которым не хватит своих часов даже без работы и учёбы, затем у семей с одним взрослым. Неполная заявка означает, что семье достались не все запрошенные часы. Остальное могут покрыть сами взрослые. Поставщики услуг учитываются отдельно от местного рынка труда.</small>
+ <small>Приоритет у семей, которым не хватит своих часов даже без работы и учёбы, затем у семей с одним взрослым. Неполная заявка означает, что семье достались не все запрошенные часы. Остальное могут покрыть сами взрослые. ${r.careMode?'Если работников не хватает, часть мест остаётся недоступной.':'Поставщики услуг учитываются отдельно от местного рынка труда.'}</small>
  ${socLine('Потребность за год',socNum(r.careNeeded)+' ч')}${socLine('Уход силами семьи',socNum(r.careUsed)+' ч')}
- ${socLine('Расхождение часов',socNum(r.careNeeded-r.careUsed-bought-r.timeShort))}${socLine('Расхождение оплаты и выручки',socCash(r.nurseryPaid+r.nannyPaid-r.careReceipts))}</section>`
+ ${socLine('Расхождение часов',socNum(r.careNeeded-r.careUsed-bought-r.timeShort))}${socLine('Расхождение оплаты и выручки',socCash(r.nurseryPaid+r.nannyPaid+(r.carePublic||0)-r.careReceipts))}</section>`
 }
 function recoveryCourses(c,r,rows){
  const t=lifeTarget(r),learners=t?.calendar?.people.filter(p=>p.study)||[]
@@ -237,14 +295,16 @@ function recoveryCSV(mode){
    if(mode==='coverage'){
     rows.push({...head,careNeeded:r.careNeeded??0,unpaidHours:r.careUsed,nurseryHours:r.nurseryUsed,
      nannyHours:r.nannyUsed,unmetHours:r.timeShort,waitingFamilies:r.careWaiting,buyers:r.careBuyers,
-     paid:r.careReceipts,workHours:r.workHours})
+     paid:r.nurseryPaid+r.nannyPaid,receipts:r.careReceipts,workHours:r.workHours,...Object.fromEntries(careFields.map(k=>[k,r[k]??0]))})
    }else if(mode==='banks'){
     r.lenders.forEach((b,j)=>rows.push({...head,bank:j+1,closed:+b.closed,failed:+b.failed,idleYears:b.idleYears,
      ready:+b.reopenReady,reopened:+b.reopened,targetCents:b.targetCapital,injectionCents:b.injection,capitalCents:b.capital,
      newDepositsCents:b.saverNew||0,loansIssuedCents:b.advances}))
    }else if(mode==='districts'){
     for(const [provider,b] of Object.entries(r.providers||{})){
-     b.capacity.forEach((capacity,j)=>rows.push({...head,district:j+1,provider,capacity,requested:b.demand[j],hoursPerMonth:b.used[j],hourlyRate:b.rate,receipts:b.receipts[j]}))
+     b.capacity.forEach((capacity,j)=>rows.push({...head,district:j+1,provider,capacity,requested:b.demand[j],hoursPerMonth:b.used[j],hourlyRate:b.rate,receipts:b.receipts[j],
+      staffHoursPerMonth:b.shifts?.[j]??0,addedPerMonth:b.added?.[j]??0,payroll:b.payroll?.[j]??0,inputs:b.inputs?.[j]??0,
+      familyPaid:b.paid?.[j]??b.receipts[j],discount:b.discount?.[j]??0,expansion:(b.added?.[j]||0)*12*(r.careOverhead||0)}))
     }
    }else if(mode==='family'){
     const f=lifeTarget(r),a=f?.calendar
@@ -252,14 +312,15 @@ function recoveryCSV(mode){
     const b=a.paidCare||{}
     rows.push({...head,household:f.household,monthlyNeed:a.need,monthlyHome:a.people.reduce((s,p)=>s+p.care,0),monthlyShort:a.short,
      monthlyNursery:b.nursery?.hours||0,monthlyNanny:b.nanny?.hours||0,nurseryPaid:b.nursery?.fee||0,nannyPaid:b.nanny?.fee||0,
+     nurseryDiscount:b.nursery?.subsidy||0,nannyDiscount:b.nanny?.subsidy||0,
      students:a.people.filter(p=>p.study).length,skillGain:a.people.reduce((s,p)=>s+p.gain,0)})
    }else{
     const row={...head}
-    for(const k of recoveryFields)row[k==='safetyOpening'||k==='safetyLeft'?k+'Cents':k]=r[k]
+    for(const k of [...recoveryFields,...careFields])row[k==='safetyOpening'||k==='safetyLeft'?k+'Cents':k]=r[k]
     rows.push(row)
    }
   }
  }
  const keys=Object.keys(rows[0]||{path:null,year:null,household:null})
- saveText('PolicyLab-'+(mode==='coverage'?'care-':'029-')+mode+'.csv',[keys.join(','),...rows.map(row=>keys.map(k=>row[k]??'').join(','))].join('\r\n'))
+ saveText('PolicyLab-032-'+mode+'.csv',[keys.join(','),...rows.map(row=>keys.map(k=>row[k]??'').join(','))].join('\r\n'))
 }

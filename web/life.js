@@ -148,7 +148,7 @@ function lifeCompare(a,b){
 }
 const lifeTimeNames=['Работа','Стройка','Учёба','Уход','Болезнь','Остаток']
 function lifeMonth(p,i){
- const a=[p.worked[i],p.site,p.study,p.care,p.absent[i]]
+ const a=[p.worked[i]+(p.providerHours||0),p.site,p.study,p.care,p.absent[i]]
  return [...a,p.monthly-a.reduce((s,n)=>s+n,0)]
 }
 function lifeClock(p,example){
@@ -158,7 +158,7 @@ function lifeClock(p,example){
  return `<section class="card lifeClock"><div class="eyebrow">${example?'Пример совмещения':'Выбранный бюджет'} · Семья №${p.household}</div>
  <div class="spread"><h2>Житель №${p.person}</h2><b>${socNum(total)} ч за год</b></div>
  <p>${p.study?`Курс занимает ${p.study} ч в месяц. Прирост навыка после расчёта декабрьской зарплаты · +${p.gain||0}.`:p.refused?'На курс не хватило времени. Плата за обучение не списана.':'В этом году без курса.'}
- ${p.external?'Работает за пределами местных предприятий. ':''}Заработок за год ${socCash(p.wage)}.</p>
+ ${p.external?'Работает за пределами местных предприятий. ':''}Заработок за год ${socCash(p.wage)}. ${p.providerHours?`Из них ${socCash(p.providerPay)} за работу по уходу, ${p.providerHours} ч в месяц.`:''}</p>
  <div class="walletStrip" aria-hidden="true">${sums.map((v,j)=>`<i class="lifeTime${j}" style="width:${100*v/total}%"></i>`).join('')}</div>
  <div class="walletKey lifeKey">${sums.map((n,j)=>`<div><span><i class="lifeTime${j}"></i>${lifeTimeNames[j]}</span><b>${socNum(n)} ч</b></div>`).join('')}</div>
  <details><summary>Все 12 месяцев</summary>
@@ -238,7 +238,9 @@ function lifeExport(mode){
    }else if(mode==='time'){
     for(const p of t?.calendar?.people||[])for(let i=0;i<12;i++){
      const [work,site,study,care,away,free]=lifeMonth(p,i)
-     rows.push({...head,household:p.household,person:p.person,month:i+1,budget:p.monthly,work,site,study,care,away,free})
+     const row={...head,household:p.household,person:p.person,month:i+1,budget:p.monthly,work:work-(p.providerHours||0),site,study,care,away,free}
+     if(p.providerHours!=null)row.providerHours=p.providerHours
+     rows.push(row)
     }
    }else{
     const row={...head,household:b?.household,active:b?.active,opening:b?.opening,change:b?.change,closing:b?.closing}
