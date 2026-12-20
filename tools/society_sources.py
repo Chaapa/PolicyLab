@@ -47,11 +47,13 @@ def build(folder=DATA):
     pay = income.WAGP+income.SEMP
     hours = p.WKHP*p.WKWN
     measured = secondary & hours.gt(0) & pay.gt(0)
-    market = pd.DataFrame(dict(home=p.SERIALNO,cell=p.SERIALNO.map(groups),
-                               pay=pay*p.PWGTP,hours=hours*p.PWGTP))[measured]
+    market = pd.DataFrame(dict(home=p.SERIALNO,cell=p.SERIALNO.map(groups),active=employed,
+                               pay=pay*p.PWGTP,hours=hours*p.PWGTP,
+                               full=52*p.WKHP*p.PWGTP))[measured]
     def cents(records):
         return round(float(100*records.pay.sum()/records.hours.sum()))
     statewide = cents(market)
+    active = market[market.active]
     rows = []
     for i, record in cells.iterrows():
         if int((group==i).sum()) != record.records:
@@ -68,8 +70,17 @@ def build(folder=DATA):
             mixes.append(dict(pooled=pooled,**{k:int(v*SCALE) for k,v in shares.items()}))
         local = market[market.cell==i]
         fallback = local.home.nunique()<20
+        # WKWN covers the prior year. For a new full-year offer estimate the
+        # ratio of usual to realized hours only among currently employed adults.
+        current = local[local.active]
+        pool = current.home.nunique()<20
+        if pool:
+            current = active
+        annual = round(10000*current.full.sum()/current.hours.sum())
+        if not 10000<=annual<=520000:
+            raise ValueError("Invalid working weeks in ACS sample")
         rows.append(dict(records=int(record.records),hourly=statewide if fallback else cents(local),
-                         statewide=fallback,mixes=mixes))
+                         statewide=fallback,mixes=mixes,annualHoursBP=annual,pooledHours=pool))
     return dict(year=2024,region="US-CO",scale=SCALE,sources=hashes,
                 cells=manifest["cells_sha256"],profiles=rows)
 

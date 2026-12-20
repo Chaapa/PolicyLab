@@ -2,6 +2,7 @@
 import numpy as np
 
 from .ownership import totals
+from .income import scheduled_hours
 from . import childcare
 
 
@@ -47,17 +48,28 @@ class Calendar:
         p = f.p
         order = self.idx[np.lexsort((p.id[self.idx],self.home[self.idx]))]
         homes = self.home[order]
-        capacity = totals(homes,self.free[order],len(self.need))
-        needed = np.minimum(self.need-self.purchased,capacity)
-        offset = (capacity.cumsum()-capacity)[homes]
-        after = self.free[order].cumsum()-offset
-        before = after-self.free[order]
-        rate,divisor = needed[homes],np.maximum(1,capacity[homes])
+        def allocate(available,required):
+            capacity = totals(homes,available,len(self.need))
+            needed = np.minimum(required,capacity)
+            after = available.cumsum()-(capacity.cumsum()-capacity)[homes]
+            before = after-available
+            rate,divisor = needed[homes],np.maximum(1,capacity[homes])
+            return after*rate//divisor-before*rate//divisor,needed
         self.care = np.zeros_like(p.id)
-        self.care[order] = after*rate//divisor-before*rate//divisor
-        self.short = self.need-self.purchased-needed
+        needed = self.need-self.purchased
+        if hasattr(p,"outsideJob") and f.conditions.incomeCycle>=3:
+            # The household knows last year's jobs, not the result of this year's hiring.
+            local = getattr(p,"schedule",150)
+            shifts = np.where(p.employer>=0,local,scheduled_hours(p,f.conditions.incomeLink))
+            spare = np.maximum(0,self.free-p.work*shifts)
+            self.care[order],covered = allocate(spare[order],needed)
+            needed = needed-covered
+        extra,covered = allocate(self.free[order]-self.care[order],needed)
+        self.care[order] += extra
+        self.short = needed-covered
         self.free -= self.care
-        if not np.array_equal(totals(homes,self.care[order],len(needed)),needed) or np.any(self.free<0):
+        target = np.minimum(self.need-self.purchased,totals(homes,(self.free+self.care)[order],len(needed)))
+        if not np.array_equal(totals(homes,self.care[order],len(needed)),target) or np.any(self.free<0):
             raise ArithmeticError("Unassigned care hours")
         p.timeLeft = self.free
 

@@ -2,6 +2,7 @@
   "cells": "f8ff070c0a66c4559a3db0d15649e91d33b4ca79937b21f2cbe81ce291e0355a",
   "profiles": [
     {
+      "annualHoursBP": 11260,
       "hourly": 938,
       "mixes": [
         {
@@ -29,10 +30,12 @@
           "secondary": 194773
         }
       ],
+      "pooledHours": false,
       "records": 609,
       "statewide": false
     },
     {
+      "annualHoursBP": 10322,
       "hourly": 959,
       "mixes": [
         {
@@ -60,10 +63,12 @@
           "secondary": 808217
         }
       ],
+      "pooledHours": false,
       "records": 65,
       "statewide": false
     },
     {
+      "annualHoursBP": 10548,
       "hourly": 789,
       "mixes": [
         {
@@ -91,10 +96,12 @@
           "secondary": 222066
         }
       ],
+      "pooledHours": true,
       "records": 153,
       "statewide": false
     },
     {
+      "annualHoursBP": 12781,
       "hourly": 830,
       "mixes": [
         {
@@ -122,10 +129,12 @@
           "secondary": 642308
         }
       ],
+      "pooledHours": false,
       "records": 68,
       "statewide": false
     },
     {
+      "annualHoursBP": 11335,
       "hourly": 1582,
       "mixes": [
         {
@@ -153,10 +162,12 @@
           "secondary": 87776
         }
       ],
+      "pooledHours": false,
       "records": 1048,
       "statewide": false
     },
     {
+      "annualHoursBP": 10548,
       "hourly": 3574,
       "mixes": [
         {
@@ -184,10 +195,12 @@
           "secondary": 480620
         }
       ],
+      "pooledHours": true,
       "records": 31,
       "statewide": true
     },
     {
+      "annualHoursBP": 10548,
       "hourly": 709,
       "mixes": [
         {
@@ -215,10 +228,12 @@
           "secondary": 188362
         }
       ],
+      "pooledHours": true,
       "records": 141,
       "statewide": false
     },
     {
+      "annualHoursBP": 10548,
       "hourly": 3574,
       "mixes": [
         {
@@ -246,10 +261,12 @@
           "secondary": 401459
         }
       ],
+      "pooledHours": true,
       "records": 24,
       "statewide": true
     },
     {
+      "annualHoursBP": 11292,
       "hourly": 1161,
       "mixes": [
         {
@@ -277,10 +294,12 @@
           "secondary": 301148
         }
       ],
+      "pooledHours": false,
       "records": 944,
       "statewide": false
     },
     {
+      "annualHoursBP": 10720,
       "hourly": 1006,
       "mixes": [
         {
@@ -308,10 +327,12 @@
           "secondary": 574910
         }
       ],
+      "pooledHours": false,
       "records": 128,
       "statewide": false
     },
     {
+      "annualHoursBP": 13407,
       "hourly": 913,
       "mixes": [
         {
@@ -339,10 +360,12 @@
           "secondary": 565802
         }
       ],
+      "pooledHours": false,
       "records": 439,
       "statewide": false
     },
     {
+      "annualHoursBP": 17278,
       "hourly": 1115,
       "mixes": [
         {
@@ -370,10 +393,12 @@
           "secondary": 629808
         }
       ],
+      "pooledHours": false,
       "records": 154,
       "statewide": false
     },
     {
+      "annualHoursBP": 11076,
       "hourly": 2077,
       "mixes": [
         {
@@ -401,10 +426,12 @@
           "secondary": 582674
         }
       ],
+      "pooledHours": false,
       "records": 165,
       "statewide": false
     },
     {
+      "annualHoursBP": 10674,
       "hourly": 2181,
       "mixes": [
         {
@@ -432,10 +459,12 @@
           "secondary": 503946
         }
       ],
+      "pooledHours": false,
       "records": 781,
       "statewide": false
     },
     {
+      "annualHoursBP": 10706,
       "hourly": 2186,
       "mixes": [
         {
@@ -463,10 +492,12 @@
           "secondary": 875140
         }
       ],
+      "pooledHours": false,
       "records": 101,
       "statewide": false
     },
     {
+      "annualHoursBP": 11546,
       "hourly": 1398,
       "mixes": [
         {
@@ -494,10 +525,12 @@
           "secondary": 378461
         }
       ],
+      "pooledHours": false,
       "records": 501,
       "statewide": false
     },
     {
+      "annualHoursBP": 10932,
       "hourly": 1811,
       "mixes": [
         {
@@ -525,10 +558,12 @@
           "secondary": 752307
         }
       ],
+      "pooledHours": false,
       "records": 176,
       "statewide": false
     },
     {
+      "annualHoursBP": 10729,
       "hourly": 2041,
       "mixes": [
         {
@@ -556,10 +591,12 @@
           "secondary": 448961
         }
       ],
+      "pooledHours": false,
       "records": 1115,
       "statewide": false
     },
     {
+      "annualHoursBP": 10327,
       "hourly": 1755,
       "mixes": [
         {
@@ -587,10 +624,12 @@
           "secondary": 697625
         }
       ],
+      "pooledHours": false,
       "records": 46,
       "statewide": false
     },
     {
+      "annualHoursBP": 11300,
       "hourly": 1459,
       "mixes": [
         {
@@ -618,10 +657,12 @@
           "secondary": 310760
         }
       ],
+      "pooledHours": false,
       "records": 283,
       "statewide": false
     },
     {
+      "annualHoursBP": 12176,
       "hourly": 1350,
       "mixes": [
         {
@@ -649,10 +690,12 @@
           "secondary": 576953
         }
       ],
+      "pooledHours": false,
       "records": 61,
       "statewide": false
     },
     {
+      "annualHoursBP": 10225,
       "hourly": 2279,
       "mixes": [
         {
@@ -680,10 +723,12 @@
           "secondary": 690468
         }
       ],
+      "pooledHours": false,
       "records": 521,
       "statewide": false
     },
     {
+      "annualHoursBP": 10263,
       "hourly": 1981,
       "mixes": [
         {
@@ -711,10 +756,12 @@
           "secondary": 900974
         }
       ],
+      "pooledHours": false,
       "records": 97,
       "statewide": false
     },
     {
+      "annualHoursBP": 11268,
       "hourly": 1402,
       "mixes": [
         {
@@ -742,10 +789,12 @@
           "secondary": 705176
         }
       ],
+      "pooledHours": false,
       "records": 783,
       "statewide": false
     },
     {
+      "annualHoursBP": 12072,
       "hourly": 1591,
       "mixes": [
         {
@@ -773,10 +822,12 @@
           "secondary": 836922
         }
       ],
+      "pooledHours": false,
       "records": 275,
       "statewide": false
     },
     {
+      "annualHoursBP": 10467,
       "hourly": 2311,
       "mixes": [
         {
@@ -804,10 +855,12 @@
           "secondary": 542865
         }
       ],
+      "pooledHours": false,
       "records": 45,
       "statewide": false
     },
     {
+      "annualHoursBP": 10548,
       "hourly": 3574,
       "mixes": [
         {
@@ -835,10 +888,12 @@
           "secondary": 753398
         }
       ],
+      "pooledHours": true,
       "records": 31,
       "statewide": true
     },
     {
+      "annualHoursBP": 10446,
       "hourly": 3275,
       "mixes": [
         {
@@ -866,10 +921,12 @@
           "secondary": 469816
         }
       ],
+      "pooledHours": false,
       "records": 911,
       "statewide": false
     },
     {
+      "annualHoursBP": 10278,
       "hourly": 2961,
       "mixes": [
         {
@@ -897,10 +954,12 @@
           "secondary": 941324
         }
       ],
+      "pooledHours": false,
       "records": 254,
       "statewide": false
     },
     {
+      "annualHoursBP": 10885,
       "hourly": 1967,
       "mixes": [
         {
@@ -928,10 +987,12 @@
           "secondary": 546989
         }
       ],
+      "pooledHours": false,
       "records": 1031,
       "statewide": false
     },
     {
+      "annualHoursBP": 10774,
       "hourly": 2010,
       "mixes": [
         {
@@ -959,10 +1020,12 @@
           "secondary": 846315
         }
       ],
+      "pooledHours": false,
       "records": 525,
       "statewide": false
     },
     {
+      "annualHoursBP": 10528,
       "hourly": 3127,
       "mixes": [
         {
@@ -990,10 +1053,12 @@
           "secondary": 461779
         }
       ],
+      "pooledHours": false,
       "records": 958,
       "statewide": false
     },
     {
+      "annualHoursBP": 10236,
       "hourly": 3203,
       "mixes": [
         {
@@ -1021,10 +1086,12 @@
           "secondary": 667057
         }
       ],
+      "pooledHours": false,
       "records": 53,
       "statewide": false
     },
     {
+      "annualHoursBP": 10636,
       "hourly": 1892,
       "mixes": [
         {
@@ -1052,10 +1119,12 @@
           "secondary": 558915
         }
       ],
+      "pooledHours": false,
       "records": 425,
       "statewide": false
     },
     {
+      "annualHoursBP": 11050,
       "hourly": 1765,
       "mixes": [
         {
@@ -1083,10 +1152,12 @@
           "secondary": 747382
         }
       ],
+      "pooledHours": false,
       "records": 126,
       "statewide": false
     },
     {
+      "annualHoursBP": 10323,
       "hourly": 3081,
       "mixes": [
         {
@@ -1114,10 +1185,12 @@
           "secondary": 732089
         }
       ],
+      "pooledHours": false,
       "records": 311,
       "statewide": false
     },
     {
+      "annualHoursBP": 10244,
       "hourly": 2902,
       "mixes": [
         {
@@ -1145,10 +1218,12 @@
           "secondary": 940696
         }
       ],
+      "pooledHours": false,
       "records": 80,
       "statewide": false
     },
     {
+      "annualHoursBP": 10965,
       "hourly": 2039,
       "mixes": [
         {
@@ -1176,10 +1251,12 @@
           "secondary": 862350
         }
       ],
+      "pooledHours": false,
       "records": 985,
       "statewide": false
     },
     {
+      "annualHoursBP": 10881,
       "hourly": 2080,
       "mixes": [
         {
@@ -1207,10 +1284,12 @@
           "secondary": 881565
         }
       ],
+      "pooledHours": false,
       "records": 298,
       "statewide": false
     },
     {
+      "annualHoursBP": 10548,
       "hourly": 3574,
       "mixes": [
         {
@@ -1238,10 +1317,12 @@
           "secondary": 600966
         }
       ],
+      "pooledHours": true,
       "records": 22,
       "statewide": true
     },
     {
+      "annualHoursBP": 10548,
       "hourly": 2088,
       "mixes": [
         {
@@ -1269,10 +1350,12 @@
           "secondary": 862033
         }
       ],
+      "pooledHours": true,
       "records": 25,
       "statewide": false
     },
     {
+      "annualHoursBP": 10340,
       "hourly": 4326,
       "mixes": [
         {
@@ -1300,10 +1383,12 @@
           "secondary": 544964
         }
       ],
+      "pooledHours": false,
       "records": 668,
       "statewide": false
     },
     {
+      "annualHoursBP": 10298,
       "hourly": 3935,
       "mixes": [
         {
@@ -1331,10 +1416,12 @@
           "secondary": 905264
         }
       ],
+      "pooledHours": false,
       "records": 344,
       "statewide": false
     },
     {
+      "annualHoursBP": 10445,
       "hourly": 2800,
       "mixes": [
         {
@@ -1362,10 +1449,12 @@
           "secondary": 607754
         }
       ],
+      "pooledHours": false,
       "records": 1461,
       "statewide": false
     },
     {
+      "annualHoursBP": 10593,
       "hourly": 2922,
       "mixes": [
         {
@@ -1393,10 +1482,12 @@
           "secondary": 615189
         }
       ],
+      "pooledHours": false,
       "records": 1034,
       "statewide": false
     },
     {
+      "annualHoursBP": 10351,
       "hourly": 4245,
       "mixes": [
         {
@@ -1424,10 +1515,12 @@
           "secondary": 442882
         }
       ],
+      "pooledHours": false,
       "records": 542,
       "statewide": false
     },
     {
+      "annualHoursBP": 10319,
       "hourly": 3600,
       "mixes": [
         {
@@ -1455,10 +1548,12 @@
           "secondary": 798831
         }
       ],
+      "pooledHours": false,
       "records": 54,
       "statewide": false
     },
     {
+      "annualHoursBP": 10349,
       "hourly": 2677,
       "mixes": [
         {
@@ -1486,10 +1581,12 @@
           "secondary": 505421
         }
       ],
+      "pooledHours": false,
       "records": 411,
       "statewide": false
     },
     {
+      "annualHoursBP": 10700,
       "hourly": 2640,
       "mixes": [
         {
@@ -1517,10 +1614,12 @@
           "secondary": 775064
         }
       ],
+      "pooledHours": false,
       "records": 158,
       "statewide": false
     },
     {
+      "annualHoursBP": 10366,
       "hourly": 3968,
       "mixes": [
         {
@@ -1548,10 +1647,12 @@
           "secondary": 723218
         }
       ],
+      "pooledHours": false,
       "records": 160,
       "statewide": false
     },
     {
+      "annualHoursBP": 10073,
       "hourly": 3381,
       "mixes": [
         {
@@ -1579,10 +1680,12 @@
           "secondary": 938067
         }
       ],
+      "pooledHours": false,
       "records": 37,
       "statewide": false
     },
     {
+      "annualHoursBP": 10259,
       "hourly": 2815,
       "mixes": [
         {
@@ -1610,10 +1713,12 @@
           "secondary": 879278
         }
       ],
+      "pooledHours": false,
       "records": 603,
       "statewide": false
     },
     {
+      "annualHoursBP": 10365,
       "hourly": 2745,
       "mixes": [
         {
@@ -1641,10 +1746,12 @@
           "secondary": 890949
         }
       ],
+      "pooledHours": false,
       "records": 172,
       "statewide": false
     },
     {
+      "annualHoursBP": 10274,
       "hourly": 7983,
       "mixes": [
         {
@@ -1672,10 +1779,12 @@
           "secondary": 600677
         }
       ],
+      "pooledHours": false,
       "records": 464,
       "statewide": false
     },
     {
+      "annualHoursBP": 10194,
       "hourly": 8124,
       "mixes": [
         {
@@ -1703,10 +1812,12 @@
           "secondary": 898051
         }
       ],
+      "pooledHours": false,
       "records": 265,
       "statewide": false
     },
     {
+      "annualHoursBP": 10413,
       "hourly": 4791,
       "mixes": [
         {
@@ -1734,10 +1845,12 @@
           "secondary": 688687
         }
       ],
+      "pooledHours": false,
       "records": 1454,
       "statewide": false
     },
     {
+      "annualHoursBP": 10479,
       "hourly": 5382,
       "mixes": [
         {
@@ -1765,10 +1878,12 @@
           "secondary": 723672
         }
       ],
+      "pooledHours": false,
       "records": 1314,
       "statewide": false
     },
     {
+      "annualHoursBP": 10504,
       "hourly": 11543,
       "mixes": [
         {
@@ -1796,10 +1911,12 @@
           "secondary": 496797
         }
       ],
+      "pooledHours": false,
       "records": 410,
       "statewide": false
     },
     {
+      "annualHoursBP": 10095,
       "hourly": 10654,
       "mixes": [
         {
@@ -1827,10 +1944,12 @@
           "secondary": 731231
         }
       ],
+      "pooledHours": false,
       "records": 38,
       "statewide": false
     },
     {
+      "annualHoursBP": 10610,
       "hourly": 4825,
       "mixes": [
         {
@@ -1858,10 +1977,12 @@
           "secondary": 509137
         }
       ],
+      "pooledHours": false,
       "records": 422,
       "statewide": false
     },
     {
+      "annualHoursBP": 10185,
       "hourly": 5939,
       "mixes": [
         {
@@ -1889,10 +2010,12 @@
           "secondary": 800477
         }
       ],
+      "pooledHours": false,
       "records": 148,
       "statewide": false
     },
     {
+      "annualHoursBP": 10219,
       "hourly": 7598,
       "mixes": [
         {
@@ -1920,10 +2043,12 @@
           "secondary": 501771
         }
       ],
+      "pooledHours": false,
       "records": 80,
       "statewide": false
     },
     {
+      "annualHoursBP": 10213,
       "hourly": 3835,
       "mixes": [
         {
@@ -1951,10 +2076,12 @@
           "secondary": 794480
         }
       ],
+      "pooledHours": false,
       "records": 281,
       "statewide": false
     },
     {
+      "annualHoursBP": 10357,
       "hourly": 2946,
       "mixes": [
         {
@@ -1982,6 +2109,7 @@
           "secondary": 839014
         }
       ],
+      "pooledHours": false,
       "records": 68,
       "statewide": false
     }

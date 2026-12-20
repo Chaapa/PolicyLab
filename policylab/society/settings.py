@@ -75,6 +75,7 @@ class Conditions:
     spendingPriority: int = 0  # residual, proportional, protected investigations
     caseYears: int = 0  # additional years in which a reported case may be heard
     incomeLink: int = 0  # weight (%) of the ACS income-source handoff
+    incomeCycle: int = 3  # cumulative with incomeLink: renewals, working weeks, care around shifts
 
     def __post_init__(self):
         for key, value in asdict(self).items():
@@ -105,7 +106,7 @@ LIMITS = dict(cooperative=(0, 1000000), mortgages=(0, 1000000), offer=(0, 100),
               depositYears=(1,5),timeHours=(0,240),studyHours=(1,120),careHours=(0,120),
               reopenYears=(0,5),nurseryHours=(0,30000),nannyHours=(0,30000),
               nurseryRate=(1,100),nannyRate=(1,100),courseScale=(0,1),
-              purchaseMode=(0,2),spendingPriority=(0,2),caseYears=(0,5),incomeLink=(0,100))
+              purchaseMode=(0,2),spendingPriority=(0,2),caseYears=(0,5),incomeLink=(0,100),incomeCycle=(0,3))
 INITIAL = Conditions()
 
 # One combined experiment. No shock, bailout, ownership cap or amendment is imposed.

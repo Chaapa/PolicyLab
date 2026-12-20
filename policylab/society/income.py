@@ -18,6 +18,18 @@ def split(home, eligible, budgets):
     return out
 
 
+def annual_terms(pay, hours, factor):
+    """Offer the same hourly rate over a full year, subject to the 150-hour schedule."""
+    if np.any((factor<10000)|(factor>520000)) or np.any((hours<1)|(hours>150)):
+        raise ValueError("Invalid working weeks or hours")
+    schedule = np.minimum(150,(hours*factor+5000)//10000)
+    return (pay*schedule+hours//2)//hours,schedule
+
+
+def scheduled_hours(p, weight):
+    return np.where(p.linkPay>0,(150*(100-weight)+p.linkHours*weight+50)//100,150)
+
+
 def sources(f, cells):
     """Attribute only the residual. Keep the 2026 accounts and later job offers separate."""
     data = json.loads((ACTIVE.people/"income-sources.json").read_text(encoding="utf-8"))
@@ -42,6 +54,12 @@ def sources(f, cells):
     p.linkPay = split(p.home,workers,labor)
     monthly = 12*rates[cells[p.home]]
     p.linkHours = np.clip((100*p.linkPay+monthly//2)//monthly,1,150)
+    if f.conditions.incomeCycle:
+        # The opening data only infer work. External placements are first observed in 2027.
+        p.outsideJob = np.zeros_like(p.work)
+    if f.conditions.incomeCycle>=2:
+        factors = np.array([r["annualHoursBP"] for r in profiles],dtype=np.int64)
+        p.annualOffer,p.linkHours = annual_terms(p.linkPay,p.linkHours,factors[cells[p.home]])
     p.linkPotential = p.potential.copy()
     p.linkPension = split(p.home,retired,retirement)
     p.linkOther = split(p.home,p.age>=18,other)
@@ -57,8 +75,8 @@ def outside_offer(p, offered, floor, weight):
     """Only uninterrupted external jobs retain their opening reference pay."""
     p.linkPay[offered==0] = 0
     keep = p.linkPay>0
-    hours = np.where(keep,(150*(100-weight)+p.linkHours*weight+50)//100,150)
-    adjusted = p.linkPay+(p.potential-p.linkPotential)*p.linkHours//150
+    hours = scheduled_hours(p,weight)
+    adjusted = getattr(p,"annualOffer",p.linkPay)+(p.potential-p.linkPotential)*p.linkHours//150
     rate = (offered*(100-weight)+adjusted*weight)//100
     offered[keep] = np.maximum(floor*hours[keep]*12//100,rate[keep])
     return offered,hours

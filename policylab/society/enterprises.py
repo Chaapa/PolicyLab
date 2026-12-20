@@ -230,6 +230,10 @@ class Enterprises:
         incumbents = (p.employer[workers]>=0)&~f.closed[p.employer[workers]]
         need = round(len(workers)*self.domestic_share)
         preference = incumbents*2+local+rng.get(p.id[workers],"job preference",1000)/1000
+        if hasattr(p,"outsideJob"):
+            # Match both types of incumbent before reassigning workers across sectors.
+            # Eligibility and the domestic pool size still depend on this year's demand.
+            preference -= 2*p.outsideJob[workers]
         applicants = workers[np.argsort(-preference,kind="stable")[:need]]
         self.pool_size = len(applicants)
         p.work[applicants] = False
@@ -280,6 +284,8 @@ class Enterprises:
             self.external,self.outsideHours = outside_offer(p,self.external,rule.wage,family.conditions.incomeLink)
         if family.calendar:
             family.calendar.outside(self)
+        if hasattr(p,"outsideJob"):
+            p.outsideJob = self.external>0
         self.dividends = np.zeros_like(f.id)
         h.businessPay = np.zeros_like(h.cash)
         f.profit_ytd[:] = f.tax_ytd[:] = 0
