@@ -33,7 +33,10 @@ TOTALS = ("budget", "owners", "stressed", "population", "employees", "domesticJo
           "careUsed","timeShort","studyUsed","workHours","freeHours","timeBudget","wealthChange",
           "gained","fell","negative","newNegative","endWealth",
           "banksReopened","reopenDenied","reopenSpent","returnBase","returnPresent","returnSavers","returnEver",
-          "nurseryUsed","nannyUsed","nurseryPaid","nannyPaid","careBuyers","careWaiting","skillGain","skilled")
+          "nurseryUsed","nannyUsed","nurseryPaid","nannyPaid","careBuyers","careWaiting","skillGain","skilled",
+          "purchaseEligible","purchaseApplicants","cheaperToBuy","auditRequested","auditReserve","auditAvailable",
+          "auditCost","casesReported","investigated","convicted","pendingCases","expiredCases","unavailableCases",
+          "lateInvestigated","lateConvicted","lateRestored","latePublicRestored","lateFines","lateRemoved","warningCount")
 MODES = {"single":1, "laws":2, "assumptions":2}
 
 

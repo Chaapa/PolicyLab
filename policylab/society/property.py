@@ -12,6 +12,17 @@ SELF, COOP, PRIVATE, FREE = -2, -1, -3, -4
 COMPANIES = ("Пик", "Кедр", "Меридиан", "Каньон", "Атлас", "Меза", "Кварц", "Река")
 
 
+def purchase_threshold(mode, planned, rent, payment):
+    """Basis points per year for an eligible, voluntary tenant purchase."""
+    if mode == 0:
+        return 240 + planned * 1800
+    if mode == 1:
+        return 240
+    # Equal monthly outlays reproduce the flat benchmark. The symmetric
+    # relative difference is bounded even when one outlay approaches zero.
+    return np.rint(480 * rent / np.maximum(1, rent + payment)).astype(int)
+
+
 class Properties:
     def __init__(self, world, h, rng, conditions, districts):
         self.districts = districts
@@ -278,7 +289,10 @@ class Properties:
                     stock = np.flatnonzero(labels==i)
                     rank = np.lexsort((rng.get(stock,"order of sale",2**32),~bid[stock]))
                     forced[stock[rank[:(n-cap+years-1)//years]]] = True
-        candidates = np.flatnonzero(can & (willing < np.where(forced[h.unit],threshold,240+planned*1800)))
+        # Planning already determines the usable down payment. In the payment
+        # comparison it grants no second bonus to the probability of applying.
+        ordinary = purchase_threshold(cfg.purchaseMode, planned, self.rent[h.unit], monthly_cost)
+        candidates = np.flatnonzero(can & (willing < np.where(forced[h.unit],threshold,ordinary)))
         # Every applicant receives the same queue draw in each policy branch.
         order = np.argsort(rng.get(h.key[candidates],"mortgage queue",2**40),kind="stable")
         takes = np.zeros(len(h.live),bool)
@@ -346,6 +360,8 @@ class Properties:
             raise ArithmeticError("Unfunded property transfer")
         return takes, dict(builderSales=builder_sales,saleDebt=retired,saleRecovery=recovered,forced=int(forced.sum()), buyouts=int(forced[buy].sum()), coop=int(coop.sum()),
                            cooperativeCost=cash_in, purchases=int(takes.sum()), issued=new_loan,
+                           purchaseEligible=int(can.sum()),purchaseApplicants=len(candidates),
+                           cheaperToBuy=int((can & (monthly_cost < self.rent[h.unit])).sum()),
                            down=int(down.sum()), sellers=int(paid.sum()), proceeds=int(earned.sum()),
                            unsold=int(residual.sum()-coop.sum()),excess=pending,creditDenied=refused,
                            deadline=self.deadline, privateSales=int(paid[private].sum()))

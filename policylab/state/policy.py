@@ -2,7 +2,7 @@
 from dataclasses import dataclass, fields, replace
 from functools import lru_cache
 
-from .library import ARCHIVE, DATA, INDEX, ORIGIN, build_index, text_for
+from .library import ARCHIVE, DATA, INDEX, ORIGIN, build_index, texts_for
 
 
 @dataclass(frozen=True)
@@ -124,8 +124,9 @@ PACKAGES = {
 @lru_cache(maxsize=3)
 def verify_sources(stamp):
     """Stop if the local edition lacks a referenced passage. Never parse code from a law."""
+    texts = texts_for(spec.citation for spec in RULES.values() if spec.citation)
     missing = [spec.citation for spec in RULES.values()
-               if spec.citation and spec.anchor not in text_for(spec.citation).casefold()]
+               if spec.citation and spec.anchor not in texts[spec.citation].casefold()]
     if missing:
         raise ValueError("Review source mappings for " + ", ".join(missing))
     return True

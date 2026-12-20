@@ -219,6 +219,37 @@ def life(previous,r):
     return True
 
 
+def appropriations(r):
+    """Reconstruct the maximum award from observed resources and voted priorities."""
+    cap = min(r["tax"],r["auditRequested"])
+    aid = r["aidRequested"]
+    priority = r["spendingPriority"]
+    if r["issueLimit"] is None:
+        reserve = cap if priority else 0
+    else:
+        total = max(0,r["fundingCash"]+r["issueLimit"])
+        reserve = min(total,cap) if priority else 0
+        if priority == 1 and total < cap + aid:
+            reserve = total*cap//(cap+aid)
+        aid = min(aid,total-reserve)
+    return (r["aid"] == aid and r["auditReserve"] == reserve
+            and r["auditAvailable"] <= min(cap,r["tax"]-r["evasionLoss"])
+            and (not priority or r["auditAvailable"] == min(reserve,r["tax"]-r["evasionLoss"])))
+
+
+def docket_balances(previous,r):
+    opening = previous.get("pendingCases",0)
+    checked = r["investigated"]+r["lateInvestigated"]
+    return (0<=r["lateConvicted"]<=r["lateInvestigated"]<=opening
+            and 0<=r["latePublicRestored"]<=r["lateRestored"] and r["lateFines"]>=0
+            and min(r["pendingCases"],r["expiredCases"],r["unavailableCases"])>=0
+            and (r["oldestCase"] is None)==(r["pendingCases"]==0)
+            and opening+r["casesReported"]==checked+r["pendingCases"]+r["expiredCases"]+r["unavailableCases"]
+            and r["auditCost"]==1500*checked
+            and r["justiceNet"]==r["publicRestored"]+r["fines"]+r["latePublicRestored"]+r["lateFines"]
+                -r["publicLoss"]-r["auditCost"])
+
+
 def credit(previous,r):
     limit = r["publicLimit"]
     banks = r["lenders"]
@@ -227,14 +258,13 @@ def credit(previous,r):
         due = 4*regular+8*(r["noteOpening"]-regular)
         available = min(limit,r["noteOpening"]*r["rolloverRate"]//100) if r["rollRestricted"] else limit
         if (round(100*r["governmentInterest"])!=due or r["issueLimit"]!=available or
-                r["regularDebt"]!=min(r["publicDebt"],r["issueLimit"]) or
-                r["aid"]!=min(r["aidRequested"],max(0,r["fundingCash"]+r["issueLimit"]))):
+                r["regularDebt"]!=min(r["publicDebt"],r["issueLimit"])):
             return False
     if "lenders" in previous and any(
             old["notes"]!=new.get("originalNotes",new["priorNotes"]) or old["loans"]!=new["prior"] or old["capital"]!=new["equity"]
             for old,new in zip(previous["lenders"],banks,strict=True)):
         return False
-    return (life(previous,r) and resolution(previous,r) and reserves(r) and goal_budget(r) and personal_accounts(previous,r)
+    return (appropriations(r) and life(previous,r) and resolution(previous,r) and reserves(r) and goal_budget(r) and personal_accounts(previous,r)
             and r["noteOpening"]==max(0,-previous["budget"])
             and r["publicDebt"]==r["noteOpening"]+r["publicDraw"]-r["publicRepaid"]-r["stateDefault"]==max(0,-r["budget"])
             and r["regularDebt"]+r["emergencyDebt"]==r["localDebt"]+r["outsideDebt"]==r["publicDebt"]
@@ -309,7 +339,8 @@ def check_year(previous,r,layout):
                   and r["sellers"]==r["down"]+r["issued"]+r["cooperativeCost"]
                   and 0<=r["rents"]<=r["paid"] and 0<=r["pool"]==previous["pool"]-r["cooperativeCost"]
                   and r["debt"]==previous["debt"]+r["issued"]-r["retired"]-r["amortized"]),
-        justice=(r["crimes"]==r["civilianCases"]+r["corruption"]
+        justice=(docket_balances(previous,r) and r["crimes"]==r["civilianCases"]+r["corruption"]
+                 and 0<=r["purchases"]==r["purchaseApplicants"]-r["creditDenied"]<=r["purchaseEligible"]
                  and 0<=r["convicted"]<=r["investigated"]<=r["casesReported"]<=r["crimes"]
                  and 0<=r["auditCost"]<=r["auditAvailable"]
                  and r["illegalNet"]+r["restored"]==r["civilianLoss"]+r["publicLoss"]+r["bribeCash"]+r["kickbackCash"]
@@ -337,6 +368,28 @@ def check_year(previous,r,layout):
         failed = ", ".join(k for k,v in checks.items() if not v)
         raise ArithmeticError(f"Annual cross-check failed in {r['year']} ({failed})")
     return len(checks)
+
+
+def warnings(previous, r):
+    """Observable stress signals, independent of hard accounting failures."""
+    signals = []
+    if r["casesReported"]+previous.get("pendingCases",0)>r["unavailableCases"] and not r["auditCost"]:
+        signals.append("noInvestigations")
+    if r["expiredCases"]:
+        signals.append("casesExpired")
+    if r["aidDenied"]:
+        signals.append("unfundedAid")
+    if r["emergencyDebt"]:
+        signals.append("emergencyDebt")
+    if r["stateDefault"]:
+        signals.append("stateDefault")
+    if r["banksClosed"] == len(r["lenders"]):
+        signals.append("noBanks")
+    if 2*r["stressed"] >= r["homes"] and r["homes"]:
+        signals.append("massArrears")
+    if previous.get("income") and abs(r["income"]-previous["income"])*4 >= previous["income"]:
+        signals.append("incomeShift")
+    return signals
 
 
 def review(rows,layout):

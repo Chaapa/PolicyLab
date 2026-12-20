@@ -30,14 +30,31 @@ def apportion(amount,claims,ties):
     return result
 
 
-def transfers(family,tax,parts,benefits,rng):
+def allocation(priority, requested, ceiling, taxes, target):
+    """Return authorized grants and earmarked cash, both in whole dollars."""
+    cap = min(max(0, taxes), target)
+    if not priority:
+        return (requested if ceiling is None else min(requested, ceiling)), 0
+    if ceiling is None:
+        return requested, cap
+    if priority == 1 and requested + cap > ceiling:
+        reserve = ceiling * cap // (requested + cap)
+    else:
+        reserve = min(ceiling, cap)
+    return min(requested, ceiling - reserve), reserve
+
+
+def transfers(family,tax,parts,benefits,rng,audit=None):
     """Scale this year's appropriations together before any recipient spends them."""
     cfg = family.conditions
     requested = sum(int(a.sum()) for a in parts.values())
-    cash = family.budget+int(tax.sum())
+    taxes = int(tax.sum())
+    cash = family.budget+taxes
     limit = family.original*cfg.publicLimit
     available = crisis.ceiling(family,rng.year)
-    authorized = min(requested,max(0,cash+available)) if cfg.funding else requested
+    envelope = max(0,cash+available) if cfg.funding else None
+    target = (cfg.audit if audit is None else audit)*int(family.p.alive.sum())
+    authorized, reserve = allocation(cfg.spendingPriority,requested,envelope,taxes,target)
     if authorized<requested:
         claims = np.stack(list(parts.values()))
         order = np.concatenate([rng.get(family.h.key,"appropriation "+name,2**40) for name in parts])
@@ -53,6 +70,7 @@ def transfers(family,tax,parts,benefits,rng):
     if int(grant.sum())!=authorized:
         raise ArithmeticError("Unmatched transfer authorization")
     return grant,dict(aidRequested=requested,aidDenied=requested-authorized,
+                      spendingPriority=cfg.spendingPriority,auditRequested=target,auditReserve=reserve,
                       fundingCash=cash,publicLimit=limit if cfg.funding else None,issueLimit=available)
 
 

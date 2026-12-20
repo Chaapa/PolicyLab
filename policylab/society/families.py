@@ -15,6 +15,7 @@ from .enterprises import Enterprises
 from .accounts import reconcile
 from . import income, funding, planning, wallets, goals
 from .ledger import YearBook
+from .audit import warnings
 
 from .kinship import (extend, link_partners, start_relations, guardians, care_and_support,
                       cross_border, severed_pairs, divide, distribute)
@@ -302,7 +303,7 @@ class Families:
         extra,levy = self.economy.formulas(h,p,self.units,seniors,wages)
         parts["program"] = extra
         tax += np.minimum(levy,np.minimum(h.gross-tax,h.cash+h.gross-tax-self.plants.spending))
-        grant,authorization = funding.transfers(self,tax,parts,benefits,rng)
+        grant,authorization = funding.transfers(self,tax,parts,benefits,rng,rules.get("audit"))
         h.assessed = tax
         self.grants = grant
         h.cash += h.gross-tax+grant-self.plants.spending
@@ -368,7 +369,7 @@ class Families:
         events["reunited"] = int(reunited.sum())
         b.record(h,"reunion")
         prior = h.cash.copy()
-        events.update(self.oversight.settle(self,rng,rules,events["tax"]))
+        events.update(self.oversight.settle(self,rng,rules,events["tax"],events["auditReserve"]))
         self.book.flows["justice"] = h.cash-prior
         prior = h.cash+h.security
         b.credit += retired
@@ -465,7 +466,10 @@ class Families:
                 if self.wallets:
                     events["inspected"]["accounts"] = self.wallets.profile(i)
         self.decisions.close(self,year)
-        self.history.append(self.observe(year,events))
+        row = self.observe(year,events)
+        row["warnings"] = warnings(self.history[-1],row)
+        row["warningCount"] = len(row["warnings"])
+        self.history.append(row)
 
     def observe(self,year,events=None):
         h,p,b = self.h,self.p,self.units

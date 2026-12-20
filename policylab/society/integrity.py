@@ -6,6 +6,7 @@ All amounts are whole dollars. An event never creates household or public money.
 import numpy as np
 
 from .shadow import Shadow
+from . import docket
 
 
 class Integrity:
@@ -18,11 +19,12 @@ class Integrity:
         self.perceived = 0.0
         p.bribed = np.zeros(len(p.id),bool)
         self.last = []
+        self.waiting = []
         p.risk = rng.get(p.id, "risk appetite", 1001)
         for key in ("record", "barred", "illegal", "penalty", "hiddenEmployer", "agreements"):
             setattr(p, key, np.zeros_like(p.id))
 
-    def settle(self, family, rng, rules, receipts):
+    def settle(self, family, rng, rules, receipts, reserve=0):
         p, h, cfg = family.p, family.h, family.conditions
         audit = rules.get("audit", cfg.audit)
         fine = rules.get("fine", cfg.fine)
@@ -32,8 +34,7 @@ class Integrity:
         people = int(p.alive.sum())
         # Both administration and opportunities to divert funds need resources.
         resources = max(0, min(receipts, family.budget))
-        appropriation = min(resources, audit * people)
-        available = resources - appropriation
+        appropriation = reserve if cfg.spendingPriority else min(resources, audit * people)
         office = np.full(len(p.id), -1, dtype=int)
         valid = (self.seats >= 0) & p.alive[self.seats]
         self.seats[~valid] = -1
@@ -42,7 +43,7 @@ class Integrity:
         holders = office[adults] >= 0
         # Risk appetite is a personal draw, never based on a protected characteristic.
         # Prior experience and observed enforcement update the next decision.
-        unit_cost = 1500
+        unit_cost = docket.UNIT_COST
         funded = appropriation / max(1, people) if appropriation >= unit_cost else 0
         signal = (0.55 * self.perceived + 0.45 * oversight / 100) * (funded / (funded + 5))
         deterrent = 1 + signal * (1 + fine / 100 + holders * ban / 4)
@@ -94,8 +95,13 @@ class Integrity:
         missing = int((base*(fraction[evasion]*3)//10000).sum()+linked.amount[payroll].sum())
         # Actual tax collections, rather than assessments, fund investigations.
         resources = max(0,resources-missing)
-        appropriation = min(resources,appropriation)
-        available = resources-appropriation
+        # A reserved appropriation can survive a negative opening balance.
+        # It can never draw more than actual collections or its voted limit.
+        if cfg.spendingPriority:
+            appropriation = min(appropriation, max(0, receipts-missing), audit*people)
+        else:
+            appropriation = min(resources,appropriation)
+        available = max(0, resources-appropriation)
         source = np.where(public, available // len(self.seats), h.cash[victims])
         source[evasion] = base
         source[bribe] = b.balance[sponsor[bribe]] // split[sponsor[bribe]]
@@ -142,11 +148,26 @@ class Integrity:
         screened = (evasion|kickback) & (rng.get(ids,"record match",100)<check)
         extra = screened & ~leads
         leads |= screened
-        queue = np.flatnonzero(leads)
-        if len(queue):
-            rank = np.argsort(rng.get(ids[queue], "case priority", 2**40), kind="stable")
-            queue = queue[rank[:appropriation // unit_cost]]
-        spent = len(queue) * unit_cost
+        capacity = appropriation // unit_cost
+        old, self.waiting, expired, unavailable = docket.schedule(
+            self.waiting, p, rng.year, cfg.caseYears, capacity)
+        ranked = np.flatnonzero(leads)
+        if len(ranked):
+            rank = np.argsort(rng.get(ids[ranked], "case priority", 2**40), kind="stable")
+            ranked = ranked[rank]
+        queue = ranked[:capacity-len(old)]
+        deferred = ranked[len(queue):]
+        if cfg.caseYears:
+            for j in deferred:
+                victim = int(victims[j]) if theft[j] else -1
+                self.waiting.append(docket.Report(
+                    rng.year, int(offenders[j]), int(ids[j]), int(amount[j]), victim,
+                    int(h.key[victim]) if victim >= 0 else -1, int(parties[j]),
+                    int(partner[j]), int(p.id[partner[j]]) if teamed[j] else -1,
+                    int(partner_share[j]), int(sponsor[j]) if kickback[j] else -1))
+        else:
+            expired += len(deferred)
+        spent = (len(queue)+len(old)) * unit_cost
         proved = np.zeros(n, bool)
         proved[queue] = rng.get(ids[queue], "finding", 100) < 84
         # Same-year restitution is secured from the proceeds. Fines are limited
@@ -180,13 +201,14 @@ class Integrity:
         self.seats[slots[removed]] = -1
         p.barred[banned] = rng.year + ban
         self.scandals = self.scandals * .58 + np.bincount(parties[removed], minlength=3)
+        late = docket.resolve(old, family, self, rng, fine, ban, debar)
         # Hidden events are unavailable to observers estimating the risk of a finding.
-        self.perceived = .70*self.perceived + .30*int(proved.sum())/max(1,int(leads.sum()))
+        self.perceived = .70*self.perceived + .30*(int(proved.sum())+late["lateConvicted"])/max(1,int(leads.sum())+len(old))
         p.bribed[:] = False
         p.bribed[offenders[bribe & ~proved]] = True
         owed = int(returned[public|evasion].sum())
         fines = int(penalty.sum())
-        justice = owed + fines - gains - spent - unpaid
+        justice = owed + fines + late["latePublicRestored"] + late["lateFines"] - gains - spent - unpaid
         family.budget += justice
         cash_delta = int(h.cash.sum()) - before
         error = cash_delta + justice + spent - paid_bribes
@@ -234,7 +256,9 @@ class Integrity:
                     linkedFines=int(penalty[teamed].sum()),crosscheck=check,debar=debar,
                     crimes=n, civilianCases=int((~public).sum()), corruption=int(public.sum()),
                     casesReported=int(leads.sum()), investigated=len(queue), convicted=int(proved.sum()),
-                    removed=int(removed.sum()), civilianLoss=harm, publicLoss=gains+unpaid,
+                    removed=int(removed.sum())+late["lateRemoved"], civilianLoss=harm, publicLoss=gains+unpaid,
+                    pendingCases=len(self.waiting),expiredCases=expired,unavailableCases=unavailable,
+                    oldestCase=self.waiting[0].year if self.waiting else None,**late,
                     evasion=int(evasion.sum()),evasionLoss=unpaid, evasionBack=int(returned[evasion].sum()),embezzlement=gains,
                     bribes=int(bribe.sum()),bribeCash=paid_bribes,confiscated=int(returned[bribe].sum()),
                     restored=int(returned.sum()), publicRestored=owed, fines=fines,

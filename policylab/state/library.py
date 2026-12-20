@@ -186,13 +186,24 @@ def read_block(rowid, path=INDEX):
         db.close()
 
 
-def text_for(citation, path=INDEX):
+def texts_for(citations, path=INDEX):
+    """Scan FTS once for all requested exact references, preserving page order."""
+    parts = {citation: [] for citation in citations}
+    if not parts:
+        return {}
+    placeholders = ",".join("?" for _ in parts)
     db = connect(path)
     try:
-        return "\n".join(x[0] for x in db.execute(
-            "SELECT body FROM pages WHERE citation=? ORDER BY rowid", (citation,)))
+        query = f"SELECT citation,body FROM pages WHERE citation IN ({placeholders}) ORDER BY rowid"
+        for citation, body in db.execute(query, tuple(parts)):
+            parts[citation].append(body)
+        return {key: "\n".join(rows) for key,rows in parts.items()}
     finally:
         db.close()
+
+
+def text_for(citation, path=INDEX):
+    return texts_for([citation], path)[citation]
 
 
 if __name__ == "__main__":

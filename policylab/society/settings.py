@@ -71,6 +71,9 @@ class Conditions:
     nurseryRate: int = 6
     nannyRate: int = 14
     courseScale: int = 0  # 1 scales skill increments with scheduled study hours
+    purchaseMode: int = 0  # legacy goal bonus, flat benchmark, payment comparison
+    spendingPriority: int = 0  # residual, proportional, protected investigations
+    caseYears: int = 0  # additional years in which a reported case may be heard
 
     def __post_init__(self):
         for key, value in asdict(self).items():
@@ -100,8 +103,16 @@ LIMITS = dict(cooperative=(0, 1000000), mortgages=(0, 1000000), offer=(0, 100),
               accountLimit=(0,1000000),panic=(0,100),insuredLimit=(0,1000000),insurancePool=(0,1000000),
               depositYears=(1,5),timeHours=(0,240),studyHours=(1,120),careHours=(0,120),
               reopenYears=(0,5),nurseryHours=(0,30000),nannyHours=(0,30000),
-              nurseryRate=(1,100),nannyRate=(1,100),courseScale=(0,1))
+              nurseryRate=(1,100),nannyRate=(1,100),courseScale=(0,1),
+              purchaseMode=(0,2),spendingPriority=(0,2),caseYears=(0,5))
 INITIAL = Conditions()
+
+# One combined experiment. No shock, bailout, ownership cap or amendment is imposed.
+FOUNDATION = Conditions(hiringCycle=2, auction=1, agenda=1, funding=1, resolution=1,
+                        reopenYears=1, planning=2, accountLimit=2000, depositYears=3,
+                        insurancePool=60, timeHours=180, careHours=60, nurseryHours=750,
+                        nannyHours=300, courseScale=1, purchaseMode=2,
+                        spendingPriority=2, caseYears=3)
 
 
 def model_id():
