@@ -48,15 +48,15 @@ async function inspect(name) {
     assert.match(social(),/Выбор депутатов/)
     assert.equal(run('socState.out.scope.conditions.discipline'),run('socInitial().discipline'))
     assert.equal(run('socInitial().agenda'),0)
-    assert.equal(run('Object.keys(socInitial()).length'),70)
-    assert.equal(run('Object.keys(socState.out.scope.conditions).length'),70)
+    assert.equal(run('Object.keys(socInitial()).length'),72)
+    assert.equal(run('Object.keys(socState.out.scope.conditions).length'),72)
     assert.equal(run('socInitial().incomeCycle'),3)
-    for (const key of ['purchaseMode','caseYears','spendingPriority','incomeLink','careMode']) {
+    for (const key of ['purchaseMode','caseYears','spendingPriority','incomeLink','careMode','outlook']) {
       assert.equal(run('socInitial().'+key),0)
     }
     assert.equal(run('Object.entries(socInitial()).every(([k,v])=>socState.out.scope.conditions[k]===v)'),true)
     const inputs=run('socParameters(socState)')
-    for(const k of ['companies','concentration','divorce','maintenance','arrivals','exits','leverage','opaque','investorFund','publicLimit','shockYear','shockYears','shockDepth','rollover','resolution','safetyFund','planning','accountLimit','panic','insuredLimit','insurancePool','depositYears','timeHours','studyHours','careHours','nurseryHours','nannyHours','nurseryRate','nannyRate','reopenYears','courseScale','careMode','careWage','careOverhead','careBudget']){
+    for(const k of ['companies','concentration','divorce','maintenance','arrivals','exits','leverage','opaque','investorFund','publicLimit','shockYear','shockYears','shockDepth','rollover','resolution','safetyFund','planning','accountLimit','panic','insuredLimit','insurancePool','depositYears','timeHours','studyHours','careHours','nurseryHours','nannyHours','nurseryRate','nannyRate','reopenYears','courseScale','careMode','careWage','careOverhead','careBudget','recentWeight','outlook']){
       assert.equal(inputs.split("socState.conditions['"+k+"']").length,2)
     }
     for (const track of ['base','voted','law']){

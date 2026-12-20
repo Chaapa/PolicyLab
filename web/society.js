@@ -84,6 +84,7 @@ const socAssumptions={
  purchaseMode:['Выкуп жилья',0,0,2],spendingPriority:['Порядок расходов',0,0,2],caseYears:['Перенос дел, лет',0,0,5]}:{}),
  ...(typeof recoveryView==='function'?{
  reopenYears:['Полных лет до открытия банка',0,0,5],courseScale:['Отдача от обучения',0,0,1],
+ outlook:['Ожидания по работе',0,0,2],recentWeight:['Вес последнего года, %',50,1,100],
  careMode:['Поддержка ухода',0,0,4],careWage:['Ставка работника, $ за час',20,1,100],
  careOverhead:['Материалы и помещение, $ за час ухода',2,1,50],careBudget:['Годовой лимит, $ на исходную семью',100,0,10000],
  nurseryHours:['Детский сад, ч на 100 семей',0,0,30000],nannyHours:['Няни, ч на 100 семей',0,0,30000],
@@ -103,6 +104,7 @@ function socParameters(s){
  const inputs=Object.entries(socAssumptions)
  return `<h3>Начальные условия</h3><div class="socExamples">${Object.entries({...socPresets,...socLongPresets}).map(([k,[name]])=>`<button onclick="socPreset('${k}')">${name}</button>`).join('')}</div>
  <p>Выбор сценария заменяет значения ниже для всех четырёх траекторий. Нажмите «Рассчитать». Для проверки отдельной реформы оставьте здесь исходные значения и измените текст закона.</p>
+ ${outlookSettings(s,item)}
  ${typeof careSettings==='function'?careSettings(s,item):''}
  ${typeof foundationView==='function'?foundationSettings(s,item):''}
  ${typeof recoveryView==='function'?recoverySettings(s,item):''}
@@ -372,6 +374,12 @@ async function socRun(preview=false,parliament=false,convert=false,stress=false,
   if(out.paths&&!parliament&&!stress&&!inspect&&s.conditions.careMode){
    s.tab='recovery';s.recoveryPage=0;s.track='absent';s.index=1
   }
+  if(out.paths&&!parliament&&!stress&&!inspect){
+   s.planMetric='learnedChoices'
+   if(s.conditions.outlook&&s.conditions.timeHours){
+    s.tab='choice';s.track='absent';s.index=Math.min(2,s.years);s.planMetric='reconsidered'
+   }
+  }
   s.lifePick='focus';s.lifeUseID=!!inspect
   s.titleUnit=null;s.titleFirm=null;s.titleKind='all';s.titlePage=0
   s.member=null;s.division='initiative'
@@ -403,7 +411,7 @@ function socView(){
  <label>Баланс на декабрь<select onchange="socState.branch=Number(this.value);socChanged()">${options(hasLaw()?{0:'Исходные правила',1:'После поправок 2026'}:{0:'Исходные правила'},s.branch)}</select></label></div>
  <div class="wrap">${Object.entries(socChannels).map(([k,label])=>`<label><input type="checkbox" ${s.channels[k]?'checked':''} onchange="socState.channels['${k}']=this.checked;socChanged()"> ${label}</label>`).join('')}</div>${socParameters(s)}</details>
  </fieldset></section>`
- $('#stage').innerHTML=`<div class="socBody" lang="ru"><div class="spread socHeading"><div><div class="eyebrow">${esc(s.out?.scope?.name||'Colorado')} · PolicyLab ${typeof repNav==='function'?(typeof foundationView==='function'?'0.32':typeof recoveryView==='function'?'0.29':typeof lifeView==='function'?'0.28':typeof walletView==='function'?'0.27':typeof crisisView==='function'?'0.26':typeof workView==='function'?'0.25':typeof titleView==='function'?'0.24':'0.23'):'· Перезапустите сервер для новых функций'}</div><h1>Общество и законы</h1></div>
+ $('#stage').innerHTML=`<div class="socBody" lang="ru"><div class="spread socHeading"><div><div class="eyebrow">${esc(s.out?.scope?.name||'Colorado')} · PolicyLab ${typeof repNav==='function'?(typeof foundationView==='function'?'0.33':typeof recoveryView==='function'?'0.29':typeof lifeView==='function'?'0.28':typeof walletView==='function'?'0.27':typeof crisisView==='function'?'0.26':typeof workView==='function'?'0.25':typeof titleView==='function'?'0.24':'0.23'):'· Перезапустите сервер для новых функций'}</div><h1>Общество и законы</h1></div>
  <div class="socCaption"><b>${socNum(run.config.households)} семей · seed ${run.config.seed}</b><small>${saved} · 2026–${last}</small></div></div>
  ${typeof repNav==='function'?repNav():''}${socMode()==='history'||(fixed&&socMode()==='many')?'':editor}
  <div id="repPane"></div><div id="socResults" aria-live="polite"></div></div>`
@@ -655,6 +663,87 @@ function socChart(o,key,i){
  ${Array.from(new Set([0,Math.floor(o.scope.years/2),o.scope.years])).map(n=>`<text x="${x(n)}" y="188" text-anchor="middle">${2026+n}</text>`).join('')}</svg>
  <div class="socKey">${groups.map((k,j)=>`<span class="socParty" style="--party:${colors[j]}">${socBranches[k]} · <b>${socNum(o.paths[k].rows[i][key],key==='gini'?5:1)}</b></span>`).join('')}</div>`
 }
+const outlookModes=['Без прогноза','Цена времени на курс','Курс и распределение ухода']
+const outlookMetrics={forecastPeople:'Взрослые с историей работы',forecastHours:'Ожидали отработать, ч',
+ observedHours:'Отработали по факту, ч',forecastError:'Сумма абсолютных ошибок, ч',courseAtRisk:'Курс мог вытеснить работу',
+ reconsidered:'Сменили приоритет из-за цены времени',choseWork:'Из них выбрали работу',
+ careAdjusted:'Изменилось время ухода, человек',careMoved:'Перераспределено часов ухода'}
+function outlookPreset(){
+ const s=socInit()
+ if(s.loading||fixed)return
+ s.conditions={...socInitial(),...foundationPreset,incomeLink:100,careMode:4,outlook:2}
+ s.years=4;s.open=true;s.dirty=true;s.error=''
+ socView()
+}
+function outlookSettings(s,item){
+ if(typeof foundationView!=='function')return ''
+ return `<div class="spread"><h3>Работа, учёба и уход за детьми</h3><button type="button" onclick="outlookPreset()">Общий эксперимент 0.33</button></div>
+ <div class="socSettings">
+ <label>Как учитывать ожидаемую работу<select aria-label="Как учитывать ожидаемую работу" onchange="socState.conditions['outlook']=Number(this.value);socChanged()">${options(outlookModes,s.conditions.outlook)}</select></label>
+ ${item(['recentWeight',socAssumptions.recentWeight])}</div>
+ <small>Кнопка 0.33 задаёт четыре года, условия 0.32 с адресной помощью и прогноз для курса и ухода. Проект закона сохраняется. Прогноз работает при ненулевом бюджете времени. Первая запись появляется в конце 2027 года. Вес 100% оставляет только последний год.</small>`
+}
+async function compareOutlook(mode){
+ if(fixed||repState.busy||repWorking()||socState.loading||socState.dirty)return
+ repPin('assumptions')
+ const a=repState.pinned.conditions
+ if(mode==='recent')a.recentWeight=100
+ else a.outlook=mode
+ await repEnter('many')
+}
+function outlookPerson(o,x){
+ const plan=i=>o.plans[i]
+ const change=x.without===x.chosen?'Приоритет сохранился · '+plan(x.chosen):plan(x.without)+' → '+plan(x.chosen)
+ const bar=(label,h)=>`<div><span>${label}</span><div><i style="width:${100*h/(12*o.scope.conditions.timeHours)}%"></i></div><b>${socNum(h)} ч</b></div>`
+ const cost=!x.eligible?'Курс недоступен по времени или условиям выбора.':x.lost?
+ `По предварительному расписанию курс мог вытеснить ${socNum(x.lost)} ч работы. Это ${socCash(x.cost)} за год. Оценка учёбы снижена на ${socNum(x.penalty,2)} балла.`:'Курс не уменьшал ожидаемое время работы.'
+ return `<h3>Житель №${x.person} · Семья №${x.household}</h3>
+ ${x.observations?`<div class="socBars socPlanBars">${bar('Прогноз работы',x.forecast)}${bar('Факт за год',x.observed)}</div><div class="socGrid"><div>
+ ${socLine('Лет наблюдений',x.observations)}
+ ${socLine('Доступно до записи на курс',socNum(x.available)+' ч')}
+ ${socLine('Ожидаемый заработок',socCash(x.pay))}
+ </div><div>${socLine('Продолжительность курса',socNum(12*o.scope.conditions.studyHours)+' ч')}
+ ${socLine('Факт минус прогноз',socDiff(x.observed-x.forecast)+' ч')}
+ ${socLine('Изменение ухода при тех же курсах',socDiff(x.careChange)+' ч')}</div></div>
+ <p>${cost} <b>${change}</b>. ${x.enrolled?'Курс оплачен.':x.chosen===1?'До оплаты курса дело не дошло.':''}</p>`:
+ `<p>Нет завершённого года наблюдений. Поправка за время не применяется. За этот год отработано ${socNum(x.observed)} ч.${x.careChange?' Изменение ухода из-за прогнозов других членов семьи · '+socDiff(x.careChange)+' ч.':''}</p>`}`
+}
+function outlookSummary(o,r){
+ if(!r.outlook)return o.scope.conditions.outlook?'<p class="note">Задайте ненулевой месячный бюджет времени в условиях, чтобы включить прогноз.</p>':''
+ const c=o.scope.conditions,x=r.outlookCase
+ const compare=fixed||typeof repNav!=='function'||o.scope.years<2?'':`<div class="repButtons">
+ <button onclick="compareOutlook(0)">Сравнить с режимом без прогноза</button>
+ ${c.outlook===2?'<button onclick="compareOutlook(1)">Проверить распределение ухода</button>':''}
+ ${c.recentWeight<100&&o.scope.years>=3?`<button onclick="compareOutlook('recent')">Сравнить с памятью за один год</button>`:''}</div>`
+ return `<section class="card"><div class="spread"><h2>Сколько стоит время на учёбу</h2><button onclick="outlookCSV()">Решения по годам · CSV</button></div>
+ <p>${outlookModes[r.outlook]} · вес последнего года ${c.recentWeight}%</p>
+ ${r.forecastPeople?`<div class="socGrid"><div><h3>До выбора курса</h3>
+ ${socLine('Прогноз получили',socNum(r.forecastPeople))}
+ ${socLine('Курс мог вытеснить работу',socNum(r.courseAtRisk))}
+ ${socLine('Передумали учиться',socNum(r.reconsidered))}
+ ${socLine('Из них выбрали работу',socNum(r.choseWork))}
+ </div><div><h3>По итогам года</h3>
+ ${socLine('Оплатили курс',socNum(r.trainees))}
+ ${socLine('Средняя ошибка по модулю',socNum(r.forecastError/r.forecastPeople,1)+' ч')}
+ ${socLine('Изменили долю ухода',socNum(r.careAdjusted))}
+ ${socLine('Передали друг другу',socNum(r.careMoved)+' ч')}</div></div>
+ <p>Для проверки выбора убираем только поправку за потерянный заработок. Для проверки ухода сохраняем оплаченные курсы и сравниваем два способа делить часы в семье. Каждый переданный час учитывается один раз.</p>
+ ${x?`<div class="eyebrow">Пример за выбранный год</div>${outlookPerson(o,x)}`:''}
+ <small>Прогноз учитывает обычную работу за прошлые годы. Стройка и смены по уходу уже заняли время до выбора курса. Оценка упущенного заработка не списывается со счёта. Положительное изменение ухода означает, что взрослый взял больше часов на себя.</small>`:
+ `<p>Ещё нет законченных годовых расписаний. В первом году решения совпадают с расчётом без прогноза.</p>${o.scope.years>1?socGoto('choice',2,'Перейти к первому прогнозу'):'Задайте срок не меньше двух лет.'}`}
+ ${compare}</section>`
+}
+function outlookCSV(){
+ const o=socState.out,rows=[]
+ const metrics=[...Object.keys(outlookMetrics),'trainees','skillGain','studyUsed','workHours','careUsed','timeShort','freeHours','payroll']
+ const fields=['person','household','observations','forecast','pay','observed','available','eligible','lost','cost','penalty','without','chosen','enrolled','careChange']
+ const keys=['path','year','outlook','recentWeight',...metrics,...fields.map(k=>'focus_'+k)]
+ for(const [path,panel] of Object.entries(o.paths))for(const r of panel.rows.slice(1)){
+  const x=r.profile?.decision?.outlook
+  rows.push([path,r.year,r.outlook,o.scope.conditions.recentWeight,...metrics.map(k=>r[k]),...fields.map(k=>x?.[k]??'')])
+ }
+ saveText('PolicyLab-033-decisions.csv',[keys,...rows].map(row=>row.join(',')).join('\r\n'))
+}
 const socPlanMetrics={learnedChoices:'Изменили приоритет из-за опыта',peerChoices:'На решение повлиял знакомый',priorityChanges:'Сменили приоритет',trainees:'Оплатили обучение',retrained:'Сменили профессию',newFirms:'Открыли бизнес',investorPurchases:'Покупки инвесторов',tuition:'Оплата курсов, $',ventureCash:'Вложено в бизнес, $'}
 const socProductionMetrics={domesticJobs:'Рабочие места в компаниях',sectorOutput:'Выпуск, партии',plantsOpen:'Действующие предприятия',newFirms:'Открытия',plantClosures:'Закрытия',price:'Цена корзины, $',firmCredit:'Долг компаний, $',businessDefaults:'Долг при банкротстве, $',recovered:'Возвращено за счёт залога, $',ownerPayments:'Дивиденды, $',profitSharing:'Доля работников, $',publicDebt:'Долг бюджета, $',governmentInterest:'Обслуживание долга, $',corporateTax:'Налог на прибыль, $',exportSales:'Экспорт, $',importsPaid:'Импорт, $'}
 const socIndustryNames=['Материалы','Производство','Деловые услуги']
@@ -672,8 +761,9 @@ function socDecisions(o,i){
  const trace=d?`<section class="card"><div class="spread"><h2>Житель №${f.person} · ${role}</h2><span class="socTag">${socIndustryNames[d.sector]}</span></div>
  <p>Семья №${f.household} · ${socDistrict(o,f.district)} · Горизонт планирования ${d.years} ${socYears(d.years)}. ${what[d.plan]}</p>
  <div class="socTraits">${[['Амбиции',d.ambition],['Честность',d.honesty],['Склонность к риску',d.risk]].map(([label,v])=>`<div><span>${label} <b>${socNum(v,1)} / 100</b></span><i><em style="width:${v}%"></em></i></div>`).join('')}</div>
- ${table(['Вариант','Оценка','Свой опыт','Пример знакомого',...(o.scope.conditions.planning?['План семьи']:[]),'Итого, баллы'],o.plans.map((label,j)=>socRow([score(label,d.plan===j),...(d.base[j]===null?['Недоступно','—','—',...(o.scope.conditions.planning?['—']:[]),'—']:[socNum(d.base[j],2),socDiff(d.memory[j],2),socDiff(d.social[j],2),...(o.scope.conditions.planning?[socDiff(d.strategy[j],2)]:[]),score(socNum(d.scores[j],2),d.plan===j)])])).join(''))}
+ ${table(['Вариант','Оценка','Свой опыт','Пример знакомого',...(o.scope.conditions.planning?['План семьи']:[]),...(d.timeCost?['Цена времени']:[]),'Итого, баллы'],o.plans.map((label,j)=>socRow([score(label,d.plan===j),...(d.base[j]===null?['Недоступно','—','—',...(o.scope.conditions.planning?['—']:[]),...(d.timeCost?['—']:[]),'—']:[socNum(d.base[j],2),socDiff(d.memory[j],2),socDiff(d.social[j],2),...(o.scope.conditions.planning?[socDiff(d.strategy[j],2)]:[]),...(d.timeCost?[socDiff(d.timeCost[j],2)]:[]),score(socNum(d.scores[j],2),d.plan===j)])])).join(''))}
  <small>Выбирается максимальная оценка среди доступных вариантов. В неё входят местная ситуация, цели, привычка и случайные возможности. ${d.contact?'Учитывается результат жителя №'+d.contact+' за прошлый год.':'Прошлого результата знакомого пока нет.'} Значения округлены.</small>
+ ${d.outlook?`<details><summary>Прогноз и решение выбранного жителя</summary>${outlookPerson(o,d.outlook)}</details>`:''}
  <div class="socGrid"><div><h3>Чем закончился год</h3>
  ${socLine('Место работы',d.employed?f.employer?'Предприятие №'+f.employer:'Внешний работодатель':'Без работы')}
  ${socLine('Заработок жителя',socCash(d.wage))}${socLine('Оценка результата',socDiff(d.reward)+' баллов')}
@@ -681,17 +771,18 @@ function socDecisions(o,i){
  ${socLine('Открыли предприятие',f.opened?'№'+f.opened+' · '+socCash(f.stake):'—')}
  ${socLine('Доля в предприятиях',socCash(f.business))}${socLine('Сдают объектов',f.rentalUnits)}</div></div>
  <p>Выбор сделан в начале года. Оценка результата влияет на следующие решения. Номер исходной семьи меняется в условиях.</p></section>`:`<section class="card">В выбранной линии нет взрослого участника с решением за этот год.</section>`
- return title+`<div class="socStats">${socCard('Взрослые',socNum(eligible),'Выбрали приоритет') }${socCard('Изменили выбор',socNum(r.learnedChoices),'Из-за своего или чужого опыта') }${socCard('Сменили профессию',socNum(r.retrained),'Прошли курс · '+socNum(r.trainees))}${socCard('Открыли бизнес',socNum(r.newFirms),'Вложено $'+socCompact(r.ventureCash))}</div>
+ return title+`<div class="socStats">${socCard('Взрослые',socNum(eligible),'Выбрали приоритет') }${socCard('Изменили выбор',socNum(r.learnedChoices),'По оценкам прошлых решений') }${socCard('Сменили профессию',socNum(r.retrained),'Прошли курс · '+socNum(r.trainees))}${socCard('Открыли бизнес',socNum(r.newFirms),'Вложено $'+socCompact(r.ventureCash))}</div>
+ ${outlookSummary(o,r)}
  ${trace}
  <section class="card"><h2>Что выбрали взрослые</h2><div class="socBars socPlanBars">${choices.map((n,j)=>`<div><span>${o.plans[j]}</span><div><i style="width:${100*n/Math.max(1,...choices)}%"></i></div><b>${socNum(n)}</b></div>`).join('')}</div>
  <p>Приоритет меняет действия в этом году. Фактический результат зависит от рынка, бюджета семьи и конкурентов. Из добровольцев на политические должности к концу года на постах находятся ${r.politics.volunteersSeated} из ${r.politics.volunteers}.</p>
  ${socLine('Сменили приоритет за год',socNum(r.priorityChanges))}${socLine('Пример знакомого поменял решение',socNum(r.peerChoices))}
- <small>Влияние опыта проверяется повторным выбором с теми же возможностями. Сначала убираем обе поправки, затем отдельно влияние знакомого.</small></section>
- ${socTrend(o,i,socPlanMetrics,'planMetric')}
- <section class="card"><h2>История решений семьи №${o.scope.follow}</h2>
- ${table(['Год','Житель','Приоритет','Отрасль','Заработок, $','Результат'],path.rows.slice(1,i+1).map(row=>{
- const q=row.profile,j=q?.decision
- return j?socRow([`<button class="link" onclick="socYear(${row.year-2026})">${row.year}</button>`,q.person,o.plans[j.plan],socIndustryNames[j.sector],socNum(j.wage),socDiff(j.reward)]):''
+ <small>Чтобы проверить влияние прошлого опыта, убираем оценки прежних решений самого человека и знакомого, затем отдельно оценку знакомого. Поправка за время на курс в этих сравнениях остаётся прежней.</small></section>
+ ${socTrend(o,i,r.outlook?{...socPlanMetrics,...outlookMetrics}:socPlanMetrics,'planMetric')}
+ <section class="card"><h2>История решений семьи №${o.scope.follow}</h2>${r.outlook?`<p>Прогноз и факт включают часы обычной работы за год. У каждого жителя своя история наблюдений.</p>`:''}
+ ${table(['Год','Житель','Приоритет','Отрасль',...(r.outlook?['Прогноз, ч','Факт, ч','Учёба, ч','Уход, ч']:[]),'Заработок, $','Результат'],path.rows.slice(1,i+1).map(row=>{
+ const q=row.profile,j=q?.decision,x=j?.outlook,diary=q?.calendar?.people.find(p=>p.person===q.person)
+ return j?socRow([`<button class="link" onclick="socYear(${row.year-2026})">${row.year}</button>`,q.person,o.plans[j.plan],socIndustryNames[j.sector], ...(r.outlook?[x?.observations?socNum(x.forecast):'—',socNum(x?.observed),diary?socNum(12*diary.study):'—',diary?socNum(12*diary.care):'—']:[]),socNum(j.wage),socDiff(j.reward)]):''
  }).join(''))}${socGoto('families',i,'Наследство и капитал семьи')}</section>`
 }
 
@@ -803,7 +894,7 @@ function socDealsFile(){
  saveText('PolicyLab-deals-sample.csv',[['path','year',...keys].join(','),...entries].join('\r\n'),'text/csv')
 }
 
-const socExtra={...socShadowMetrics,...socPlanMetrics,...socProductionMetrics,...socJusticeMetrics,...socMarketMetrics}
+const socExtra={...socShadowMetrics,...socPlanMetrics,...outlookMetrics,...socProductionMetrics,...socJusticeMetrics,...socMarketMetrics}
 function socTrend(o,i,keys,field){
  const s=socState
  return `<section class="card"><div class="spread"><h2>Сравнение траекторий</h2><select aria-label="Динамика показателя" onchange="socState.${field}=this.value;socRender()">${options(keys,s[field])}</select></div>

@@ -20,7 +20,7 @@ from tools.contract_horizon import verify as verify_horizon
 from tools.care_access import MODES, observe, plan as capacity_plan, verify as verify_access
 from tools.society_families import opening
 
-PUBLISHED = Path(__file__).resolve().parents[1]/"docs/review-0.32/income"
+PUBLISHED = Path(__file__).resolve().parents[1]/"docs/review-0.33/income"
 
 
 @pytest.mark.parametrize("bad",[-1,4,True,2.0,"3"])
@@ -87,12 +87,16 @@ def test_unlinked_or_dissatisfied_worker_can_accept_a_local_post():
 
 def diary(mode,need):
     p = SimpleNamespace(id=np.array([1,2]),home=np.array([0,0]),work=np.array([True,False]),
+                        alive=np.ones(2,bool),age=np.array([30,31]),
                         employer=np.array([0,-1]),schedule=np.array([150,150]),
                         outsideJob=np.zeros(2,bool),linkPay=np.zeros(2,int),linkHours=np.ones(2,int))
-    d = SimpleNamespace(idx=np.arange(2),home=p.home,need=np.array([need]),
-                        purchased=np.array([0]),free=np.full(2,180))
-    cfg = Conditions(incomeLink=100,incomeCycle=mode)
-    Calendar.assign(d,SimpleNamespace(p=p,conditions=cfg))
+    # Each school-age child needs 40 hours. Keep one diary per adult.
+    cfg = Conditions(timeHours=180,careHours=40,incomeLink=100,incomeCycle=mode)
+    h = SimpleNamespace(live=np.ones(1,bool),kids=np.array([need//cfg.careHours]))
+    f = SimpleNamespace(p=p,h=h,conditions=cfg,plants=SimpleNamespace(construction_wage=np.zeros(2,int)))
+    d = Calendar(f,np.arange(2))
+    assert d.need[0]==need
+    d.assign(f)
     return d
 
 
