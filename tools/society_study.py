@@ -2,6 +2,7 @@
 import argparse
 import csv
 from dataclasses import asdict, replace
+from concurrent.futures import ProcessPoolExecutor
 import json
 from pathlib import Path
 
@@ -27,6 +28,33 @@ VARIANTS = {
 }
 
 
+LONG = {
+    "standard": {}, "ownOnly": dict(peers=0), "noLearning": dict(learning=0,peers=0),
+    "downturn": dict(exports=65,imports=150), "noLand": dict(land=0),
+    "noCredit": dict(creditSupply=0),
+}
+
+
+def compare_paths(run,proposal,reference):
+    """Twenty years without the proposal. Each variation starts from December 2026."""
+    for name, changes in LONG.items():
+        rows = reference
+        if changes:
+            f = Families(run,conditions=replace(INITIAL,**changes))
+            authority = Politics()
+            for year in range(2026,2027+DEFAULT_YEARS):
+                if year>2026:
+                    f.year(year,{})
+                authority.session(f,proposal,year,DEFAULTS["channels"],False,False)
+            rows = f.history
+        last = rows[-1]
+        yield dict(seed=run.cfg.seed,variant=name,
+            **{k:last[k] for k in ("employees","domesticJobs","plantsOpen","stressed","median","budget","owners","price","topInvestor")},
+            **{k:sum(r[k] for r in rows[1:]) for k in ("newFirms","plantClosures","sectorOutput","built","deferred",
+                "learnedChoices","peerChoices","retrained","ventureCash","productionCredit","businessDefaults","recovered")},
+            error=max(abs(r["sectorError"]) for r in rows[1:]))
+
+
 def compare_conditions(run,proposal,reference):
     trials=[]
     for name, changes in VARIANTS.items():
@@ -43,13 +71,15 @@ def compare_conditions(run,proposal,reference):
     return trials
 
 
-def sample(run,proposal,years,scenarios=None):
+def sample(run,proposal,years,scenarios=None,paths_out=None):
     result = calculate(run,proposal,years=years,follow=1,branch=0,
                        channels=DEFAULTS["channels"],details=False)
     paths = {k:v["rows"] for k,v in result["paths"].items()}
     reference,law,vote = (paths[k] for k in ("base","law","voted"))
     if scenarios is not None:
         scenarios.extend(compare_conditions(run,proposal,law[1]))
+    if paths_out is not None:
+        paths_out.extend(compare_paths(run,proposal,reference))
     row = dict(seed=run.cfg.seed,opening=reference[0]["population"],effective=result["effective"],
                introduced=bool(result["effective"] and result["effective"]<=2026+years),
                first=vote[0]["politics"]["passed"],initialSupport=vote[0]["politics"]["support"],
@@ -57,23 +87,37 @@ def sample(run,proposal,years,scenarios=None):
                ownershipDrift=100*(reference[1]["owners"]/reference[1]["homes"]-reference[0]["owners"]/reference[0]["homes"]),
                unsold=law[1]["unsold"], capital=law[1]["cooperativeCost"],
                ownerGain=law[1]["owners"]-reference[1]["owners"],
-               maxError=max(max(abs(r[k]) for k in ("error","mortgageError","firmError","lenderError","budgetError","crimeError","buildingError")) for branch in paths.values() for r in branch[1:]))
-    for k in ("owners","corporate","mortgages","debt","investment","gini","median","budget","population","stressed","opinion","campaign","lobby"):
+               maxError=max(max(abs(r[k]) for k in ("error","mortgageError","firmError","lenderError","budgetError","crimeError","buildingError","sectorError","industrialError")) for branch in paths.values() for r in branch[1:]))
+    for k in ("owners","corporate","mortgages","debt","investment","gini","median","budget","population","stressed","opinion","campaign","lobby","employees","plantsOpen","domesticJobs","sectorOutput","publicDebt","crimes","evasion","corruption"):
         row["law_"+k] = law[-1][k]-reference[-1][k]
         row["voted_"+k] = vote[-1][k]-reference[-1][k]
     return row
 
 
-def study():
+def population(seed):
+    scenarios,paths = [],[]
+    run = simulate(Experiment(start=1,seed=seed,**MONETARY),baseline_only=True)
+    row = sample(run,analyze(EXAMPLE),DEFAULT_YEARS,scenarios,paths)
+    return row,scenarios,paths
+
+
+def study(jobs=1):
     SAVED.mkdir(exist_ok=True,parents=True)
     bill = analyze(EXAMPLE)
     cfg = Experiment(start=1,**MONETARY)
-    sample_rows,scenarios = [],[]
+    sample_rows,scenarios,paths = [],[],[]
     model=model_id()
-    for seed in range(42,62):
-        row = sample(simulate(Experiment(start=1,seed=seed,**MONETARY),baseline_only=True),bill,DEFAULT_YEARS,scenarios)
-        sample_rows.append(row)
-        print("Population",seed,"transfers",row["forced"],"effective",row["effective"],flush=True)
+    def collect(results):
+        for row,variants,details in results:
+            sample_rows.append(row)
+            scenarios.extend(variants)
+            paths.extend(details)
+            print("Population",row["seed"],"transfers",row["forced"],"effective",row["effective"],flush=True)
+    if jobs>1:
+        with ProcessPoolExecutor(max_workers=jobs) as pool:
+            collect(pool.map(population,range(42,62)))
+    else:
+        collect(map(population,range(42,62)))
     metrics = ["forced","buyouts","coop","ownerGain","capital","unsold",*[k for k in sample_rows[0] if k.startswith(("law_","voted_"))]]
     intervals = {str(c):{k:estimate([v[k] for v in sample_rows],1-c/100) for k in metrics} for c in (90,95,99)}
     means = {}
@@ -81,13 +125,22 @@ def study():
         subset=[r for r in scenarios if r["variant"]==name]
         means[name]=dict(settings=params,averages={k:sum(r[k] for r in subset)/len(subset)
                          for k in subset[0] if k not in ("seed","variant")})
+    long_runs = {}
+    for name, params in LONG.items():
+        subset=[r for r in paths if r["variant"]==name]
+        long_runs[name]=dict(settings=params,averages={k:sum(r[k] for r in subset)/len(subset)
+                             for k in subset[0] if k not in ("seed","variant")})
     if model_id()!=model:
         raise RuntimeError("The simulation changed during the study. Rebuild before publishing.")
     with (SAVED/"conditions.csv").open("w",encoding="utf-8",newline="") as file:
         writer=csv.DictWriter(file,list(scenarios[0]))
         writer.writeheader()
         writer.writerows(scenarios)
-    out = dict(model=model,conditions=asdict(INITIAL),sensitivity=means,history=ownership_history(sample_rows),years=DEFAULT_YEARS,config=asdict(cfg),rules=bill["rules"],count=len(sample_rows),
+    with (SAVED/"behavior.csv").open("w",encoding="utf-8",newline="") as file:
+        writer=csv.DictWriter(file,list(paths[0]))
+        writer.writeheader()
+        writer.writerows(paths)
+    out = dict(model=model,longRuns=long_runs,conditions=asdict(INITIAL),sensitivity=means,history=ownership_history(sample_rows),years=DEFAULT_YEARS,config=asdict(cfg),rules=bill["rules"],count=len(sample_rows),
                first=sum(r["first"] for r in sample_rows),adopted=sum(r["introduced"] for r in sample_rows),
                intervals=intervals,rows=sample_rows)
     with (SAVED/"seeds.csv").open("w",encoding="utf-8",newline="") as file:
@@ -106,9 +159,10 @@ if __name__=="__main__":
     parser.add_argument("--seed",type=int,default=42)
     parser.add_argument("--households",type=int,default=10000)
     parser.add_argument("--conditions",type=json.loads,default={},help="JSON initial conditions")
+    parser.add_argument("--jobs",type=int,default=1,help="Workers for matched reference populations")
     args = parser.parse_args()
     if args.text is None:
-        study()
+        study(args.jobs)
     else:
         from policylab.society.service import experiment
         proposal = analyze(args.text)

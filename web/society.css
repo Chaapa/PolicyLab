@@ -98,4 +98,21 @@
 .socBody .socSettings label{align-content:space-between}
 .socBody .socTabs{row-gap:0}
 @media(max-width:550px){.socBars>div{grid-template-columns:104px minmax(10px,1fr) 34px;font-size:12px;gap:6px}.socBody .socSub{flex-wrap:wrap;gap:8px}}
+.socTraits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:17px 0 20px}
+.socTraits span{display:flex;justify-content:space-between;font-size:13px;color:#425f78;flex-wrap:wrap}
+.socTraits i,.socTraits em{display:block;height:7px;border-radius:4px}
+.socTraits i{background:#e8eef2;margin-top:8px}
+.socTraits em{background:#18887c}
+.socTraits div:nth-child(2) em{background:#5876af}
+.socTraits div:nth-child(3) em{background:#c67d36}
+.socTag,.socWinner{background:#e2f4ef;color:#006557;border-radius:5px;padding:3px 7px}
+.socTag{font-size:12px;font-weight:600}
+.socPlanBars>div{grid-template-columns:135px minmax(30px,1fr) 65px}
+.socMonthChart{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:5px;padding:17px 0 7px}
+.socMonthChart button{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;width:100%;height:143px;min-width:0;padding:0 3px 2px;background:transparent;border:none;gap:6px;color:#526b81;font-size:12px}
+.socMonthChart i{display:block;border-radius:4px 4px 0 0;background:#b8d2df;width:100%;max-width:62px}
+.socMonthChart button[aria-pressed=true]{color:#05695e;background:#e6f4f1}
+.socMonthChart button:hover i,.socMonthChart button[aria-pressed=true] i{background:#128479}
+@media(max-width:680px){.socTraits{grid-template-columns:1fr;gap:9px}.socMonthChart{gap:1px}.socMonthChart button{padding:0 1px 3px;font-size:10px}.socTag{margin:5px 0}.socBody .socSub h2{width:100%}.socPlanBars>div{grid-template-columns:113px minmax(10px,1fr) 46px}}
+
 

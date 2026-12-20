@@ -8,6 +8,9 @@ from .property import Properties, SELF, count, totals
 from .settings import INITIAL
 from .economy import Economy, opening_employment
 from .integrity import Integrity
+from .choices import Decisions, initialize
+from .enterprises import Enterprises
+from .accounts import reconcile
 
 
 def extend(table, n, **values):
@@ -56,8 +59,6 @@ class Families:
         self.units = Properties(w,h,rng,conditions)
         self.stock = len(self.units.owner)
 
-        end = panel.households.tail(n)
-        h.business = end.company_capital.to_numpy()//100
         h.gross = (panel.households.wages.to_numpy().reshape(12,n).sum(axis=0)+a.other*12)//100
         # Annual potential for an adult. Use settled wages and non-labor income to
         # anchor the initial family total, retaining an opportunity for non-workers.
@@ -73,7 +74,10 @@ class Families:
         self.economy = Economy(run,branch,panel,p)
         self.budget = self.economy.initial_public
         self.oversight = Integrity(p,rng)
-        self.industrial = int(np.maximum(0,w.f.capital[~w.f.closed]).sum()//100)
+        self.decisions = Decisions(p,rng)
+        self.plants = Enterprises(run,branch,p,conditions)
+        h.business = self.plants.wealth(n)
+        self.industrial = int(np.maximum(0,self.plants.f.capital+self.plants.f.machines-self.plants.f.loan).sum()//100)
         self.trace_home = follow-1
         self.subject = int(head[follow-1])
 
@@ -145,6 +149,7 @@ class Families:
         np.add.at(h.inherited,beneficiaries[gets],net[gets])
         np.add.at(h.business,beneficiaries[gets],h.business[ends[gets]])
         b.reassign(ends,beneficiaries)
+        self.plants.transfer(ends,beneficiaries)
         control = (b.controller>=0) & ~h.live[b.controller]
         b.controller[control] = heir[b.controller[control]]
         for k in np.flatnonzero(gets & (net>0)):
@@ -153,12 +158,14 @@ class Families:
                                       unit=int(homes[k]+1) if kind[k] else None, propertyEquity=int(kind[k])))
         unclaimed = int(remaining[~gets].sum())
         changes = sale+int(cash.sum()-(h.cash[ends]+h.fund[ends]).sum())
+        outside = int(np.minimum(h.arrears[ends],h.cash[ends]+h.fund[ends]).sum())
+        outside -= int(b.price[homes[titled]].sum()-b.price[homes[chosen]].sum())
         h.cash[ends] = h.fund[ends] = h.arrears[ends] = h.business[ends] = 0
         h.stress[ends] = False
         self.budget += unclaimed+int(tax.sum())
         return dict(deaths=int(lost.sum()), estates=len(ends), inherited=int(net.sum()), inheritTax=int(tax.sum()),
                     heirs=int((net>0).sum()), inheritedUnits=len(chosen), inheritedEquity=int(kind.sum()),
-                    unclaimed=unclaimed, estateCash=changes)
+                    unclaimed=unclaimed, estateCash=changes,estateOutside=outside)
 
     def form(self,rng,local):
         p,h,b = self.p,self.h,self.units
@@ -185,6 +192,7 @@ class Families:
         singles = np.flatnonzero(p.alive & (p.age>=20) & (p.age<71) & (h.adults[p.home]==1)
                     & (rng.get(p.id,"pairing",10000)<np.where(p.age<45,940,280)))
         couples = []
+        sale_price = 0
         if len(singles)>1:
             district = h.region[p.home[singles]]
             rank = np.lexsort((rng.get(p.id[singles],"meeting",2**32),p.age[singles]//10,district))
@@ -195,6 +203,7 @@ class Families:
             prefer = (b.title(h)[c]==SELF)&(b.title(h)[a]!=SELF)
             into,out = np.where(prefer,c,a),np.where(prefer,a,c)
             couples = out
+            sale_price = int(b.price[h.unit[out[b.title(h)[out]==SELF]]].sum())
             sale = b.release(h,out)
             for arr in (h.cash,h.fund,h.arrears,h.inherited,h.business,h.gross,h.harmed):
                 arr[into] += arr[out]
@@ -204,13 +213,14 @@ class Families:
             mapping[out] = into
             p.home = mapping[p.home]
             b.reassign(out,into)
+            self.plants.transfer(out,into)
             held = b.controller>=0
             b.controller[held] = mapping[b.controller[held]]
             self.roster()
         else:
             sale = 0
         return dict(families=len(couples), departures=len(split), gifts=int(gifts.sum()), resale=sale, built=b.total_new,
-                    deferred=deferred, constructionCost=b.construction_cost)
+                    deferred=deferred, blocked=b.blocked,mergerSale=sale_price,constructionCost=b.construction_cost)
 
     def births(self,rng):
         p,h = self.p,self.h
@@ -229,6 +239,8 @@ class Families:
                generation=p.generation[mothers]+1,status=quintile(self.wealth(),h.live)[where],
                potential=18000+craft*245,craft=craft,habit=rng.get(ids,"child habits",101),
                opinion=.5,woman=rng.get(ids,"sex",2),risk=rng.get(ids,"risk appetite",1001))
+        initialize(p,slice(len(p.id)-len(ids),None),rng)
+        p.employer[len(p.id)-len(ids):] = -1
         self.roster()
         return int(len(ids))
 
@@ -241,11 +253,13 @@ class Families:
         p.craft = np.minimum(100,p.craft+learns*np.where(kids,3,1))
         p.potential += learns*np.where(kids,800,400)
         floor = rules.get("wage",BASE.wage)*18
-        wage = np.maximum(floor,p.potential)
         self.economy.hire(p,h,rng,floor)
+        industrial = self.plants.operate(self,rng,rules)
+        self.industrial = self.plants.industrial
+        self.economy.jobs = int(p.work.sum())
         p.union = p.work & np.where(p.union,rng.get(p.id,"leave union",100)>6,
                     rng.get(p.id,"union",1000)<48+65*h.stress[home])
-        wages = totals(home,wage*p.work,len(h.live))
+        wages = totals(home,p.wage,len(h.live))
         pension = np.where(p.alive & ~p.work & (p.age>=66),np.maximum(15200,p.potential*36//100),0)
         h.gross = wages+totals(home,pension,len(h.live))
         seniors = count(home[(p.age>=65)&p.alive],len(h.live))
@@ -256,12 +270,13 @@ class Families:
             grant += count_target * rules.get(key,0) * 12 * eligible
         extra,levy = self.economy.formulas(h,p,self.units,seniors,wages)
         grant += extra
-        tax += np.minimum(levy,h.gross-tax)
-        h.cash += h.gross-tax+grant
+        tax += np.minimum(levy,np.minimum(h.gross-tax,h.cash+h.gross-tax-self.plants.spending))
+        h.assessed = tax
+        h.cash += h.gross-tax+grant-self.plants.spending
         self.budget += int((tax-grant).sum())
         returns = h.fund*(rng.get(h.key,"investment return",2401)-850)//10000
         h.fund += returns
-        return dict(income=int(h.gross.sum()),tax=int(tax.sum()),aid=int(grant.sum()),
+        return dict(**industrial,pensions=int(pension.sum()),income=int(h.gross.sum()),tax=int(tax.sum()),aid=int(grant.sum()),
                     jobDemand=self.economy.capacity, payroll=int(wages.sum()),returns=int(returns.sum()))
 
     def year(self,year,rules):
@@ -278,12 +293,15 @@ class Families:
         local = [int(np.median(b.rent[b.zone==z])) if (b.zone==z).any() else 1300 for z in range(3)]
         events = self.deaths(rng,rules)
         estate_loans = loan-int(h.loan.sum())
+        self.plants.sites(self,local)
         events.update(self.form(rng,local))
+        events.update(self.plants.construction(self,rng))
         retired = loan-int(h.loan.sum())
         events["births"] = self.births(rng)
         moved = b.migrate(h,rng,local)
         events["moved"] = int(moved.sum())
         events["migrants"] = int((h.adults[moved]+h.kids[moved]).sum())
+        events.update(self.decisions.begin(self,rng))
         events.update(self.earn(rng,rules))
         # Direct inheritance or a change of household can unite tenant and title.
         reunited = h.live & (b.investor[h.unit]==np.arange(len(h.live)))
@@ -300,17 +318,18 @@ class Families:
             self.moves.append(dict(year=year,home=int(k+1),unit=int(h.unit[k]+1),loan=int(h.loan[k])))
         events.update(b.expand(h,rng,rules))
         events.update(b.settle(h,rng,rules))
-        self.economy.close(events["paid"],int(h.live.sum()))
+        self.economy.close(events["paid"]+events["marketSpend"],int(h.live.sum()))
         self.budget += events["complianceFines"]
         total = self.assets()-before
         change = (events["estateCash"]+events["resale"]+events["income"]+events["aid"]-events["tax"]+
                   events["returns"]-events["down"]-events["paid"]+events["dividends"]+
                   events["crimeCash"]+events["privateSales"]+events["privateProceeds"]-
-                  events["privateCost"]+events["privateRent"]+events["liquidation"]-events["privateVacancy"])
+                  events["privateCost"]+events["privateRent"]+events["liquidation"]-events["privateVacancy"]
+                  -events["tuition"]-events["ventureCash"]-events["marketSpend"]+events["ownerPayments"])
         retired += events["written"]
         loan_error = loan+events["issued"]-retired-events["amortized"]-int(h.loan.sum())
         budget_error = (self.budget-self.history[-1]["budget"]-events["tax"]+events["aid"]
-                        -events["inheritTax"]-events["unclaimed"]-events["justiceNet"]-events["complianceFines"])
+                        -events["inheritTax"]-events["unclaimed"]-events["justiceNet"]-events["complianceFines"]-events["industrialNet"])
         firm_error = (int(b.balance.sum()) - opening_firms - events["proceeds"] + events["acquisitionCost"]
                       -events["netRent"] + events["dividends"] + events["complianceFines"]+events["bribeCash"]+events["firmVacancy"])
         lender_error = (b.credit + int(h.loan.sum()) + events["bankLoss"] - credit - loan)
@@ -327,6 +346,8 @@ class Families:
             or int(h.live.sum())+events["estates"]+events["families"]-events["departures"]!=self.history[-1]["homes"]):
             raise ArithmeticError(f"Unmatched family flows for {year}: {total-change}, {loan_error}")
         events.update(error=total-change, mortgageError=loan_error, retired=retired, estateLoans=estate_loans)
+        events.update(reconcile(self,events,total,opening_firms,credit,pool,construction))
+        self.decisions.close(self,year)
         self.history.append(self.observe(year,events))
 
     def observe(self,year,events=None):
@@ -356,7 +377,10 @@ class Families:
                 owner=int(b.title(h)[focus]),unit=int(h.unit[focus]+1),rank=int(q[focus]),
                 rentalUnits=int((b.investor==focus).sum()),crimeLoss=int(h.harmed[focus]),
                 proceeds=int(p.illegal[idx]),fines=int(p.penalty[idx]),record=int(p.record[idx]),
-                barred=int(p.barred[idx]))
+                barred=int(p.barred[idx]),decision=self.decisions.profile(p,idx) if p.alive[idx] else None,
+                business=int(h.business[focus]),employer=int(p.employer[idx]+1),
+                opened=int(self.plants.started[focus]) if year>2026 else 0,
+                stake=int(self.plants.invested[focus]) if year>2026 else 0)
         portfolios = b.portfolios()
         firms = [dict(name=name,units=int(portfolios[i]),initial=int(b.start[i]),controller=int(b.controller[i]+1),
                       value=int(v),proceeds=int(b.proceeds[i]),acquired=int(b.acquired[i])) for i,(name,v) in enumerate(zip(
@@ -369,6 +393,6 @@ class Families:
              biggest=int(portfolios.max()),units=len(b.owner),firms=firms,profile=profile,budget=self.budget,
              median=float(np.median(wealth)) if n else None,gini=round(float(gini),5) if gini is not None else None,
              top10=round(float(pos[-((n+9)//10):].sum())*100/pos.sum(),3) if pos.sum() else None,
-             pool=b.pool,credit=b.credit,development=b.development,holdings=int((b.investor>=0).sum()),
+             pool=b.pool,credit=b.credit,development=b.development,land=int(b.land.sum()),holdings=int((b.investor>=0).sum()),
              topInvestor=int(count(b.investor[b.investor>=0],len(h.live)).max()),
              mobility=mobility.tolist(), **(events or {}))

@@ -7,6 +7,7 @@ import numpy as np
 from ..state.regions import ACTIVE
 from ..state.programs import amount, compile_rules
 from .property import totals
+from .choices import CAREER
 
 
 @lru_cache(maxsize=1)
@@ -33,7 +34,7 @@ def opening_employment(p, primary, rng):
 
 
 class Economy:
-    """Annual approximation. Demand and recoveries update the next hiring round."""
+    """Labor supply and eligibility, prior to matching to actual monthly employers."""
     def __init__(self, run, branch, panel, p):
         self.program = compile_rules(run.program if branch else "")
         self.jobs = int(p.work.sum())
@@ -43,7 +44,7 @@ class Economy:
         self.initial_public = self.public
         self.economic_law = {}
         if branch:
-            for k in ("wage", "income", "rent_growth", "child", "dividend", "senior"):
+            for k in ("wage", "income", "rent_growth", "child", "dividend", "senior", "business", "sharing", "hiring"):
                 self.economic_law[k] = getattr(run.policy, k)
 
     def hire(self, p, h, rng, floor):
@@ -57,7 +58,7 @@ class Economy:
         # Reservation and hiring depend on skills, the past job, offer and cost.
         cost = np.maximum(0, floor - p.potential) // 14
         advantage = (p.craft-50)*9 + (p.status-3)*90 + np.array([-180,280,-110])[h.region[p.home]]
-        chance = .60 * typical + .40 * p.work * 10000 + advantage - cost
+        chance = .60 * typical + .40 * p.work * 10000 + advantage - cost + (p.plan==CAREER)*500
         score = chance - rng.get(p.id, "labor", 10000)
         candidates = np.flatnonzero(active & (score > 0))
         if len(candidates) > vacancy_count:

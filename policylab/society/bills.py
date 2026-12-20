@@ -26,6 +26,15 @@ class Instrument:
 
 
 CATALOG = {
+    "business": Instrument("Налог на прибыль компаний","tax","%",0,3000,BASE.business,
+        "Начислять на прибыль производственных компаний с начала года. Сверять налог помесячно.",
+        ("Предприниматели","Работники","Казна"),(("39-22-301","Налогообложение корпораций"),)),
+    "sharing": Instrument("Доля работников в прибыли","work","%",0,10000,BASE.sharing,
+        "Делить указанную долю положительной прибыли после налога между работниками предприятия в каждом месяце.",
+        ("Работники","Владельцы компаний"),(("39-22-301","Проверить определение прибыли компании"),)),
+    "hiring": Instrument("Субсидия за рабочее место","budget","$/мес.",0,1500,BASE.hiring,
+        "Платить небольшим предприятиям со штатом до 10 человек за каждое занятое место в каждом месяце.",
+        ("Малый бизнес","Работники","Казна"),(("39-22-301","Проверить налоговый режим получателя"),)),
     "oversight": Instrument("Работа по выявлению нарушений","justice","%",0,100,None,
         "Изменить вероятность появления сигнала о нарушении. Для проверки ещё нужны деньги и доказательства.",
         ("Пострадавшие","Жители","Выборные лица"),(("2-3-103","Полномочия аудитора"),("18-8-404","Злоупотребление полномочиями"))),
@@ -100,6 +109,10 @@ USD = r"\$? ?#(?: ?(?:доллар(?:ов|а)?|usd|\$|dollars?))?"
 MONTH = r"(?: (?:в месяц|ежемесячно|per month|monthly|a month)|/мес|/month)?"
 PAY = r"(?:(?:ввести |установить )?(?:выплату |пособие )?|выплачивать |платить |pay |give )"
 PATTERNS = {
+    "business": (RATE+r"(?:налог на прибыль(?: компаний)?|корпоративный налог|corporate(?: income)? tax)"+TO+r"# ?%",),
+    "sharing": (r"(?:платить|выплачивать|передавать) (?:сотрудникам|работникам) # ?% (?:чистой )?прибыли",
+                r"(?:share|distribute) # ?% of (?:after-tax )?profits? (?:with|to) (?:employees|workers)"),
+    "hiring": (RATE+r"(?:субсидию малому бизнесу|субсидия малому бизнесу|small business subsidy)"+TO+USD+r" (?:за работника|per worker) (?:в месяц|per month)",),
     "oversight": (RATE+r"(?:выявление нарушений|контроль нарушений|detection rate)"+TO+r"# ?%",),
     "audit": (RATE+r"(?:расходы на расследования|бюджет расследований|investigation budget)"+TO+USD+r" (?:на жителя в год|per resident per year)",),
     "fine": (RATE+r"(?:штраф за незаконное обогащение|illegal gain fine)"+TO+r"# ?%",),
@@ -175,7 +188,7 @@ def recognize(string):
         if not any(re.fullmatch(r, pattern) for r in shapes):
             continue
         spec = CATALOG[key]
-        factor = 100 if key in ("wage","rent_growth","income","inherit") else 1
+        factor = 100 if key in ("wage","rent_growth","income","inherit","business","sharing") else 1
         value = Decimal(numbers[0]) * factor
         if value != int(value) or not spec.minimum <= value <= spec.maximum:
             return None, f"Допустимый диапазон {spec.minimum/factor:g}–{spec.maximum/factor:g} {spec.unit}. Проверьте точность числа."
@@ -264,8 +277,8 @@ def analyze(text):
         else:
             rules[key] = value
     if not package and len({CATALOG[k].domain for k in rules}) > 1:
-        gaps.append(dict(clause=text, reason="Разные предметы регулирования. Разделите на отдельные проекты для голосования."))
-    ballot = rules.get("income",0) > BASE.income or rules.get("inherit",0)>0
+        gaps.append(dict(clause=text, reason="Разные предметы регулирования. Для общего голосования начните текст со слова «Пакет» и двоеточия."))
+    ballot = rules.get("income",0)>BASE.income or rules.get("inherit",0)>0 or rules.get("business",0)>BASE.business
     keys = list(dict.fromkeys([*rules,*related]))
     monthly = [k for k,pattern in MONTHLY.items() if k not in CATALOG and len(clean)<=400 and
                any(re.search(pattern,g["clause"]) for g in gaps)]

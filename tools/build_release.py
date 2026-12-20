@@ -12,7 +12,7 @@ from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile
 
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "PolicyLab-0.16-Windows.zip"
+OUT = ROOT / "PolicyLab-0.18-Windows.zip"
 CO = Path("data/regions/US/CO")
 SOURCES = {
     "policylab": {".py", ".csv", ".css"},
@@ -61,7 +61,7 @@ def contents():
     for folder, names in (("demo", DEMO), ("diagnostics", "draws.csv monte_carlo.csv settings.json"),
                           ("colorado", RUN + " " + REPORTS), ("sharing", RUN),
                           ("economy", ECONOMIC), ("cycles", ECONOMIC),
-                          ("society", "comparison.json seeds.csv conditions.csv"),
+                          ("society", "comparison.json seeds.csv conditions.csv behavior.csv"),
                           ("scale", "panels.json estimates.json panels.csv training.csv "
                                     "validation-panels.json validation-estimates.json validation-panels.csv"),
                           ("agents", RUN + " baseline_personal.parquet bill_personal.parquet personal_draws.csv")):
@@ -103,7 +103,7 @@ def verify_society():
     if str(ROOT) not in sys.path:
         sys.path.insert(0,str(ROOT))
     from policylab.society.settings import INITIAL, model_id
-    from tools.society_study import VARIANTS
+    from tools.society_study import LONG, VARIANTS
     root = ROOT / "runs" / "society"
     study = json.loads((root / "comparison.json").read_text(encoding="utf-8"))
     rows = study["rows"]
@@ -133,6 +133,17 @@ def verify_society():
         means = {k:sum(int(r[k]) for r in subset)/len(subset) for k in variants[0] if k not in ("seed","variant")}
         if study["sensitivity"][key]!=dict(settings=params,averages=means):
             raise ValueError("Rebuild society sensitivity estimates")
+    with (root/"behavior.csv").open(encoding="utf-8") as file:
+        paths = list(csv.DictReader(file))
+    expected = {(seed,key) for seed in range(42,62) for key in LONG}
+    if (len(paths)!=len(expected) or {(int(r["seed"]),r["variant"]) for r in paths}!=expected
+            or set(study["longRuns"])!=set(LONG) or any(int(r["error"]) for r in paths)):
+        raise ValueError("Check individual decisions and long-run settlements")
+    for key, params in LONG.items():
+        subset = [r for r in paths if r["variant"]==key]
+        means = {k:sum(float(r[k]) for r in subset)/len(subset) for k in paths[0] if k not in ("seed","variant")}
+        if study["longRuns"][key]!=dict(settings=params,averages=means):
+            raise ValueError("Rebuild behavior comparisons")
     for observation in study["history"]["observations"]:
         year = observation["year"]
         source = "csv_hco.zip" if year==2024 else f"history/{year}-housing.zip"

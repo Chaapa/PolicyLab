@@ -85,7 +85,7 @@ def test_relevant_suggestions_and_scope():
     p = analyze("Открыть 10 школ")
     assert "Ученики" in p["groups"]
     assert any("school" in item["reason"] for item in p["sources"])
-    assert "Corporate income tax" in analyze("Налог на прибыль 7%")["monthly"]
+    assert analyze("Налог на прибыль 7%")["rules"]=={"business":700}
     assert "исключени" in analyze(EXAMPLE+" Кроме фондов.")["gaps"][0]["reason"]
     assert analyze("Налог на наследство 5%")["ballot"]
 
@@ -155,7 +155,7 @@ def test_demography_liquidity_and_inheritance(settled):
         assert sum(row["regions"])==sum(row["generations"])==row["population"]
         assert row["homes"]==prev["homes"]+row["departures"]-row["families"]-row["estates"]
         assert row["budget"]==(prev["budget"]+row["unclaimed"]+row["inheritTax"]+row["tax"]-row["aid"]
-                                +row["justiceNet"]+row["complianceFines"])
+                                +row["justiceNet"]+row["complianceFines"]+row["industrialNet"])
         assert not any(row[k] for k in ("firmError","lenderError","budgetError","crimeError"))
         assert row["owners"]>=row["mortgages"] and row["corporate"]==0
         assert 0<=row["gini"]<=1 and not row["error"]

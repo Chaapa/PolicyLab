@@ -5,6 +5,7 @@ import numpy as np
 from ..state.markets import Random
 from ..state.policy import BASE
 from .property import SELF, FREE, count
+from .choices import CIVIC
 
 PARTIES = ("Солидарность","Соседи","Свободный рынок")
 CHANNELS = ("campaign","lobby","media","union")
@@ -82,6 +83,19 @@ def stakes(family,terms,idx):
             size = max(0.,min(1,(330-v)/330))
             scale += (renter*.43-owner*.08)*size
             actor += np.array([1,.65,-1,-.38,-.24,.23])*size
+        elif k in ("business","sharing","hiring"):
+            owner_firm = h.business[home]>0
+            employed = p.employer[idx]>=0
+            if k=="business":
+                size = np.clip((v-BASE.business)/600,-1,1)
+                scale += (.04-.25*owner_firm)*size
+            elif k=="sharing":
+                size = min(1,v/3000)
+                scale += (.32*employed-.29*owner_firm)*size
+            else:
+                size = -min(1,v/500)
+                scale += (.055-.18*owner_firm-.08*employed)*size
+            actor += np.array([.22,.72,-.34,-.81,-.12,.11])*size
         elif k=="wage":
             size = min(1,(v-BASE.wage)/750)
             scale += (p.work[idx]*.15+(p.potential[idx]<v*18)*.22-(h.business[home]>0)*.20)*size
@@ -265,6 +279,10 @@ class Politics:
         result["illicitPressure"] = round(float(illicit)*100,3)
         result["scandals"] = np.round(scandals,3).tolist()
         result["officeholders"] = family.oversight.appoint(p,result,rng)
+        elected = family.oversight.seats[family.oversight.seats>=0]
+        family.decisions.election(family,elected,year)
+        result["volunteers"] = int(((p.plan==CIVIC)&p.alive).sum())
+        result["volunteersSeated"] = int((p.plan[elected]==CIVIC).sum())
         governor = family.oversight.seats[100]
         result["governorPerson"] = int(p.id[governor]) if governor>=0 else None
         p.opinion[idx] = opinion

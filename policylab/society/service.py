@@ -9,6 +9,7 @@ from ..state.production import MONETARY
 from ..state.policy import BASE
 from .bills import EXAMPLE, analyze
 from .families import Families
+from .choices import PLANS
 from .settings import Conditions, INITIAL, model_id
 from .politics import CHANNELS, PARTIES, Politics
 
@@ -47,15 +48,14 @@ def calculate(run,proposal,*,years,follow,branch,channels,details=True,condition
             purchases=households.moves[:60],effective=effective)
     first = paths["base"]["rows"][0]
     threshold = proposal["rules"].get("cap")
-    return dict(proposal=proposal,paths=paths,effective=passed,parties=PARTIES,
+    return dict(proposal=proposal,paths=paths,effective=passed,parties=PARTIES,plans=PLANS,
                 scope=dict(seed=run.cfg.seed,homes=run.cfg.households,people=first["population"],follow=follow,
                            branch=branch,channels=channels,years=years,config=asdict(run.cfg),
                            conditions=asdict(conditions),model=model_id(),
                            carried=population.economy.economic_law,
-                           schedules=sorted(set(population.economy.program)-{"company"}),
-                           skipped=sorted(({"company"} & set(population.economy.program)) |
-                              ({k for k,v in asdict(run.policy).items() if v!=getattr(BASE,k)
-                                and k not in population.economy.economic_law} if branch else set()))),
+                           schedules=sorted(population.economy.program),continued=population.plants.linked,
+                           skipped=sorted({k for k,v in asdict(run.policy).items() if v!=getattr(BASE,k)
+                                and k not in population.economy.economic_law} if branch else set())),
                 affected=sum(max(0,f["initial"]-threshold) for f in first["firms"]) if threshold is not None else None)
 
 

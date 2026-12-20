@@ -29,6 +29,10 @@ class Properties:
         self.pool = n * conditions.cooperative
         self.development = 0  # Retained net rents, separate from the one-time buyout fund.
         self.deadline = None
+        self.land = count(h.region,3)*conditions.land//1000
+        self.crews = self.land.copy()
+        self.needs = np.zeros(3,dtype=np.int64)
+        self.lots = 0
         self.n = max(1, round(n / 1250))
         self.names = [COMPANIES[i % len(COMPANIES)] + (f" {1+i//8}" if i>=8 else "")
                       for i in range(self.n)]
@@ -118,16 +122,28 @@ class Properties:
         """Allocate vacancies first. The same saved dollar can fund only one build."""
         free = count(self.zone,3)-count(h.region[h.live],3)
         available = self.development
+        capacity = np.minimum(self.land,self.crews)
+        stock = self.lots
+        self.blocked = dict(funding=0,land=0,labour=0,inputs=0)
         accepted = np.zeros(len(ids),bool)
         for i in np.argsort(rng.get(ids,"independent home queue",2**40),kind="stable"):
             area = zones[i]
             cost = int(regional[area])*174
             if free[area]:
                 free[area] -= 1
-            elif available >= cost:
-                available -= cost
-            else:
+            elif available<cost:
+                self.blocked["funding"] += 1
                 continue
+            elif capacity[area]<=0:
+                self.blocked["land" if self.land[area]<=self.crews[area] else "labour"] += 1
+                continue
+            elif stock<self.needs[area]:
+                self.blocked["inputs"] += 1
+                continue
+            else:
+                available -= cost
+                capacity[area] -= 1
+                stock -= self.needs[area]
             accepted[i] = True
         return accepted
 
@@ -135,6 +151,8 @@ class Properties:
         # New units require a funded order. Retained rents can be spent next year.
         self.total_new = 0
         self.construction_cost = 0
+        self.built_here = np.zeros(3,dtype=np.int64)
+        self.cost_here = self.built_here.copy()
         left = np.ones(len(self.owner),bool)
         left[h.unit[h.live]] = False
         for zone in range(3):
@@ -146,6 +164,13 @@ class Properties:
                 cost = more*rent*174
                 if cost > self.development:
                     raise ArithmeticError("Unfunded housing construction")
+                if more>min(self.land[zone],self.crews[zone]) or more*self.needs[zone]>self.lots:
+                    raise ArithmeticError("Unfunded land, labor or supplies")
+                self.built_here[zone] = more
+                self.cost_here[zone] = cost
+                self.land[zone] -= more
+                self.crews[zone] -= more
+                self.lots -= more*self.needs[zone]
                 self.development -= cost
                 self.construction_cost += cost
                 vacancies = np.r_[vacancies,len(left)+self.total_new+np.arange(more)]
@@ -285,8 +310,7 @@ class Properties:
         investments = np.bincount(self.investor[self.investor>=0],minlength=len(h.live))
         room = h.cash-h.adults*13200-h.kids*6900-h.arrears
         candidates = np.flatnonzero(h.live & (h.adults>0) & (room>0))
-        offers = rng.get(h.key,"rental investment",10000)
-        investors = candidates[offers[candidates] < 400]
+        investors = candidates[h.investor[candidates]] if hasattr(h,"investor") else np.array([],dtype=int)
         priority = rng.get(listings,"portfolio bids",2**32)
         order = np.argsort(rng.get(listings,"portfolio listings",2**32))
         private_cost = private_sale = private_count = 0
@@ -347,7 +371,7 @@ class Properties:
         interest = h.loan*5//100
         amort = np.where(h.term>0,(h.loan+h.term-1)//np.maximum(1,h.term),0)
         due = rent+upkeep+amort+interest
-        living = h.adults*13200+h.kids*6900
+        living = h.adults*13200+h.kids*6900-getattr(h,"basics",0)
         expense = due+living+h.arrears
         short = np.maximum(0,expense-h.cash)
         draw = np.minimum(h.fund,short)
@@ -369,7 +393,8 @@ class Properties:
         held = self.controller>=0
         self.balance[held] -= dividends[held]
         np.add.at(h.cash,self.controller[held],dividends[held])
-        contribution = np.maximum(0,h.cash-18000)*14//100
+        saving = 9+16*getattr(h,"savers",0)//np.maximum(1,h.adults)
+        contribution = np.maximum(0,h.cash-18000)*saving//100
         h.cash -= contribution
         h.fund += contribution
         # A private lessor receives net cash only for rent actually paid.
@@ -403,6 +428,7 @@ class Properties:
         failed = (h.late>=2) & owner
         repaid = np.minimum(self.price[occupied[failed]]*85//100,h.loan[failed])
         repossessed = int(h.loan[failed].sum())
+        auction = int((self.price[occupied[failed]]*85//100).sum())
         residual = np.maximum(0,self.price[occupied[failed]]*85//100-h.loan[failed])
         h.cash[failed] += residual
         self.credit += int(principal.sum()+repaid.sum())
@@ -419,7 +445,13 @@ class Properties:
         growth = np.minimum(rules.get("rent_growth",10000),np.where(self.owner>=0,330,180))
         self.rent += occupied_units*self.rent*growth//10000
         self.rent[~occupied_units] = self.ask[~occupied_units]
-        self.price += self.price*(rng.get(self.ids,"house prices",901)-295)//10000
+        # House prices react to the stock of substitute homes in this district.
+        # Common location shocks remain uncertain, even to well-informed buyers.
+        empties = count(self.zone[vacant],3)
+        share = empties*10000//np.maximum(1,count(self.zone,3))
+        pressure = np.rint(320*np.tanh((400-share)/400)).astype(int)
+        self.price += self.price*(rng.get(self.ids,"house prices",901)-420+
+                                  pressure[self.zone]-vacant*210)//10000
         self.price = np.maximum(1,self.price)
         charge = 0
         if self.deadline is not None and rng.year >= self.deadline and "cap" in rules:
@@ -430,7 +462,7 @@ class Properties:
         return dict(netRent=int(net.sum()), amortized=int(principal.sum()), privateRent=int(personal.sum()),
                     retainedRent=retained, coopVacancy=coop_cost, firmVacancy=int(commercial_cost.sum()),
                     privateVacancy=int(household_cost.sum()),
-                    defaults=int(failed.sum()), written=repossessed, liquidation=int(residual.sum()),
+                    defaults=int(failed.sum()), written=repossessed, auction=auction, liquidation=int(residual.sum()),
                     bankLoss=repossessed-int(repaid.sum()), complianceFines=charge, invested=int(contribution.sum()), dividends=int(dividends[held].sum()),
                     rents=int(share.sum()), rentMean=round(float(rent[tenant].mean())/12,2) if tenant.any() else None,
                     stressed=int((h.live & h.stress).sum()), paid=int(paid.sum()))

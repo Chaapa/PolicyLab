@@ -56,7 +56,8 @@ def test_branch_rollover():
     r=simulate(Experiment(300,start=5),BASE.amend({"child":50,"income":600,"business":700}),
                program="resident = 10 if month == 1 else 0")
     result=experiment(r,dict(branch=1,text=EXAMPLE,years=2))
-    assert result["scope"]["skipped"]==["business"]
+    assert not result["scope"]["skipped"]
+    assert result["scope"]["carried"]["business"]==700
     assert result["scope"]["schedules"]==["resident"]
     for row in result["paths"]["base"]["rows"][1:]:
         assert row["aid"]==row["children"]*600+row["population"]*10
@@ -147,6 +148,40 @@ def test_market_limits_by_capital_supply_and_cost_not_magic_count(settled):
     assert np.array_equal(b.owner[~listings],before[~listings])
     assert changes["acquisitionCost"]==cost
     assert not b.expand(h,rng,{})["acquired"]
+
+
+def test_wealthy_household_still_needs_yield_listings_and_cash(settled):
+    # Hold the supply and bid order fixed. A law limiting companies to zero
+    # units does not apply to a private investor buying from outside sellers.
+    def buy(rent, affordable):
+        f=Families(settled)
+        b,h=f.units,f.h
+        rng=Random(42,0,2027)
+        buyer=np.flatnonzero(h.adults>0)[0]
+        b.balance.fill(0)
+        b.owner.fill(PRIVATE)
+        b.investor.fill(-1)
+        b.price.fill(100000)
+        b.rent.fill(rent)
+        h.investor=np.zeros(len(h.live),dtype=bool)
+        h.investor[buyer]=True
+        reserve=h.adults[buyer]*13200+h.kids[buyer]*6900+h.arrears[buyer]
+        start=h.cash[buyer]=reserve+affordable*100000
+        listed=rng.get(b.ids,"offer to chains",100)<12
+        listed[h.unit[buyer]]=False
+        trade=b.expand(h,rng,{"cap":0})
+        wins=b.investor==buyer
+        assert not wins[~listed].any() and not trade["acquired"]
+        assert wins.sum()==trade["investorPurchases"]
+        assert start-h.cash[buyer]==trade["privateCost"]==wins.sum()*100000
+        assert h.cash[buyer]>=reserve
+        return wins.sum(),listed.sum()
+
+    none,_=buy(100,10000)
+    low,_=buy(500,10000)
+    high,supply=buy(1000,10000)
+    tight,_=buy(1000,2)
+    assert none==0 and tight==2 and tight<low<high<supply
 
 
 def test_two_missed_principal_payments_transfer_title(settled):

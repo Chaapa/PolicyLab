@@ -5,6 +5,8 @@ All amounts are whole dollars. An event never creates household or public money.
 """
 import numpy as np
 
+from .choices import CIVIC
+
 
 class Integrity:
     def __init__(self, p, rng):
@@ -36,7 +38,9 @@ class Integrity:
         candidates = np.flatnonzero(eligible)
         slots = np.flatnonzero(~keep)
         if len(slots) and len(candidates):
-            order = np.argsort(rng.get(p.id[candidates], "candidates", 2**40), kind="stable")
+            motivation = (p.plan[candidates]==CIVIC)*150 + p.ambition[candidates]*.55 + p.craft[candidates]*.2
+            rank = motivation + rng.get(p.id[candidates],"candidates",10000)/100
+            order = np.argsort(-rank,kind="stable")
             # At tiny scales a seat can have no individual agent attached.
             self.seats[slots[:len(candidates)]] = candidates[order[:len(slots)]]
         return int((self.seats >= 0).sum())
@@ -67,35 +71,50 @@ class Integrity:
         deterrent = 1 + signal * (1 + fine / 100 + holders * ban / 4)
         exposure = np.where(holders, cfg.official * 9, cfg.citizen * 1.65)
         propensity = (.3 + 1.4 * p.risk[adults]/1000) * (1 + .6*h.stress[p.home[adults]])
-        odds = exposure * propensity / (deterrent * (1 + p.record[adults]))
+        willingness = (1.65-1.3*p.honesty[adults]/100)*(.8+.4*p.ambition[adults]/100)
+        odds = exposure * propensity*willingness / (deterrent * (1 + p.record[adults]))
         roll = rng.get(p.id[adults], "illegal opportunity", 10000)
         actors = adults[roll < odds]
         public = office[actors] >= 0
+        payer = p.home[actors]
+        # An evaded assessment stays with the household instead of reaching
+        # the tax account. Multiple adults cannot retain the same assessment.
+        assessed = getattr(h,"assessed",np.zeros_like(h.cash))
+        evasion = ~public & (assessed[payer]>0) & (rng.get(p.id[actors],"misreport",100)<32)
+        filers = np.maximum(1,np.bincount(payer[evasion],minlength=len(h.live)))
+        theft = ~public & ~evasion
         # Match without replacement. No victim is charged twice, and cash alone
         # finances each transfer. Public slots have disjoint shares of the base.
         victims = np.full(len(actors), -1, dtype=int)
-        citizens = np.flatnonzero(~public)
+        citizens = np.flatnonzero(theft)
         homes = np.flatnonzero(h.live & (h.cash > 0))
         if len(citizens) and len(homes):
             sort = np.argsort(rng.get(h.key[homes], "exposed savings", 2**40), kind="stable")
             turn = np.argsort(rng.get(p.id[actors[citizens]], "encounter", 2**40), kind="stable")
             victims[citizens[turn[:len(homes)]]] = homes[sort[:len(citizens)]]
-        payer = p.home[actors]
-        valid = public | ((victims >= 0) & (victims != payer))
+        valid = public | evasion | ((victims >= 0) & (victims != payer))
         # A separate, illegal channel for influence. Bribes come from company
         # cash, never from the treasury or the ordinary campaign budget.
         b = family.units
         sponsor = rng.get(p.id[actors], "corporate contact", b.n)
         bribe = public & (rng.get(p.id[actors], "conflict", 100)<40) & (b.controller[sponsor]!=payer)
         split = np.maximum(1, np.bincount(sponsor[bribe], minlength=b.n))
+        fraction = rng.get(p.id[actors], "loss fraction", 1051) + 150
+        base = assessed[payer[evasion]]//filers[payer[evasion]]
+        missing = int((base*(fraction[evasion]*3)//10000).sum())
+        # Actual tax collections, rather than assessments, fund investigations.
+        resources = max(0,resources-missing)
+        appropriation = min(resources,appropriation)
+        available = resources-appropriation
         source = np.where(public, available // len(self.seats), h.cash[victims])
+        source[evasion] = base
         source[bribe] = b.balance[sponsor[bribe]] // split[sponsor[bribe]]
         source[bribe] = np.minimum(source[bribe], np.maximum(0,receipts)//len(self.seats))
-        fraction = rng.get(p.id[actors], "loss fraction", 1051) + 150
-        gross = source * fraction // 10000
+        gross = source * np.where(evasion,fraction*3,fraction) // 10000
         use = valid & (gross > 0)
         offenders, amount = actors[use], gross[use]
         public, victims, payer = public[use], victims[use], payer[use]
+        evasion, theft = evasion[use], theft[use]
         slots = office[offenders]
         bribe, sponsor = bribe[use], sponsor[use]
         np.add.at(b.balance, sponsor[bribe], -amount[bribe])
@@ -103,8 +122,9 @@ class Integrity:
         n = len(amount)
         gains = int(amount[public & ~bribe].sum())
         paid_bribes = int(amount[bribe].sum())
-        harm = int(amount[~public].sum())
-        np.add.at(h.cash, victims[~public], -amount[~public])
+        unpaid = int(amount[evasion].sum())
+        harm = int(amount[theft].sum())
+        np.add.at(h.cash, victims[theft], -amount[theft])
         np.add.at(h.cash, payer, amount)
         p.illegal[offenders] += amount
         # Initial leads, funded investigations and findings are distinct stages.
@@ -121,7 +141,7 @@ class Integrity:
         # by remaining cash. Multiple offenders in one family share that balance.
         returned = amount * proved
         np.add.at(h.cash, payer, -returned)
-        np.add.at(h.cash, victims[~public], returned[~public])
+        np.add.at(h.cash, victims[theft], returned[theft])
         p.illegal[offenders] -= returned
         p.record[offenders[proved]] += 1
         penalty = np.zeros_like(amount)
@@ -130,7 +150,7 @@ class Integrity:
             h.cash[payer[i]] -= penalty[i]
         p.penalty[offenders] += penalty
         lost = np.zeros_like(h.cash)
-        np.add.at(lost, victims[~public], (amount-returned)[~public])
+        np.add.at(lost, victims[theft], (amount-returned)[theft])
         h.harmed += lost
         removed = public & proved
         banned = offenders[removed]
@@ -139,20 +159,24 @@ class Integrity:
         self.scandals = self.scandals * .58 + np.bincount(parties[removed], minlength=3)
         self.perceived = .70*self.perceived + .30*int(proved.sum())/max(1, n)
         self.capture = float(np.tanh((bribe & ~proved).sum()/5))
-        owed = int(returned[public].sum())
+        owed = int(returned[public|evasion].sum())
         fines = int(penalty.sum())
-        justice = owed + fines - gains - spent
+        justice = owed + fines - gains - spent - unpaid
         family.budget += justice
         cash_delta = int(h.cash.sum()) - before
         error = cash_delta + justice + spent - paid_bribes
-        if error or gains > available or spent > appropriation or np.any(h.cash < 0) or np.any(b.balance < 0):
+        retained = np.zeros_like(assessed)
+        np.add.at(retained,payer[evasion],amount[evasion])
+        if (error or gains > available or unpaid!=missing or spent > appropriation or np.any(h.cash < 0)
+                or np.any(b.balance < 0) or np.any(retained>assessed)):
             raise ArithmeticError("Unbalanced transfer or enforcement budget")
         # A compact sample always prioritizes officeholders, plus the followed family.
         watched = p.home[family.subject]
         focus = (victims == watched) | (payer == watched)
         order = np.lexsort((ids, -amount, ~public, ~focus))
         self.last = [dict(person=int(ids[j]), household=int(payer[j]+1),
-                          victim=None if public[j] else int(victims[j]+1),
+                          victim=int(victims[j]+1) if theft[j] else None,
+                          kind="bribe" if bribe[j] else "embezzlement" if public[j] else "tax" if evasion[j] else "theft",
                           office=int(slots[j]+1) if public[j] else None, party=int(parties[j]),
                           sponsor=b.names[sponsor[j]] if bribe[j] else None,
                           amount=int(amount[j]), returned=int(returned[j]), fine=int(penalty[j]),
@@ -160,7 +184,8 @@ class Integrity:
                                   "unfunded" if leads[j] else "hidden")) for j in order[:12]]
         return dict(crimes=n, civilianCases=int((~public).sum()), corruption=int(public.sum()),
                     casesReported=int(leads.sum()), investigated=len(queue), convicted=int(proved.sum()),
-                    removed=int(removed.sum()), civilianLoss=harm, publicLoss=gains,
+                    removed=int(removed.sum()), civilianLoss=harm, publicLoss=gains+unpaid,
+                    evasion=int(evasion.sum()),evasionLoss=unpaid, evasionBack=int(returned[evasion].sum()),embezzlement=gains,
                     bribes=int(bribe.sum()),bribeCash=paid_bribes,confiscated=int(returned[bribe].sum()),
                     restored=int(returned.sum()), publicRestored=owed, fines=fines,
                     illegalNet=int((amount-returned).sum()), auditCost=spent,

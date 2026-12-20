@@ -1,15 +1,17 @@
 # PolicyLab
 
-## PolicyLab 0.16 • Society & law in Colorado
+## PolicyLab 0.18 • Society & law in Colorado
 
-[Открыть симуляцию](http://127.0.0.1:8518/#society) · [Интерактивный пример](runs/colorado/society.html) · [Руководство на русском](docs/society-ru.md) · [20 прогонов](runs/society/seeds.csv) · [160 проверок условий](runs/society/conditions.csv)
+[Открыть симуляцию](http://127.0.0.1:8518/#society) · [Интерактивный пример](runs/colorado/society.html) · [Руководство на русском](docs/society-ru.md) · [20 парных экспериментов](runs/society/seeds.csv) · [160 проверок первого года](runs/society/conditions.csv) · [120 траекторий на 20 лет](runs/society/behavior.csv)
 
-Run **Start-PolicyLab.cmd** on Windows with 64-bit Python 3.12. Select Colorado and open **Society & law**. Use **Рассчитать** to compare the same starting economy without the proposal, with scheduled implementation, and after a successful vote. The saved example works offline.
+Run **Start-PolicyLab.cmd** on Windows with 64-bit Python 3.12. Select Colorado and open **Society & law**. Use **Рассчитать** to compare the same starting economy without the proposal, with scheduled implementation, and after a successful vote. The saved example works offline. This build combines the 0.17 decisions and 0.18 economic model in a single state.
 
-* **Преступность и власть** follows property theft, diversion of public money and corporate bribes. The accounts record losses, investigations, restitution, fines and removal from office. Party reputations and voting respond to events.
-* **Рынок жилья** follows separate titles, private investors, corporate portfolios, mortgages, defaults, vacancies and construction. A mandated sale needs a funded buyer. The simulator shows unsold units and the cost of enforcement.
-* **Условия** controls initial savings pools, lending and enforcement for all three paths. The proposal editor accepts 13 kinds of rules, explicit packages, dates and income tests on benefits. Unsupported clauses block the full proposal. The annual extension covers 1–50 years after the monthly 2026 settlement.
-* **20 прогонов** shows paired estimates and eight sets of assumptions. The two annual changes in Colorado owner occupancy are a small historical check. Carrying the previous observation forward performed better. Crime and political behaviour are experimental assumptions.
+* In **Решения агентов**, choose 2028 or later to see how prior results and a local contact influence an adult's choice of work, training, saving, rental investment, entrepreneurship or politics. Check how the person's plan compares with the outcome.
+* In **Предприятия и банки**, follow production, jobs, payments, loans and defaults through the 12 monthly settlements inside each year. The standard experiment carries firms, stocks, equipment and three banks forward from December 2026. A separate CSV covers all months in the three paths.
+* **Преступность и власть** follows theft, underpaid taxes, diversion of public money and corporate bribes. The accounts record losses, investigations, restitution, fines and removal from office. Party reputations and voting respond to events.
+* **Рынок жилья** tracks titles, mortgages, defaults, vacancies and construction. A mandated sale needs a funded buyer. New construction consumes land, stocked materials and local work time. There is no fixed ceiling on household portfolios.
+* **Условия** sets 19 parameters for the three paths. The proposal editor accepts 16 kinds of rules, explicit packages, dates and income tests on benefits. Unsupported clauses block the full proposal. Run 1–50 years after 2026.
+* **20 прогонов** shows paired estimates, eight sets of first-year assumptions and six long-term comparisons. Choices and household settlement are annual. Some earnings, financing and trade come from outside the state. Behavioural parameters are experimental. In a check on two historical changes in Colorado owner occupancy, holding the previous value constant gave lower error.
 
 ## PolicyLab 0.14 • Colorado policy simulation
 
@@ -70,7 +72,7 @@ The authority map bundles [Source Serif 4](https://fontsource.org/fonts/source-s
 
 ### Rebuild or extend an experiment
 
-Run the first command in the extracted folder for the reference run, nine bills, a no-change control, 30 paired draws of the default bill, 10 paired draws each of the profit-sharing and individual agent experiments, 10 personal draws with fixed residents, 10 paired draws for each of the two industrial models, 140 paired economies per size study including independent checks, 260 stress runs across the two models, five five-year comparisons, the historical rent check, 20 matched society runs and 160 first-year scenarios, interactive reports and Python tests. The remaining commands show independent experiments with an installed environment. Optional Node.js checks include `node tests/geography.cjs` for multi-selection, `node tests/views.cjs` for the offline views and `node tests/decisions.cjs` for voting rules. Run `node tests/council.cjs` for the simulations of passage, review and historical outcomes. After building the reference run and its interactive snapshots, use `node tools/export_reports.cjs` with the local Python environment to regenerate the two printable examples and CSV files.
+Run the first command in the extracted folder for the reference run, nine bills, a no-change control, 30 paired draws of the default bill, 10 paired draws each of the profit-sharing and individual agent experiments, 10 personal draws with fixed residents, 10 paired draws for each of the two industrial models, 140 paired economies per size study including independent checks, 260 stress runs across the two models, five five-year comparisons, the historical rent check, 20 matched society runs, 160 first-year scenarios and 120 long-term paths, interactive reports and Python tests. The remaining commands show independent experiments with an installed environment. Optional Node.js checks include `node tests/geography.cjs` for multi-selection, `node tests/views.cjs` for the offline views and `node tests/decisions.cjs` for voting rules. Run `node tests/council.cjs` for the simulations of passage, review and historical outcomes. After building the reference run and its interactive snapshots, use `node tools/export_reports.cjs` with the local Python environment to regenerate the two printable examples and CSV files.
 
 ```powershell
 py -3.12 reproduce.py --state

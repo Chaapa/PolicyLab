@@ -21,6 +21,14 @@ class Conditions:
     citizen: int = 100
     official: int = 100
     ban: int = 4
+    learning: int = 55
+    peers: int = 35
+    land: int = 150
+    exports: int = 100
+    imports: int = 100
+    orders: int = 55
+    loanRate: int = 8
+    creditSupply: int = 100
 
     def __post_init__(self):
         for key, value in asdict(self).items():
@@ -37,7 +45,9 @@ class Conditions:
 
 LIMITS = dict(cooperative=(0, 1000000), mortgages=(0, 1000000), offer=(0, 100),
               takeup=(0, 100), phase=(1, 25), oversight=(0, 100), audit=(0, 500),
-              fine=(0, 500), citizen=(0, 500), official=(0, 500), ban=(0, 50))
+              fine=(0, 500), citizen=(0, 500), official=(0, 500), ban=(0, 50),
+              learning=(0, 100), peers=(0, 100), land=(0, 2000), exports=(25, 160),
+              imports=(50, 250), orders=(0, 250), loanRate=(0, 36), creditSupply=(0, 200))
 INITIAL = Conditions()
 
 
