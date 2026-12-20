@@ -207,13 +207,31 @@ function titleExport(mode='all',id){
  saveText('PolicyLab-titles-'+mode+'.csv',lines.join('\r\n'),'text/csv')
 }
 const incomeGroups={accounts:'Бюджет семьи сохранился',tenants:'Платят аренду оба года',stable:'Те же арендаторы и состав семьи',fixedJobs:'Те же люди работают'}
-const incomeParts={prior:'Доход в 2026',focal:'Основной работник',other:'Другие поступления',gross:'Доход в 2027',local:'Местные предприятия',external:'Внешние работодатели',site:'Работа на стройке',pension:'Пенсии'}
+const incomeParts={prior:'Доход в 2026',focal:'Основной работник',other:'Другие поступления',gross:'Доход в 2027',local:'Местные предприятия',external:'Внешние работодатели',site:'Работа на стройке',pension:'Пенсии',
+ openPay:'Остальной заработок',openPension:'Пенсионные поступления',openOther:'Прочие поступления',unassigned:'Без получателя или источника',continuedOther:'Сохранившиеся прочие поступления'}
+const incomeYearKeys=['income','payroll','outsidePay','pensions','continuedOther']
+function incomeYears(o){
+ const rows=o.paths[socState.track].rows.slice(1)
+ const details=rows.map(r=>{
+  const outside=r.outsidePay+r.pensions+r.continuedOther
+  const share=r.income?socNum(100*outside/r.income,2)+'%':'—'
+  return socRow([r.year,...incomeYearKeys.map(k=>socNum(r[k])),share])
+ }).join('')
+ return `<section class="card"><div class="spread"><h2>Сколько поступает извне</h2><button onclick="incomeAnnualExport()">Все годы и ветки · CSV</button></div>
+ <p>Все семьи штата, включая приехавших. Суммы в долларах за год до налогов. В общий заработок уже входит работа на внешних работодателей.</p>
+ <details><summary>Доходы за ${rows.length} ${socYears(rows.length)} · доля внешних источников</summary>
+ ${table(['Год','Доход','Заработок','Из него внешний','Пенсии','Прочие','Извне, %'],details)}</details>
+ <small>Доля внешних источников включает внешнюю зарплату, пенсии и прочие поступления. Это часть дохода семей. Торговля, кредиты и перемещение капитала учитываются отдельно.</small></section>`
+}
 function incomeView(o){
  const s=socState,x=o.paths[s.track].rows[1].incomeBridge
  const key=s.incomeGroup||'fixedJobs',a=x[key]
+ const weight=o.scope.conditions.incomeLink||0
+ const before=weight?['focal','openPay','openPension','openOther','unassigned','prior']:['focal','other','prior']
+ const after=['local','external','site','pension',...(weight?['continuedOther']:[]),'gross']
  const group=(b,n)=>`<div class="socGrid"><div><h3>Декабрь 2026 · за весь год</h3>
- ${['focal','other','prior'].map(k=>socLine(incomeParts[k],n?socCash(b[k]/n):'—')).join('')}</div>
- <div><h3>Годовой расчёт · 2027</h3>${['local','external','site','pension','gross'].map(k=>socLine(incomeParts[k],n?socCash(b[k]/n):'—')).join('')}</div></div>`
+ ${before.map(k=>socLine(incomeParts[k],n?socCash(b[k]/n):'—')).join('')}</div>
+ <div><h3>Годовой расчёт · 2027</h3>${after.map(k=>socLine(incomeParts[k],n?socCash(b[k]/n):'—')).join('')}</div></div>`
  const studies=o.propertyStudy?.income
  const selected=b=>b.n?socDiff(b.growth/b.n):'—'
  const breakdown=b=>table(['Группа','Семей','2026, $','2027, $','Разница, $'],Object.entries(incomeGroups).map(([k,label])=>{
@@ -226,16 +244,28 @@ function incomeView(o){
  ${socCard('Работают в 2026',socNum(a.employedBefore),'Включая оценку занятости')}${socCard('Работают в 2027',socNum(a.employedAfter),'На конец года')}</div>
  ${group(a,a.n)}
  ${typeof workView==='function'?'<button class="link" onclick="workOpen(2)">Сравнить договоры, часы и ставки →</button>':''}
- <p>В 2026 году прочие поступления объединены на уровне семьи. В 2027 году модель отдельно рассчитывает заработки взрослых и пенсии. В группе с теми же работающими людьми меняются оплата, работодатели и правила учёта.</p>
+ <p>Вес исходных доходов · <b>${weight}%</b>. ${weight?'Состав поступлений за 2026 год оценён по группам семей из обследования ACS. Суммы без получателя или источника остаются в 2026 году. Местный труд оплачивается по договору, внешний заработок учитывает непрерывность работы.':'В 2026 году прочие поступления объединены на уровне семьи. В 2027 году модель заново рассчитывает заработки взрослых и пенсии.'}</p>
  ${breakdown(x)}
  <small>Группы вложены. Для арендаторов нужен положительный доход в обоих годах. В последней строке проверяется занятость каждого человека на конец обоих лет. Смена дохода может отражать сам переход между моделями.</small>
  <div class="repButtons"><button onclick="incomeExport()">Разложение по веткам CSV</button></div></section>
+ <section class="card"><h2>Резкие изменения дохода</h2>
+ <p>Доход вырос или упал как минимум вдвое у ${socNum(x.largeChanges)} из ${socNum(x.comparable)} семей с тем же составом и занятостью${x.comparable?' · <b>'+socNum(100*x.largeChanges/x.comparable,2)+'%</b>':''}.</p>
+ <small>Здесь учитываются все виды жилья. Нужен положительный доход в 2026 году. Падение до нуля в 2027 году тоже считается. Фильтр группы выше на этот расчёт не влияет.</small></section>
+ ${incomeYears(o)}
  <section class="card"><h2>Исходная семья №${o.scope.follow}</h2>
  ${x.focus?group(x.focus,1)+`<p>Состав семьи ${x.focus.stable?'сохранился':'изменился'}. Изменение дохода за год <b>${socDiff(x.focus.growth)} $</b>.</p>`:'<p>Семья больше не ведёт отдельный бюджет в штате.</p>'}
  <small>Для просмотра другой семьи укажите её номер в условиях и запустите расчёт. Поступления от продажи жилья, переоценка, дополнительные пособия и инвестиции не входят в эти суммы.</small></section>
- ${studies?`<section class="card"><div class="eyebrow">Отдельное исследование · без инициативы</div><h2>20 выборок по 10 000 исходных семей</h2>${breakdown(studies)}
+ ${studies?`<section class="card"><div class="eyebrow">Отдельное исследование · без инициативы · вес 0%</div><h2>20 выборок по 10 000 исходных семей</h2>${breakdown(studies)}
  <p>В группе с теми же работающими людьми среднее изменение заработка основного работника составило ${socDiff((studies.fixedJobs.primaryWages-studies.fixedJobs.focal)/studies.fixedJobs.n)} $. Остальная разница связана с переходом от прочих поступлений к заработкам остальных членов семьи и пенсиям.</p>
  <small>Каждая сопоставимая семья имеет одинаковый вес. Результаты этой таблицы фиксированы и не меняются при выборе проекта.</small></section>`:''}`
+}
+function incomeAnnualExport(){
+ const o=socState.out,lines=['path,year,incomeLink,'+incomeYearKeys.join(',')+',externalTotal,comparable,largeChanges']
+ for(const [path,p] of Object.entries(o.paths))for(const r of p.rows.slice(1)){
+  lines.push([path,r.year,o.scope.conditions.incomeLink,...incomeYearKeys.map(k=>r[k]),
+   r.outsidePay+r.pensions+r.continuedOther,r.incomeComparable??'',r.incomeJumps??''].join(','))
+ }
+ saveText('PolicyLab-income-annual.csv',lines.join('\r\n'),'text/csv')
 }
 function incomeExport(){
  const x=socState.out.paths,keys=Object.keys(x.law.rows[1].incomeBridge.accounts)

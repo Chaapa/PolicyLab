@@ -48,9 +48,9 @@ async function inspect(name) {
     assert.match(social(),/Выбор депутатов/)
     assert.equal(run('socState.out.scope.conditions.discipline'),run('socInitial().discipline'))
     assert.equal(run('socInitial().agenda'),0)
-    assert.equal(run('Object.keys(socInitial()).length'),64)
-    assert.equal(run('Object.keys(socState.out.scope.conditions).length'),64)
-    for (const key of ['purchaseMode','caseYears','spendingPriority']) {
+    assert.equal(run('Object.keys(socInitial()).length'),65)
+    assert.equal(run('Object.keys(socState.out.scope.conditions).length'),65)
+    for (const key of ['purchaseMode','caseYears','spendingPriority','incomeLink']) {
       assert.equal(run('socInitial().'+key),0)
     }
     assert.equal(run('Object.entries(socInitial()).every(([k,v])=>socState.out.scope.conditions[k]===v)'),true)

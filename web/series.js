@@ -2,6 +2,8 @@
 const repGroups={tenants:'Арендаторы',ownerFamilies:'Собственники',lowIncome:'Доход до $35 тыс.',businessFamilies:'Владельцы бизнеса',childFamilies:'Семьи с детьми в 2026 году'}
 const repMetrics={...(typeof foundationView==='function'?foundationMetrics:{}),...Object.fromEntries(Object.entries(repGroups).map(([k,v])=>[k,v+' · капитал, $'])),
  budget:'Баланс казны, $',owners:'Семьи в собственном жилье',stressed:'Семьи с недоплатой',population:'Население',
+ income:'Доход семей до налогов, $',payroll:'Заработок всех работников, $',outsidePay:'У внешних работодателей, $',
+ pensions:'Пенсии, $',continuedOther:'Прочие поступления из 2026 года, $',
  employees:'Занятые',domesticJobs:'Рабочие места в компаниях',plantsOpen:'Предприятия',corporate:'Жильё у компаний',
  debt:'Ипотечный долг, $',publicDebt:'Долг бюджета, $',rentMean:'Средняя аренда, $',aid:'Выплаты, $',tax:'Подоходный налог, $',
  divorces:'Разводы',supportPaid:'Алименты, $',careCost:'Опека, $',crimes:'Нарушения',defaults:'Взыскания жилья',built:'Построено за год',

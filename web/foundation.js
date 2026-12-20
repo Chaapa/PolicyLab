@@ -22,14 +22,17 @@ const foundationWarnings={
 }
 function foundationSettings(s,item){
  const select=(k,labels)=>`<label>${socAssumptions[k][0]}<select aria-label="${socAssumptions[k][0]}" onchange="socState.conditions['${k}']=Number(this.value);socChanged()">${options(labels,s.conditions[k])}</select></label>`
- return `<div class="spread"><h3>Бюджет, надзор и жильё</h3><button type="button" onclick="foundationSet()">Общий эксперимент 0.30</button></div>
+ return `<div class="spread"><h3>Переход от доходов 2026 года</h3><button type="button" onclick="foundationSet(100)">Общий эксперимент 0.31</button></div>
+ <div class="socSettings">${item(['incomeLink',socAssumptions.incomeLink])}</div>
+ <small>При 0% сохраняется прежний расчёт. При 100% модель использует оценки по обследованию Колорадо для непрерывной внешней работы, пенсий и других поступлений. Местные фирмы платят по своим договорам. Кнопка 0.31 включает общий эксперимент 0.30 с весом 100%.</small>
+ <div class="spread"><h3>Бюджет, надзор и жильё</h3><button type="button" onclick="foundationSet()">Общий эксперимент 0.30</button></div>
  <div class="socSettings">${select('spendingPriority',foundationPriority)}${item(['caseYears',socAssumptions.caseYears])}${select('purchaseMode',foundationPurchase)}</div>
  <small>Кнопка заменит начальные условия и сохранит ваш проект. Включатся торги, найм в течение года, инициативы депутатов, лимит долга, вклады, планы, расписание, уход, обучение и возврат банков. Перенос дел на 0 лет закрывает непроверенные сигналы сразу.</small>`
 }
-function foundationSet(){
+function foundationSet(incomeLink=0){
  const s=socInit()
  if(s.loading||fixed)return
- s.conditions={...socInitial(),...foundationPreset}
+ s.conditions={...socInitial(),...foundationPreset,incomeLink}
  s.open=true;s.dirty=true;s.error=''
  socView()
 }

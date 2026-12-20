@@ -79,6 +79,7 @@ const socAssumptions={
  depositYears:['Срок вклада, лет',1,1,5],timeHours:['Часов на взрослого в месяц',0,0,240],
  studyHours:['Учёба в месяц, ч',40,1,120],careHours:['Уход за ребёнком в месяц, ч',30,0,120]}:{}),
  ...(typeof foundationView==='function'?{
+ incomeLink:['Вес исходных доходов, %',0,0,100],
  purchaseMode:['Выкуп жилья',0,0,2],spendingPriority:['Порядок расходов',0,0,2],caseYears:['Перенос дел, лет',0,0,5]}:{}),
  ...(typeof recoveryView==='function'?{
  reopenYears:['Полных лет до открытия банка',0,0,5],courseScale:['Отдача от обучения',0,0,1],
@@ -361,6 +362,9 @@ async function socRun(preview=false,parliament=false,convert=false,stress=false,
   if(out.paths&&!parliament&&!stress&&!inspect&&typeof foundationView==='function'&&foundationActive(s.conditions)){
    s.tab='foundation';s.track='law';s.index=1
   }
+  if(out.paths&&!parliament&&!stress&&!inspect&&s.conditions.incomeLink){
+   s.tab='handoff';s.track='law';s.index=1
+  }
   s.lifePick='focus';s.lifeUseID=!!inspect
   s.titleUnit=null;s.titleFirm=null;s.titleKind='all';s.titlePage=0
   s.member=null;s.division='initiative'
@@ -392,7 +396,7 @@ function socView(){
  <label>Баланс на декабрь<select onchange="socState.branch=Number(this.value);socChanged()">${options(hasLaw()?{0:'Исходные правила',1:'После поправок 2026'}:{0:'Исходные правила'},s.branch)}</select></label></div>
  <div class="wrap">${Object.entries(socChannels).map(([k,label])=>`<label><input type="checkbox" ${s.channels[k]?'checked':''} onchange="socState.channels['${k}']=this.checked;socChanged()"> ${label}</label>`).join('')}</div>${socParameters(s)}</details>
  </fieldset></section>`
- $('#stage').innerHTML=`<div class="socBody" lang="ru"><div class="spread socHeading"><div><div class="eyebrow">${esc(s.out?.scope?.name||'Colorado')} · PolicyLab ${typeof repNav==='function'?(typeof foundationView==='function'?'0.30':typeof recoveryView==='function'?'0.29':typeof lifeView==='function'?'0.28':typeof walletView==='function'?'0.27':typeof crisisView==='function'?'0.26':typeof workView==='function'?'0.25':typeof titleView==='function'?'0.24':'0.23'):'· Перезапустите сервер для новых функций'}</div><h1>Общество и законы</h1></div>
+ $('#stage').innerHTML=`<div class="socBody" lang="ru"><div class="spread socHeading"><div><div class="eyebrow">${esc(s.out?.scope?.name||'Colorado')} · PolicyLab ${typeof repNav==='function'?(typeof foundationView==='function'?'0.31':typeof recoveryView==='function'?'0.29':typeof lifeView==='function'?'0.28':typeof walletView==='function'?'0.27':typeof crisisView==='function'?'0.26':typeof workView==='function'?'0.25':typeof titleView==='function'?'0.24':'0.23'):'· Перезапустите сервер для новых функций'}</div><h1>Общество и законы</h1></div>
  <div class="socCaption"><b>${socNum(run.config.households)} семей · seed ${run.config.seed}</b><small>${saved} · 2026–${last}</small></div></div>
  ${typeof repNav==='function'?repNav():''}${socMode()==='history'||(fixed&&socMode()==='many')?'':editor}
  <div id="repPane"></div><div id="socResults" aria-live="polite"></div></div>`
@@ -716,6 +720,7 @@ function socIndustry(o,i){
  <section class="card"><h2>Сверка за ${r.year} год</h2><p>Плюс означает приток, минус — отток. Внешние операции включают торговлю, доходы у других работодателей и платежи по сделкам с внешними собственниками.</p>
  <div class="socGrid"><div>${flows(r.sectors,Object.fromEntries(Object.entries(socBalances).slice(0,5)))}</div><div>${flows(r.sectors,Object.fromEntries(Object.entries(socBalances).slice(5)))}</div></div>
  ${r.stateDefault?flows(r.sectors,{localNotes:'Списание требований местных банков',externalNotes:'Списание внешних требований'}):''}
+ ${r.continuedOther?flows(r.sectors,{outsideIncome:'Источник прочих поступлений семей'}):''}
  ${r.bankAid?flows(r.sectors,{bankCapital:'Пополнение капитала банков',outsideCapital:'Взнос внешнего фонда'}):''}
  ${r.depositLoss||r.depositYield?flows(r.sectors,{accountAdjustment:'Списания вкладов за вычетом дохода по вкладам',insuranceFund:'Выплаты страхового фонда'}):''}
  ${socLine('Расхождение за год',socMoneyCents(r.sectorError))}

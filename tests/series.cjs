@@ -95,6 +95,11 @@ async function main(){
   assert.equal(run("saved.split('\\n').length"),1+4*run('socState.years'))
   assert.match(run('saved'),/lateRestored/)
   assert.doesNotMatch(run('saved'),/undefined|NaN|Infinity/)
+  run("socTab('handoff');incomeAnnualExport()")
+  check('#socResults',/Резкие изменения дохода/)
+  assert.equal(run("saved.split('\\n').length"),1+4*run('socState.years'))
+  assert.match(run('saved'),/externalTotal,comparable,largeChanges/)
+  assert.doesNotMatch(run('saved'),/undefined|NaN|Infinity/)
   if(!port)return
   await run("repEnter('many')")
   run("socState.years=3;repState.size=500;repState.count=3;repState.seed=71;socState.text=socExamples[0][1].replace('100','10');repPin('laws');socState.text=socExamples[1][1]")
@@ -133,5 +138,20 @@ async function main(){
   assert.ok(run("Object.entries(foundationPreset).every(([k,v])=>socState.out.scope.conditions[k]===v)"))
   run("socTab('justice')")
   check('#socResults',/Из прошлых лет проверено/)
+  run("foundationSet(100)")
+  await run("socRunOne()")
+  assert.equal(run('socState.error'),'')
+  assert.equal(run('socState.tab'),'handoff')
+  for(const path of ['absent','base','voted','law']){
+    run("socState.track='"+path+"';socYear(1)")
+    check('#socResults',/Без получателя или источника/)
+    check('#socResults',/Сколько поступает извне/)
+    assert.ok(run("socState.out.paths."+path+".rows[1].continuedOther>0"))
+  }
+  run('incomeExport()')
+  assert.match(run('saved'),/openPay,openPension,openOther,unassigned,continuedOther/)
+  run('incomeAnnualExport()')
+  assert.match(run('saved'),/absent,2027,100,/)
+  assert.doesNotMatch(run('saved'),/undefined|NaN|Infinity/)
 }
 main().then(()=>console.log('Series, filters, historical checks and exports OK'+(port?' · live pause, resume, replay and family OK':''))).catch(e=>{console.error(e.stack.slice(0,900));process.exitCode=1})

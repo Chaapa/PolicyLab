@@ -1,6 +1,6 @@
 // Yearly household ledgers, working students and multi-year balances.
 const lifeLabels={
- nursery:'Оплата детского сада',nanny:'Оплата няни',transitions:'Наследство, переезды и состав семьи',wages:'Зарплата и работа на стройке',pensions:'Пенсии',
+ nursery:'Оплата детского сада',nanny:'Оплата няни',transitions:'Наследство, переезды и состав семьи',wages:'Зарплата и работа на стройке',pensions:'Пенсии',continuedOther:'Прочие поступления из 2026 года',
  tax:'Подоходный налог и сборы',grants:'Выплаты штата',tuition:'Оплата курсов',returns:'Доходность сбережений',
  market:'Покупки у предприятий',ownerPay:'Дивиденды предприятий',venture:'Открытие фирмы',
  support:'Алименты и опека',justice:'Нарушения, возвраты и штрафы',propertyTrade:'Расчёты при сделках с жильём',
