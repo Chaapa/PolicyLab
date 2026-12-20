@@ -1,10 +1,14 @@
-# PolicyLab 0.4 • Interpreting a run
+# PolicyLab 0.5 • Interpreting a run
 
 ## Regional scope
 
-The atlas opens on the United States. The map uses [Natural Earth public domain geography](https://www.naturalearthdata.com/about/terms-of-use/) for the world and US states. Alaska and Hawaii are insets. [The build script](../tools/build_atlas.py) projects and simplifies the features. [Map data](../web/map.json) records original URLs and checksums. The simulation requires no online tiles.
+The atlas opens over the contiguous United States. Countries and US states share a single pan-and-zoom surface using [Natural Earth public domain geography](https://www.naturalearthdata.com/about/terms-of-use/). The [build script](../tools/build_atlas.py) projects both layers into Web Mercator. Alaska and Hawaii appear at their geographic locations. Outlines use different levels of detail and can diverge slightly near coasts and borders. The scale bar estimates distance at the center latitude. [Map data](../web/map.json) records the source URLs and checksums. No online tiles are required.
 
-[Regional routing](../policylab/state/regions.py) reads small metadata files under `data/regions/<country>/<state>/region.json`. A state loads its own `laws` and `population` directories. Country and world plans can enumerate their installed law folders. The atlas and simulation API enable only US-CO. Full US coverage requires federal rules, state-specific mechanisms, calibrated populations and cross-state settlement. The geographic coverage of the map exceeds the coverage of the economic model.
+Click a state or country to toggle it. Clicking the United States at world scale zooms to states. Drag, pinch or use the wheel to navigate. **Scales** fits the world, the contiguous US, the current selection or a supported model location. Press `/` to search by English or Russian name, use the arrows to choose a result and press Enter to add it and zoom in. Escape closes the menu. The map also supports arrow keys and plus or minus when focused.
+
+The bottom bar counts selected places and available models. Open the count to see the entire list, locate individual areas or remove them. **Clear all** resets the selection. Only the selected geographic IDs are saved in browser storage when available. They survive a reload on the same origin. Returning from a model retains both the selection and map position. Unavailable places remain marked as **Map only**. A launch uses one explicitly named, supported region. No cross-region economy or combined jurisdiction is inferred from a multi-selection.
+
+[Regional routing](../policylab/state/regions.py) reads small metadata files under `data/regions/<country>/<state>/region.json`. A state loads its own `laws` and `population` directories. Country and world plans can enumerate their installed law folders. The atlas and simulation API enable only US-CO. Map coverage is generated from enabled regional manifests with registered engine support. The map matches regions by stable ID, such as `US-CO`. Adding a geographic shape or a manifest alone cannot turn on a simulation. Full US coverage requires federal rules, state-specific mechanisms, calibrated populations and cross-state settlement. The geographic coverage of the map exceeds the coverage of the economic model.
 
 ## Reading the first screen
 

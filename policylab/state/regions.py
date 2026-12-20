@@ -6,6 +6,8 @@ import json
 ROOT = Path(__file__).resolve().parents[2]
 REGIONS = ROOT / "data" / "regions"
 DEFAULT_REGION = "US-CO"
+# Catalog metadata can describe more territories than this engine can simulate.
+ENGINE_REGIONS = frozenset({DEFAULT_REGION})
 
 
 @dataclass(frozen=True)
@@ -44,9 +46,15 @@ def law_folders(scope, root=REGIONS):
     return matched
 
 
+def available_models(root=REGIONS):
+    """Expose only configured adapters with a matching enabled regional manifest."""
+    return [dict(id=r.code, name=r.name, year=r.year) for r in catalog(root).values()
+            if r.enabled and r.code in ENGINE_REGIONS]
+
+
 def select(scope=DEFAULT_REGION):
     region = catalog().get(scope)
-    if not region or not region.enabled or scope != DEFAULT_REGION:
+    if not region or not region.enabled or scope not in ENGINE_REGIONS:
         raise ValueError("Only Colorado has a complete simulation configuration.")
     return region
 

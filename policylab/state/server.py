@@ -12,7 +12,7 @@ from .agents import Experiment
 from .analysis import summarize, trace
 from .engine import simulate
 from .library import INDEX, LANDING, ROOT, search, read_block
-from .regions import ACTIVE, select
+from .regions import ACTIVE, available_models, select
 from .policy import BASE, PACKAGES, RULES, WAGE_SOURCE, check_edition
 from .runner import DEFAULT, flat_tables, resident_tables
 from .drafts import parse_bill, local_model, OLLAMA
@@ -47,13 +47,18 @@ def extras(summary):
 def html(boot=None):
     template = (WEB / "index.html").read_text(encoding="utf-8")
     payload = json.dumps(boot, ensure_ascii=False, allow_nan=False).replace("<", "\\u003c")
+    models = available_models()
+    if boot is not None:
+        models = [m for m in models if m["id"] == boot["region"]]
+
     def combine(*files):
         return "\n".join((WEB/f).read_text(encoding="utf-8") for f in files)
     return (template.replace("/*THEME*/", combine("style.css","atlas.css","explore.css"))
             .replace("/*GEO*/null", combine("map.json").replace("<", "\\u003c"))
             .replace("/*DATA*/null", payload)
+            .replace("/*MODELS*/null", json.dumps(models).replace("<", "\\u003c"))
             .replace("/*APP*/", combine("lab.js","institutions.js","economy.js","surveys.js","assistant.js",
-                                       "explore.js","designer.js","atlas.js")))
+                                       "explore.js","designer.js","geography.js","atlas.js")))
 
 
 def make_report(paired, destination):

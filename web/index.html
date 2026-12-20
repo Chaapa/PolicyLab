@@ -3,12 +3,12 @@
 <title>PolicyLab · Simulation atlas</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23133240'/%3E%3Cpath d='M6 29L15 10L20 21L26 14L34 29Z' fill='%237ae5bd'/%3E%3Ccircle cx='27' cy='8' r='3' fill='%23ffcb79'/%3E%3C/svg%3E">
 <style>/*THEME*/</style></head>
-<body>
+<body class="mapView">
 <header>
   <button class="brand" onclick="showAtlas()" aria-label="PolicyLab · Return to map"><svg width="35" height="35" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#99ead1"/><path d="M6 29L15 10L20 21L26 14L34 29Z" fill="#11333e"/><circle cx="27" cy="8" r="3" fill="#11333e"/></svg>PolicyLab</button>
-  <nav id="nav"></nav>
+  <nav id="nav" hidden></nav>
   <button id="backMap" hidden onclick="showAtlas()">← Map</button>
-  <span class="badge" id="atlasLabel">Local edition · 2026</span>
+  <div id="atlasLabel"></div>
 </header>
 <section id="atlas"></section>
 <div id="app" hidden>
@@ -18,6 +18,6 @@
 <div class="toast" id="toast" role="status" hidden></div>
 <dialog id="modal"></dialog>
 <dialog id="progressDialog" aria-label="Simulation in progress" oncancel="event.preventDefault()"></dialog>
-<script>const atlasGeometry=/*GEO*/null,initialData=/*DATA*/null;
+<script>const modelRegions=/*MODELS*/null,atlasGeometry=/*GEO*/null,initialData=/*DATA*/null;
 /*APP*/</script>
 </body></html>

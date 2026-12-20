@@ -13,15 +13,16 @@ from policylab.state.drafts import parse_bill, local_model
 from policylab.state.engine import simulate
 from policylab.state.library import digest
 from policylab.state.policy import BASE
-from policylab.state.regions import ACTIVE, catalog, law_folders, select
+from policylab.state.regions import ACTIVE, available_models, catalog, law_folders, select
 from policylab.state.server import Service, WEB
 from policylab.state.surveys import sensitivity
 from policylab.state.welfare import gini
 
 
 def test_geography_and_routing(tmp_path):
-    geometry = json.loads((WEB / "map.json").read_text())
+    geometry = json.loads((WEB / "map.json").read_text(encoding="utf-8"))
     assert len(geometry["states"]) == 51 and len(geometry["world"]) >= 170
+    assert next(r["local"] for r in geometry["states"] if r["code"] == "CO") == "Колорадо"
     assert sum(o["code"]=="CO" for o in geometry["states"]) == 1
     assert law_folders("US-CO") == [ACTIVE.laws]
     assert ACTIVE.people.parent == ACTIVE.laws.parent and ACTIVE.people != ACTIVE.laws
@@ -34,6 +35,11 @@ def test_geography_and_routing(tmp_path):
         (item/"region.json").write_text(json.dumps(dict(code="US-"+code, name=code, year=2026,
              laws="laws", population="population", simulation=code=="CO")))
     assert len(catalog(tmp_path)) == 2
+    assert available_models(tmp_path) == [{"id": "US-CO", "name": "CO", "year": 2026}]
+    # Marking an unimplemented adapter as enabled cannot make it a runnable model.
+    manifest = tmp_path / "US" / "NY" / "region.json"
+    manifest.write_text(json.dumps({**json.loads(manifest.read_text()), "simulation": True}))
+    assert [item["id"] for item in available_models(tmp_path)] == ["US-CO"]
     assert law_folders("US-NY",tmp_path)==[tmp_path/"US"/"NY"/"laws"]
     assert set(law_folders("US",tmp_path))=={tmp_path/"US"/c/"laws" for c in ["NY","CO"]}
 

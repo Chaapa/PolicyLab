@@ -1,12 +1,12 @@
 # PolicyLab
 
-## PolicyLab 0.4 • Colorado simulation atlas
+## PolicyLab 0.5 • Colorado simulation atlas
 
 Double-click **Start-PolicyLab.cmd** on Windows with 64-bit Python 3.12. The launcher creates a local environment from bundled wheels when needed and opens [PolicyLab](http://127.0.0.1:8518/). It uses another available loopback port if this port is busy. The first launch builds a search index from the bundled Colorado archive. Keep the terminal open while using the app. Stop it with Ctrl+C.
 
 [Open the baseline offline](runs/colorado/overview.html) · [Open a worked comparison](runs/colorado/report.html) · [Compare packages](runs/colorado/menu.csv) · [See the model, assumptions and sources](docs/state-model.md)
 
-1. Select the highlighted **Colorado** area on the map. The world view leads to the US map. Only Colorado is available. The [regional catalog](data/regions/US/CO/region.json) separates [laws](data/regions/US/CO/laws) from [population data](data/regions/US/CO/population).
+1. Select **Colorado** directly on the map, then choose **Open Colorado** in the bottom bar. Click more states or countries to add them to your selection. Click again to remove them. Use **Scales** for a world view, the contiguous United States, a model location or the full selection. Search in English or Russian. Only Colorado currently has a runnable simulation. **Open Colorado only** preserves other markers while running just that model. The [regional catalog](data/regions/US/CO/region.json) separates [laws](data/regions/US/CO/laws) from [population data](data/regions/US/CO/population).
 2. Start with **Overview** under **Current rules**. The first run has no proposed bill. Choose a month, quarter, year or custom range. Switch between totals and monthly averages. See how many residents cover their expenses, compare income bands and inspect earnings, market activity, living standards, government accounts and the cash ledger. **See baseline rules** links the ten modeled channels to their sources.
 3. **Groups** ranks residents across twelve dimensions. Pick a measure and rank by mean, median or total. Select a group for the components of its shared budget. **Survey evidence** presents the observed population separately. **Ownership** shows concentration and the largest simulated holders. **Trends** lets you open a month from the chart or inspect monthly counts.
 4. Choose **Design a change**. Use **Adjust a rule** for 16 numeric or on/off controls, **Explore scenarios** for 14 starting points or **Write a bill** for a text proposal. In English or Russian, try “Minimum wage $20, child benefit $200”. Review each value and the start month. **Save bill** and **Open bill** use [small JSON files](bills/worker-tenant.json) containing changes only. Only **Run comparison** starts the direct comparison, assuming approval.
@@ -19,7 +19,7 @@ The two offline HTML reports include saved month, quarter, half-year and year-to
 
 ### Rebuild or extend an experiment
 
-Run the first command in the extracted folder for the reference run, nine bills, a no-change control, 30 paired draws of the default bill, HTML report and Python tests. The remaining commands show independent experiments with an installed environment. Optional institutional checks use `node tests/decisions.cjs` with Node.js.
+Run the first command in the extracted folder for the reference run, nine bills, a no-change control, 30 paired draws of the default bill, HTML report and Python tests. The remaining commands show independent experiments with an installed environment. Optional Node.js checks include `node tests/geography.cjs` for multi-selection, `node tests/views.cjs` for the offline views and `node tests/decisions.cjs` for voting rules.
 
 ```powershell
 py -3.12 reproduce.py --state

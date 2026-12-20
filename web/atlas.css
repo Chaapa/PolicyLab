@@ -1,17 +1,112 @@
-header{gap:20px}button.brand,#backMap{color:white;background:none;border:0;white-space:nowrap}button.brand{padding:0}#backMap{margin-left:auto;border:1px solid #ffffff3d;padding:7px 12px;color:#b5eddb}.mapView{background:#0d2632;color:#f1faf9;min-height:100vh}.mapView header{border-bottom:1px solid #bde8e51a;background:transparent}.mapView .eyebrow{color:#8ae3c1;letter-spacing:.16em}.mapView .badge{color:#bdd8db;border-color:#587581}
-#atlas{background:radial-gradient(ellipse at 29% 42%,#20475666,transparent 71%);min-height:calc(100vh - 66px)}
-.atlasInner{max-width:1600px;margin:auto;padding:clamp(22px,4.3vh,70px) clamp(18px,4vw,82px) 25px}.mapHeading,.mapFoot,.mapLegend,.regionRows div,.regionBody button,.metricLine,.runStamp{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.mapHeading h1{font-size:clamp(32px,3.35vw,55px)}.switchMap,.topSwitch{display:flex;gap:4px;padding:4px;border-radius:11px;background:#08222d;border:1px solid #36515b}
-.switchMap button,.topSwitch button{font-size:13px;border:0;background:transparent;color:#bad2d9;padding:9px 18px;font-weight:550;white-space:nowrap}.switchMap .selected{background:#2b5260;color:white}
-.mapGrid{display:grid;grid-template-columns:minmax(0,1fr) clamp(296px,25vw,370px);gap:clamp(16px,2vw,40px);margin-top:22px}
-.mapSurface,.regionCard{border-radius:20px;overflow:hidden;border:1px solid #42606b;box-shadow:0 12px 40px #041e282b}
-.mapSurface{background:linear-gradient(145deg,#173b49,#112e3c);display:flex;flex-direction:column;justify-content:center;position:relative;min-width:0;padding:16px 0 42px}.mapSurface svg{width:100%;display:block;max-height:62vh}
-.land{fill:#385d6d;stroke:#0f2c38;stroke-width:1.55;stroke-linejoin:round;transition:fill .16s}.land:hover{fill:#517a88}.land.activeLand{fill:#7de6bd;cursor:pointer;stroke:#d9fff3;stroke-width:2}.land.activeLand:hover,.land.activeLand:focus{fill:#b5ffdd}
-.stateName{fill:#c2d5da;font-size:15px;text-anchor:middle;dominant-baseline:middle;font-weight:550;letter-spacing:.05em}.stateName.core{font-weight:750;fill:#0d3641;font-size:18px}
-.mapHint{position:absolute;top:17px;left:20px;font-size:13px;color:#b9d1da;pointer-events:none}
-.mapLegend{position:absolute;bottom:15px;left:20px;right:20px;justify-content:start;color:#c5dbe0;font-size:12px;gap:20px}.mapLegend i,.readyDot:before{display:inline-block;width:10px;height:10px;border-radius:3px;background:#7de6bd;margin-right:6px;content:""}.mapLegend span:nth-child(2) i{background:#517a88}.mapLegend a{color:#a7c3ca;margin-left:auto;font-weight:400}
-.regionCard{background:#f6faf8;color:#17333d;border:0;display:flex;flex-direction:column}.mountains{background:#d6e8df;flex:1;display:grid;align-content:end}.mountains svg{width:100%;display:block}
-.regionBody{padding:clamp(20px,2vw,32px)}.regionBody .eyebrow{color:#536f75}.regionBody h2{font-size:clamp(32px,3vw,44px);letter-spacing:-.05em;margin:8px 0}.readyDot{color:var(--teal);font-weight:600;font-size:12px}.readyDot:before{width:8px;height:8px;background:#009878;border-radius:50%}.regionRows{margin:19px 0}.regionRows div,.metricLine{padding:10px 0;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}.regionRows b,.metricLine b{color:var(--ink)}.regionBody button{width:100%;padding:13px 18px}.regionBody button span{font-size:19px;line-height:1}.mapFoot{margin-top:20px;color:#9ebcc7;font-size:12px;flex-wrap:wrap}
+header{gap:20px}button.brand,#backMap{color:white;background:none;border:0;white-space:nowrap}button.brand{padding:0}#backMap{margin-left:auto;border:1px solid #ffffff3d;padding:7px 12px;color:#b5eddb}
+.mapView{--dock:#112d3a;--edge:#375662;--accent:#8aebc4;--sea:#0d2532;--faded:#a6c2ce;--headerH:68px;height:100vh;height:100dvh;background:var(--sea);color:#f3fbff;overflow:hidden;color-scheme:dark;display:grid;grid-template-rows:var(--headerH) minmax(0,1fr)}
+.mapView header{height:var(--headerH);gap:22px;border-bottom:1px solid #43616c82;background:#0d2632;z-index:10;padding:0 clamp(16px,2.4vw,48px)}
+.mapView header .brand{height:100%;outline-offset:-3px}
+.mapView button,.mapView input{color:inherit;background:transparent;border:0}
+.mapView button{display:inline-flex;align-items:center;justify-content:center;gap:8px;line-height:1.3}
+.mapView button:hover:not(:disabled,:is(.brand)){background:#294958}
+.mapView button:focus-visible,.mapView .geoSearch:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+#atlasLabel{display:flex;align-items:center;gap:22px;flex:1;min-width:0}
+.atlasTitle{font-size:18px;font-weight:600;letter-spacing:-.025em;line-height:26px;margin:0;padding-left:22px;border-left:1px solid #45606b;color:#d4e5e9}
+.atlasStatus,.mapReadyLabel{display:inline-flex;align-items:center;gap:9px;white-space:nowrap;font-size:13px;color:#bfdbdf}
+.atlasStatus i,.readyPlaces i,.geoRows i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px #80f5c118}
+.geoSearch{margin-left:auto;position:relative;display:flex;align-items:center;gap:10px;border:1px solid #3c5965;background:#183642;border-radius:11px;width:clamp(236px,28vw,450px);padding:0 12px;min-width:0}
+.geoSearch label{display:flex;color:#bed3db;cursor:text}
+.geoSearch input{width:100%;outline:none;padding:10px 0;font-size:14px}
+.geoSearch input::placeholder{color:#abc3cd;opacity:1}
+.geoSearch kbd{font:12px 'Segoe UI';color:var(--faded);border:1px solid #52707b;border-radius:5px;padding:0 6px}
+#atlas{display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:0;min-width:0;position:relative}
+.mapCanvas{min-height:0;min-width:0;position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 42% 42%,#204756 0,#123242 52%,#0c2532 100%)}
+.mapCanvas:after{content:'';position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 78px 2px #00192336;background:radial-gradient(ellipse 42% 33% at top left,#0c2836b5,transparent),linear-gradient(0deg,#0c233254,transparent 11%)}
+#regionMap{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none;cursor:grab;outline:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#regionMap:focus-visible{outline:2px solid #75daba;outline-offset:-4px}
+.meridians{stroke:#aee4e9;stroke-width:.7;opacity:.087;pointer-events:none;fill:none}
+.territory{stroke:#112f3b;stroke-width:1.25;stroke-linejoin:round;cursor:cell;outline:none;fill:#335564;transition:fill .13s,stroke .13s}
+.country{fill:#294955;stroke:#0f303e}
+.territory.subregion{fill:#406472;stroke:#143948;stroke-width:1.4}
+.territory.containsModel{fill:#36615e;stroke:#8ae4bf;stroke-width:1.55;cursor:zoom-in}
+.territory.hasModel{fill:#75e0b5;stroke:#b0f5da;stroke-width:1.8}
+.territory.isPicked{fill:#5774be;stroke:#c3d5ff;stroke-width:2}
+.territory.isPicked.hasModel{fill:#61d6b1;stroke:#e1fff4;stroke-width:3}
+#regionMap:not(.panning) .territory:hover,.territory:focus-visible{fill:#567e8c;stroke:#a7d7e8;stroke-width:2}
+#regionMap:not(.panning) .territory.hasModel:hover,.territory.hasModel:focus-visible{fill:#96f0cf;stroke:#defff2}
+#regionMap:not(.panning) .territory.isPicked:not(.hasModel):hover{fill:#6c8cdb}
+#regionMap .territory:focus-visible{stroke:#ffdc94;stroke-width:3}
+#regionMap.panning,#regionMap.panning .territory{cursor:grabbing;transition:none}
+.subdivisionView .country[aria-hidden=true],#regionMap:not(.subdivisionView) #stateLayer .territory:not(.isPicked,.hasModel){display:none}
+#regionMap:not(.subdivisionView) #stateLayer .hasModel{stroke-width:.7}
+#regionMap:not(.subdivisionView) #stateLayer{pointer-events:none}
+#regionMap:not(.subdivisionView) #stateLayer .isPicked{fill:#4c70c1;stroke:#e4fffa;stroke-width:.7}
+#regionMap:not(.subdivisionView) .meridians{opacity:.04}
+#geoNames{pointer-events:none;user-select:none}
+.geoLabel text{font:600 12px 'Segoe UI',sans-serif;letter-spacing:.055em;text-anchor:middle;dominant-baseline:middle;fill:#d7e5e9;paint-order:stroke;stroke:#385c6999;stroke-linejoin:round;stroke-width:2.4px}
+.geoLabel.country text{font-size:12px;fill:#a7c3ca;font-weight:600;letter-spacing:.11em;text-transform:uppercase;stroke:#284954}
+.geoLabel.marked text,.geoLabel.tiny text{font-size:13px;letter-spacing:.01em;font-weight:700;fill:white;stroke:#293e65;stroke-width:2.5px}
+.geoLabel.model text{fill:#0c3940;stroke:#95ebcc;stroke-width:2.3px}
+.geoLabel .pinHalo{fill:#19385544;stroke:#e0fff799;stroke-width:1}
+.geoLabel .pinCore{fill:#16344b;stroke:#dbe8ff;stroke-width:1.4}
+.geoLabel.model .pinCore{fill:#0b3e40;stroke:#b9ffdf}
+.geoLabel.marked path,.geoLabel.tiny path{fill:none;stroke:#ebfffc;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.geoLabel.tiny text{font-size:10px}
+.geoLabel.tiny .pinHalo{display:none}
+.zoomStack,.mapMenu{background:#102e3beb;box-shadow:0 9px 26px #03172244;border:1px solid #486976;border-radius:13px;backdrop-filter:blur(16px)}
+.zoomStack{position:absolute;z-index:2;right:clamp(14px,2.4vw,48px);top:50%;transform:translateY(-50%);overflow:hidden;display:grid}
+.zoomStack button{border-radius:0;padding:0;width:43px;height:43px}
+.zoomStack button+button{border-top:1px solid #456572}
+.zoomStack button:focus-visible{outline-offset:-3px}
+#geoTip{position:absolute;pointer-events:none;padding:8px 13px;border:1px solid #547786;border-radius:9px;background:#0e2836f5;color:#f8fffb;font-size:12px;font-weight:600;z-index:3;box-shadow:0 4px 12px #06141d26}
+.mapLegend,.mapAttribution{position:absolute;bottom:19px;display:flex;align-items:center;gap:17px;font-size:12px;color:#c5dbe0;z-index:1;text-shadow:0 1px 5px #071a25}
+.mapLegend{left:clamp(18px,2.6vw,54px);pointer-events:none}
+.mapLegend span{display:inline-flex;align-items:center;gap:6px}
+.mapLegend i{width:11px;height:11px;display:inline-block;border-radius:3px;background:#537886;box-shadow:0 0 0 1px #abc5cc55 inset}
+.mapLegend .modelDot{background:#75e0b5}.mapLegend .selectionDot{background:#7998ed}
+.mapAttribution{right:clamp(16px,2.5vw,52px);font-size:11px}
+.mapAttribution a{color:#b4cad3;font-weight:400;text-decoration:none}
+#distanceBar{display:inline-flex;justify-content:center;text-align:center;white-space:nowrap;line-height:10px;height:6px;border:1px solid #adcad5;border-top:0;align-items:flex-end;padding-bottom:5px;min-width:40px}
+.selectionDock{position:relative;display:flex;gap:20px;align-items:center;min-height:80px;padding:12px clamp(16px,2.5vw,52px) max(env(safe-area-inset-bottom),12px);background:#102c39;border-top:1px solid #43616d}
+.scaleWrap{position:relative;padding-right:20px;border-right:1px solid #3e5a65;flex:none}
+#scaleButton{background:#1c3e4c;border:1px solid #4a6874;padding:12px 15px;gap:9px}
+#scaleButton[aria-expanded=true],#scaleButton:hover{background:#2a505f}
+#selectionBar{display:flex;gap:15px;flex:1;align-items:center;min-width:0}
+.chooseHint{color:#c5dce1;font-size:14px}
+.mapReadyLabel{margin-left:auto}
+.viewChosen{text-align:left;white-space:nowrap;padding:5px;flex:none}
+.viewChosen span,.mapMenu button span{display:grid;gap:3px;text-align:left}
+.viewChosen small,.mapMenu small,.mapMenu p{color:#b0c9d1;font-size:12px;font-weight:400}
+.geoChips{display:flex;align-items:center;flex:1;gap:6px;min-width:0;overflow:auto;scrollbar-width:none}
+.geoChips .geoChip{color:#dae6ff;background:#284866;border:1px solid #466889;border-radius:30px;font-size:12px;gap:7px;flex:none;white-space:nowrap}
+.geoChips .geoChip.ok{color:#b1f5dd;background:#183f40;border-color:#427f6d}
+.geoChips .extraCount,.clearMap{font-size:13px;color:#bbd1da;flex:none}
+#selectionBar .launchArea{background:var(--accent);color:#0a3735;min-height:45px;padding:12px 18px;font-weight:670;flex:none;gap:13px;border-radius:10px}
+#selectionBar .launchArea:hover{background:#a1fad5}
+#selectionBar .noData{border:1px solid #577380;color:#d9ebf2;flex:none;padding:11px 16px}
+.isLoading .launchArea:after,.isLoading .openOne:after{content:'';border:2px solid #17493f48;border-top-color:currentColor;width:14px;height:14px;border-radius:100%;animation:atlasSpin .6s linear infinite}
+.isLoading .launchArea svg{display:none}
+@keyframes atlasSpin{to{transform:rotate(360deg)}}
+.mapMenu{position:absolute;background:#102e3bfa;z-index:5;display:grid;padding:7px;max-height:min(65dvh,520px);overflow-y:auto;scrollbar-width:thin}
+.mapMenu button{border-radius:8px;justify-content:flex-start;padding:11px 13px;gap:12px}
+.mapMenu p{margin:5px 13px 10px}
+.mapMenu button[aria-selected=true]{background:#244858}
+.mapMenu em,.mapMenu button>small{font-style:normal;font-size:11px;color:#a6d9cd;margin-left:auto}
+#geoMatches{top:calc(100% + 9px);right:0;min-width:100%;width:min(380px,94vw)}
+#scaleOptions{bottom:calc(100% + 20px);left:0;width:240px}
+.choiceHeader,.choiceFooter,.geoRows>div{display:flex;align-items:center;justify-content:space-between}
+.choiceHeader{padding-left:12px;font-size:14px}
+.readyPlaces,.choiceFooter{padding-top:6px;border-top:1px solid #446572;margin-top:5px}
+.readyPlaces button{width:100%}
+#selectionList{bottom:calc(100% - 3px);left:clamp(16px,calc(2.5vw + 163px),calc(100% - 438px));width:min(420px,95vw);max-height:min(60dvh,515px);grid-template-rows:auto auto minmax(0,1fr) auto}
+.geoRows{overflow-y:auto;scrollbar-width:thin}
+.geoRows .regionRow{flex:1}
+.geoRows i:not(.available){box-shadow:none;background:#7999c8}
+.geoRows .openOne{color:#a7ffdb}
+.srOnly{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.mapView .toast{bottom:100px;border:1px solid #567581}
+.metricLine,.runStamp{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.metricLine{padding:10px 0;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+.metricLine b{color:var(--ink)}
+.topSwitch{display:flex;gap:4px;padding:4px;border-radius:11px;border:1px solid var(--line)}
+.topSwitch button{font-size:13px;border:0;background:transparent;padding:9px 18px;font-weight:550;white-space:nowrap}
+
 .draftBtn{background:#e8f7f1;color:#006956;font-size:13px;padding:10px;border-color:#b9dfd3}
 .eta{font-size:12px;color:var(--muted);padding-bottom:7px}
 .runStamp{font-size:12px;margin:-8px 0 14px;color:var(--muted);flex-wrap:wrap}.kpi small b,.kpi small span{font-size:12px;letter-spacing:0}
@@ -29,8 +124,29 @@ header{gap:20px}button.brand,#backMap{color:white;background:none;border:0;white
 .voteLayout{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:22px 0}.voteInputs{display:grid;align-content:start;gap:13px}.voteInputs label{font-size:13px}.voteInputs select{display:block;width:100%;margin-top:5px}.voteInput{display:grid;grid-template-columns:115px 1fr 25px;align-items:center;gap:9px}.voteInput input{width:100%}.votePath{border-left:2px solid #cfdfdd;margin-left:6px;padding:0 0 2px 20px;margin-bottom:15px}.votePath>div{position:relative;display:grid;margin-bottom:12px}.votePath div:before{content:"";width:12px;height:12px;border-radius:50%;position:absolute;top:5px;left:-27px;background:var(--gain);box-shadow:0 0 0 3px #fff}.votePath div.fail:before{background:var(--loss)}.votePath div.pause:before{background:#efac59}.votePath span{font-size:12px;color:var(--muted)}
 .deskForm{display:grid;gap:10px;margin:16px 0}.deskForm textarea{width:100%;border:1px solid #b7cfce;padding:16px;border-radius:12px;background:#f8fbfb;color:var(--ink);font:inherit;resize:vertical;min-height:110px}.deskChips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 22px}.deskChips button{font-weight:500;max-width:100%;text-align:left;font-size:13px}.bubbleMe,.bubbleAnswer{padding:13px 16px;max-width:94%;width:fit-content;margin:11px 0;border-radius:13px;overflow-wrap:anywhere}.bubbleMe{margin-left:auto;background:#143a46;color:white}.bubbleAnswer{background:#e9f4f1}.bubbleAnswer small{display:block;margin-bottom:7px}#conversation{max-height:46vh;overflow:auto}
 #progressDialog{width:min(520px,94vw);padding:28px}#phase{margin-top:8px}.queueTrack{margin:17px 0 9px;width:100%;height:9px;background:#deeeeb;border-radius:8px;overflow:hidden}#fill{width:2%;height:100%;background:#079a77;transition:width .18s}.liveTotals{min-height:75px;display:grid;grid-template-columns:repeat(3,1fr);margin:15px 0;gap:6px}.liveTotals>div{display:grid;align-content:center;gap:3px;background:#eff7f5;border-radius:10px;padding:10px}.liveTotals b{font-size:21px}
-@media(min-width:1400px){nav button{padding:4px 17px 0}.atlasInner{padding-top:5vh}.regionBody{padding:29px}}
-@media(max-width:1200px){nav button{font-size:13px;padding:4px 9px 0}header{gap:13px}.sectorGrid{grid-template-columns:1fr}.treeBranches article{padding:12px}.treeBranches{gap:8px}.mapSurface svg{max-height:68vh}}
-@media(max-width:950px){.mapGrid{grid-template-columns:1fr}.regionCard{display:grid;grid-template-columns:1fr 2fr}.mountains svg{height:100%;min-height:240px}.regionRows{display:none}.regionBody p{margin:10px 0}.treeBranches,.voteLayout{grid-template-columns:1fr}.treeBranches:before,.treeBranches article:before{display:none}.treeBranches{margin-top:12px}.mapSurface{padding-top:35px}}
-@media(max-width:840px){header{gap:5px}.mapView header{height:62px;padding:0 16px;flex-wrap:nowrap}.badge{padding:4px 8px;font-size:11px}.mapHeading{flex-wrap:wrap}.mapHeading h1{margin-bottom:0}.mapGrid{margin-top:15px}.atlasInner{padding-top:18px}.runStamp button{font-size:12px}.mapSurface svg{max-height:46vh}.mapLegend{gap:10px;left:12px;right:12px;font-size:11px}.mapHint{top:12px;left:13px}.regionBody{padding:18px}.topSwitch button,.switchMap button{padding:8px 10px}.mapFoot{margin-top:12px;gap:4px}.regionCard{grid-template-columns:1fr 3fr}.regionBody h2{font-size:25px}.regionBody p{font-size:13px}.mountains{overflow:hidden}.mountains svg{height:100%;width:100%}.diverge{grid-template-columns:100px 1fr 72px;font-size:12px}.metricLine{font-size:12px}.voteLayout{gap:16px}.control .mobile{justify-content:center}}
-@media(max-width:480px){.mapHeading{gap:12px}.mapHeading h1{font-size:28px}.mapGrid{gap:12px}.regionCard{display:block}.mountains{display:none}.regionBody{padding:15px}.mapLegend a{font-size:10px}.mapLegend{gap:8px}.mapFoot span:last-child{display:none}.liveTotals>div{padding:7px}.liveTotals b{font-size:17px}.kpi span{font-size:12px}.stateName:not(.core){display:none}}
+@media(min-width:1400px){nav button{padding:4px 17px 0}}
+@media(max-width:1200px){nav button{font-size:13px;padding:4px 9px 0}header{gap:13px}.sectorGrid{grid-template-columns:1fr}.treeBranches article{padding:12px}.treeBranches{gap:8px}}
+@media(max-width:950px){.treeBranches,.voteLayout{grid-template-columns:1fr}.treeBranches:before,.treeBranches article:before{display:none}.treeBranches{margin-top:12px}.atlasTitle{display:none}.mapView header,#atlasLabel{gap:12px}}
+@media(max-width:840px){header{gap:5px}.mapView{--headerH:62px}.mapView header{padding:0 16px;flex-wrap:nowrap;position:relative}.badge{padding:4px 8px;font-size:11px}.runStamp button{font-size:12px}.topSwitch button{padding:8px 10px}.diverge{grid-template-columns:100px 1fr 72px;font-size:12px}.metricLine{font-size:12px}.voteLayout{gap:16px}.control .mobile{justify-content:center}.selectionDock{gap:10px;padding-left:14px;padding-right:14px}.scaleWrap{padding-right:10px}#selectionBar{gap:8px}.mapReadyLabel{display:none}}
+@media(max-width:680px){
+ .atlasStatus,.geoChips,.geoSearch kbd{display:none}
+ .mapView header{padding:0 13px}.mapView header .brand{font-size:18px;gap:6px}.mapView .brand svg{width:29px;height:29px}
+ .geoSearch{width:100%;padding:0 9px;gap:6px}.geoSearch input{font-size:13px}
+ #geoMatches{width:calc(100vw - 26px)}
+ .mapLegend{bottom:13px;left:15px;gap:10px;font-size:10px}.mapLegend i{width:8px;height:8px}
+ .zoomStack{top:auto;bottom:48px;transform:none}.zoomStack button{width:37px;height:38px}
+ #distanceBar{display:none}.mapAttribution{bottom:12px;right:11px;font-size:10px}
+ .selectionDock{min-height:69px;gap:8px;align-items:center;padding:11px 12px max(11px,env(safe-area-inset-bottom))}
+ #selectionBar{justify-content:space-between}
+ #selectionBar .clearMap{display:none}
+ #selectionBar .launchArea{white-space:normal;flex:0 1 auto;padding:10px 12px;font-size:13px;gap:6px}
+ .launchArea svg{display:none}
+ .viewChosen{font-size:13px;gap:4px!important;white-space:normal;flex-shrink:1}.viewChosen small{font-size:11px}
+ .chooseHint{font-size:13px}.chooseHint span{display:none}
+ #scaleButton{padding:10px;gap:5px;font-size:13px}#scaleButton svg:last-child{display:none}
+ #selectionList{left:10px;width:calc(100vw - 20px)}
+ .geoLabel.state text{font-size:10px}
+}
+@media(max-width:480px){.liveTotals>div{padding:7px}.liveTotals b{font-size:17px}.kpi span{font-size:12px}}
+@media(max-height:500px){.mapLegend,.mapAttribution,.atlasStatus{display:none}.mapView{--headerH:50px}.selectionDock{min-height:54px;padding-top:5px;padding-bottom:5px}.zoomStack{bottom:18px;top:auto;transform:none}.mapMenu{max-height:calc(100dvh - 90px)}}
+@media(prefers-reduced-motion:reduce){.territory{transition:none}}
