@@ -47,6 +47,11 @@ async function main(){
   check('#repPane',/Семья №136/)
   check('#repPane',/Где меняется знак/)
   assert.equal(run('repState.result.rows.length'),8)
+  run("repExport('detail')")
+  assert.match(run('saved'),/flow_wages/)
+  assert.match(run('saved'),/end_savings/)
+  assert.doesNotMatch(run('saved'),/\[object Object\]|undefined|NaN|Infinity/)
+  assert.ok(run("saved.split('\\n').every(r=>r.split(',').length===saved.split('\\n')[0].split(',').length)"))
   check('#repPane',/В ветке с голосованием/)
   const chartFor=values=>run(`repChart([{panels:{[repState.pair]:${JSON.stringify(values)}.map(v=>({delta:{[repState.metric]:v}}))}}])`)
   for(const sample of [[-1,100],[-100,1],[-1,1],[0,0],[0,1],[-1,0]]){

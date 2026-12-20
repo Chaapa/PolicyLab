@@ -50,6 +50,8 @@ class Economy:
 
     def hire(self, p, h, rng, floor):
         active = p.alive & (p.age >= 18)
+        if hasattr(p,"timeLeft"):
+            active &= p.timeLeft>0
         typical = rates(p.age)
         # Economic demand starts at the December employment level for the full
         # population. Demography and consumption move the available jobs.

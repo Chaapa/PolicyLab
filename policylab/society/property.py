@@ -450,6 +450,8 @@ class Properties:
         h.stress = (h.arrears>0) | (principal<amort)
         share = np.minimum(rent,paid)
         self.rent_paid, self.principal_paid = share, principal
+        self.interestPaid = np.minimum(interest,paid)
+        self.billsPaid = paid-share-principal-self.interestPaid
         corp = h.live & (title>=0)
         net = totals(title[corp],share[corp],self.n)*58//100
         self.balance += net
@@ -467,6 +469,8 @@ class Properties:
         active = tenant & (self.investor[occupied]>=0)
         personal = share[active]*58//100
         np.add.at(h.cash,self.investor[occupied[active]],personal)
+        self.propertyIncome = totals(self.investor[occupied[active]],personal,len(h.live))
+        np.add.at(self.propertyIncome,self.controller[held],dividends[held])
         cooperative = tenant & (title==COOP)
         retained = int(share[cooperative].sum())*58//100
         self.development += retained
@@ -482,6 +486,7 @@ class Properties:
         managed = vacant & (self.investor>=0)
         charge = totals(self.investor[managed],costs[managed],len(h.cash))
         household_cost = np.minimum(h.cash,charge)
+        self.vacancyPaid = household_cost
         h.cash -= household_cost
         h.arrears += charge-household_cost
         h.stress |= h.arrears>0
@@ -497,6 +502,8 @@ class Properties:
         repossessed = int(h.loan[failed].sum())
         auction = int((self.price[occupied[failed]]*85//100).sum())
         residual = np.maximum(0,self.price[occupied[failed]]*85//100-h.loan[failed])
+        self.foreclosureCash = np.zeros_like(h.cash)
+        self.foreclosureCash[failed] = residual
         h.cash[failed] += residual
         interest_paid = int(np.minimum(interest,paid).sum())
         retained_interest = interest_paid if self.conditions.funding else 0

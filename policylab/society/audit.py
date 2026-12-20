@@ -91,23 +91,33 @@ def personal_accounts(previous,r):
             if (prior["deposits"]!=b["openMoney"] or prior["reserves"]!=b["openReserves"]
                     or prior["closed"] and b["saverStart"]):
                 return False
+        if b["saverOpening"]!=(prior["saverCarry"] if original else 0):
+            return False
+        held = b["saverCarry"]
+        change = held-b["saverOpening"]
+        if not (0<=b["estateExit"]<=b["saverOpening"] and b["saverNew"]>=0
+                and b["saverStart"]==b["saverOpening"]-b["estateExit"]+b["saverNew"]
+                and 0<=held<=min(b["cash"],b["deposits"],b["saverStart"]-b["firstClaims"]-b["laterClaims"])
+                and not (held and (b["closed"] or b["capital"]<=0 or r["depositYears"]==1))):
+            return False
         claims = b["firstClaims"]+b["laterClaims"]
         if not (0<=b["firstPaid"]==min(b["firstClaims"],b["queueCash"])
                 and b["firstPaid"]<=b["withdrawn"]==min(b["queueCash"],claims)
                 and 0<=b["withdrawn"]<=claims<=b["saverStart"]
-                and b["queueCash"]==(b["openReserves"]+b["saverStart"]-b["priorNotes"])//100*100
+                and b["queueCash"]==(b["openReserves"]+b["saverStart"]-b["saverOpening"]-b["priorNotes"])//100*100
                 and 0<=b["purchasedNotes"]<=b["saverStart"]*(20,40,60)[j]//100
                 and b["priorNotes"]==b["originalNotes"]+b["purchasedNotes"]
-                and b["saverStart"]==b["withdrawn"]+b["depositRecovery"]+b["writeDown"]
+                and b["saverStart"]==b["withdrawn"]+b["depositRecovery"]+b["writeDown"]+held
                 and 0<=b["insurance"]<=b["policyClaims"]<=b["writeDown"]<=b["saverStart"]-b["withdrawn"]
                 and b["policyClaims"]<=b["clients"]*r["insuredLimit"]*100
-                and 0<=b["saverYield"]<=min(b["coupon"],b["depositRecovery"]//100)
+                and 0<=b["saverYield"]<=min(b["coupon"],(b["depositRecovery"]+held)//100)
                 and 0<=b["saverHarm"]<=b["clients"] and 0<=b["pendingCount"]<=b["rushCount"]<=b["clients"]
-                and b["deposits"]==b["openMoney"]+b["advances"]-b["repayments"]
+                and b["deposits"]==b["openMoney"]+b["advances"]-b["repayments"]+change
                 and b["reserves"]==b["openReserves"]+b["receipts"]+b["coupon"]+b["recovery"]
-                    -b["noteLoss"]+b["injection"]+b["writeDown"]-b["saverYield"]):
+                    -b["noteLoss"]+b["injection"]+b["writeDown"]-b["saverYield"]+change):
             return False
-    sums = {"placed":"saverStart","rushPaid":"withdrawn","matured":"depositRecovery",
+    sums = {"depositOpening":"saverOpening","releasedEarly":"estateExit","newDeposits":"saverNew",
+            "locked":"saverCarry","placed":"saverStart","rushPaid":"withdrawn","matured":"depositRecovery",
             "depositLoss":"writeDown","claimedCover":"policyClaims","coverPaid":"insurance",
             "depositYield":"saverYield"}
     counts = {"depositors":"clients","rushPeople":"rushCount","waiting":"pendingCount","saversHit":"saverHarm"}
@@ -118,9 +128,35 @@ def personal_accounts(previous,r):
             and r["coverStart"]==previous.get("coverLeft",r["coverStart"])
             and r["coverPaid"]==min(r["claimedCover"],r["coverStart"])==r["coverStart"]-r["coverLeft"]
             and r["uninsuredLoss"]==r["depositLoss"]-r["coverPaid"]
-            and r["placed"]==r["rushPaid"]+r["matured"]+r["uninsuredLoss"]+r["coverPaid"]
+            and r["depositOpening"]==previous.get("locked",0)
+            and r["placed"]==r["rushPaid"]+r["matured"]+r["uninsuredLoss"]+r["coverPaid"]+r["locked"]
             and r["sectors"].get("accountAdjustment",0)==100*(r["depositLoss"]-r["depositYield"])
             and r["sectors"].get("insuranceFund",0)==-100*r["coverPaid"])
+
+
+def life(previous,r):
+    if r["timeBudget"]:
+        fields = ("workHours","siteHours","awayHours","freeHours","studyUsed","careUsed")
+        if (any(r[k]<0 for k in fields) or sum(r[k] for k in fields)!=r["timeBudget"]
+                or r["careUsed"]+r["timeShort"]!=r["careNeeded"] or r["timeShort"]<0
+                or r["workHours"]!=sum(m["hours"] for m in r["months"])+r["externalHours"]
+                or not 0<=r["workStudents"]<=r["timeStudents"]==r["trainees"]):
+            return False
+    elif any(r[k] for k in ("workStudents","timeRefused","careUsed","timeShort","studyUsed","workHours","freeHours")):
+        return False
+    if not (r["startWealth"]==previous.get("endWealth",r["startWealth"])
+            and r["startWealth"]+r["wealthChange"]==r["endWealth"] and r["wealthError"]==0
+            and 0<=r["newNegative"]<=r["negative"]<=r["homes"]
+            and r["gained"]+r["fell"]+r["unchanged"]==r["matchedHomes"]<=min(previous["homes"],r["homes"])):
+        return False
+    profile = r["profile"]
+    if profile and profile["balance"]["closing"]!=profile["wealth"]:
+        return False
+    for b in (r["riseCase"],r["dropCase"],r.get("inspected"),profile and profile["balance"]):
+        if b and (b["opening"]!=sum(b["start"].values()) or b["closing"]!=sum(b["end"].values())
+                  or b["closing"]-b["opening"]!=b["change"] or b["change"]!=sum(b["flows"].values())):
+            return False
+    return True
 
 
 def credit(previous,r):
@@ -138,7 +174,7 @@ def credit(previous,r):
             old["notes"]!=new.get("originalNotes",new["priorNotes"]) or old["loans"]!=new["prior"] or old["capital"]!=new["equity"]
             for old,new in zip(previous["lenders"],banks,strict=True)):
         return False
-    return (resolution(previous,r) and reserves(r) and goal_budget(r) and personal_accounts(previous,r)
+    return (life(previous,r) and resolution(previous,r) and reserves(r) and goal_budget(r) and personal_accounts(previous,r)
             and r["noteOpening"]==max(0,-previous["budget"])
             and r["publicDebt"]==r["noteOpening"]+r["publicDraw"]-r["publicRepaid"]-r["stateDefault"]==max(0,-r["budget"])
             and r["regularDebt"]+r["emergencyDebt"]==r["localDebt"]+r["outsideDebt"]==r["publicDebt"]

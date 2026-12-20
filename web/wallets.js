@@ -49,7 +49,7 @@ function walletSetup(c){
   run('insurance',c.insuredLimit?'Убрать страховку':'Включить страховку'):
   run('current','Проверить мой закон',true)+run('example','Пример паники с выплатой $500')
  return `<section class="card crisisIntro">
- <div class="eyebrow">${active?'Личные счета · один год':'Личные вклады отключены'}</div>
+ <div class="eyebrow">${active?'Личные счета · срок в годах '+c.depositYears:'Личные вклады отключены'}</div>
  ${active?`<h3>Вклад до ${socCash(c.accountLimit)} · ${c.insuredLimit?'возмещение до '+socCash(c.insuredLimit):'без страховки'}</h3>
  <p>Реакция вкладчиков ${c.panic}% · фонд ${socCash(c.insurancePool)} на исходную семью · ${['годовой выбор','план резерва','три цели семьи'][c.planning]}. ${c.shockDepth?'Спад '+c.shockDepth+'% в '+c.shockYear+'–'+(c.shockYear+c.shockYears-1)+' годах.':'Спад отключён.'}</p>`:
  `<h3>Хватит ли денег, если вкладчики придут одновременно?</h3>
@@ -69,11 +69,11 @@ function walletView(o,i){
  const choices=`<div class="socMode workMenu">${tabs.map((t,j)=>`<button aria-pressed="${j===page}" onclick="walletOpen(${j})">${t}</button>`).join('')}</div>`
  const body=page===3&&o.walletStudy?walletStudy(o.walletStudy):page===2?walletFamily(rows,i,c):
    c.accountLimit?walletStats(r,rows)+(page===1?walletBanks(r,i):walletPeople(r,rows)):
-   `<section class="card"><h2>Как устроен годовой вклад</h2><p>После обязательных расходов и планов семьи взрослый может разместить часть свободных денег. В январе он выбирает, снимать ли вклад досрочно. В декабре банк погашает остаток и начисляет доступные проценты. Убыток после возмещения уменьшает деньги семьи.</p>
+   `<section class="card"><h2>Как устроен вклад</h2><p>После обязательных расходов и планов семьи взрослый может разместить часть свободных денег. В январе он выбирает, снимать ли вклад досрочно. В декабре банк начисляет доступные проценты и возвращает остаток при наступлении срока или досрочном запросе. Убыток после возмещения уменьшает деньги семьи.</p>
    ${o.walletStudy?'<button class="link" onclick="walletOpen(3)">Посмотреть результаты шести сценариев →</button>':''}</section>`
  return heading+walletSetup(c)+choices+body+(page===3?'':`<div class="repButtons">
  <button onclick="walletExport('totals')">Вклады и цели · CSV</button>
- <button onclick="walletExport('family')">Счета выбранной семьи · CSV</button>
+ <button onclick="walletExport('family')">${socState.lifeUseID?'Счета бюджета №'+o.scope.inspect:'Счета выбранной семьи'} · CSV</button>
  <button onclick="workExport('banks')">Банки · CSV</button></div><small>Все четыре ветки с 2027 года. Счета семей и цели в долларах, банковские суммы в центах.</small>`)
 }
 function walletStats(r,rows){
@@ -81,39 +81,42 @@ function walletStats(r,rows){
  const rush=rows.slice(1).reduce((a,b)=>a.rushQueued>=b.rushQueued?a:b)
  const jump=(t,label)=>`<button class="link" onclick="socYear(${t.year-2026})">${label} · ${t.year} →</button>`
  return `<div class="socStats">
- ${socCard('Вкладчики',socNum(r.depositors),'Внесли $'+socCompact(r.placed))}
+ ${socCard('Вкладчики',socNum(r.depositors),'На счетах в январе $'+socCompact(r.placed))}
  ${socCard('Остались в очереди',socNum(r.waiting),'До декабря $'+socCompact(r.rushQueued))}
  ${socCard('Возместил фонд','$'+socCompact(r.coverPaid),'Требования $'+socCompact(r.claimedCover))}
  ${socCard('Потери после страховки','$'+socCompact(r.uninsuredLoss),socNum(r.saversHit)+' чел.')}</div>
  <div class="repButtons">${rush.rushQueued?jump(rush,'Самая крупная очередь в долларах'):''}${peak.uninsuredLoss?jump(peak,'Наибольший убыток'):''}</div>`
 }
+function walletTarget(r){
+ return typeof lifeTarget==='function'?lifeTarget(r):r.profile
+}
 function walletPeople(r,rows){
- const f=r.profile,a=f?.accounts||[],x=r.accountCase
+ const f=walletTarget(r),a=f?.accounts||[],x=r.accountCase
  const label=b=>b.bank?crisisNames[b.bank-1]:'Нет открытого банка'
  const bar=b=>{
-  const parts=[b.early,b.principal,b.paid,b.net]
+  const parts=[b.early,b.principal,b.paid,b.net,b.locked||0]
   return `<div class="walletStrip" aria-hidden="true">${parts.map((n,j)=>`<i class="walletPart${j}" style="width:${100*n/b.placed}%"></i>`).join('')}</div>`
  }
  const story=!x?`<section class="card"><h2>В этом году нет новых вкладов</h2><p>${r.lenders.every(b=>b.closed)?'Банки прекратили новые операции.':'Нет доступных вкладов из свободных денег семей.'} Выберите другой год на шкале.</p></section>`:
  `<section class="card"><div class="eyebrow">${r.saversHit?'Крупнейшая непокрытая потеря':r.waiting?'Крупнейшая отложенная сумма':'Пример вклада за год'} · семья №${x.household}</div>
  <div class="spread"><h2>Житель №${x.person} · ${label(x)}</h2><span class="crisisState ${x.net?'off':''}">${walletWaves[x.wave]}</span></div>
- <p>Внесено ${socCash(x.placed)}. ${x.wave?'Вкладчик запросил всю сумму. До декабря осталось получить '+socCash(x.placed-x.early)+'.':'Досрочного запроса не было.'}</p>
+ <p>На счёте ${socCash(x.placed)}. ${x.wave?'Вкладчик запросил всю сумму. До декабря осталось получить '+socCash(x.placed-x.early)+'.':'Досрочного запроса не было.'}</p>
  ${bar(x)}
- <div class="walletKey">${['Выдано сразу','Возврат в декабре','Возместил фонд','Потеря'].map((t,j)=>`<div><span><i class="walletPart${j}"></i>${t}</span><b>${socCash([x.early,x.principal,x.paid,x.net][j])}</b></div>`).join('')}</div>
+ <div class="walletKey">${['Выдано сразу','Возврат в декабре','Возместил фонд','Потеря',...(x.locked?['Осталось в банке']:[])].map((t,j)=>`<div><span><i class="walletPart${j}"></i>${t}</span><b>${socCash([x.early,x.principal,x.paid,x.net,x.locked][j])}</b></div>`).join('')}</div>
  <div class="socGrid"><div>${socLine('Потеря до страхования',socCash(x.loss))}${socLine('Заявлено фонду',socCash(x.claim))}</div>
  <div>${socLine('Проценты сверх вклада',socCash(x.interest))}${socLine('Семья получила всего',socCash(x.early+x.principal+x.paid+x.interest))}</div></div>
  <button class="link" onclick="walletOpen(1)">Проверить очередь и фонд →</button></section>`
  const family=`<section class="card"><h2>${f?'Счета семьи №'+f.household:'Выбранная семья'}</h2>
- ${a.length?table(['Житель','Банк','Заявка','Вклад, $','Сразу, $','В декабре, $','Страховка, $','Потеря, $','Проценты, $'],a.map(b=>socRow(['№'+b.person,label(b),b.placed?walletWaves[b.wave]:'—',...[b.placed,b.early,b.principal,b.paid,b.net,b.interest].map(v=>socNum(v))])).join('')):'<p>В выбранной линии нет взрослых вкладчиков за этот год.</p>'}
- <small>Нулевая сумма означает, что вклад не открывали. Измените номер семьи в условиях, чтобы проследить другую историю.</small>
+ ${a.length?table(['Житель','Банк','Заявка','В январе, $','Сразу, $','В декабре, $','Страховка, $','Потеря, $','Проценты, $','Остаток, $'],a.map(b=>socRow(['№'+b.person,label(b),b.placed?walletWaves[b.wave]:'—',...[b.placed,b.early,b.principal,b.paid,b.net,b.interest,b.locked].map(v=>socNum(v))])).join('')):'<p>В выбранной линии нет взрослых вкладчиков за этот год.</p>'}
+ <small>Нулевая сумма означает, что вклад не открывали. ${socState.lifeUseID?'Счета относятся к закреплённому бюджету в разделе «Время и капитал». Для целей семьи используется наблюдаемый житель из условий.':'Измените номер семьи в условиях, чтобы проследить другую историю.'}</small>
  ${a.length?walletHistory(rows,r,f):''}</section>`
  return story+family
 }
 function walletHistory(rows,r,f){
- const series=rows.filter(t=>t.year<=r.year&&t.profile?.household===f.household&&t.profile.accounts?.length)
- return `<h3>Движение денег в этой семье</h3>${table(['Год','Положили, $','Забрали досрочно, $','Вернул банк в декабре, $','Компенсация, $','Потеряли, $'],series.map(t=>{
- const list=t.profile.accounts
- return socRow([`<button class="link" onclick="socYear(${t.year-2026})">${t.year}</button>`,...['placed','early','principal','paid','net'].map(k=>socNum(list.reduce((a,b)=>a+b[k],0)))])
+ const series=rows.filter(t=>t.year<=r.year&&walletTarget(t)?.household===f.household&&walletTarget(t).accounts?.length)
+ return `<h3>Движение денег в этой семье</h3>${table(['Год','В январе, $','Забрали досрочно, $','Вернул банк в декабре, $','Компенсация, $','Потеряли, $','Остаток, $'],series.map(t=>{
+ const list=walletTarget(t).accounts
+ return socRow([`<button class="link" onclick="socYear(${t.year-2026})">${t.year}</button>`,...['placed','early','principal','paid','net','locked'].map(k=>socNum(list.reduce((a,b)=>a+b[k],0)))])
  }).join(''))}<small>В таблице учтена основная сумма вклада. Проценты за выбранный год показаны отдельно.</small>`
 }
 function walletBanks(r,i){
@@ -123,7 +126,7 @@ function walletBanks(r,i){
  <div class="walletBanks">${r.lenders.map((b,k)=>{
   const demand=b.firstClaims+b.laterClaims,wait=demand-b.withdrawn
   return `<div><div class="spread"><b>${crisisNames[k]}</b><span class="crisisState ${b.closed?'off':''}">${b.closed?'Закрыт':b.injection?'Восстановлен':b.capital<=0?'Нет капитала':'Открыт'}</span></div>
-  ${socLine('Вкладчики',socNum(b.clients))}${socLine('Внесли',c(b.saverStart))}
+  ${socLine('Вкладчики',socNum(b.clients))}${socLine('На счетах',c(b.saverStart))}${socLine('В том числе новые',c(b.saverNew))}
   ${socLine('Куплено облигаций',c(b.purchasedNotes))}${socLine('Доступно сразу',c(b.queueCash))}
   ${socLine('Первая волна',c(b.firstClaims))}${socLine('Вторая волна',c(b.laterClaims))}
   <div class="walletStrip"><i class="walletPart0" style="width:${demand?100*b.withdrawn/demand:0}%"></i><i class="walletPart3" style="width:${demand?100*wait/demand:0}%"></i></div>
@@ -134,13 +137,13 @@ function walletBanks(r,i){
  <section class="card"><div class="spread"><h2>Декабрьский расчёт</h2><button class="link" onclick="workOpen(1)">Баланс банков →</button></div>
  <div class="socGrid"><div><h3>Вклады</h3>
  ${socLine('Осталось после очереди',socCash(r.placed-r.rushPaid))}${socLine('Банки вернули в декабре',socCash(r.matured))}
- ${socLine('Потери до возмещения',socCash(r.depositLoss))}${socLine('Проценты отдельно',socCash(r.depositYield))}
+ ${socLine('До следующего года',socCash(r.locked))}${socLine('Потери до возмещения',socCash(r.depositLoss))}${socLine('Проценты отдельно',socCash(r.depositYield))}
  </div><div><h3>Страховой фонд</h3>
  ${socLine('Остаток в январе',socCash(r.coverStart))}${socLine('Лимит на человека',socCash(r.insuredLimit))}
  ${socLine('Требования в пределах лимита',socCash(r.claimedCover))}${socLine('Выплачено',socCash(r.coverPaid))}
  ${socLine('Остаток на следующий год',socCash(r.coverLeft))}</div></div>
  <p>Из потерь ${socCash(r.depositLoss-r.claimedCover)} превышают лимиты возмещения. Ещё ${socCash(r.claimedCover-r.coverPaid)} не покрыл фонд из-за нехватки денег. Поддержка капитала банка оплачивается отдельно, до расчётов с вкладчиками.</p>
- ${socLine('Расхождение по основной сумме вкладов',socCash(r.placed-r.rushPaid-r.matured-r.coverPaid-r.uninsuredLoss))}
+ ${socLine('Расхождение по основной сумме вкладов',socCash(r.placed-r.rushPaid-r.matured-r.coverPaid-r.uninsuredLoss-r.locked))}
  </section>`
 }
 function walletGoalCard(household,x,title){
@@ -189,11 +192,11 @@ function walletPair(k){
 }
 function walletExport(mode){
  const data=[]
- const fields=['depositors','placed','rushPeople','rushClaims','rushPaid','waiting','rushQueued','matured','depositLoss','claimedCover','coverStart','coverPaid','coverLeft','uninsuredLoss','saversHit','depositYield','banksClosed','lifeBudget','reserved','goalSpent','goalShort','goalSwitches','schoolSpent','homeSpent','bufferSpent']
- const columns=['person','bank','placed','wave','early','principal','interest','loss','claim','paid','net']
+ const fields=['depositors','depositOpening','releasedEarly','newDeposits','locked','placed','rushPeople','rushClaims','rushPaid','waiting','rushQueued','matured','depositLoss','claimedCover','coverStart','coverPaid','coverLeft','uninsuredLoss','saversHit','depositYield','banksClosed','lifeBudget','reserved','goalSpent','goalShort','goalSwitches','schoolSpent','homeSpent','bufferSpent']
+ const columns=['person','bank','carried','fresh','due','locked','placed','wave','early','principal','interest','loss','claim','paid','net']
  for(const [path,panel] of Object.entries(socState.out.paths)){
   for(const r of panel.rows.slice(1)){
-   const f=r.profile,x=f?.goals
+   const f=mode==='family'?walletTarget(r):r.profile,x=f?.goals
    if(mode==='family'){
     const accounts=f?.accounts?.length?f.accounts:[{}]
     for(const a of accounts)data.push({path,year:r.year,household:f?.household,...Object.fromEntries(columns.map(k=>[k,a[k]]))})

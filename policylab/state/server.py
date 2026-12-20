@@ -110,7 +110,7 @@ def html(boot=None):
             .replace("/*MODELS*/null", json.dumps(models).replace("<", "\\u003c"))
             .replace("/*APP*/", combine("lab.js","institutions.js","economy.js","surveys.js","assistant.js",
                                        "explore.js","designer.js","geography.js","workbench.js","council.js","session.js",
-                                       "reports.js","cohorts.js","models.js","interface.js","benefits.js","audit.js","horizon.js","agents.js","scale.js","industry.js","cycles.js","society.js","titles.js","work.js","crisis.js","wallets.js","series.js","atlas.js")))
+                                       "reports.js","cohorts.js","models.js","interface.js","benefits.js","audit.js","horizon.js","agents.js","scale.js","industry.js","cycles.js","society.js","titles.js","work.js","crisis.js","wallets.js","life.js","series.js","atlas.js")))
 
 
 def make_report(paired, destination, *, authority_copy=None, start_view=None):

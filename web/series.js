@@ -17,12 +17,18 @@ const repMetrics={...Object.fromEntries(Object.entries(repGroups).map(([k,v])=>[
  bankFailures:'Случаи потери капитала',banksClosed:'Банков без новых операций',recapitalized:'Восстановлено банков',
  bankAid:'Вложения внешнего фонда, $',plansMet:'Семей с целевым резервом',plansMissed:'Семей с пропущенным сроком',
  planExtra:'Дополнительные взносы семей, $',planChoices:'План изменил выбор, человек',investment:'Сбережения семей, $',
- depositors:'Вкладчики',placed:'Внесено на личные счета, $',rushClaims:'Запрошено досрочно, $',rushPaid:'Выдано досрочно, $',
+ depositors:'Вкладчики',placed:'На счетах в январе, $',rushClaims:'Запрошено досрочно, $',rushPaid:'Выдано досрочно, $',
  rushQueued:'Отложено до декабря, $',depositLoss:'Потери до страховки, $',claimedCover:'Требования к фонду, $',
  coverPaid:'Возмещено вкладчикам, $',uninsuredLoss:'Непокрытый убыток, $',saversHit:'Вкладчики с потерями',
  depositYield:'Проценты по вкладам, $',lifeBudget:'Доступно на цели семей, $',goalSpent:'Потрачено на цели, $',
  goalShort:'Семей с нехваткой бюджета на цели',goalSwitches:'Семей со сменой главной цели',
  schoolSpent:'Курсы из бюджета целей, $',homeSpent:'Собственные деньги на первый взнос, $',bufferSpent:'Пополнение резерва по плану, $',
+ newDeposits:'Новые вклады, $',locked:'Остаток срочных вкладов, $',releasedEarly:'Возврат при смерти или выезде, $',
+ retainedSavers:'Сохранили прошлогодний вклад',workStudents:'Совмещали работу с учёбой',timeRefused:'Не хватило времени на курс',
+ careUsed:'Уход за детьми, ч',timeShort:'Не покрыто часов ухода',studyUsed:'Обучение, ч',workHours:'Работа по найму, ч',
+ freeHours:'Свободное время, ч',timeBudget:'Общий бюджет времени, ч',wealthChange:'Изменение капитала семей, $',
+ gained:'Капитал вырос у семей',fell:'Капитал снизился у семей',negative:'Семьи с отрицательным капиталом',
+ newNegative:'Капитал стал отрицательным',endWealth:'Общий капитал семей, $',
  purchases:'Выкупы жилья за год',median:'Медиана капитала, $',gini:'Индекс Джини'}
 const repModes={single:'Один закон',laws:'Два закона',assumptions:'Разные условия'}
 const repFilters={all:'Все повторы',approved:'Одобрены к выбранному году',applied:'Применены к выбранному году'}
@@ -325,6 +331,7 @@ function repDetailView(){
  <p>${repLabel(d.pair)} · ${d.groups.map(k=>repGroups[k]).join(' · ')||'Прочие семьи'}.</p>
  <p>В ${r.year} году разница в капитале составила <b>${repChange('tenants',r.delta)} $</b>. ${d.pair!==x.pair?'В офлайн-примере для этой семьи сохранено сравнение Б и А по графику.':''}</p>
  ${table(['Ветка','Жильё №','Владелец','Доход','Налог','Выплаты','Аренда','Цена выкупа','Выдано ипотеки','Погашено','Остаток ипотеки','Недоплата','Капитал'],row(r.left,name(d.left))+row(r.right,name(d.right)))}
+ ${typeof lifeCompare==='function'&&r.left?.balance&&r.right?.balance?lifeCompare(r.left.balance,r.right.balance):''}
  <small>Доллары 2026 года. Налог показан по начислению. Покупки учитывают выкуп жильцом. В строке приведены отдельные платежи и остатки, капитал также включает бизнес и другие активы. Прочерк означает отсутствие данных.</small>
  ${table(['Год','Капитал слева, $','Капитал справа, $','Разница, $'],d.years.map(v=>socRow([`<button class="link" onclick="repReportField('year',${v.year-2026})">${v.year}</button>`,socNum(v.left?.wealth),socNum(v.right?.wealth),socDiff(v.delta)])).join(''))}</div>`
 }
@@ -377,7 +384,15 @@ function repExport(kind){
  if(kind==='detail'){
   const d=x.detail
   for(const yr of d.years)for(const side of ['left','right']){
-    out.push({seed:d.seed,household:d.focus,year:yr.year,path:d[side],live:yr[side]!=null,...(yr[side]||{})})
+    const {balance,...values}=yr[side]||{}
+    const row={seed:d.seed,household:d.focus,year:yr.year,path:d[side],live:yr[side]!=null,...values}
+    if(balance){
+     row.opening=balance.opening
+     row.change=balance.change
+     for(const [k,v] of Object.entries(balance.flows))row['flow_'+k]=v
+     for(const [k,v] of Object.entries(balance.end))row['end_'+k]=v
+    }
+    out.push(row)
   }
  }
  if(kind==='csv'){

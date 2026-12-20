@@ -15,7 +15,7 @@ const socExamples=[
  ['Пакет мер','Пакет: запретить компаниям владеть более 100 квартирами за 3 года. Установить выявление нарушений 85%.']
 ]
 const socChannels={campaign:'Финансирование агитации',lobby:'Лоббирование',union:'Работа профсоюза',media:'Влияние СМИ'}
-const socViews={...(typeof walletView==='function'?{wallets:'Вклады и цели'}:{}),...(typeof crisisView==='function'?{crisis:'Кризис и планы'}:{}),...(typeof workView==='function'?{work:'Работа и кредит'}:{}),...(typeof titleView==='function'?{titles:'История жилья',handoff:'Доходы семей'}:{}),execution:'Исполнение',audit:'Проверки',choice:'Решения агентов',production:'Предприятия и банки',election:'Выборы',parliament:'Парламент',power:'Влияние',shadow:'Теневая экономика',justice:'Преступность и власть',market:'Рынок жилья',effects:'Последствия',families:'Семьи',legal:'Правовая карта',study:'20 прогонов'}
+const socViews={...(typeof lifeView==='function'?{life:'Время и капитал'}:{}),...(typeof walletView==='function'?{wallets:'Вклады и цели'}:{}),...(typeof crisisView==='function'?{crisis:'Кризис и планы'}:{}),...(typeof workView==='function'?{work:'Работа и кредит'}:{}),...(typeof titleView==='function'?{titles:'История жилья',handoff:'Доходы семей'}:{}),execution:'Исполнение',audit:'Проверки',choice:'Решения агентов',production:'Предприятия и банки',election:'Выборы',parliament:'Парламент',power:'Влияние',shadow:'Теневая экономика',justice:'Преступность и власть',market:'Рынок жилья',effects:'Последствия',families:'Семьи',legal:'Правовая карта',study:'20 прогонов'}
 const socBranches={absent:'Без инициативы',base:'Только обсуждение',voted:'С голосованием',law:'Без голосования'}
 const socPairs={discussion:'Обсуждение',implementation:'Исполнение',process:'Весь процесс',voteVsSchedule:'Голосование и сроки'}
 const socDistrict=(o,i)=>esc(o.scope.layout.districts[i].local)
@@ -74,7 +74,10 @@ const socAssumptions={
  accountLimit:['Максимальный вклад на взрослого, $',0,0,1000000],
  panic:['Реакция вкладчиков, %',0,0,100],
  insuredLimit:['Лимит возмещения на человека, $',1000,0,1000000],
- insurancePool:['Страховой фонд, $ на исходную семью',300,0,1000000]}:{})
+ insurancePool:['Страховой фонд, $ на исходную семью',300,0,1000000]}:{}),
+ ...(typeof lifeView==='function'?{
+ depositYears:['Срок вклада, лет',1,1,5],timeHours:['Часов на взрослого в месяц',0,0,240],
+ studyHours:['Учёба в месяц, ч',40,1,120],careHours:['Уход за ребёнком в месяц, ч',30,0,120]}:{})
 }
 const socPresets={standard:['Исходные',{}],lowTakeup:['Мало желающих',{takeup:25}],noBuyer:['Без фонда выкупа',{cooperative:0}],creditStress:['Дефицит кредита',{mortgages:0}],threeYears:['Продажа за 3 года',{phase:3}],weak:['Слабый контроль',{oversight:10,audit:1}],strong:['Сильный контроль',{oversight:90,audit:30}],noCrime:['Без преступлений',{citizen:0,official:0}]}
 const socLongPresets={standard:socPresets.standard,ownOnly:['Только свой опыт',{peers:0}],noLearning:['Без обучения на результатах',{peers:0,learning:0}],downturn:['Внешний спад',{exports:65,imports:150}],noLand:['Нет свободной земли',{land:0}],noCredit:['Нет новых бизнес-кредитов',{creditSupply:0}],noDeals:['Без сговора',{payrollRisk:0,contractRisk:0}],records:['Сверка 90%',{crosscheck:90}],recordsFunded:['Сверка и проверки',{crosscheck:90,audit:30}],legislature:['Инициативы депутатов',{agenda:1}]}
@@ -90,6 +93,7 @@ function socParameters(s){
  const inputs=Object.entries(socAssumptions)
  return `<h3>Начальные условия</h3><div class="socExamples">${Object.entries({...socPresets,...socLongPresets}).map(([k,[name]])=>`<button onclick="socPreset('${k}')">${name}</button>`).join('')}</div>
  <p>Выбор сценария заменяет значения ниже для всех четырёх траекторий. Нажмите «Рассчитать». Для проверки отдельной реформы оставьте здесь исходные значения и измените текст закона.</p>
+ ${typeof lifeView==='function'?lifeSettings(s,item):''}
  ${typeof walletView==='function'?walletSettings(s,item):''}
  ${typeof crisisView==='function'?crisisSettings(s,item):''}
  ${typeof workView==='function'?workSettings(s,item):''}
@@ -305,7 +309,7 @@ function socRunOne(){
  if(typeof repNav==='function')repState.view='one'
  return socRun()
 }
-async function socRun(preview=false,parliament=false,convert=false,stress=false){
+async function socRun(preview=false,parliament=false,convert=false,stress=false,inspect=null){
  const s=socInit()
  if(s.loading||fixed)return
  s.ticket=(s.ticket||0)+1
@@ -313,7 +317,7 @@ async function socRun(preview=false,parliament=false,convert=false,stress=false)
  s.loading=true;s.error='';s.dirty=false;s.out=null;s.open=false
  socView()
  try{
-  const out=await request('society',{run:s.serial,...(s.editor==='form'?{law:s.law}:{text:s.text}),years:s.years,follow:s.follow,branch:s.branch,channels:s.channels,conditions:s.conditions,preview})
+  const out=await request('society',{run:s.serial,...(s.editor==='form'?{law:s.law}:{text:s.text}),years:s.years,follow:s.follow,branch:s.branch,channels:s.channels,conditions:s.conditions,preview,...(inspect?{inspect}:{})})
   if(ticket!==s.ticket)return
   s.out=out;s.catalog=out.catalog
   if(out.stressStudy)s.stress=out.stressStudy
@@ -339,6 +343,10 @@ async function socRun(preview=false,parliament=false,convert=false,stress=false)
    s.tab='wallets';s.walletPage=s.conditions.accountLimit?0:2
    s.index=s.conditions.accountLimit&&(s.conditions.shockDepth||s.conditions.rollover<100)?Math.min(s.years,s.conditions.shockYear-2026):1
   }
+  if(out.paths&&!parliament&&!stress&&typeof lifeView==='function'&&(s.conditions.timeHours||(s.conditions.accountLimit&&s.conditions.depositYears>1))){
+   s.tab='life';s.lifePage=s.conditions.timeHours?1:2;s.index=Math.min(2,s.years)
+  }
+  s.lifePick='focus';s.lifeUseID=!!inspect
   s.titleUnit=null;s.titleFirm=null;s.titleKind='all';s.titlePage=0
   s.member=null;s.division='initiative'
   s.dealType='all';s.deal=0;s.shadowMetric=out.proposal.rules.crosscheck!=null?'payrollTax':'favoredOrders'
@@ -369,7 +377,7 @@ function socView(){
  <label>Баланс на декабрь<select onchange="socState.branch=Number(this.value);socChanged()">${options(hasLaw()?{0:'Исходные правила',1:'После поправок 2026'}:{0:'Исходные правила'},s.branch)}</select></label></div>
  <div class="wrap">${Object.entries(socChannels).map(([k,label])=>`<label><input type="checkbox" ${s.channels[k]?'checked':''} onchange="socState.channels['${k}']=this.checked;socChanged()"> ${label}</label>`).join('')}</div>${socParameters(s)}</details>
  </fieldset></section>`
- $('#stage').innerHTML=`<div class="socBody" lang="ru"><div class="spread socHeading"><div><div class="eyebrow">${esc(s.out?.scope?.name||'Colorado')} · PolicyLab ${typeof repNav==='function'?(typeof walletView==='function'?'0.27':typeof crisisView==='function'?'0.26':typeof workView==='function'?'0.25':typeof titleView==='function'?'0.24':'0.23'):'· Перезапустите сервер для новых функций'}</div><h1>Общество и законы</h1></div>
+ $('#stage').innerHTML=`<div class="socBody" lang="ru"><div class="spread socHeading"><div><div class="eyebrow">${esc(s.out?.scope?.name||'Colorado')} · PolicyLab ${typeof repNav==='function'?(typeof lifeView==='function'?'0.28':typeof walletView==='function'?'0.27':typeof crisisView==='function'?'0.26':typeof workView==='function'?'0.25':typeof titleView==='function'?'0.24':'0.23'):'· Перезапустите сервер для новых функций'}</div><h1>Общество и законы</h1></div>
  <div class="socCaption"><b>${socNum(run.config.households)} семей · seed ${run.config.seed}</b><small>${saved} · 2026–${last}</small></div></div>
  ${typeof repNav==='function'?repNav():''}${socMode()==='history'||(fixed&&socMode()==='many')?'':editor}
  <div id="repPane"></div><div id="socResults" aria-live="polite"></div></div>`
@@ -378,7 +386,7 @@ function socView(){
 }
 function socTab(tab){
  const s=socState
- if(['work','crisis','wallets'].includes(tab)&&!s.index)s.index=1
+ if(['work','crisis','wallets','life'].includes(tab)&&!s.index)s.index=1
  if(tab==='titles'&&!s.index)s.index=s.years
  if(['execution','audit','effects','families','shadow','justice','market','production','choice'].includes(tab)&&!s.index)s.index=tab==='families'?s.years:1
  if(tab==='parliament'&&['election','power'].includes(s.tab)){s.track='voted';s.division='yes';s.member=null}
@@ -402,7 +410,7 @@ function socRender(){
  <input type="range" min="0" max="${last}" step="1" value="${i}" aria-label="Год сравнения" oninput="this.parentElement.firstElementChild.textContent=2026+Number(this.value)" onchange="socYear(this.value)">
  <button aria-label="Следующий год" onclick="socYear(${i+1})" ${i===last?'disabled':''}>›</button>
  <select aria-label="Выбрать год" onchange="socYear(this.value)">${Array.from({length:last+1},(_,x)=>`<option value="${x}" ${i===x?'selected':''}>${2026+x}${o.paths.voted.rows[x].politics.vote?' · решение по проекту':''}</option>`).join('')}</select></div>`
- const views={...(typeof walletView==='function'?{wallets:walletView}:{}),...(typeof crisisView==='function'?{crisis:crisisView}:{}),...(typeof workView==='function'?{work:workView}:{}),...(typeof titleView==='function'?{titles:titleView,handoff:incomeView}:{}),execution:socSchedule,audit:socAudit,choice:socDecisions,production:socIndustry,election:socElection,parliament:socParliament,power:socPower,shadow:socShadow,justice:socJustice,market:socMarket,effects:socEffects,families:socFamilies,study:socStudy,legal:()=>socLegal(o.proposal,false)}
+ const views={...(typeof lifeView==='function'?{life:lifeView}:{}),...(typeof walletView==='function'?{wallets:walletView}:{}),...(typeof crisisView==='function'?{crisis:crisisView}:{}),...(typeof workView==='function'?{work:workView}:{}),...(typeof titleView==='function'?{titles:titleView,handoff:incomeView}:{}),execution:socSchedule,audit:socAudit,choice:socDecisions,production:socIndustry,election:socElection,parliament:socParliament,power:socPower,shadow:socShadow,justice:socJustice,market:socMarket,effects:socEffects,families:socFamilies,study:socStudy,legal:()=>socLegal(o.proposal,false)}
  root.innerHTML=`<div class="socTabs">${tabs}</div>${['study','legal','handoff'].includes(s.tab)?'':line}${views[s.tab](o,i)}<p class="socFoot">Синтетическое население и вымышленные участники · <button class="link" onclick="socHelp()">Допущения и ограничения</button></p>`
 }
 function socLegal(p,preview){

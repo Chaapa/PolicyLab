@@ -3,6 +3,7 @@ import numpy as np
 
 from .property import totals
 from . import planning, goals
+from .calendar import Calendar
 
 CAREER, TRAIN, SAVE, RENTAL, FOUND, CIVIC = range(6)
 PLANS = ("Работа", "Обучение", "Сбережения", "Арендный бизнес", "Своё дело", "Политика")
@@ -114,29 +115,41 @@ class Decisions:
         # may draw from one account, so tuition is cleared in a joint queue.
         study = idx[selected==TRAIN]
         paid = np.zeros(len(h.live),dtype=np.int64)
+        family.calendar = Calendar(family,idx) if cfg.timeHours else None
         self.trained = np.zeros(len(p.id),bool)
         for j in study[np.argsort(rng.get(p.id[study],"course queue",2**32))]:
             i = p.home[j]
             if cfg.planning==2 and paid[i]+1200>h.schoolBudget[i]:
                 continue
             if h.cash[i]-h.arrears[i]-13200*h.adults[i]-6900*h.kids[i]>=1200:
+                if family.calendar and not family.calendar.enroll(j):
+                    continue
                 h.cash[i] -= 1200
                 paid[i] += 1200
                 self.trained[j] = True
+        self.paid = paid
+        if family.calendar:
+            family.calendar.assign(family)
         if cfg.planning==2:
             h.schoolOut = paid
         students = np.flatnonzero(self.trained)
         sector = signals[h.region[p.home[students]]].argmax(axis=1)
         self.changed_trade = int((p.trade[students]!=sector).sum())
-        p.trade[students] = sector
-        growth = np.minimum(100-p.craft[students],2+rng.get(p.id[students],"course outcome",5))
-        p.craft[students] += growth
-        p.potential[students] += growth*410
+        self.course = students,sector,2+rng.get(p.id[students],"course outcome",5)
+        if not family.calendar:
+            self.complete(p)
         h.investor = totals(home,(selected==RENTAL).astype(int),len(h.live))>0
         h.savers = totals(home,(selected==SAVE).astype(int),len(h.live))
         return dict(tuition=int(paid.sum()),trainees=len(students),retrained=self.changed_trade,
                     planChoices=plan_choices,priorityChanges=self.changes,learnedChoices=self.influenced,peerChoices=self.copied,
                     strategies=np.bincount(selected,minlength=len(PLANS)).tolist())
+
+    def complete(self,p):
+        students,sector,points = self.course
+        p.trade[students] = sector
+        growth = np.minimum(100-p.craft[students],points)
+        p.craft[students] += growth
+        p.potential[students] += growth*410
 
     def close(self, family, year):
         p,h,b = family.p,family.h,family.units

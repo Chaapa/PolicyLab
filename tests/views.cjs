@@ -48,10 +48,10 @@ async function inspect(name) {
     assert.match(social(),/Выбор депутатов/)
     assert.equal(run('socState.out.scope.conditions.discipline'),run('socInitial().discipline'))
     assert.equal(run('socInitial().agenda'),0)
-    assert.equal(run('Object.keys(socInitial()).length'),51)
+    assert.equal(run('Object.keys(socInitial()).length'),55)
     assert.equal(run('Object.entries(socInitial()).every(([k,v])=>socState.out.scope.conditions[k]===v)'),true)
     const inputs=run('socParameters(socState)')
-    for(const k of ['companies','concentration','divorce','maintenance','arrivals','exits','leverage','opaque','investorFund','publicLimit','shockYear','shockYears','shockDepth','rollover','resolution','safetyFund','planning','accountLimit','panic','insuredLimit','insurancePool']){
+    for(const k of ['companies','concentration','divorce','maintenance','arrivals','exits','leverage','opaque','investorFund','publicLimit','shockYear','shockYears','shockDepth','rollover','resolution','safetyFund','planning','accountLimit','panic','insuredLimit','insurancePool','depositYears','timeHours','studyHours','careHours']){
       assert.equal(inputs.split("socState.conditions['"+k+"']").length,2)
     }
     for (const track of ['base','voted','law']){
@@ -145,6 +145,47 @@ async function inspect(name) {
     assert.equal(run("exported.split('\\n').length"),81)
     assert.ok(run("exported.split('\\n').every(row=>row.split(',').length===exported.split('\\n')[0].split(',').length)"))
     assert.doesNotMatch(run("exported"),/undefined|NaN|Infinity/)
+    verify("socYear(0);socTab('life')")
+    assert.equal(run("socState.index"),1)
+    assert.match(social(),/Что изменило капитал/)
+    for(const field of ['riseCase','dropCase']){
+      verify("lifePick('"+field+"')")
+      assert.ok(social().includes(run("'Семья №'+socState.out.paths.law.rows[1]."+field+".household")))
+    }
+    verify("lifePick('focus');lifeOpen(1)")
+    assert.match(social(),/Расписание выключено/)
+    verify("lifeOpen(2)")
+    assert.match(social(),/Личные вклады отключены/)
+    verify("lifeOpen(3)")
+    assert.match(social(),/Пять сценариев семейного бюджета/)
+    assert.ok(social().includes(run("socNum(socState.out.lifeStudy.summary.joint.workStudents,1)")))
+    for(const key of ['term','time','course','care']){
+      verify("lifePair('"+key+"')")
+      assert.equal(run("JSON.parse(exported).plans.length"),2)
+    }
+    for(const key of ['wealth','totals']){
+      verify("lifeExport('"+key+"')")
+      assert.equal(run("exported.split('\\n').length"),81)
+      assert.ok(run("exported.split('\\n').every(row=>row.split(',').length===exported.split('\\n')[0].split(',').length)"))
+      assert.doesNotMatch(run("exported"),/undefined|NaN|Infinity/)
+    }
+    // Account exports must follow the pinned ID across pages, including late arrivals.
+    verify(`{
+      const s=socState,prior=s.out
+      const account={person:501,bank:2,placed:2000,fresh:0,carried:2000,locked:2000,due:2029}
+      const student={person:501,household:5,monthly:180,worked:Array(12).fill(87),absent:Array(12).fill(0),study:40,site:0,care:53}
+      const t={year:2028,profile:{household:1,accounts:[]},inspected:{household:5,accounts:[account],calendar:{people:[student]}}}
+      s.lifeUseID=true
+      s.out={paths:{law:{rows:[{},t]}}}
+      walletExport('family')
+      const row=exported.split('\\n')[1]
+      if(!row.startsWith('law,2028,5,501,2,2000,0,2029,2000,'))throw Error(row)
+      lifeExport('time')
+      s.out=prior
+      s.lifeUseID=false
+    }`)
+    assert.equal(run("exported.split('\\n').length"),13)
+    assert.ok(run("exported.split('\\n').slice(1).every(row=>row.trimEnd().endsWith(',180,87,0,40,53,0,0'))"))
     verify("socYear(0);socTab('wallets')")
     assert.equal(run("socState.index"),1)
     assert.equal(run("socState.out.scope.conditions.accountLimit"),0)

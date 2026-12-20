@@ -42,8 +42,9 @@ def comparisons(paths):
     return result
 
 
-def calculate(run,proposal,*,years,follow,branch,channels,details=True,conditions=INITIAL,observe=None):
+def calculate(run,proposal,*,years,follow,branch,channels,details=True,conditions=INITIAL,observe=None,inspect=None):
     population = Families(run,branch,follow,conditions)
+    population.inspect = inspect
     start,end = proposal.get("start",2027),proposal.get("end")
     clauses = (proposal.get("law") or from_text(proposal))["clauses"]
     authority = Politics()
@@ -107,7 +108,7 @@ def calculate(run,proposal,*,years,follow,branch,channels,details=True,condition
                 catalog=catalog(run.layout),effective=passed,parties=PARTIES,plans=PLANS,
                 amendments={k:dict(value=v,label=CATALOG[k].label,unit=CATALOG[k].unit) for k,v in AMENDMENTS.items()},
                 scope=dict(region=ACTIVE.code,name=ACTIVE.name,layout=asdict(run.layout),seed=run.cfg.seed,homes=run.cfg.households,people=first["population"],follow=follow,
-                           branch=branch,channels=channels,years=years,config=asdict(run.cfg),
+                           branch=branch,channels=channels,years=years,config=asdict(run.cfg),inspect=inspect,
                            conditions=asdict(conditions),model=model_id(),
                            carried=population.economy.economic_law,
                            schedules=sorted(population.economy.program),continued=population.plants.linked,
@@ -117,11 +118,14 @@ def calculate(run,proposal,*,years,follow,branch,channels,details=True,condition
 
 
 def experiment(run,payload):
-    if (not isinstance(payload,dict) or set(payload)-set(DEFAULTS)-{"preview","law"}
+    if (not isinstance(payload,dict) or set(payload)-set(DEFAULTS)-{"preview","law","inspect"}
             or type(payload.get("preview",False)) is not bool):
         raise ValueError("Неизвестный параметр эксперимента.")
     spec = {**DEFAULTS,**payload}
     conditions = Conditions.parse(spec["conditions"])
+    inspect = spec.get("inspect")
+    if inspect is not None and (type(inspect) is not int or not 1<=inspect<=2**31-1):
+        raise ValueError("Для отчёта укажите положительный целый номер семьи.")
     if "law" in payload:
         if "text" in payload:
             raise ValueError("Передайте один проект в виде текста или набора норм.")
@@ -138,7 +142,12 @@ def experiment(run,payload):
             or branch>=len(run.ending_worlds) or not isinstance(channels,dict) or set(channels)!=set(CHANNELS)
             or not all(type(v) is bool for v in channels.values())):
         raise ValueError("Проверьте горизонт от 1 до 50 лет, семью, исходную ветку и каналы влияния.")
-    result = calculate(run,proposal,years=years,follow=follow,branch=branch,channels=channels,conditions=conditions)
+    result = calculate(run,proposal,years=years,follow=follow,branch=branch,channels=channels,conditions=conditions,inspect=inspect)
+    life_study = SAVED/"life.json"
+    if life_study.is_file():
+        checked=json.loads(life_study.read_text(encoding="utf-8"))
+        if checked.get("model")==result["scope"]["model"]:
+            result["lifeStudy"]=checked
     wallet_study = SAVED/"wallets.json"
     if wallet_study.is_file():
         checked=json.loads(wallet_study.read_text(encoding="utf-8"))

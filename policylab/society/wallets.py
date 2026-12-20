@@ -1,6 +1,7 @@
 """Annual personal savings, a two-round withdrawal queue and finite insurance.
 
-Accounts open after family transitions and mature before the next January roster.
+A resident keeps one fixed-term deposit across household changes. Death and
+emigration release the claim before estate or departure settlement.
 All individual amounts are whole dollars, bank books remain in cents.
 """
 import numpy as np
@@ -23,6 +24,34 @@ class Wallets:
         self.pressure = np.zeros(3,dtype=np.int64)
         self.preferred = Random(family.seed,0,2026)
 
+        p = family.p
+        p.savings = np.zeros_like(p.id)
+        p.savingsBank = np.zeros_like(p.id)
+        p.due = np.zeros_like(p.id)
+
+    def start_year(self,family):
+        p = family.p
+        bank = family.plants.market.system
+        self.openDeposits = bank.deposits.copy()
+        self.openReserves = bank.reserves.copy()
+        self.opening = totals(p.savingsBank,p.savings,3)
+        self.released = np.zeros(3,dtype=np.int64)
+        if np.any(bank.reserves-bank.notes*100<100*self.opening):
+            raise ArithmeticError("Unfunded January carry")
+
+    def release(self,family,mask):
+        p,h = family.p,family.h
+        a = np.flatnonzero(mask & (p.savings>0))
+        if not len(a):
+            return
+        bank = family.plants.market.system
+        money = totals(p.savingsBank[a],p.savings[a],3)
+        bank.deposits -= 100*money
+        bank.reserves -= 100*money
+        self.released += money
+        np.add.at(h.cash,p.home[a],p.savings[a])
+        p.savings[a] = p.due[a] = 0
+
     def open(self,family,rng):
         h,p,cfg = family.h,family.p,family.conditions
         bank = family.plants.market.system
@@ -41,16 +70,25 @@ class Wallets:
 
         protected = h.adults*13200+h.kids*6900+h.arrears+getattr(h,"committed",0)
         room = np.maximum(0,h.cash-protected)
-        self.placed = np.where(self.bank>=0,np.minimum(cfg.accountLimit,
-                           room[home]//(2*h.adults[home])),0)
-        h.cash -= totals(home,self.placed,len(h.live))
+        self.carried = p.savings[idx].copy()
+        held = self.carried>0
+        self.bank[held] = p.savingsBank[idx[held]]
+        if np.any(held & (~active[self.bank] | (p.due[idx]<rng.year))):
+            raise ArithmeticError("Expired or unavailable deposit")
+        self.fresh = np.where((self.bank>=0)&~held,np.minimum(cfg.accountLimit,
+                              room[home]//(2*h.adults[home])),0)
+        self.placed = self.carried+self.fresh
+        self.due = np.where(held,p.due[idx],(self.fresh>0)*(rng.year+cfg.depositYears-1))
+        self.year = rng.year
+        h.cash -= totals(home,self.fresh,len(h.live))
         self.by = [np.flatnonzero((self.bank==k)&(self.placed>0)) for k in range(3)]
         amounts = np.array([self.placed[a].sum() for a in self.by],dtype=np.int64)
-        self.openDeposits = bank.deposits.copy()
-        self.openReserves = bank.reserves.copy()
+        new = np.array([self.fresh[a].sum() for a in self.by],dtype=np.int64)
+        if not np.array_equal(amounts,self.opening-self.released+new):
+            raise ArithmeticError("Unmatched personal renewals")
         self.initialNotes = bank.notes.copy()
-        bank.deposits += amounts*100
-        bank.reserves += amounts*100
+        bank.deposits += new*100
+        bank.reserves += new*100
         # January secondary market at par. Only ordinary external paper changes
         # hands. Total principal, payment dates and the treasury stay unchanged.
         old = family.history[-1]
@@ -109,6 +147,7 @@ class Wallets:
         bank = family.plants.market.system
         self.loss = np.zeros_like(self.placed)
         self.interest = np.zeros_like(self.placed)
+        self.carry = np.zeros_like(self.placed)
         for k,a in enumerate(self.by):
             claims = self.outstanding[a]
             # Share a negative equity balance only after any recapitalization.
@@ -121,10 +160,20 @@ class Wallets:
             short = int(self.loss[a].sum())
             reward = int(self.interest[a].sum())
             owed = int(claims.sum())
-            bank.reserves[k] -= 100*(owed-short+reward)
-            bank.deposits[k] -= 100*owed
+            # A queued or impaired deposit closes in December even before its due date.
+            if bank.capital[k]>0 and not bank.closed[k]:
+                keep = (self.due[a]>self.year)&(self.wave[a]==0)
+                self.carry[a] = np.where(keep,claims,0)
+            released = owed-int(self.carry[a].sum())
+            bank.reserves[k] -= 100*(released-short+reward)
+            bank.deposits[k] -= 100*released
             bank.capital[k] += 100*(short-reward)
-        self.principal = self.outstanding-self.loss
+        self.principal = self.outstanding-self.loss-self.carry
+        p = family.p
+        p.savings[self.adults] = self.carry
+        p.savingsBank[self.adults] = np.where(self.carry>0,self.bank,0)
+        p.due[self.adults] = np.where(self.carry>0,self.due,0)
+        self.next = totals(p.savingsBank,p.savings,3)
         self.claim = np.minimum(self.loss,cfg.insuredLimit)
         initial = self.insurance
         self.covered = prorate(initial,self.claim,self.ties)
@@ -133,7 +182,8 @@ class Wallets:
         h.cash += totals(self.home,self.principal+self.covered+self.interest,len(h.live))
         if (np.any(self.loss>self.outstanding) or np.any(self.covered>self.claim)
                 or np.any(self.early>self.requested) or np.any(self.net<0)
-                or not np.array_equal(self.placed,self.early+self.principal+self.covered+self.net)
+                or not np.array_equal(self.placed,self.early+self.principal+self.covered+self.net+self.carry)
+                or np.any(bank.reserves<100*self.next) or np.any(bank.deposits<100*self.next)
                 or np.any(bank.reserves<0) or np.any(bank.deposits<0)
                 or np.any(bank.reserves+bank.credit!=bank.capital+bank.deposits)):
             raise ArithmeticError("Unbalanced personal accounts")
@@ -144,6 +194,8 @@ class Wallets:
             b.update(capital=int(bank.capital[k]),reserves=int(bank.reserves[k]),deposits=int(bank.deposits[k]),
                      originalNotes=100*int(self.initialNotes[k]),purchasedNotes=100*int(self.bought[k]),
                      openReserves=int(self.openReserves[k]),openMoney=int(self.openDeposits[k]),
+                     saverOpening=100*int(self.opening[k]),estateExit=100*int(self.released[k]),
+                     saverNew=cents(self.fresh),saverCarry=cents(self.carry),
                      clients=len(a),saverStart=cents(self.placed),queueCash=100*int(self.liquid[k]),
                      firstClaims=100*int(self.placed[a][self.wave[a]==1].sum()),
                      laterClaims=100*int(self.placed[a][self.wave[a]==2].sum()),
@@ -155,9 +207,12 @@ class Wallets:
         if self.placed.any():
             j = int(np.argmax(self.net)) if self.net.any() else int(np.argmax(self.requested-self.early))
             if not self.placed[j]:
-                j = int(np.argmax(self.placed))
+                j = int(np.argmax(self.carry if self.carry.any() else self.placed))
             example = dict(household=int(self.home[j])+1,**self.record(j))
         return dict(depositors=int((self.placed>0).sum()),placed=int(self.placed.sum()),accountCase=example,
+                    depositOpening=int(self.opening.sum()),releasedEarly=int(self.released.sum()),
+                    newDeposits=int(self.fresh.sum()),locked=int(self.carry.sum()),depositYears=cfg.depositYears,
+                    retainedSavers=int((self.carried>0).sum()),lockedSavers=int((self.carry>0).sum()),
                     rushPeople=int((self.wave>0).sum()),waiting=int((self.requested>self.early).sum()),
                     rushClaims=int(self.requested.sum()),rushPaid=int(self.early.sum()),
                     rushQueued=int((self.requested-self.early).sum()),matured=int(self.principal.sum()),
@@ -168,6 +223,7 @@ class Wallets:
 
     def record(self,j):
         return dict(person=int(self.ids[j]),bank=int(self.bank[j])+1,placed=int(self.placed[j]),
+                     carried=int(self.carried[j]),fresh=int(self.fresh[j]),locked=int(self.carry[j]),due=int(self.due[j]),
                      wave=int(self.wave[j]),early=int(self.early[j]),principal=int(self.principal[j]),
                      loss=int(self.loss[j]),interest=int(self.interest[j]),claim=int(self.claim[j]),
                      paid=int(self.covered[j]),net=int(self.net[j]))

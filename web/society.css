@@ -270,3 +270,34 @@
 .walletBanks .socLine strong,.walletBudget .socLine strong{margin-left:auto}
 @media(max-width:1110px){.walletBanks,.walletBudget{grid-template-columns:1fr}.walletKey{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:460px){.walletKey b{font-size:16px}.walletKey{gap:10px}.walletKey div{font-size:12px}}
+
+/* Household balances and monthly time use */
+.lifeTop h3{margin:6px 0 12px}
+.lifeBridge .spread,.lifeClock .spread,.lifeTerm .spread{align-items:center;gap:12px;flex-wrap:wrap}
+.lifeTotals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:12px 0 24px;padding:17px 19px;border-radius:12px;background:#eff6f6;font-size:13px;color:#516379}
+.lifeTotals b{display:block;color:#193a4b;font-size:clamp(17px,1.6vw,24px);margin-top:5px;overflow-wrap:anywhere}
+.lifeItem{display:grid;grid-template-columns:minmax(180px,1fr) minmax(100px,1fr) minmax(116px,auto);align-items:center;gap:18px;border-bottom:1px solid #e8edef;min-height:42px;padding:7px 0;font-size:14px}
+.lifeItem b{text-align:right;font-size:15px;font-variant-numeric:tabular-nums}
+.lifeBar{position:relative;background:linear-gradient(to right,#eef2f6 49.7%,#9fb5bb 49.7% 50.3%,#eef2f6 50.3%);height:12px;border-radius:3px}
+.lifeBar i{position:absolute;height:100%;border-radius:3px}
+.lifeBar i.plus{left:50%;background:#148375}
+.lifeBar i.minus{right:50%;background:#c25436}
+.lifeDown{color:#ae3d22}
+.lifeUp{color:#087365}
+.lifeCompare,.lifeBridge details,.lifeClock details{margin:12px 0;padding:8px 0}
+.lifeCompare summary,.lifeBridge summary,.lifeClock summary{color:#086d67;font-weight:600;cursor:pointer}
+.lifeLookup{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin:8px 0}
+.lifeLookup label{display:grid;gap:4px;font-size:13px}
+.lifeLookup input{width:155px}
+.lifeTerm{padding:15px 0;border-top:1px solid #e4eced}
+.lifeTerm .crisisProgress{margin:10px 0 12px}
+.lifeTime0{background:#087d70}
+.lifeTime1{background:#70ab86}
+.lifeTime2,.walletPart4{background:#4576ac}
+.lifeTime3{background:#b27626}
+.lifeTime4{background:#ad5263}
+.lifeTime5{background:#b9c9d6}
+.lifeKey{grid-template-columns:repeat(6,minmax(0,1fr))}
+.lifeKey b{font-size:17px}
+@media(max-width:1110px){.lifeKey{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:740px){.lifeItem{grid-template-columns:1fr auto;gap:8px}.lifeBar{grid-column:1/-1;grid-row:2;height:7px}.lifeTotals{grid-template-columns:1fr;padding:12px;gap:10px}.lifeTotals b{margin:0}.lifeKey{grid-template-columns:repeat(2,minmax(0,1fr))}}

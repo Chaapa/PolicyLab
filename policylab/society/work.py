@@ -102,6 +102,8 @@ class Recruitment:
         local = np.flatnonzero((p.employer>=0)&(f.equity_in[p.employer]==0))
         firms = p.employer[local]
         scheduled = p.schedule[local]
+        if hasattr(p,"timeLeft"):
+            scheduled = np.minimum(scheduled,p.timeLeft[local])
         ids = p.id[local]
         ill = (draw.get(ids,"illness",100)<16)*(8+8*draw.get(ids,"duration",4))
         absent = np.minimum(scheduled,ill)

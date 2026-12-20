@@ -272,6 +272,8 @@ class Enterprises:
         market.procurement = tenders = family.oversight.shadow.open(family,rng.year)
         self.tenders = np.zeros_like(f.id)
         self.assign(p,h,rng,rule.wage)
+        if family.calendar:
+            family.calendar.outside(self)
         self.dividends = np.zeros_like(f.id)
         h.businessPay = np.zeros_like(h.cash)
         f.profit_ytd[:] = f.tax_ytd[:] = 0
@@ -321,8 +323,11 @@ class Enterprises:
             else:
                 active = (~f.closed & (f.equity_in==0))[self.employers]
                 bridge.job = np.where(active,self.employers,-1)
-                hours = active*150
+                hours = active*(np.minimum(p.timeLeft[self.local],150) if family.calendar else 150)
                 pay = self.rates*hours
+            if family.calendar:
+                scheduled = np.minimum(p.schedule[self.local],p.timeLeft[self.local]) if self.cycle else hours
+                family.calendar.post(month,self.local,hours,scheduled)
             if rng.year==2027:
                 self.paid_hours[self.local] += hours+self.recruit.last_leave if self.cycle else hours
                 self.base_pay[self.local] += pay

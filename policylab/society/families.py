@@ -14,6 +14,7 @@ from .choices import Decisions, initialize
 from .enterprises import Enterprises
 from .accounts import reconcile
 from . import income, funding, planning, wallets, goals
+from .ledger import YearBook
 
 from .kinship import (extend, link_partners, start_relations, guardians, care_and_support,
                       cross_border, severed_pairs, divide, distribute)
@@ -83,6 +84,7 @@ class Families:
         h.business = self.plants.wealth(n)
         self.industrial = int(np.maximum(0,self.plants.f.capital+self.plants.f.machines-self.plants.f.loan).sum()//100)
         self.wallets = wallets.Wallets(self) if conditions.accountLimit else None
+        self.calendar = self.book = self.inspect = None
         self.trace_home = follow-1
         self.subject = int(head[follow-1])
 
@@ -97,13 +99,16 @@ class Families:
         self.history.append(self.observe(2026,dict(stressed=int(h.stress.sum()),**guardians(self),
                                                    primaryJobs=self.primary_jobs)))
 
+    def deposits(self):
+        return totals(self.p.home,self.p.savings,len(self.h.live)) if self.wallets else 0
+
     def assets(self):
         h = self.h
-        return int(h.cash.sum()+h.security.sum()+h.fund.sum())
+        return int(h.cash.sum()+h.security.sum()+h.fund.sum()+(self.p.savings.sum() if self.wallets else 0))
 
     def wealth(self):
         h = self.h
-        return np.where(h.live,h.cash+h.security+h.fund+h.business+self.units.equity(h)+self.units.interests(h)-h.arrears,0)
+        return np.where(h.live,h.cash+h.security+h.fund+self.deposits()+h.business+self.units.equity(h)+self.units.interests(h)-h.arrears,0)
 
     def roster(self):
         p,h = self.p,self.h
@@ -113,6 +118,8 @@ class Families:
     def deaths(self,rng,rules):
         p,h,b = self.p,self.h,self.units
         lost = p.alive & (rng.get(p.id,"mortality",10000)<mortality(p.age))
+        if self.wallets:
+            self.wallets.release(self,lost)
         p.alive[lost] = False
         p.union[lost] = p.work[lost] = False
         self.roster()
@@ -303,12 +310,14 @@ class Families:
         if self.conditions.planning:
             h.fundReturn = returns
         h.fund += returns
+        self.book.income(self,wages,returns)
         return dict(**industrial,**authorization,pensions=int(pension.sum()),benefits=benefits,income=int(h.gross.sum()),tax=int(tax.sum()),aid=int(grant.sum()),
                     jobDemand=self.economy.capacity, payroll=int(wages.sum()),returns=int(returns.sum()))
 
     def year(self,year,rules):
         h,p,b = self.h,self.p,self.units
         rules = {**self.economy.economic_law, **rules}
+        self.book = YearBook(self)
         before = self.assets()
         pool, credit, opening_firms = b.pool, b.credit, int(b.balance.sum())
         construction = b.development
@@ -317,6 +326,8 @@ class Families:
         pop = int(p.alive.sum())
 
         rng = Random(self.seed,0,year)
+        if self.wallets:
+            self.wallets.start_year(self)
         p.age[p.alive] += 1
         local = [int(np.median(b.rent[b.zone==z])) if (b.zone==z).any() else 1300 for z in range(self.layout.size)]
         events = self.deaths(rng,rules)
@@ -333,11 +344,14 @@ class Families:
         moved = b.migrate(h,rng,local)
         events["moved"] = int(moved.sum())
         events["migrants"] = int((h.adults[moved]+h.kids[moved]).sum())
+        self.book.roster(self)
         events.update(self.decisions.begin(self,rng))
         if self.wallets:
             self.wallets.open(self,rng)
         events.update(self.earn(rng,rules))
+        prior = h.cash.copy()
         events.update(care_and_support(self))
+        self.book.flows["support"] = h.cash-prior
         # Direct inheritance or a change of household can unite tenant and title.
         reunited = h.live & (b.investor[h.unit]==np.arange(len(h.live)))
         b.owner[h.unit[reunited]] = SELF
@@ -346,7 +360,10 @@ class Families:
         h.security[reunited] = 0
         events["reunited"] = int(reunited.sum())
         b.record(h,"reunion")
+        prior = h.cash.copy()
         events.update(self.oversight.settle(self,rng,rules,events["tax"]))
+        self.book.flows["justice"] = h.cash-prior
+        prior = h.cash+h.security
         b.credit += retired
         events.update(reorganize(b,h,rng,rules))
         b.record(h,"affiliate")
@@ -359,6 +376,7 @@ class Families:
         opening_value=int(b.price.sum())-events["constructionCost"]
         events.update(b.expand(h,rng,rules))
         b.record(h,"market")
+        self.book.flows["propertyTrade"] = h.cash+h.security-prior
         events.update(b.settle(h,rng,rules))
         events["housingGain"]=int(b.price.sum())-opening_value-events["constructionCost"]
         if events["investorSeized"]:
@@ -372,6 +390,7 @@ class Families:
         events.update(funding.close(self,events))
         if not self.wallets:
             events.update(dict.fromkeys(wallets.FIELDS,0))
+            events.update(newDeposits=0,locked=0,releasedEarly=0,retainedSavers=0)
         case = events.get("closureCase")
         if case:
             j = case["home"]-1
@@ -419,6 +438,21 @@ class Families:
         else:
             events.update(plans=0,plansMet=0,plansRevised=0,plansDue=0,plansMissed=0,planExtra=0)
         events.update(goals.report(h))
+        if self.calendar:
+            events.update(self.calendar.close(self,events))
+            self.decisions.complete(p)
+        else:
+            events.update(timeBudget=0,workStudents=0,timeRefused=0,careUsed=0,timeShort=0,
+                          studyUsed=0,workHours=0,freeHours=0)
+        events.update(self.book.close(self))
+        if self.inspect:
+            i = self.inspect-1
+            events["inspected"] = self.book.record(i)
+            if events["inspected"] and h.live[i]:
+                if self.calendar:
+                    events["inspected"]["calendar"] = self.calendar.profile(self,i)
+                if self.wallets:
+                    events["inspected"]["accounts"] = self.wallets.profile(i)
         self.decisions.close(self,year)
         self.history.append(self.observe(year,events))
 
@@ -462,6 +496,10 @@ class Families:
                     profile["goals"] = goals.profile(h,focus)
             if self.wallets and year>2026:
                 profile["accounts"] = self.wallets.profile(focus)
+            if self.book:
+                profile["balance"] = self.book.record(focus)
+            if self.calendar:
+                profile["calendar"] = self.calendar.profile(self,focus)
         portfolios = b.portfolios()
         liens=b.encumbered()
         vacant=np.ones(len(b.owner),bool)

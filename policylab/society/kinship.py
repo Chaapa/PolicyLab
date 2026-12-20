@@ -129,10 +129,12 @@ def cross_border(family,rng):
     p,h,b = family.p,family.h,family.units
     cfg = family.conditions
     opening = family.assets()
-    liquid = h.cash+h.fund+h.security
+    liquid = h.cash+h.fund+h.security+family.deposits()
     eligible = h.live & (h.adults>0) & (liquid+b.equity(h)>=h.arrears)
     exits = np.flatnonzero(eligible & (rng.get(h.key,"leave Colorado",1000)<cfg.exits))
     leaving = p.alive & np.isin(p.home,exits)
+    if family.wallets:
+        family.wallets.release(family,leaving)
     exit_loan = int(h.loan[exits].sum())
     cash_out = int(liquid[exits].sum())
     exit_bills = int(h.arrears[exits].sum())

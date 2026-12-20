@@ -61,6 +61,10 @@ class Conditions:
     panic: int = 0
     insuredLimit: int = 1000
     insurancePool: int = 300
+    depositYears: int = 1
+    timeHours: int = 0  # zero preserves the original schedule
+    studyHours: int = 40
+    careHours: int = 30
 
     def __post_init__(self):
         for key, value in asdict(self).items():
@@ -87,7 +91,8 @@ LIMITS = dict(cooperative=(0, 1000000), mortgages=(0, 1000000), offer=(0, 100),
               hiringCycle=(0,2),funding=(0,1),publicLimit=(0,1000000),
               shockYear=(2027,2076),shockYears=(1,50),shockDepth=(0,100),
               rollover=(0,100),resolution=(0,2),safetyFund=(0,1000000),planning=(0,2),
-              accountLimit=(0,1000000),panic=(0,100),insuredLimit=(0,1000000),insurancePool=(0,1000000))
+              accountLimit=(0,1000000),panic=(0,100),insuredLimit=(0,1000000),insurancePool=(0,1000000),
+              depositYears=(1,5),timeHours=(0,240),studyHours=(1,120),careHours=(0,120))
 INITIAL = Conditions()
 
 

@@ -28,7 +28,10 @@ TOTALS = ("budget", "owners", "stressed", "population", "employees", "domesticJo
           "plansMet","plansMissed","planExtra","planChoices","investment",
           "depositors","placed","rushClaims","rushPaid","rushQueued","depositLoss","claimedCover",
           "coverPaid","uninsuredLoss","saversHit","depositYield","lifeBudget","goalSpent","goalShort",
-          "goalSwitches","schoolSpent","homeSpent","bufferSpent")
+          "goalSwitches","schoolSpent","homeSpent","bufferSpent",
+          "newDeposits","locked","releasedEarly","retainedSavers","workStudents","timeRefused",
+          "careUsed","timeShort","studyUsed","workHours","freeHours","timeBudget","wealthChange",
+          "gained","fell","negative","newNegative","endWealth")
 MODES = {"single":1, "laws":2, "assumptions":2}
 
 
@@ -141,7 +144,7 @@ def household(f,index,year,wealth):
     if year>2026:
         record.update(tax=int(h.assessed[index]),aid=int(f.grants[index]),purchase=int(f.purchase[index]),
                       borrowed=int(f.borrowed[index]),rent=int(b.rent_paid[index]),
-                      principal=int(b.principal_paid[index]))
+                      principal=int(b.principal_paid[index]),balance=f.book.record(index))
     return record
 
 
