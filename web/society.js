@@ -85,6 +85,9 @@ const socAssumptions={
  ...(typeof recoveryView==='function'?{
  reopenYears:['Полных лет до открытия банка',0,0,5],courseScale:['Отдача от обучения',0,0,1],
  outlook:['Ожидания по работе',0,0,2],recentWeight:['Вес последнего года, %',50,1,100],
+ courtMode:['Кто решает дело',0,0,2],courtShare:['Предел расходов на суд, % бюджета надзора',55,0,100],
+ courtYears:['Срок на каждую инстанцию, лет',2,1,5],appealRate:['Доля обжалованных решений, %',40,0,100],
+ wrongSuspect:['Риск ошибки опознания в одиночном деле гражданина, %',10,0,100],
  careMode:['Поддержка ухода',0,0,4],careWage:['Ставка работника, $ за час',20,1,100],
  careOverhead:['Материалы и помещение, $ за час ухода',2,1,50],careBudget:['Годовой лимит, $ на исходную семью',100,0,10000],
  nurseryHours:['Детский сад, ч на 100 семей',0,0,30000],nannyHours:['Няни, ч на 100 семей',0,0,30000],
@@ -104,6 +107,7 @@ function socParameters(s){
  const inputs=Object.entries(socAssumptions)
  return `<h3>Начальные условия</h3><div class="socExamples">${Object.entries({...socPresets,...socLongPresets}).map(([k,[name]])=>`<button onclick="socPreset('${k}')">${name}</button>`).join('')}</div>
  <p>Выбор сценария заменяет значения ниже для всех четырёх траекторий. Нажмите «Рассчитать». Для проверки отдельной реформы оставьте здесь исходные значения и измените текст закона.</p>
+ ${courtSettings(s,item)}
  ${outlookSettings(s,item)}
  ${typeof careSettings==='function'?careSettings(s,item):''}
  ${typeof foundationView==='function'?foundationSettings(s,item):''}
@@ -376,7 +380,10 @@ async function socRun(preview=false,parliament=false,convert=false,stress=false,
   }
   if(out.paths&&!parliament&&!stress&&!inspect){
    s.planMetric='learnedChoices'
-   if(s.conditions.outlook&&s.conditions.timeHours){
+   s.crimeMetric='illegalNet'
+   if(s.conditions.courtMode){
+    s.tab='justice';s.track='absent';s.index=Math.min(s.conditions.courtMode===2?3:2,s.years);s.crimeMetric='finalCases'
+   }else if(s.conditions.outlook&&s.conditions.timeHours){
     s.tab='choice';s.track='absent';s.index=Math.min(2,s.years);s.planMetric='reconsidered'
    }
   }
@@ -411,7 +418,7 @@ function socView(){
  <label>Баланс на декабрь<select onchange="socState.branch=Number(this.value);socChanged()">${options(hasLaw()?{0:'Исходные правила',1:'После поправок 2026'}:{0:'Исходные правила'},s.branch)}</select></label></div>
  <div class="wrap">${Object.entries(socChannels).map(([k,label])=>`<label><input type="checkbox" ${s.channels[k]?'checked':''} onchange="socState.channels['${k}']=this.checked;socChanged()"> ${label}</label>`).join('')}</div>${socParameters(s)}</details>
  </fieldset></section>`
- $('#stage').innerHTML=`<div class="socBody" lang="ru"><div class="spread socHeading"><div><div class="eyebrow">${esc(s.out?.scope?.name||'Colorado')} · PolicyLab ${typeof repNav==='function'?(typeof foundationView==='function'?'0.33':typeof recoveryView==='function'?'0.29':typeof lifeView==='function'?'0.28':typeof walletView==='function'?'0.27':typeof crisisView==='function'?'0.26':typeof workView==='function'?'0.25':typeof titleView==='function'?'0.24':'0.23'):'· Перезапустите сервер для новых функций'}</div><h1>Общество и законы</h1></div>
+ $('#stage').innerHTML=`<div class="socBody" lang="ru"><div class="spread socHeading"><div><div class="eyebrow">${esc(s.out?.scope?.name||'Colorado')} · PolicyLab ${typeof repNav==='function'?(typeof foundationView==='function'?'0.34':typeof recoveryView==='function'?'0.29':typeof lifeView==='function'?'0.28':typeof walletView==='function'?'0.27':typeof crisisView==='function'?'0.26':typeof workView==='function'?'0.25':typeof titleView==='function'?'0.24':'0.23'):'· Перезапустите сервер для новых функций'}</div><h1>Общество и законы</h1></div>
  <div class="socCaption"><b>${socNum(run.config.households)} семей · seed ${run.config.seed}</b><small>${saved} · 2026–${last}</small></div></div>
  ${typeof repNav==='function'?repNav():''}${socMode()==='history'||(fixed&&socMode()==='many')?'':editor}
  <div id="repPane"></div><div id="socResults" aria-live="polite"></div></div>`
@@ -837,7 +844,7 @@ function socMonthsFile(){
 const socJusticeMetrics={evasion:'Налоговые нарушения',evasionLoss:'Недоплата налога, $',crimes:'Все нарушения',corruption:'Коррупционные эпизоды',bribes:'Взятки',illegalNet:'Не возвращено, $',civilianLoss:'Ущерб семьям до возвратов, $',publicLoss:'Потери бюджета до возвратов, $',bribeCash:'Выплачено взяток, $',investigated:'Расследования',convicted:'Доказанные случаи',removed:'Отстранённые политики',auditCost:'Стоимость проверок, $',justiceNet:'Итог для бюджета, $'}
 const socMarketMetrics={investorDebt:'Долг жилищных компаний, $',investorIssued:'Кредиты под залог за год, $',newSold:'Продано новостроек',housingGain:'Переоценка жилья, $',groupLargest:'Максимум у группы',hiddenBySplit:'Разница между прямым и общим лимитом',reassigned:'Передано дочерним компаниям',structureCost:'Расходы на дочерние компании, $',buyouts:'Выкупы жильцами',unsold:'Без сделки за год',excess:'Сверх лимита на конец года',creditDenied:'Отказы из-за нехватки кредита',defaults:'Взыскание жилья',topInvestor:'Крупнейший частный портфель',biggest:'Крупнейшая компания',rentMean:'Средняя аренда в месяц, $',pool:'Остаток фонда, $',credit:'Доступно для ипотеки, $',built:'Построено за год',deferred:'Отложили переезд из-за дефицита жилья',development:'Остаток на стройку, $',constructionCost:'Строительство за год, $'}
 const socShadowMetrics={undeclaredPay:'Скрытые зарплаты, $',payrollTax:'Недоплата с зарплат, $',payrollBack:'Возвращено налогов с зарплат, $',payrollCases:'Соглашения по зарплате',kickbacks:'Откаты подрядчиков',kickbackCash:'Сумма откатов, $',kickbackBack:'Изъято откатов, $',linkedProved:'Доказанные сговоры',extraSignals:'Новые сигналы после сверки',repeatDeals:'Повторные сделки',favoredFirms:'Подрядчики с приоритетом',favoredOrders:'Заказы за счёт связей, $',barredFirms:'Компании под запретом',blockedOrders:'Неразмещённые заказы, $'}
-const socCaseVerdicts={proved:'Доказано',dismissed:'Не доказано',unfunded:'Нет средств',hidden:'Нет сигнала'}
+const socCaseVerdicts={trial:'Передано в суд',proved:'Доказано',dismissed:'Не доказано',unfunded:'Нет средств',hidden:'Нет сигнала'}
 const socDealKinds={all:'Все сделки',contract:'Откаты подрядчиков',payroll:'Сокрытие зарплаты'}
 function socShadow(o,i){
  const s=socState,rows=o.paths[s.track].rows,r=rows[i]
@@ -894,7 +901,93 @@ function socDealsFile(){
  saveText('PolicyLab-deals-sample.csv',[['path','year',...keys].join(','),...entries].join('\r\n'),'text/csv')
 }
 
-const socExtra={...socShadowMetrics,...socPlanMetrics,...outlookMetrics,...socProductionMetrics,...socJusticeMetrics,...socMarketMetrics}
+const courtModes=['Решение следователя','Суд без апелляции','Суд с апелляцией']
+const courtKeys=['courtMode','courtShare','courtYears','appealRate','wrongSuspect']
+const courtMetrics={
+ courtLimit:'Предел расходов на суд, $',courtCost:'Потрачено на суд, $',trialCost:'Первая инстанция, $',appealCost:'Пересмотр, $',
+ courtFiled:'Передано в суд',mistakenFiled:'Ошибок опознания',trialHeard:'Рассмотрено в первой инстанции',firstConvicted:'Первичных обвинительных решений',
+ wrongFirst:'Осуждены по ошибке в первой инстанции',firstErrors:'Ошибок первой инстанции',trialPending:'Ожидают суда',trialExpired:'Истёк срок суда',trialUnavailable:'Выбыли до суда',
+ appealFiled:'Подано жалоб',defenceAppeals:'Жалоб защиты',appealHeard:'Рассмотрено жалоб',appealPending:'Ожидают пересмотра',
+ appealExpired:'Истёк срок обжалования без рассмотрения',appealUnavailable:'Выбыли до пересмотра',reversed:'Решение изменено',
+ corrected:'Исправлено ошибок',introduced:'Новых ошибок при пересмотре',wrongCleared:'Оправданы ошибочно осуждённые',
+ appealErrorsBefore:'Ошибок до пересмотра',appealErrorsAfter:'Ошибок после пересмотра',
+ finalCases:'Окончательных решений',finalConvicted:'Окончательных обвинительных решений',wrongFinal:'Ошибочно осуждены окончательно',
+ falseAcquittals:'Оправданы виновные',wrongFines:'Взыскано с невиновных, $',delayYears:'Сумма сроков до решения, лет',
+ restitutionDue:'Назначено к возврату, $',fineDue:'Назначено штрафов, $',uncollected:'Не взыскано, $',courtBans:'Запреты на контракты по суду'
+}
+function courtPreset(){
+ const s=socInit()
+ if(s.loading||fixed)return
+ s.conditions={...socInitial(),...foundationPreset,incomeLink:100,careMode:4,outlook:2,courtMode:2}
+ s.years=6;s.open=true;s.dirty=true;s.error=''
+ socView()
+}
+function courtSettings(s,item){
+ if(typeof foundationView!=='function')return ''
+ return `<div class="spread"><h3>Суд и исполнение решений</h3><button type="button" onclick="courtPreset()">Общий эксперимент 0.34</button></div>
+ <div class="socSettings">
+ <label>Кто решает дело<select aria-label="Кто решает дело" onchange="socState.conditions['courtMode']=Number(this.value);socChanged()">${options(courtModes,s.conditions.courtMode)}</select></label>
+ ${courtKeys.slice(1).map(k=>item([k,socAssumptions[k]])).join('')}</div>
+ <small>Кнопка 0.34 задаёт шесть лет и включает суд с апелляцией в условиях 0.33. Текст закона сохраняется. Суд получает часть общего бюджета надзора. Жалобы рассматриваются первыми. Каждый этап начинается со следующего года. Пока идёт пересмотр, взысканий и запретов нет.</small>`
+}
+async function compareCourt(){
+ if(fixed||repState.busy||repWorking()||socState.loading||socState.dirty)return
+ repPin('assumptions')
+ repState.pinned.conditions.courtMode=socState.conditions.courtMode===2?1:0
+ await repEnter('many')
+}
+function courtCSV(){
+ const o=socState.out,c=o.scope.conditions
+ const metrics=['casesReported','investigated','lateInvestigated','pendingCases','expiredCases','unavailableCases','auditAvailable','auditCost',
+  ...Object.keys(courtMetrics),'lateRestored','latePublicRestored','lateFines','lateRemoved','justiceNet']
+ const rows=[['path','year',...courtKeys,...metrics]]
+ for(const [path,panel] of Object.entries(o.paths))for(const r of panel.rows.slice(1))
+  rows.push([path,r.year,...courtKeys.map(k=>c[k]),...metrics.map(k=>r[k])])
+ saveText('PolicyLab-034-justice.csv',rows.map(row=>row.join(',')).join('\r\n'))
+}
+function courtSummary(o,i,r){
+ if(!r.courtMode)return ''
+ const c=o.scope.conditions,previous=o.paths[socState.track].rows[i-1]
+ const n=x=>socNum(x),appeals=r.courtMode===2
+ const mean=r.finalCases?socNum(r.delayYears/r.finalCases,2)+' г.':'пока нет решений'
+ const queue=(name,k,added)=>socRow([name,previous[k+'Pending']||0,added,r[k+'Heard'],r[k+'Expired'],r[k+'Unavailable'],r[k+'Pending'],socCash(r[k+'Cost'])])
+ const outcome=x=>x?'Осуждён':'Оправдан'
+ const examples=r.courtCases.map(x=>socRow([x.year,x.filed,x.actor,x.person+(x.mistaken?' · ошибка':''),x.trial+' · '+outcome(x.first),
+  x.appeal?x.appeal+' · '+outcome(x.proved):x.proved==null?'Ждёт пересмотра':'Без жалобы',socCash(x.amount),socCash(x.returned),socCash(x.fine)])).join('')
+ return `<section class="card">
+ <div class="spread"><h2>${courtModes[r.courtMode]} · ${r.year}</h2><button onclick="courtCSV()">Итоги по годам · CSV</button></div>
+ <div class="socStats">
+ ${socCard('Окончательных решений',n(r.finalCases),'Средний срок от сигнала · '+mean)}
+ ${socCard('Обвинительных',n(r.finalConvicted),'Ошибочно осуждены · '+n(r.wrongFinal))}
+ ${socCard('Оправдательных',n(r.finalCases-r.finalConvicted),'Оправданы виновные · '+n(r.falseAcquittals))}
+ ${socCard('Не взыскано',socCash(r.uncollected),'Взыскано · '+socCash(r.lateRestored+r.lateFines))}</div>
+ <h3>Движение дел за год</h3>
+ ${table(['Этап','Было','Поступило','Рассмотрели','Истёк срок','Выбыли','Осталось','Расход'],
+ queue('Суд','trial',r.courtFiled)+(appeals?queue('Апелляция','appeal',r.appealFiled):''))}
+ <p>В суд передают и новые, и дела прошлых лет. Слушания начинаются со следующего года. На каждый этап даётся до ${c.courtYears} лет. Если срок истёк или обвиняемый выбыл, дело закрывается без санкций.</p>
+ ${!fixed&&!socState.dirty?`<button onclick="compareCourt()">${appeals?'Сравнить с судом без апелляции':'Сравнить с решением следователя'}</button>`:''}
+ </section>
+ <div class="socGrid">
+ <section class="card"><h3>${appeals?'Что изменил пересмотр':'Первая инстанция'}</h3>
+ ${socLine('Ошибок опознания при передаче в суд',n(r.mistakenFiled))}
+ ${socLine('Ошибок первой инстанции',n(r.firstErrors)+' из '+n(r.trialHeard))}
+ ${appeals?`${socLine('Жалобы защиты / обвинения',n(r.defenceAppeals)+' / '+n(r.appealFiled-r.defenceAppeals))}
+ ${socLine('Ошибок в тех же '+n(r.appealHeard)+' делах до и после пересмотра',n(r.appealErrorsBefore)+' → '+n(r.appealErrorsAfter))}
+ ${socLine('Исправлено / внесено ошибок',n(r.corrected)+' / '+n(r.introduced))}
+ ${socLine('Снято ошибочных обвинительных решений',n(r.wrongCleared))}`:''}
+ <small>Модель знает, кто совершил нарушение. Суд может как осудить другого человека, так и оправдать виновного. Состав рассмотренных дел зависит от очереди.</small></section>
+ <section class="card"><h3>Исполнение решений</h3>
+ ${socLine('Назначено к возврату / возвращено',socCash(r.restitutionDue)+' / '+socCash(r.lateRestored))}
+ ${socLine('Назначено штрафов / взыскано',socCash(r.fineDue)+' / '+socCash(r.lateFines))}
+ ${socLine('В том числе с невиновных',socCash(r.wrongFines))}
+ ${socLine('Запреты на контракты',n(r.courtBans))}
+ ${socLine('Суд потратил / лимит',socCash(r.courtCost)+' / '+socCash(r.courtLimit))}
+ <small>Взыскание происходит один раз после окончательного решения. Если денег не хватает, остаток не переносится в долг.</small></section></div>
+ <section class="card"><h3>Судебные решения по делам</h3>
+ ${examples?table(['Сигнал','Передача','Нарушитель','Обвиняемый','Суд','Апелляция','Сумма','Возврат','Штраф'],examples)+'<small>До 12 примеров. Сначала показаны пересмотры с изменением решения и ошибки опознания. Итоги выше учитывают все дела.</small>':'<p>В этом году слушаний не было.</p>'}
+ </section>`
+}
+const socExtra={...socShadowMetrics,...socPlanMetrics,...outlookMetrics,...courtMetrics,...socProductionMetrics,...socJusticeMetrics,...socMarketMetrics}
 function socTrend(o,i,keys,field){
  const s=socState
  return `<section class="card"><div class="spread"><h2>Сравнение траекторий</h2><select aria-label="Динамика показателя" onchange="socState.${field}=this.value;socRender()">${options(keys,s[field])}</select></div>
@@ -906,26 +999,27 @@ function socJustice(o,i){
  if(!i)return caption+`<section class="card"><p>По итогам выборов назначено ${r.politics.officeholders} человек. Первые данные о нарушениях появятся в 2027 году.</p>${socGoto('justice',1,'К первому году')}</section>`
  const civilBack=r.restored-r.publicRestored+r.lateRestored-r.latePublicRestored,missing=r.crimes-r.casesReported
  const sum=k=>rows.slice(1,i+1).reduce((a,b)=>a+b[k],0)
- const status={proved:'Доказано',dismissed:'Не доказано',unfunded:c.caseYears?'В очереди':'Нет средств',hidden:'Нет сигнала'}
- const steps=[['Нарушения',r.crimes],['Поступил сигнал',r.casesReported],['Проверено',r.investigated],['Доказано',r.convicted]]
+ const status={trial:'Передано в суд',proved:'Доказано',dismissed:'Не доказано',unfunded:c.caseYears?'В очереди':'Нет средств',hidden:'Нет сигнала'}
+ const steps=[['Нарушения',r.crimes],['Поступил сигнал',r.casesReported],['Проверено',r.investigated],...(r.courtMode?[]:[['Доказано',r.convicted]])]
  const districts=o.scope.layout.districts,lower=districts.reduce((n,d)=>n+d.house,0),upper=districts.reduce((n,d)=>n+d.first+d.second,0)
  const subject=x=>x.office?(x.office===lower+upper+1?'Губернатор':x.office>lower?'Сенатор':'Депутат')+' · '+o.parties[x.party]:'Житель'
  return caption+`
+ ${courtSummary(o,i,r)}
  <div class="socStats">${socCard('Нарушения',socNum(r.crimes),socNum(r.civilianCases)+' со стороны граждан')}${socCard('Коррупция',r.corruption,'Взяток и откатов · '+(r.bribes+r.kickbacks))}${socCard('Отстранены',r.removed,'За весь срок · '+sum('removed'))}${socCard('Не возвращено','$'+socCompact(r.illegalNet),'По новым делам')}</div>
  <div class="socGrid">
- <section class="card"><h2>От нарушения до решения</h2>
+ <section class="card"><h2>${r.courtMode?'Новые сигналы и проверки':'От нарушения до решения'}</h2>
  <div class="socBars">${steps.map(([label,n])=>`<div><span>${label}</span><div><i style="width:${100*n/Math.max(1,r.crimes)}%"></i></div><b>${socNum(n)}</b></div>`).join('')}</div>
- <p>Без сигнала · ${missing}. Новых без проверки в этом году · ${r.casesReported-r.investigated}. Недостаточно доказательств · ${r.investigated-r.convicted}.</p>
- ${socLine('Доступно на проверки',socCash(r.auditAvailable))}${socLine('Потрачено по $1 500 за дело',socCash(r.auditCost))}
+ <p>Без сигнала · ${missing}. Новых без проверки в этом году · ${r.casesReported-r.investigated}.${r.courtMode?' После проверки дело передают в суд.':' Недостаточно доказательств · '+(r.investigated-r.convicted)+'.'}</p>
+ ${socLine('Бюджет надзора',socCash(r.auditAvailable))}${socLine('Потрачено по $1 500 за дело',socCash(r.auditCost-(r.courtCost||0)))}
  ${o.scope.conditions.caseYears?socLine('Из прошлых лет проверено',socNum(r.lateInvestigated))+socLine('В очереди на конец года',socNum(r.pendingCases))+socGoto('foundation',i,'Бюджет и ход дел'):''}
  <small>Наблюдатель видит все события. Избиратели узнают о доказанных нарушениях.</small></section>
  <section class="card"><h2>Куда ушли деньги</h2><p>Потоки за ${r.year} год в долларах 2026 года.</p>
  ${socLine('От пострадавших семей',socCash(r.civilianLoss))}${socLine('Возвращено семьям',socCash(civilBack))}
  ${socLine('Недоплата налогов · '+r.evasion+' случаев',socCash(r.evasionLoss))}${socLine('Присвоено из казны',socCash(r.embezzlement))}${socLine('Взятки из касс компаний',socCash(r.bribeCash))}${socLine('Откаты из дивидендов',socCash(r.kickbackCash))}
- ${socLine('Возвращено и изъято в казну',socCash(r.publicRestored+r.latePublicRestored))}${socLine('Штрафы нарушителей',socCash(r.fines+r.lateFines))}
+ ${socLine('Возвращено и изъято в казну',socCash(r.publicRestored+r.latePublicRestored))}${socLine('Собрано штрафов',socCash(r.fines+r.lateFines))}
  ${socLine('Итог для бюджета с расходами',socDiff(r.justiceNet)+' $')}
  <small>У нарушителей осталось за весь срок ${socCash(sum('illegalNet')-sum('lateRestored'))} до штрафов. Сумма штрафов за тот же период — ${socCash(sum('fines')+sum('lateFines'))}.</small></section></div>
- ${socGoto('shadow',i,'Посмотреть скрытые выплаты и заказы')}${socTrend(o,i,socJusticeMetrics,'crimeMetric')}
+ ${socGoto('shadow',i,'Посмотреть скрытые выплаты и заказы')}${socTrend(o,i,r.courtMode?{...courtMetrics,...socJusticeMetrics}:socJusticeMetrics,'crimeMetric')}
  <section class="card"><h2>Дела и участники</h2><p>До 12 эпизодов за год. В начале списка — дела выбранной семьи и политиков. Участники вымышлены.</p>
  ${r.cases.length?table(['Получатель','Житель / семья','Источник','Доход, $','Возврат, $','Штраф, $','Итог'],r.cases.map(x=>socRow([subject(x),x.person+' / '+x.household,x.kind==='contract'?'Подрядчик №'+x.business:x.kind==='payroll'?'Зарплата · фирма №'+x.business:x.sponsor?'Компания «'+x.sponsor+'»':x.office?'Бюджет':x.kind==='tax'?'Недоплата налога':'Семья №'+x.victim,socNum(x.amount),socNum(x.returned),socNum(x.fine),status[x.status]])).join('')):'<p>В этом году эпизодов нет.</p>'}
  <div class="socGrid"><div><h3>Последствия для власти</h3><p>Отстранение после доказанной коррупции. Дальше партия теряет поддержку. Эффект затухает с каждым годом.</p>

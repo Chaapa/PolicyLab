@@ -10,14 +10,14 @@ const foundationActive=c=>!!(c.purchaseMode||c.spendingPriority||c.caseYears)
 const incomeModes=['Как в 0.31','Продление внешней работы','Продление и рабочие недели','Продление, недели и уход']
 const foundationMetrics={
  purchaseEligible:'Проходят условия выкупа',purchaseApplicants:'Заявки жильцов',cheaperToBuy:'Семей, которым доступен выкуп дешевле аренды',
- auditRequested:'Лимит надзора, $',auditReserve:'Зарезервировано, $',auditAvailable:'Доступно на проверки, $',auditCost:'Потрачено на проверки, $',
+ auditRequested:'Лимит надзора, $',auditReserve:'Зарезервировано, $',auditAvailable:'Доступно на надзор, $',auditCost:'Потрачено на надзор, $',
  casesReported:'Новые сигналы',investigated:'Проверено новых',convicted:'Доказано новых',pendingCases:'Осталось в очереди',
  expiredCases:'Срок истёк',unavailableCases:'Выбыло из-за смерти или выезда',lateInvestigated:'Проверено из очереди',
  lateConvicted:'Доказано из очереди',lateRestored:'Возвращено по старым делам, $',latePublicRestored:'Из них в казну, $',
  lateFines:'Штрафы по старым делам, $',lateRemoved:'Отстранено по старым делам',warningCount:'Сигналы напряжения в экономике'
 }
 const foundationWarnings={
- noInvestigations:'Есть сигналы, расследований нет',casesExpired:'Закрыты дела без проверки',unfundedAid:'Выплаты профинансированы частично или не состоялись',
+ noInvestigations:'Есть сигналы, расследований нет',courtExpired:'Срок истёк до суда или пересмотра',casesExpired:'Закрыты дела без проверки',unfundedAid:'Выплаты профинансированы частично или не состоялись',
  emergencyDebt:'Задействован экстренный долг',stateDefault:'Списание долга штата',noBanks:'Закрыты все банки',
  massArrears:'У половины семей или больше недоплата',incomeShift:'Общий доход изменился минимум на четверть за год'
 }
@@ -53,7 +53,7 @@ function foundationView(o,i){
  const prev=rows[i-1].pendingCases||0
  const flagged=rows.slice(1).filter(y=>y.warningCount>0)
  const checked=r.investigated+r.lateInvestigated
- const oldCases=r.lateCases.map(x=>socRow([x.year,x.person,socCash(x.amount),x.proved?'Доказано':'Не доказано',socCash(x.returned),socCash(x.fine)]))
+ const oldCases=(r.courtMode?[]:r.lateCases).map(x=>socRow([x.year,x.person,socCash(x.amount),x.proved?'Доказано':'Не доказано',socCash(x.returned),socCash(x.fine)]))
  const line=k=>socLine(foundationMetrics[k],socNum(r[k]))
  const alerts=r.warnings.map(k=>foundationWarnings[k]).join(' · ')
  const grid=Object.entries(o.paths).map(([path,x])=>{
@@ -65,10 +65,10 @@ function foundationView(o,i){
  <button onclick="foundationCSV()">Все годы и ветки · CSV</button></div>
  ${!fixed&&!foundationActive(c)?'<button class="primary" onclick="foundationSet()">Настроить общий эксперимент 0.30</button>':''}
  <p>${c.funding?'Конверт выплат и проверок с учётом лимита долга — '+socCash(Math.max(0,r.fundingCash+r.issueLimit))+'.':'Лимит долга отключён. Выплаты не ограничены.'}
- Расследования получают только собранные налоги. Остаток резерва сохраняется в казне.</p>
+ Надзор финансируется из собранных налогов. Остаток резерва сохраняется в казне.</p>
  </section>
  <div class="socStats">${socCard('Выплаты',socCash(r.aid),'Запрошено '+socCash(r.aidRequested))}
- ${socCard('На проверки',socCash(r.auditAvailable),'Резерв '+socCash(r.auditReserve))}
+ ${socCard('На надзор',socCash(r.auditAvailable),'Резерв '+socCash(r.auditReserve))}
  ${socCard('Проверено дел',socNum(checked),'Из очереди '+socNum(r.lateInvestigated))}
  ${socCard('Остались в очереди',socNum(r.pendingCases),r.oldestCase?'Самый ранний сигнал · '+r.oldestCase:'Нет отложенных дел')}</div>
  <div class="socGrid">
@@ -76,7 +76,8 @@ function foundationView(o,i){
  ${socLine('Подоходный налог после недоимки',socCash(r.tax-r.evasionLoss))}
  ${socLine('Недофинансировано выплат',socCash(r.aidDenied))}
  ${socLine('Лимит надзора',socCash(r.auditRequested))}
- ${socLine('Расход по $1 500 за дело',socCash(r.auditCost))}
+ ${socLine('Расход по $1 500 за дело',socCash(r.auditCost-(r.courtCost||0)))}
+ ${r.courtMode?socLine('Суд и пересмотр',socCash(r.courtCost)):''}
  ${socLine('Возврат по прошлым делам',socCash(r.lateRestored))}
  ${socLine('Из него в казну',socCash(r.latePublicRestored))}
  ${socLine('Штрафы по прошлым делам',socCash(r.lateFines))}
@@ -84,7 +85,7 @@ function foundationView(o,i){
  <section class="card"><h2>Очередь расследований</h2>
  ${socLine('На начало года',socNum(prev))}${line('casesReported')}${line('investigated')}${line('lateInvestigated')}
  ${line('expiredCases')}${line('unavailableCases')}${line('pendingCases')}
- ${socLine('Доказано новых / прошлых',socNum(r.convicted)+' / '+socNum(r.lateConvicted))}
+ ${r.courtMode?socLine('Передано в суд',socNum(r.courtFiled))+socGoto('justice',i,'Суд и исполнение решений'):socLine('Доказано новых / прошлых',socNum(r.convicted)+' / '+socNum(r.lateConvicted))}
  <p>Сначала рассматриваются старые сигналы. Без решения по делу нет санкций.</p></section></div>
  ${oldCases.length?`<section class="card"><h2>Из прошлых лет · первые ${oldCases.length} проверок</h2>
  ${table(['Год сигнала','Житель','Сумма','Решение','Возврат','Штраф'],oldCases)}</section>`:''}

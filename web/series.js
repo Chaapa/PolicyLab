@@ -1,6 +1,6 @@
 // Independent of the single-run editor. Each saved result owns its immutable design.
 const repGroups={tenants:'Арендаторы',ownerFamilies:'Собственники',lowIncome:'Доход до $35 тыс.',businessFamilies:'Владельцы бизнеса',childFamilies:'Семьи с детьми в 2026 году'}
-const repMetrics={...outlookMetrics,trainees:'Оплатили обучение',...(typeof foundationView==='function'?foundationMetrics:{}),...Object.fromEntries(Object.entries(repGroups).map(([k,v])=>[k,v+' · капитал, $'])),
+const repMetrics={...courtMetrics,...outlookMetrics,trainees:'Оплатили обучение',...(typeof foundationView==='function'?foundationMetrics:{}),...Object.fromEntries(Object.entries(repGroups).map(([k,v])=>[k,v+' · капитал, $'])),
  budget:'Баланс казны, $',owners:'Семьи в собственном жилье',stressed:'Семьи с недоплатой',population:'Население',
  income:'Доход семей до налогов, $',payroll:'Заработок всех работников, $',outsidePay:'У внешних работодателей, $',
  pensions:'Пенсии, $',continuedOther:'Прочие поступления из 2026 года, $',
@@ -107,6 +107,8 @@ function repEditor(){
  const x=repState,locked=x.busy||repWorking()||socState.loading
  const num=(key,title,a,b)=>`<label>${title}<input type="number" step="1" min="${a}" max="${b}" value="${x[key]??''}" onchange="repState.${key}=this.value===''?null:Number(this.value)"></label>`
  const a=x.pinned?.conditions,b=socState.conditions
+ const courtInfo=x.mode==='assumptions'&&a&&a.courtMode!==b.courtMode?
+  `<p>Правосудие · А — ${courtModes[a.courtMode]}, Б — ${courtModes[b.courtMode]}</p>`:''
  const outlookInfo=x.mode==='assumptions'&&a&&(a.outlook!==b.outlook||a.recentWeight!==b.recentWeight)?
   `<p>Прогноз работы · А — ${outlookModes[a.outlook]} (${a.recentWeight}%), Б — ${outlookModes[b.outlook]} (${b.recentWeight}%)</p>`:''
  const info=x.mode==='laws'?'Измените закон в редакторе выше. Он станет версией Б. Обе версии используют текущие условия и каналы.':
@@ -115,7 +117,7 @@ function repEditor(){
  <div class="socSettings">${num('count','Повторов',1,100)}${num('seed','Первое начальное число',0,Number.MAX_SAFE_INTEGER-100)}${num('size','Семей в каждой выборке',100,15000)}</div>
  <p>Для каждого повтора начальное число увеличивается на один. Горизонт, ветка 2026 года и номер семьи берутся из «Условий». Все четыре траектории начинаются с одной и той же выборки.</p>
  <div class="repButtons">${x.pinned?`<button onclick="repPin('single')">Убрать вариант А</button>`:`<button onclick="repPin('laws')">Зафиксировать закон А</button><button onclick="repPin('assumptions')">Зафиксировать условия А</button>`}</div>
- ${x.pinned?`<div class="repSaved"><b>А · ${esc(repName(x.pinned.draft))}</b><p>${info}</p>${outlookInfo}${x.mode==='assumptions'&&x.pinned.conditions.careMode!==socState.conditions.careMode?`<p>Уход за детьми · А — ${careModes[x.pinned.conditions.careMode]}, Б — ${careModes[socState.conditions.careMode]}</p>`:''}</div>`:'<small>Без варианта А в серию попадёт текущий закон из редактора.</small>'}
+ ${x.pinned?`<div class="repSaved"><b>А · ${esc(repName(x.pinned.draft))}</b><p>${info}</p>${courtInfo}${outlookInfo}${x.mode==='assumptions'&&x.pinned.conditions.careMode!==socState.conditions.careMode?`<p>Уход за детьми · А — ${careModes[x.pinned.conditions.careMode]}, Б — ${careModes[socState.conditions.careMode]}</p>`:''}</div>`:'<small>Без варианта А в серию попадёт текущий закон из редактора.</small>'}
  <div class="repButtons"><button class="primary" ${locked?'disabled':''} onclick="repAction('start')">${x.pinned?'Сравнить А и Б':'Запустить серию'}</button>
  <button ${locked?'disabled':''} onclick="document.getElementById('repFile').click()">Повторить из плана JSON</button>
  <input type="file" id="repFile" hidden accept=".json,application/json" onchange="repImport(this.files[0])"></div>
@@ -201,7 +203,11 @@ function repSetResult(out){
  }
  if(out.spec.mode==='assumptions'){
   const [a,b]=out.spec.plans.map(p=>p.conditions)
-  if(a.outlook!==b.outlook||a.recentWeight!==b.recentWeight){
+  if(courtKeys.some(k=>a[k]!==b[k])){
+   x.pair='BA.absent'
+   x.metric=a.courtMode&&b.courtMode?'finalCases':'auditCost'
+   x.year=Math.min(3,out.spec.years)
+  }else if(a.outlook!==b.outlook||a.recentWeight!==b.recentWeight){
    x.pair='BA.absent'
    x.metric=a.outlook===b.outlook?'forecastError':a.outlook&&b.outlook?'careMoved':'trainees'
    x.year=Math.min(a.outlook===b.outlook?3:2,out.spec.years)
@@ -291,7 +297,7 @@ function repReport(){
  const rate=(letter,k)=>rows.filter(r=>r.dates[letter][k]!=null&&r.dates[letter][k]<=year).length
  const plan=(p,j)=>`<div><b>${j?'Б':'А'} · ${esc(repName(p.draft))}</b><div class="socKey"><span>В ветке с голосованием</span>${[['approved','Одобрены'],['effective','Вступили в силу'],['applied','Применены']].map(([key,title])=>`<span>${title} · ${rate(j?'B':'A',key)} из ${rows.length}</span>`).join('')}</div></div>`
  const fixedExample=fixed||x.example?.id===o.id&&!x.task
- const diff=spec.mode==='assumptions'?Object.keys(spec.plans[0].conditions).filter(k=>spec.plans[0].conditions[k]!==spec.plans[1].conditions[k]).map(k=>k==='outlook'?'Прогноз работы · '+outlookModes[spec.plans[0].conditions[k]]+' → '+outlookModes[spec.plans[1].conditions[k]]:k==='careMode'?'Поддержка ухода · '+careModes[spec.plans[0].conditions[k]]+' → '+careModes[spec.plans[1].conditions[k]]:socAssumptions[k][0]+' · '+spec.plans[0].conditions[k]+' → '+spec.plans[1].conditions[k]).concat(Object.keys(socChannels).filter(k=>spec.plans[0].channels[k]!==spec.plans[1].channels[k]).map(k=>socChannels[k]+' · '+(spec.plans[0].channels[k]?'вкл. → выкл.':'выкл. → вкл.'))):[]
+ const diff=spec.mode==='assumptions'?Object.keys(spec.plans[0].conditions).filter(k=>spec.plans[0].conditions[k]!==spec.plans[1].conditions[k]).map(k=>k==='courtMode'?'Правосудие · '+courtModes[spec.plans[0].conditions[k]]+' → '+courtModes[spec.plans[1].conditions[k]]:k==='outlook'?'Прогноз работы · '+outlookModes[spec.plans[0].conditions[k]]+' → '+outlookModes[spec.plans[1].conditions[k]]:k==='careMode'?'Поддержка ухода · '+careModes[spec.plans[0].conditions[k]]+' → '+careModes[spec.plans[1].conditions[k]]:socAssumptions[k][0]+' · '+spec.plans[0].conditions[k]+' → '+spec.plans[1].conditions[k]).concat(Object.keys(socChannels).filter(k=>spec.plans[0].channels[k]!==spec.plans[1].channels[k]).map(k=>socChannels[k]+' · '+(spec.plans[0].channels[k]?'вкл. → выкл.':'выкл. → вкл.'))):[]
  const subsetDate=r=>Object.values(r.dates).map(d=>d.approved??'—').join(' / ')
  const direction=groups.includes(metric)||['owners','median','employees','domesticJobs'].includes(metric)?1:['stressed','defaults','crimes','publicDebt','timeShort','careShortHomes'].includes(metric)?-1:0
  const details=subset.map(r=>{
@@ -300,10 +306,12 @@ function repReport(){
     fixedExample?'—':`<button class="link" onclick="repSelectDetail(${r.seed},${id})">Семья №${id} →</button>`])
  }).join('')
  const outlook=spec.plans.some(p=>p.conditions.outlook)
- const selected=[metric,...(outlook?['trainees','skillGain','studyUsed','workHours','payroll','reconsidered','choseWork','careMoved','timeShort','freeHours','forecastError']:['tenants','ownerFamilies','lowIncome','businessFamilies','childFamilies','budget','owners','stressed','domesticJobs','plantsOpen']).filter(k=>k!==metric)]
+ const judicial=spec.plans.some(p=>p.conditions.courtMode)
+ const selected=[metric,...(judicial?['auditCost','investigated','pendingCases','trialPending','appealPending','trialExpired','appealHeard','corrected','introduced','finalCases','wrongFinal','falseAcquittals','uncollected']:outlook?['trainees','skillGain','studyUsed','workHours','payroll','reconsidered','choseWork','careMoved','timeShort','freeHours','forecastError']:['tenants','ownerFamilies','lowIncome','businessFamilies','childFamilies','budget','owners','stressed','domesticJobs','plantsOpen']).filter(k=>k!==metric)]
  return `<section class="card"><div class="spread"><div><div class="eyebrow">${fixedExample?'Пример · ':''}${repModes[spec.mode]} · ${rows.length} из ${spec.count} повторов · ${socNum(spec.config.households)} семей · ${o.id.slice(0,8)}</div>
  <h2>Результаты к ${year} году</h2></div><div class="repButtons"><button onclick="repExport('spec')">План JSON</button><button onclick="repExport('rows')">Результаты JSON</button><button onclick="repExport('csv')">Все годы CSV</button></div></div>
  <div class="repSaved">${spec.plans.map(plan).join('')}${diff.length?`<small>${esc(diff.join(' · '))}</small>`:''}</div>
+ ${judicial?'<p>Судебные показатели относятся к выбранному году. В режиме решения следователя судебных стадий нет, их счётчики равны нулю. Проверки и общий расход надзора доступны в обоих режимах.</p>':''}
  <div class="socSettings"><label>Сравнение<select onchange="repReportField('pair',this.value)">${options(repPairNames(spec),pair)}</select></label>
  <label>Повторы в расчёте<select onchange="repReportField('filter',this.value)">${options(repFilters,filter)}</select></label>
  <label>Год<select onchange="repReportField('year',Number(this.value))">${options(Object.fromEntries(Array.from({length:spec.years+1},(_,j)=>[j,j+2026])),i)}</select></label></div>
