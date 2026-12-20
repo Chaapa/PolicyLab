@@ -232,7 +232,9 @@ class Properties:
         relative = (self.rent[h.unit] - monthly_cost) / np.maximum(1, self.rent[h.unit])
         threshold = np.rint(cfg.takeup*100 + .40*min(cfg.takeup*100,10000-cfg.takeup*100)*
                             np.tanh(relative)).astype(int)
-        if cap is not None:
+        if cap is None:
+            self.deadline = None
+        else:
             if self.deadline is None:
                 self.deadline = rng.year + rules.get("phase",cfg.phase) - 1
             years = max(1, self.deadline-rng.year+1)
@@ -451,8 +453,8 @@ class Properties:
         # House prices react to the stock of substitute homes in this district.
         # Common location shocks remain uncertain, even to well-informed buyers.
         empties = count(self.zone[vacant],self.districts)
-        share = empties*10000//np.maximum(1,count(self.zone,self.districts))
-        pressure = np.rint(320*np.tanh((400-share)/400)).astype(int)
+        vacancy_bp = empties*10000//np.maximum(1,count(self.zone,self.districts))
+        pressure = np.rint(320*np.tanh((400-vacancy_bp)/400)).astype(int)
         self.price += self.price*(rng.get(self.ids,"house prices",901)-420+
                                   pressure[self.zone]-vacant*210)//10000
         self.price = np.maximum(1,self.price)

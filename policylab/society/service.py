@@ -10,6 +10,7 @@ from ..state.production import MONETARY
 from ..state.policy import BASE
 from .bills import EXAMPLE, CATALOG, analyze
 from .agenda import AMENDMENTS
+from .law import catalog, compile_law, discussed, from_text, resolve
 from .families import Families
 from .choices import PLANS
 from .settings import Conditions, INITIAL, model_id
@@ -23,6 +24,7 @@ SAVED = ROOT/"runs"/"society"
 def calculate(run,proposal,*,years,follow,branch,channels,details=True,conditions=INITIAL):
     population = Families(run,branch,follow,conditions)
     start,end = proposal.get("start",2027),proposal.get("end")
+    clauses = (proposal.get("law") or from_text(proposal))["clauses"]
     authority = Politics()
     passed = None
     paths = {}
@@ -30,30 +32,46 @@ def calculate(run,proposal,*,years,follow,branch,channels,details=True,condition
     for path in ("base","law","voted"):
         households, assembly = deepcopy(population),deepcopy(authority)
         effective = start if path=="law" else None
+        cap_clause = first_applied = None
         for year in range(2026,2027+years):
-            active = effective is not None and year>=effective and (not end or year<=end)
+            applied,execution = resolve(clauses,year,effective,households.history[-1])
+            active = bool(applied)
+            if active and first_applied is None:
+                first_applied = year
             if year>2026:
                 laws = assembly.laws(year)
-                if active:
-                    laws.update(proposal["rules"])
-                households.year(year,laws)
+                if set(laws)&set(applied):
+                    raise ArithmeticError("Two amendments set the same instrument")
+                if "cap" in applied:
+                    clause = next(e["index"] for e in execution
+                                  if e["state"]=="active" and clauses[e["index"]]["key"]=="cap")
+                    if cap_clause!=clause:
+                        households.units.deadline = None
+                        cap_clause = clause
+                households.year(year,{**laws,**applied})
             row = households.history[-1]
             row["active"] = active
             vote = ((path=="voted" and effective is None) or (path=="law" and year==2026))
             vote = vote and (year-2026)%2==0 and (end is None or year<end)
-            politics = assembly.session(households,proposal,year,channels,active,details and vote,formal=vote and path=="voted")
+            # Voters see the schedule under discussion, campaigns obey only law in force.
+            debate = proposal
+            if proposal.get("structured"):
+                debate = dict(proposal,rules=discussed(clauses,year))
+            politics = assembly.session(households,debate,year,channels,active,details and vote,
+                                        formal=vote and path=="voted",applied=applied)
             if path=="voted" and vote and politics["passed"]:
-                effective = passed = max(start,year+1)
-            politics["vote"] = vote
+                effective = passed = min(max(c.get("start",2027),year+1) for c in clauses
+                                         if c.get("end",2077)>year)
+            politics.update(vote=vote,execution=execution)
             row["opinion"] = politics["support"]
             row["campaign"] = sum(politics["funding"])
             row["lobby"] = politics["totalLobby"]
             row["politics"] = politics
         paths[path] = dict(rows=households.history,inheritances=households.receipts[:70],
-            purchases=households.moves[:60],effective=effective)
+            purchases=households.moves[:60],effective=effective,firstApplied=first_applied)
     first = paths["base"]["rows"][0]
     threshold = proposal["rules"].get("cap")
-    return dict(proposal=proposal,paths=paths,effective=passed,parties=PARTIES,plans=PLANS,
+    return dict(proposal=proposal,paths=paths,catalog=catalog(run.layout),effective=passed,parties=PARTIES,plans=PLANS,
                 amendments={k:dict(value=v,label=CATALOG[k].label,unit=CATALOG[k].unit) for k,v in AMENDMENTS.items()},
                 scope=dict(region=ACTIVE.code,name=ACTIVE.name,layout=asdict(run.layout),seed=run.cfg.seed,homes=run.cfg.households,people=first["population"],follow=follow,
                            branch=branch,channels=channels,years=years,config=asdict(run.cfg),
@@ -66,14 +84,21 @@ def calculate(run,proposal,*,years,follow,branch,channels,details=True,condition
 
 
 def experiment(run,payload):
-    if (not isinstance(payload,dict) or set(payload)-set(DEFAULTS)-{"preview"}
+    if (not isinstance(payload,dict) or set(payload)-set(DEFAULTS)-{"preview","law"}
             or type(payload.get("preview",False)) is not bool):
         raise ValueError("Неизвестный параметр эксперимента.")
     spec = {**DEFAULTS,**payload}
     conditions = Conditions.parse(spec["conditions"])
-    proposal = analyze(payload.get("text"))
+    if "law" in payload:
+        if "text" in payload:
+            raise ValueError("Передайте один проект в виде текста или набора норм.")
+        proposal = compile_law(payload["law"],run.layout)
+    else:
+        proposal = analyze(payload.get("text"))
+        if proposal["ready"]:
+            proposal["law"] = from_text(proposal)
     if not proposal["ready"] or spec.get("preview",False):
-        return dict(proposal=proposal)
+        return dict(proposal=proposal,catalog=catalog(run.layout))
     years,follow,branch,channels = [spec[k] for k in ("years","follow","branch","channels")]
     if (type(years) is not int or not 1<=years<=50 or type(follow) is not int
             or not 1<=follow<=run.cfg.households or type(branch) is not int or branch not in (0,1)
@@ -82,7 +107,7 @@ def experiment(run,payload):
         raise ValueError("Проверьте горизонт от 1 до 50 лет, семью, исходную ветку и каналы влияния.")
     result = calculate(run,proposal,years=years,follow=follow,branch=branch,channels=channels,conditions=conditions)
     source = SAVED/"comparison.json"
-    if (source.is_file() and run.cfg==Experiment(start=1,**MONETARY) and not branch and run.layout==ACTIVE.layout
+    if (not proposal.get("structured") and source.is_file() and run.cfg==Experiment(start=1,**MONETARY) and not branch and run.layout==ACTIVE.layout
             and conditions==INITIAL and proposal["start"]==2027 and proposal["end"] is None
             and all(channels.values()) and years==DEFAULT_YEARS and proposal["rules"]=={"cap":100}):
         study = json.loads(source.read_text(encoding="utf-8"))

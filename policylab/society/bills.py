@@ -177,6 +177,25 @@ GAPS = (
 )
 
 
+def factor(key):
+    return 100 if key in ("wage","rent_growth","income","inherit","business","sharing") else 1
+
+
+def value_error(key,value):
+    spec = CATALOG[key]
+    scale = factor(key)
+    if value!=int(value) or not spec.minimum<=value<=spec.maximum:
+        return f"Допустимый диапазон {spec.minimum/scale:g}–{spec.maximum/scale:g} {spec.unit}. Проверьте точность числа."
+    if value==spec.base:
+        return "Значение совпадает с исходным правилом."
+    if key=="wage" and value<BASE.wage:
+        return "Для понижения базового минимума требуется отдельная модель изменения конституционной нормы."
+
+
+def referendum(rules):
+    return rules.get("income",0)>BASE.income or rules.get("inherit",0)>0 or rules.get("business",0)>BASE.business
+
+
 def recognize(string):
     s = re.sub(r"\s+", " ", string.strip(" .!?")).strip()
     s = re.sub(r"^(?:(?:в пределах|на территории) штата|в штате колорадо|statewide) ", "", s)
@@ -196,14 +215,9 @@ def recognize(string):
         if not any(re.fullmatch(r, pattern) for r in shapes):
             continue
         spec = CATALOG[key]
-        factor = 100 if key in ("wage","rent_growth","income","inherit","business","sharing") else 1
-        value = Decimal(numbers[0]) * factor
-        if value != int(value) or not spec.minimum <= value <= spec.maximum:
-            return None, f"Допустимый диапазон {spec.minimum/factor:g}–{spec.maximum/factor:g} {spec.unit}. Проверьте точность числа."
-        if value == spec.base:
-            return None, "Значение совпадает с исходным правилом."
-        if key == "wage" and value < BASE.wage:
-            return None, "Для понижения базового минимума требуется отдельная модель изменения конституционной нормы."
+        value = Decimal(numbers[0])*factor(key)
+        if error:=value_error(key,value):
+            return None,error
         if ((s.startswith(("повысить", "raise")) and spec.base is not None and value < spec.base)
                 or (s.startswith(("снизить", "lower")) and spec.base is not None and value > spec.base)):
             return None, "Направление изменения противоречит исходной ставке."
@@ -286,7 +300,7 @@ def analyze(text):
             rules[key] = value
     if not package and len({CATALOG[k].domain for k in rules}) > 1:
         gaps.append(dict(clause=text, reason="Разные предметы регулирования. Для общего голосования начните текст со слова «Пакет» и двоеточия."))
-    ballot = rules.get("income",0)>BASE.income or rules.get("inherit",0)>0 or rules.get("business",0)>BASE.business
+    ballot = referendum(rules)
     keys = list(dict.fromkeys([*rules,*related]))
     monthly = [k for k,pattern in MONTHLY.items() if k not in CATALOG and len(clean)<=400 and
                any(re.search(pattern,g["clause"]) for g in gaps)]

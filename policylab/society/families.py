@@ -6,6 +6,7 @@ from ..state.markets import Random
 from ..state.policy import BASE
 from .property import Properties, SELF, count, totals
 from .settings import INITIAL
+from .law import awards
 from .economy import Economy, opening_employment
 from .integrity import Integrity
 from .choices import Decisions, initialize
@@ -268,9 +269,14 @@ class Families:
         tax = np.maximum(0,h.gross-h.adults*15600)*rules.get("income",BASE.income)//10000
         h.income_tax = tax.copy()
         grant = np.zeros_like(h.gross)
+        benefits = {}
         for key, count_target in (("child",h.kids),("senior",seniors),("dividend",h.kids+h.adults)):
-            eligible = (h.gross < 12*rules[key+"_below"]) if key+"_below" in rules else True
-            grant += count_target * rules.get(key,0) * 12 * eligible
+            if not rules.get(key):
+                continue
+            rate = awards(self,rules,key)
+            paid = count_target*rate
+            benefits[key] = dict(people=int(count_target[rate>0].sum()),homes=int((paid>0).sum()),amount=int(paid.sum()))
+            grant += paid
         extra,levy = self.economy.formulas(h,p,self.units,seniors,wages)
         grant += extra
         tax += np.minimum(levy,np.minimum(h.gross-tax,h.cash+h.gross-tax-self.plants.spending))
@@ -279,7 +285,7 @@ class Families:
         self.budget += int((tax-grant).sum())
         returns = h.fund*(rng.get(h.key,"investment return",2401)-850)//10000
         h.fund += returns
-        return dict(**industrial,pensions=int(pension.sum()),income=int(h.gross.sum()),tax=int(tax.sum()),aid=int(grant.sum()),
+        return dict(**industrial,pensions=int(pension.sum()),benefits=benefits,income=int(h.gross.sum()),tax=int(tax.sum()),aid=int(grant.sum()),
                     jobDemand=self.economy.capacity, payroll=int(wages.sum()),returns=int(returns.sum()))
 
     def year(self,year,rules):

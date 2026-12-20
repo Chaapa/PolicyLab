@@ -9,6 +9,7 @@ from .property import SELF, FREE, count
 from .choices import CIVIC
 from .assembly import PARTIES, Slates, seats
 from .agenda import nominate
+from .law import awards
 
 CHANNELS = ("campaign","lobby","media","union")
 ACTORS = ("Наниматели жилья","Профсоюз","Компании жилья","Другие работодатели","Собственники жилья","Редакции")
@@ -58,7 +59,7 @@ def stakes(family,terms,idx):
     actor = np.zeros(6)
     strength = 0.
     for k,v in terms.items():
-        if k.endswith("_below") or k in ("phase","startYear","endYear"):
+        if k.endswith(("_below","_target")) or k in ("phase","startYear","endYear"):
             continue
         if k in ("oversight","fine","audit","ban","crosscheck","debar"):
             size = np.clip((v-getattr(family.conditions,k))/max(1,getattr(family.conditions,k)),-1.,1.)
@@ -99,9 +100,8 @@ def stakes(family,terms,idx):
         elif k in ("child","senior","dividend"):
             size = min(1,v/300)
             eligible = {"child":h.kids[home]>0,"senior":p.age[idx]>=65,"dividend":np.ones(len(idx),bool)}[k]
-            if k+"_below" in terms:
-                eligible &= h.gross[home]<terms[k+"_below"]*12
-            scale += (.41*eligible-.1)*size
+            weight = awards(family,terms,k)[home]/max(1,v*12)
+            scale += (.41*eligible*weight-.1)*size
             actor += np.array([.78,.73,-.35,-.65,-.27,.14])*size
         elif k=="inherit":
             size = min(1,v/1800)
@@ -137,7 +137,7 @@ class Politics:
         prior = self.positions.get(key,np.zeros(len(PARTIES)))
         self.positions[key] = .68*prior+.32*target
 
-    def session(self,family,proposal,year,channels,active=False,details=True,formal=False):
+    def session(self,family,proposal,year,channels,active=False,details=True,formal=False,applied=None):
         p,h,b = family.p,family.h,family.units
         idx = np.flatnonzero(p.alive & (p.age>=18))
         ids,home = p.id[idx],p.home[idx]
@@ -158,7 +158,7 @@ class Politics:
         if "rent_growth" in rules:
             exposed = (b.rent[h.unit[home]]*12 > h.gross[home]*.30) & renter
             base += .09*exposed*(rules["rent_growth"]<330)
-        if active and any(k in rules for k in ("child","senior","dividend","income","wage")):
+        if active and any(k in (rules if applied is None else applied) for k in ("child","senior","dividend","income","wage")):
             base += np.where(h.stress[home],-.09,.02)*np.minimum(1,np.abs(delta)*5)
         scandals = family.oversight.scandals.copy()
         inertia = .17+.36*p.habit[idx]/100
@@ -174,8 +174,9 @@ class Politics:
         election = (year-2026)%2==0
         campaign = receipts-lobby if election else receipts*0
         campaign[-1] = lobby[-1] = 0
-        if active and "campaign" in rules:
-            campaign = np.minimum(campaign,rules["campaign"])
+        in_force = rules if applied is None else applied
+        if active and "campaign" in in_force:
+            campaign = np.minimum(campaign,in_force["campaign"])
         if not channels["campaign"]:
             campaign[:] = 0
         if not channels["lobby"]:

@@ -15,7 +15,7 @@ const socExamples=[
  ['Пакет мер','Пакет: запретить компаниям владеть более 100 квартирами за 3 года. Установить выявление нарушений 85%.']
 ]
 const socChannels={campaign:'Финансирование агитации',lobby:'Лоббирование',union:'Работа профсоюза',media:'Влияние СМИ'}
-const socViews={choice:'Решения агентов',production:'Предприятия и банки',election:'Выборы',parliament:'Парламент',power:'Влияние',shadow:'Теневая экономика',justice:'Преступность и власть',market:'Рынок жилья',effects:'Последствия',families:'Семьи',legal:'Правовая карта',study:'20 прогонов'}
+const socViews={execution:'Исполнение',choice:'Решения агентов',production:'Предприятия и банки',election:'Выборы',parliament:'Парламент',power:'Влияние',shadow:'Теневая экономика',justice:'Преступность и власть',market:'Рынок жилья',effects:'Последствия',families:'Семьи',legal:'Правовая карта',study:'20 прогонов'}
 const socBranches={base:'Без реформы',law:'Без голосования',voted:'После голосования'}
 const socDistrict=(o,i)=>esc(o.scope.layout.districts[i].local)
 const socColors=['#187f80','#cd8329','#5166ae']
@@ -87,7 +87,7 @@ function socInit(){
  if(!socState||data.serial!==socState.serial){
   socState={serial:data.serial,text:data.society?.proposal.text||socExamples[0][1],years:20,follow:1,branch:0,
    channels:Object.fromEntries(Object.keys(socChannels).map(k=>[k,true])),out:data.society||null,
-   tab:'election',index:0,track:'law',member:null,division:'initiative',shadowMetric:'favoredOrders',dealType:'all',deal:0,month:1,planMetric:'learnedChoices',productionMetric:'domesticJobs',conditions:socInitial(),crimeMetric:'illegalNet',marketMetric:'excess',field:'owners',confidence:95,dirty:false,loading:false,error:'',open:false}
+   tab:'election',index:0,track:'law',editor:'text',law:null,catalog:data.society?.catalog,member:null,division:'initiative',shadowMetric:'favoredOrders',dealType:'all',deal:0,month:1,planMetric:'learnedChoices',productionMetric:'domesticJobs',conditions:socInitial(),crimeMetric:'illegalNet',marketMetric:'excess',field:'owners',confidence:95,dirty:false,loading:false,error:'',open:false}
  }
  return socState
 }
@@ -102,15 +102,147 @@ function socHelp(){
  modal('Как читать результаты',`<div class="socBody"><h3>От декабря 2026 к 2076 году</h3>
  <p>Исходные жители, их навыки, жильё и счета приходят из выбранного расчёта. Далее семьи принимают решения ежегодно, а предприятия и банки ведут помесячные счета. Возраст внутри группы, родственные связи, структура холдингов и условия ипотеки заданы экспериментально. В 2026 году дополнительно оцениваем занятость других взрослых по возрастным данным ACS. После 65 лет неработающие получают пенсию.</p>
  <p>У семей совместное имущество. Старший ребёнок в другой семье может принять жильё с ипотекой, если он снимает жильё в том же районе и хватает средств на налог. Иначе он получает остаток от продажи после погашения долга. Если получателя нет, остаток переходит в бюджет. Стартовые ресурсы семьи влияют на обучение и занятость детей.</p>
+ <h3>Конструктор</h3><p>Создайте общий пакет из каталога, задайте сроки и пороги по данным прошлого года. Повторные значения одного механизма разрешены в разные годы. Выплаты можно адресовать жителям выбранного района, арендаторам или собственникам. Для постепенного снижения задайте нижнюю и верхнюю границы месячного дохода. Нормы сохраняются в отдельный JSON.</p>
  <h3>Кто принимает решение</h3><p>Три вымышленные партии получают места пропорционально голосам по модельным районам. Каждые два года переизбираются Палата и часть Сената, раз в четыре года — губернатор. Голосование за проект проходит в год выборов до первого успеха. Для повышения налогов предусмотрен референдум. Судебное оспаривание и процедуры реальной кампании здесь не прогнозируются.</p>
  <p>Списки составляются из жителей соответствующих округов. На место кандидата влияют его планы, амбиции, навыки, опыт у власти и близость к позиции избирателей. Доказанная коррупция лишает должности. Внеочередная замена происходит в той же партии. Личная поддержка, мнение округа, партия, коалиция и лоббизм влияют на голос. Взятка меняет мнение только получателя в год выплаты.</p>
  <p>Депутаты выбирают одну инициативу в год из пяти заданных вариантов. По умолчанию голосование пробное. При включённом исполнении меняются и правила, и последующие решения избирателей и кандидатов. В этой модели все три ветки тогда включают самостоятельную работу парламента.</p>
  <p>Агитация финансируется из условных бюджетов организаций, отдельно от счетов семей. Доли ресурсов, идеология, интересы групп и отклик избирателей — допущения. Поддержка показывает среднюю склонность взрослых одобрить проект. Оценки по одному населению описывают один ход событий.</p>
  <h3>Что входит в сравнение</h3><p>Во всех ветках совпадают начальные условия и случайные события для одних и тех же людей. Суммы в долларах 2026 года. Заводы продолжают декабрьские счета, часть доходов семей поступает от внешних работодателей. Жильё, налоги на доходы жителей и наследство рассчитываются раз в год. При двух годах подряд с недоплатой основного долга жильё продаётся, семья становится арендатором. Бюджет начинается с результата 2026 года. Далее в него входят налог на доходы, выплаты, наследство, изъятия, штрафы и расходы контроля.</p><h3>Преступность и власть</h3><p>Доходы от имущественных преступлений, присвоения и взяток происходят из средств пострадавших семей, бюджета и жилищных компаний. Скрытые зарплаты уменьшают поступления в бюджет. Владельцы подрядчиков платят чиновникам из дивидендов. Приоритет в следующем году зависит от сохранения должности и наличия товара. Проверки требуют денег. Доказанное нарушение влечёт возврат средств и штраф в пределах денег семьи. Влияние взяток и обычный лоббизм учитываются отдельно. Частоты и поведенческие параметры экспериментальные.</p></div>`)
 }
+
+const socCopy=v=>JSON.parse(JSON.stringify(v))
+const socStates={pending:'Ещё не началась',expired:'Срок истёк',inactive:'Не введена',unknown:'Нет наблюдения',active:'Действует',paused:'Условие не выполнено'}
+function socDraft(mode){
+ const s=socState
+ if(s.loading||fixed)return
+ if(mode==='empty')s.law={version:1,clauses:[{key:'child',value:null,start:2027}]}
+ if(mode==='form'&&!s.law){
+  if(!s.out?.proposal.law||s.dirty)return socRun(true,false,true)
+  s.law=socCopy(s.out.proposal.law)
+ }
+ if(mode==='example')s.law={"version":1,"clauses":[{"key":"child","value":180,"start":2027,"end":2030,"below":6000,"taper":3600,"tenure":"tenant"},{"key":"child","value":120,"start":2031,"end":2035,"below":5500,"taper":3500},{"key":"crosscheck","value":85,"start":2027,"end":2036,"when":{"metric":"removed","op":"gte","value":1}},{"key":"audit","value":25,"start":2028,"end":2036,"when":{"metric":"budget","op":"gt","value":0}}]}
+ s.editor=mode==='text'?'text':'form'
+ s.error='';s.dirty=true;s.out=null;socView()
+}
+function socEdit(i,key,value){
+ const s=socState,c=s.law.clauses[i]
+ if(key==='start'&&value===null){c.start=null}
+ else if(key==='key'){
+  const {start,end,when}=c
+  s.law.clauses[i]={key:value,value:null,start,end,when}
+ }else if(key==='metric'){
+  if(value)c.when={metric:value,op:'gte',value:0}
+  else delete c.when
+ }else if(key==='op'||key==='threshold')c.when[key==='op'?'op':'value']=value
+ else if((value===null&&key!=='value')||value==='')delete c[key]
+ else c[key]=value
+ s.error='';socChanged()
+ if(['key','metric'].includes(key))socView()
+}
+function socChangeList(i,action){
+ const s=socState,rows=s.law.clauses
+ if(action==='add'){
+  const key=Object.keys(s.catalog.instruments).find(k=>!rows.some(r=>r.key===k))||'child'
+  rows.push({key,value:null,start:2027})
+ }else if(action==='copy'){
+  const c=socCopy(rows[i])
+  if(c.end&&c.end<2076){c.start=c.end+1;delete c.end}
+  rows.splice(i+1,0,c)
+ }else if(rows.length>1)rows.splice(i,1)
+ s.dirty=true;s.error='';socView()
+}
+async function socImport(file){
+ const s=socState
+ if(!file||s.loading||fixed)return
+ const ticket=s.ticket=(s.ticket||0)+1
+ s.loading=true;s.error='';socView()
+ try{
+  if(file.size>48000)throw Error('Размер проекта превышает 48 КБ.')
+  const law=JSON.parse(await file.text())
+  const out=await request('society',{run:s.serial,law,preview:true})
+  if(ticket!==s.ticket)return
+  s.out=out;s.law=socCopy(out.proposal.law);s.catalog=out.catalog
+  s.editor='form';s.dirty=false;s.tab='legal'
+ }catch(e){if(ticket===s.ticket)s.error=e instanceof SyntaxError?'В файле нет корректного JSON.':e.message}
+ finally{if(s.ticket===ticket){s.loading=false;if(page===23&&s===socState)socView()}}
+}
+function socLawFile(){
+ saveText('PolicyLab-law.json',JSON.stringify(socState.out.proposal.law,null,2),'application/json')
+}
+function socLawFields(s){
+ const cat=s.catalog
+ const layout=Object.fromEntries(Object.entries(cat.instruments).map(([k,m])=>[k,m.label]))
+ const metrics=Object.fromEntries(Object.entries(cat.metrics).map(([k,[name]])=>[k,name]))
+ return `<div class="socClauses">${s.law.clauses.map((c,i)=>{
+  const m=cat.instruments[c.key],when=c.when
+  const label=t=>`Норма ${i+1} · ${esc(t)}`
+  const field=(k,t,items,v=c[k])=>`<label>${esc(t)}<select aria-label="${label(t)}" onchange="socEdit(${i},'${k}',this.value)">${options(items,v??'')}</select></label>`
+  const number=(k,t,min,max,step=1,v=c[k],hint='')=>`<label>${esc(t)}<input type="number" aria-label="${label(t)}" min="${min}" max="${max}" step="${step}" value="${v??''}" placeholder="${hint}" oninput="socEdit(${i},'${k}',this.value===''?null:Number(this.value))"></label>`
+  const percent=when&&cat.metrics[when.metric][1]==='%'
+  return `<section class="socClause"><div class="spread"><b>Норма ${i+1}</b><div class="wrap"><button class="link" aria-label="${label('Повторить')}" onclick="socChangeList(${i},'copy')">Повторить</button>
+  <button class="link" aria-label="${label('Убрать')}" onclick="socChangeList(${i},'remove')" ${s.law.clauses.length===1?'disabled':''}>Убрать</button></div></div>
+  <div class="socClauseRow">${field('key','Механизм',layout)}${number('value','Значение, '+m.unit,m.min,m.max,m.step,c.value,m.min+'–'+m.max)}
+  ${number('start','С года',2027,2076,1,c.start??2027)}${number('end','По год включительно',2027,2076,1,c.end,'Без срока')}</div>
+  ${m.benefit?`<div class="socClauseRow">${field('district','Район',{'':'Весь штат',...cat.districts})}${field('tenure','Жильё',{'':'Любое',tenant:'В аренде',owner:'Собственное'})}${number('below','Доход ниже, $/мес.',1,1000000,1,c.below,'Без порога')}${number('taper','Снижать с, $/мес.',0,999999,1,c.taper,'Без снижения')}</div>
+  <small>При плавном снижении выплата уменьшается по прямой от полной суммы до нуля у порога дохода семьи.</small>`:''}
+  <div class="socClauseRow">${field('metric','Условие за прошлый год',{'':'Без условия',...metrics},when?.metric)}
+  ${when?field('op','Сравнение',cat.operators,when.op)+number('threshold','Порог, '+cat.metrics[when.metric][1],when.metric==='budget'?-1e14:0,percent?100:1e14,percent ? .01 : 1,when.value):''}
+  ${c.key==='cap'?number('phase','Срок продажи, лет',1,25,1,c.phase,'Из условий'):''}</div></section>`
+ }).join('')}</div>
+ <div class="socClauseEnd"><button onclick="socChangeList(0,'add')">+ Добавить норму</button>
+ <button onclick="socDraft('example')">Пример с выплатами и контролем</button>
+ <button onclick="socRun(true)">Проверить</button><button class="primary" onclick="socRun()">${icon('play',15)} Рассчитать</button></div>`
+}
+function socClauseNotes(c,cat){
+ const when=c.when
+ return [(c.end?`${c.start??2027}–${c.end}`:`с ${c.start??2027} года без срока`),c.district&&esc(cat.districts[c.district]),
+  c.tenure==='tenant'?'арендаторы':c.tenure==='owner'?'собственники':'',
+  c.below&&'доход семьи ниже '+socCash(c.below)+'/мес.',c.taper!=null?'снижение с '+socCash(c.taper)+'/мес.':'',
+  c.phase&&'на продажу '+c.phase+' '+socYears(c.phase),
+  when&&`${esc(cat.metrics[when.metric][0])} ${cat.operators[when.op]} ${socNum(when.value,2)} ${esc(cat.metrics[when.metric][1])} за прошлый год`].filter(Boolean).join(' · ')
+}
+function socCapIndex(o){
+ return o.paths.law.rows.findIndex(r=>r.politics.execution.some(e=>e.state==='active'&&o.proposal.law.clauses[e.index].key==='cap'))
+}
+function socSchedule(o,i){
+ const s=socState,path=o.paths[s.track],rows=path.rows,r=rows[i],clauses=o.proposal.law.clauses,cat=o.catalog
+ const current=r.politics.execution
+ const first=o.paths.voted.firstApplied
+ const entry=(c,j)=>{
+  const x=current[j],m=cat.instruments[c.key],a=x.state==='active'?r.benefits?.[c.key]:null
+  const obs=x.observed==null?'—':socNum(x.observed,4)+' '+esc(cat.metrics[c.when.metric][1])
+  return `<div class="socNorm"><div class="spread"><h3>${j+1}. ${esc(m.label)} · ${socNum(c.value,2)} ${esc(m.unit)}</h3><span class="${x.state==='active'?'socTag':'socPending'}">${socStates[x.state]}</span></div>
+   <p>${socClauseNotes(c,cat)}</p>
+   ${c.when?socLine('Наблюдение за '+(r.year-1)+' год',obs):''}
+   ${a?socLine('Получатели / семьи',socNum(a.people)+' / '+socNum(a.homes))+socLine('Выплачено за год',socCash(a.amount)):''}
+   ${x.state==='active'&&c.key==='cap'?socLine('Выставлено / осталось без сделки',socNum(r.forced)+' / '+socNum(r.unsold)):''}
+   <div class="socCalendar">${rows.slice(1).map((v,n)=>{
+    const state=v.politics.execution[j].state
+    return `<button aria-pressed="${v.year===r.year}" title="${v.year} · ${socStates[state]}" aria-label="Норма ${j+1} · ${v.year} · ${socStates[state]}" class="${state}" onclick="socYear(${n+1})">${v.year}</button>`
+   }).join('')}</div></div>`
+ }
+ return `<div class="spread socSub"><h2>Исполнение закона · ${r.year}</h2>${socTrack()}</div>
+ <div class="socStats">${socCard('Активные нормы',current.filter(x=>x.state==='active').length+' из '+clauses.length,socBranches[s.track])}
+ ${socCard('Первое применение',path.firstApplied??'—','В выбранной ветке')}
+ ${socCard('После голосования',first??'—',o.effective?'Одобрено для введения с '+o.effective:'Проект не принят')}
+ ${socCard('Бюджет, $',socCompact(r.budget),'На конец года')}</div>
+ <section class="card"><div class="spread"><h2>Календарь норм</h2>${socGoto('legal',i,'Правовая карта')}</div>
+ <p>Зелёный год означает применение нормы, янтарный — паузу из-за условия или отсутствия наблюдения. Серые годы вне срока или без введения закона. Выберите год, чтобы увидеть расчёт.</p>
+ ${clauses.map(entry).join('')}
+ <p>Все нормы проходят одно голосование. По каждому механизму избиратели оценивают текущую или ближайшую ставку. Условия проверяются заново в начале года по завершённому предыдущему году. Суммы адресных выплат рассчитываются по доходам текущего года до продаж жилья.</p></section>`
+}
+function socExecutionFile(){
+ const o=socState.out
+ const data=Object.entries(o.paths).flatMap(([path,d])=>d.rows.flatMap(r=>r.politics.execution.map(x=>{
+  const c=o.proposal.law.clauses[x.index],a=x.state==='active'?r.benefits?.[c.key]:null
+  return [path,r.year,x.index+1,c.key,c.value,x.state,c.when?.metric,c.when?.op,c.when?.value,x.observed,a?.people,a?.homes,a?.amount].join(',')
+ })))
+ saveText('PolicyLab-execution.csv',['path,year,clause,key,value,status,metric,op,threshold,observed,people,homes,amount',...data].join('\r\n'),'text/csv')
+}
+
 function socFromWriter(){
  const s=socInit()
- s.text=proposalInput||socExamples[0][1];s.dirty=true;s.out=null;s.error='';s.loading=false
+ s.editor='text';s.text=proposalInput||socExamples[0][1];s.dirty=true;s.out=null;s.error='';s.loading=false
  s.ticket=(s.ticket||0)+1
  go(23);socRun(true)
 }
@@ -119,7 +251,7 @@ function socMonthly(){
 }
 function socChoose(i){
  const s=socInit()
- s.text=socExamples[i][1];s.dirty=true;s.out=null;s.error='';s.index=0;s.tab='election'
+ s.editor='text';s.text=socExamples[i][1];s.dirty=true;s.out=null;s.error='';s.index=0;s.tab='election'
  socView();socRun(true)
 }
 function socChanged(){
@@ -127,7 +259,7 @@ function socChanged(){
  $('#socResults').innerHTML='<p class="socWait">Условия изменены. Проверьте проект или запустите расчёт.</p>'
  if($('#socExport'))$('#socExport').disabled=true
 }
-async function socRun(preview=false,parliament=false){
+async function socRun(preview=false,parliament=false,convert=false){
  const s=socInit()
  if(s.loading||fixed)return
  s.ticket=(s.ticket||0)+1
@@ -135,14 +267,17 @@ async function socRun(preview=false,parliament=false){
  s.loading=true;s.error='';s.dirty=false;s.out=null;s.open=false
  socView()
  try{
-  const out=await request('society',{run:s.serial,text:s.text,years:s.years,follow:s.follow,branch:s.branch,channels:s.channels,conditions:s.conditions,preview})
+  const out=await request('society',{run:s.serial,...(s.editor==='form'?{law:s.law}:{text:s.text}),years:s.years,follow:s.follow,branch:s.branch,channels:s.channels,conditions:s.conditions,preview})
   if(ticket!==s.ticket)return
-  s.out=out
+  s.out=out;s.catalog=out.catalog
+  if(convert&&out.proposal.law){s.law=socCopy(out.proposal.law);s.editor='form'}
   const production=out.proposal.terms.some(t=>['business','hiring','sharing','wage'].includes(t.key))
   const shadow=out.proposal.terms.some(term=>['crosscheck','debar'].includes(term.key))
   const justice=out.proposal.terms.some(term=>['oversight','audit','fine','ban'].includes(term.key))
   s.tab=out.paths?(shadow?'shadow':justice?'justice':production?'production':'election'):'legal';s.index=out.paths&&(shadow||justice||production)?Math.min(s.years,out.proposal.start-2026):0;s.track='law';s.month=1
-  if(out.paths&&(parliament||s.conditions.agenda)){
+  if(out.paths&&s.editor==='form'&&!parliament){
+   s.tab='execution';s.index=Math.min(s.years,out.proposal.start-2026)
+  }else if(out.paths&&(parliament||s.conditions.agenda)){
    s.tab='parliament';s.track=parliament?position[0]:'voted';s.index=parliament?Math.min(position[1],s.years):0
   }
   s.member=null;s.division='initiative'
@@ -158,23 +293,30 @@ function socView(){
  const locked=s.loading?'disabled':'',last=2026+s.years
  const saved=fixed?'Сохранённый расчёт':'Годовая модель'
  const editor=fixed?`<section class="card socComposer"><strong>${esc(s.text)}</strong><p>Для нового предложения запустите локальное приложение.</p></section>`:
- `<section class="card socComposer"><fieldset ${locked}><div class="socCompose"><textarea id="socInput" rows="2" maxlength="2000" aria-label="Текст проекта" oninput="socState.text=this.value;socChanged()">${esc(s.text)}</textarea>
+ `<section class="card socComposer"><fieldset ${locked}>
+ <div class="socMode"><button aria-pressed="${s.editor==='text'}" onclick="if(socState.editor!=='text')socDraft('text')">Текст закона</button>
+ <button aria-pressed="${s.editor==='form'}" onclick="if(socState.editor!=='form')socDraft('form')">Конструктор</button>
+ ${s.editor==='text'&&s.law?'<button class="link" onclick="socRun(true,false,true)">Перенести текст в конструктор</button>':''}
+ ${s.editor==='text'&&!s.law&&s.catalog&&!s.out?.proposal.ready?'<button class="link" onclick="socDraft(\'empty\')">Начать с нуля</button>':''}
+ <button class="link" onclick="document.getElementById('socLoadLaw').click()">Загрузить JSON</button>
+ <input hidden type="file" id="socLoadLaw" accept=".json,application/json" onchange="socImport(this.files[0])"></div>
+ ${s.editor==='form'?socLawFields(s):`<div class="socCompose"><textarea id="socInput" rows="2" maxlength="2000" aria-label="Текст проекта" oninput="socState.text=this.value;socChanged()">${esc(s.text)}</textarea>
  <button onclick="socRun(true)">Проверить</button><button class="primary" onclick="socRun()">${icon('play',15)} Рассчитать</button></div>
- <div class="socExamples"><span>Примеры</span>${socExamples.map(([name,t],i)=>`<button aria-pressed="${s.text===t}" onclick="socChoose(${i})">${name}</button>`).join('')}</div>
+ <div class="socExamples"><span>Примеры</span>${socExamples.map(([name,t],i)=>`<button aria-pressed="${s.text===t}" onclick="socChoose(${i})">${name}</button>`).join('')}</div>`}
  <details ${s.open?'open':''} ontoggle="if(socState)socState.open=this.open"><summary>Условия · ${s.years} ${socYears(s.years)} · Семья №${s.follow} · Каналы влияния ${Object.values(s.channels).filter(Boolean).length} из 4</summary>
  <div class="socSettings"><label>Лет после 2026<input aria-label="Срок в годах" type="number" min="1" max="50" value="${s.years}" onchange="socState.years=Number(this.value);socChanged()"></label>
  <label>Семья в начале расчёта<input aria-label="Номер семьи" type="number" min="1" max="${run.config.households}" value="${s.follow}" onchange="socState.follow=Number(this.value);socChanged()"></label>
  <label>Баланс на декабрь<select onchange="socState.branch=Number(this.value);socChanged()">${options(hasLaw()?{0:'Исходные правила',1:'После поправок 2026'}:{0:'Исходные правила'},s.branch)}</select></label></div>
  <div class="wrap">${Object.entries(socChannels).map(([k,label])=>`<label><input type="checkbox" ${s.channels[k]?'checked':''} onchange="socState.channels['${k}']=this.checked;socChanged()"> ${label}</label>`).join('')}</div>${socParameters(s)}</details>
  </fieldset></section>`
- $('#stage').innerHTML=`<div class="socBody" lang="ru"><div class="spread socHeading"><div><div class="eyebrow">${esc(s.out?.scope?.name||'Colorado')} · PolicyLab 0.20</div><h1>Общество и законы</h1></div>
+ $('#stage').innerHTML=`<div class="socBody" lang="ru"><div class="spread socHeading"><div><div class="eyebrow">${esc(s.out?.scope?.name||'Colorado')} · PolicyLab 0.21</div><h1>Общество и законы</h1></div>
  <div class="socCaption"><b>${socNum(run.config.households)} семей · seed ${run.config.seed}</b><small>${saved} · 2026–${last}</small></div></div>
  ${editor}<div id="socResults" aria-live="polite"></div></div>`
  socRender()
 }
 function socTab(tab){
  const s=socState
- if(['effects','families','shadow','justice','market','production','choice'].includes(tab)&&!s.index)s.index=tab==='families'?s.years:1
+ if(['execution','effects','families','shadow','justice','market','production','choice'].includes(tab)&&!s.index)s.index=tab==='families'?s.years:1
  if(tab==='parliament'&&['election','power'].includes(s.tab)){s.track='voted';s.division='yes';s.member=null}
  s.tab=tab;socRender()
 }
@@ -195,14 +337,14 @@ function socRender(){
  <input type="range" min="0" max="${last}" step="1" value="${i}" aria-label="Год сравнения" oninput="this.parentElement.firstElementChild.textContent=2026+Number(this.value)" onchange="socYear(this.value)">
  <button aria-label="Следующий год" onclick="socYear(${i+1})" ${i===last?'disabled':''}>›</button>
  <select aria-label="Выбрать год" onchange="socYear(this.value)">${Array.from({length:last+1},(_,x)=>`<option value="${x}" ${i===x?'selected':''}>${2026+x}${o.paths.voted.rows[x].politics.vote?' · голосование':''}</option>`).join('')}</select></div>`
- const views={choice:socDecisions,production:socIndustry,election:socElection,parliament:socParliament,power:socPower,shadow:socShadow,justice:socJustice,market:socMarket,effects:socEffects,families:socFamilies,study:socStudy,legal:()=>socLegal(o.proposal,false)}
+ const views={execution:socSchedule,choice:socDecisions,production:socIndustry,election:socElection,parliament:socParliament,power:socPower,shadow:socShadow,justice:socJustice,market:socMarket,effects:socEffects,families:socFamilies,study:socStudy,legal:()=>socLegal(o.proposal,false)}
  root.innerHTML=`<div class="socTabs">${tabs}</div>${['study','legal'].includes(s.tab)?'':line}${views[s.tab](o,i)}<p class="socFoot">Синтетическое население и вымышленные участники · <button class="link" onclick="socHelp()">Допущения и ограничения</button></p>`
 }
 function socLegal(p,preview){
  return `<section class="card"><div class="spread"><h2>${p.ready?'Как будет исполнен проект':'Расчёт недоступен'}</h2>
  ${preview&&p.ready?'<button class="primary" onclick="socRun()">Рассчитать последствия →</button>':''}</div>
  ${p.gaps.length?`<div class="note warn"><b>Проект целиком остановлен.</b>${p.gaps.map(g=>`<p>«${esc(g.clause)}» — ${esc(g.reason)}</p>`).join('')}${p.needs.length?`<p>Близкие механизмы · ${p.needs.map(esc).join(', ')}</p>`:''}</div>`:''}
- ${p.monthly?.length?`<p>В годовой модели этого механизма нет. Близкие правила в <button class="link" onclick="socMonthly()">редакторе 2026 года</button> · ${p.monthly.map(esc).join(", ")}.</p>`:""}${p.terms.map(t=>`<div class="socRule"><h3>${esc(t.label)} · ${socNum(t.value/((['rent_growth','income','inherit','wage','business','sharing'].includes(t.key))?100:1),2)} ${esc(t.unit)}</h3><p>${esc(t.mechanism)}</p></div>`).join('')}
+ ${p.monthly?.length?`<p>В годовой модели этого механизма нет. Близкие правила в <button class="link" onclick="socMonthly()">редакторе 2026 года</button> · ${p.monthly.map(esc).join(", ")}.</p>`:""}${p.terms.map((t,i)=>`<div class="socRule"><h3>${esc(t.label)} · ${socNum(t.value/((['rent_growth','income','inherit','wage','business','sharing'].includes(t.key))?100:1),2)} ${esc(t.unit)}</h3><p>${esc(t.mechanism)}</p>${p.structured?`<small>${socClauseNotes(p.law.clauses[i],socState.catalog)}</small>`:''}</div>`).join('')}
  ${p.ready?`<p><b>${p.package?'Пакет мер':'Предложение'}</b> · с ${p.start} года${p.end?' по '+p.end+' включительно':''}. При более позднем одобрении — с января следующего года.</p>
  ${p.modifiers.phase?`<p>Срок продажи излишков · ${p.modifiers.phase} ${socYears(p.modifiers.phase)}.</p>`:''}
  ${p.terms.filter(t=>p.modifiers[t.key+'_below']).map(t=>`<p>${esc(t.label)} · если месячный доход семьи строго меньше ${socCash(p.modifiers[t.key+'_below'])}.</p>`).join('')}`:''}
@@ -227,6 +369,7 @@ const socParty=(o,n)=>`<span class="socParty" style="--party:${socColors[n]}">${
 const socGoto=(tab,i,label)=>`<button class="link" onclick="socState.index=${i};socTab('${tab}')">${label} →</button>`
 function socOutcome(o){
  const last=o.scope.years+2026
+ if(o.proposal.structured&&o.effective)return o.paths.voted.firstApplied?'Первое применение в '+o.paths.voted.firstApplied:'Одобрен, применения пока нет'
  if(o.effective&&o.proposal.end&&o.proposal.end<last)return 'Действовал с '+o.effective+' по '+o.proposal.end
  return o.effective?o.effective>last?'Вступит в силу в '+o.effective:'Действует с '+o.effective:'Не принят'
 }
@@ -234,7 +377,8 @@ function socElection(o,i){
  const v=o.paths.voted.rows[i].politics,r=socCycle(o,i),c=r.checks.at(-1)
  const verdict=r.passed?'Проект принят':'Проект отклонён'
  const control=v.alliance.map(k=>o.parties[k]).join(' + ')
- const instant=o.paths.law.rows[Math.min(o.scope.years,o.proposal.start-2026)],cap=o.affected!=null&&instant.active
+ const capYear=socCapIndex(o),cap=capYear>=0
+ const instant=o.paths.law.rows[cap?capYear:Math.min(o.scope.years,o.proposal.start-2026)]
  const leg=o.paths.voted.rows.findLast(row=>row.politics.vote).year
  const chamber=(title,counts)=>`<div class="socChamber"><div class="spread"><b>${title}</b><small>${counts.reduce((x,y)=>x+y,0)} мест</small></div>
  <div class="socChairs">${counts.map((n,k)=>n?`<span style="flex:${n};background:${socColors[k]}">${n}</span>`:'').join('')}</div></div>`
@@ -623,7 +767,7 @@ function socTrack(){
 }
 function socEffects(o,i){
  const s=socState,r=o.paths[s.track].rows[i],u=o.paths.base.rows[i],d=o.paths.law.rows[i],v=o.paths.voted.rows[i]
- const first=o.proposal.start-2026,n=o.paths.law.rows[first],cap=o.affected!=null&&n
+ const first=socCapIndex(o),n=o.paths.law.rows[first],cap=first>=0
  const changes=n?socDiff(n.owners-o.paths.base.rows[first].owners):'—'
  return `<section class="card"><div class="spread"><h2>Три траектории</h2><select aria-label="Показатель графика" onchange="socState.field=this.value;socRender()">${options(socFields,s.field)}</select></div>
  <p>К концу ${2026+o.scope.years} года · ${socOutcome(o).toLowerCase()}. До вступления в силу ветка с голосованием совпадает с исходной.</p>
@@ -718,7 +862,8 @@ function socStudy(o){
 function socExport(){
  const o=socState.out
  const entries=['<button onclick="socFile(false)">Проект, источники и результаты · JSON</button>']
- if(o.paths)entries.push('<button onclick="socFile(true)">Все годы и ветки · CSV</button>','<button onclick="socMonthsFile()">Все месяцы и ветки · CSV</button>','<button onclick="socDealsFile()">Выборка сделок · CSV</button>','<button onclick="socRollFile()">Парламент и голоса · CSV</button>')
+ if(o.proposal.law)entries.push('<button onclick="socLawFile()">Проект для конструктора · JSON</button>')
+ if(o.paths)entries.push('<button onclick="socExecutionFile()">Исполнение по нормам · CSV</button>','<button onclick="socFile(true)">Все годы и ветки · CSV</button>','<button onclick="socMonthsFile()">Все месяцы и ветки · CSV</button>','<button onclick="socDealsFile()">Выборка сделок · CSV</button>','<button onclick="socRollFile()">Парламент и голоса · CSV</button>')
  modal('Сохранить эксперимент','<div class="wrap">'+entries.join('')+'</div>')
 }
 function socFile(csv){

@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "clauses": [
+    {
+      "key": "child",
+      "value": 180,
+      "start": 2027,
+      "end": 2030,
+      "below": 6000,
+      "taper": 3600,
+      "tenure": "tenant"
+    },
+    {
+      "key": "child",
+      "value": 120,
+      "start": 2031,
+      "end": 2035,
+      "below": 5500,
+      "taper": 3500
+    },
+    {
+      "key": "crosscheck",
+      "value": 85,
+      "start": 2027,
+      "end": 2036,
+      "when": {
+        "metric": "removed",
+        "op": "gte",
+        "value": 1
+      }
+    },
+    {
+      "key": "audit",
+      "value": 25,
+      "start": 2028,
+      "end": 2036,
+      "when": {
+        "metric": "budget",
+        "op": "gt",
+        "value": 0
+      }
+    }
+  ]
+}

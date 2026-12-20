@@ -166,7 +166,9 @@ def study(jobs=1):
 
 if __name__=="__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--text")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--text")
+    mode.add_argument("--law",type=Path,help="Structured annual law in JSON")
     parser.add_argument("--out",type=Path)
     parser.add_argument("--years",type=int,default=DEFAULT_YEARS)
     parser.add_argument("--seed",type=int,default=42)
@@ -174,16 +176,14 @@ if __name__=="__main__":
     parser.add_argument("--conditions",type=json.loads,default={},help="JSON initial conditions")
     parser.add_argument("--jobs",type=int,default=1,help="Workers for matched reference populations")
     args = parser.parse_args()
-    if args.text is None:
+    if args.text is None and args.law is None:
         study(args.jobs)
     else:
         from policylab.society.service import experiment
-        proposal = analyze(args.text)
-        if proposal["ready"]:
-            run = simulate(Experiment(args.households,args.seed,start=1,**MONETARY),baseline_only=True)
-            out = experiment(run,dict(text=args.text,years=args.years,conditions=args.conditions))
-        else:
-            out = {"proposal":proposal}
+        draft = (dict(law=json.loads(args.law.read_text(encoding="utf-8-sig"))) if args.law
+                 else dict(text=args.text))
+        run = simulate(Experiment(args.households,args.seed,start=1,**MONETARY),baseline_only=True)
+        out = experiment(run,dict(**draft,years=args.years,conditions=args.conditions))
         if args.out:
             write_json(args.out,out)
         else:
