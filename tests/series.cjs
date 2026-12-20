@@ -154,6 +154,15 @@ async function main(){
   run('incomeAnnualExport()')
   assert.match(run('saved'),/absent,2027,100,3,/)
   assert.doesNotMatch(run('saved'),/undefined|NaN|Infinity/)
+  run("socTab('recovery');recoveryOpen(0);recoveryCSV('coverage')")
+  check('#socResults',/Кто обеспечил уход/)
+  const care=run('saved').split(/\r?\n/)
+  assert.equal(care.length,1+4*run('socState.years'))
+  for(const record of care.slice(1)){
+    const [need,home,nursery,nanny,unmet]=record.split(',').slice(2,7).map(Number)
+    assert.ok(need>0)
+    assert.equal(need,home+nursery+nanny+unmet)
+  }
   run('socState.conditions.incomeCycle=0')
   await run('socRunOne()')
   assert.equal(run('socState.error'),'')

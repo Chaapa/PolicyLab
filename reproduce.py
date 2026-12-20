@@ -123,6 +123,9 @@ def main():
             invoke("-m", "tools.society_foundation")
             invoke("-m", "tools.society_transition")
             invoke("-m", "tools.transition_rent")
+            invoke("-m", "tools.society_contracts")
+            invoke("-m", "tools.contract_horizon")
+            invoke("-m", "tools.care_access")
             invoke("-m", "policylab.state.server", "--report")
         else:
             invoke("-m", "policylab", "demo", "--households", "10000", "--seed", "42", "--out", "runs/demo")

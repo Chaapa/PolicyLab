@@ -107,6 +107,18 @@ function recoveryReceipt(a,id,example=false){
  `<div class="repButtons"><button onclick="lifeOpen(1)">Расписание взрослых</button><button onclick="socState.lifePick='focus';lifeOpen(0)">Расходы и капитал</button>
  ${socState.lifeUseID?'<button class="link" onclick="socState.lifeUseID=false;socRender()">Снять закрепление</button>':''}</div>`}</section>`
 }
+function recoveryCoverage(r){
+ const hours=[r.careUsed,r.nurseryUsed,r.nannyUsed,r.timeShort]
+ const labels=['Взрослые в семье','Детский сад','Няня','Не покрыто']
+ const share=h=>r.careNeeded?100*h/r.careNeeded:0
+ return `<section class="card"><div class="spread"><h2>Кто обеспечил уход в ${r.year} году</h2>
+ <button onclick="recoveryCSV('coverage')">Все годы и ветки · CSV</button></div>
+ ${r.careNeeded?`<p>Всем семьям штата требовалось <b>${socNum(r.careNeeded)} ч</b> ухода за год.</p>
+ <div class="walletStrip" aria-hidden="true">${hours.map((h,j)=>`<i class="walletPart${j}" style="width:${share(h)}%"></i>`).join('')}</div>
+ <div class="walletKey">${labels.map((n,j)=>`<div><span><i class="walletPart${j}"></i>${n}</span><b>${socNum(hours[j])} ч · ${socNum(share(hours[j]),1)}%</b></div>`).join('')}</div>
+ <small>В очередь попадают только семьи с заявкой, которую они могли оплатить. Нехватка часов учитывается и у тех, кто не подал заявку.</small>`:'<p>В этом году потребность в уходе равна нулю.</p>'}
+ </section>`
+}
 function recoveryCare(c,r){
  const t=lifeTarget(r),a=t?.calendar,example=r.careCase
  if(!c.timeHours)return '<section class="card"><h3>Расписание выключено</h3><p>Для распределения ухода укажите часы на взрослого в «Условиях» или запустите пример.</p></section>'
@@ -114,7 +126,7 @@ function recoveryCare(c,r){
  const cards=`<div class="socStats">${socCard('Оплатили уход',socNum(r.careBuyers),'Семей за год')}
  ${socCard('Купили часов',socNum(bought),'Сад и няня за год')}
  ${socCard('Не хватило мест',socNum(r.careWaiting),'Семей с неполной заявкой')}
- ${socCard('Не покрыто уходом',socNum(r.timeShort)+' ч','После распределения часов')}</div>`
+ ${socCard('Не покрыто уходом',socNum(r.timeShort)+' ч','После распределения часов')}</div>${recoveryCoverage(r)}`
  const show=example&&example.household!==t?.household&&!socState.lifeUseID
  const receipt=show?recoveryReceipt(example,example.household,true):''
  const selected=a?recoveryReceipt(a,t.household):'<section class="card">У выбранной семьи в этом году нет расписания. Выберите другой год или бюджет.</section>'
@@ -222,7 +234,11 @@ function recoveryCSV(mode){
  for(const [path,panel] of Object.entries(socState.out.paths)){
   for(const r of panel.rows.slice(1)){
    const head={path,year:r.year}
-   if(mode==='banks'){
+   if(mode==='coverage'){
+    rows.push({...head,careNeeded:r.careNeeded??0,unpaidHours:r.careUsed,nurseryHours:r.nurseryUsed,
+     nannyHours:r.nannyUsed,unmetHours:r.timeShort,waitingFamilies:r.careWaiting,buyers:r.careBuyers,
+     paid:r.careReceipts,workHours:r.workHours})
+   }else if(mode==='banks'){
     r.lenders.forEach((b,j)=>rows.push({...head,bank:j+1,closed:+b.closed,failed:+b.failed,idleYears:b.idleYears,
      ready:+b.reopenReady,reopened:+b.reopened,targetCents:b.targetCapital,injectionCents:b.injection,capitalCents:b.capital,
      newDepositsCents:b.saverNew||0,loansIssuedCents:b.advances}))
@@ -245,5 +261,5 @@ function recoveryCSV(mode){
   }
  }
  const keys=Object.keys(rows[0]||{path:null,year:null,household:null})
- saveText('PolicyLab-029-'+mode+'.csv',[keys.join(','),...rows.map(row=>keys.map(k=>row[k]??'').join(','))].join('\r\n'))
+ saveText('PolicyLab-'+(mode==='coverage'?'care-':'029-')+mode+'.csv',[keys.join(','),...rows.map(row=>keys.map(k=>row[k]??'').join(','))].join('\r\n'))
 }
