@@ -14,7 +14,7 @@ from ..state.markets import Random, total_by
 from ..state.policy import BASE
 from .choices import FOUND, CAREER
 from .property import totals
-from . import work, funding
+from . import work, funding, crisis
 
 
 class SecuredFinance(Finance):
@@ -24,6 +24,7 @@ class SecuredFinance(Finance):
         instance = cls.__new__(cls)
         instance.__dict__.update(vars(prior))
         instance.notes = np.zeros_like(prior.reserves)
+        instance.closed = np.zeros_like(prior.reserves,dtype=bool)
         return instance
 
     def lend(self,f,industrial,repaid,request,rng,allocate):
@@ -38,11 +39,15 @@ class SecuredFinance(Finance):
         secured[industrial["wholesale"]<=0] = 0
         self.declined = int((request-secured).sum())
         # State notes are assets, but cannot fund deposits until maturity.
-        self.reserves -= self.notes*100
+        locked = self.notes*100
+        if getattr(self,"closed",None) is not None and self.closed.any():
+            # A run-off book collects its old loans but makes no new offers.
+            locked = np.where(self.closed,self.reserves+by_bank(self.holders,industrial["interest"]),locked)
+        self.reserves -= locked
         try:
             return super().lend(f,industrial,repaid,secured,rng,allocate)
         finally:
-            self.reserves += self.notes*100
+            self.reserves += locked
 
     def close(self,f,bad):
         # A forced sale to outside buyers transfers cash to the lender.
@@ -74,6 +79,7 @@ class Enterprises:
             system.reserves = allocate(market.reserves,np.full(3,market.reserves),np.arange(3))
             system.initial_equity = system.capital = system.reserves.copy()
         market.system = SecuredFinance.continue_books(market.system)
+        market.system.backstop = len(w.h.id)*cfg.safetyFund*100 if cfg.resolution==2 else 0
         self.controls = {**NORMAL,**POLICY,"export_demand":cfg.exports,"import_cost":cfg.imports,
                          "public_orders":cfg.orders,"credit_supply":cfg.creditSupply,"loan_rate":cfg.loanRate}
         self.lead = np.full(len(f.id),-1,dtype=int)
@@ -257,6 +263,9 @@ class Enterprises:
         f,p,h = self.f,family.p,family.h
         market,bank = self.market,self.market.system
         rule = BASE.amend({k:rules[k] for k in ("wage","business","sharing","hiring") if k in rules})
+        scenario = crisis.conditions(family.conditions,rng.year)
+        self.controls.update(export_demand=scenario["exportDemand"],import_cost=scenario["importCost"],
+                             credit_supply=scenario["creditAvailable"])
         self.start(family,rng)
         market.procurement = tenders = family.oversight.shadow.open(family,rng.year)
         self.tenders = np.zeros_like(f.id)
@@ -302,7 +311,7 @@ class Enterprises:
             coupons = None
             if family.conditions.funding:
                 market.public_interest,coupons = funding.service(family.history[-1]["budget"],
-                    family.original*family.conditions.publicLimit,month,bank.notes)
+                    family.history[-1].get("regularDebt",family.original*family.conditions.publicLimit),month,bank.notes)
             if self.cycle:
                 self.local,self.employers,self.rates,hours,pay = self.recruit.open(draw,rule)
                 bridge.job,bridge.skill = self.employers,self.rates
@@ -428,7 +437,7 @@ class Enterprises:
         suppliers = np.flatnonzero(tenders.preferred|tenders.excluded)
         awards = [dict(firm=int(j+1),barred=bool(tenders.excluded[j]),orders=int(self.tenders[j])/100,
                        extra=int(tenders.extra[j])/100) for j in suppliers]
-        return dict(months=ledger,companies=companies,founders=launched,
+        return dict(**scenario,months=ledger,companies=companies,founders=launched,
                 favoredFirms=int(tenders.preferred.sum()),barredFirms=int(tenders.excluded.sum()),
                 favoredOrders=int(tenders.extra.sum())/100,blockedOrders=tenders.unfilled/100,
                 tenderAwards=awards,plantsOpen=int((~f.closed).sum()),

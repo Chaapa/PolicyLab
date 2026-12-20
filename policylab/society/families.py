@@ -13,7 +13,7 @@ from .integrity import Integrity
 from .choices import Decisions, initialize
 from .enterprises import Enterprises
 from .accounts import reconcile
-from . import income, funding
+from . import income, funding, planning
 
 from .kinship import (extend, link_partners, start_relations, guardians, care_and_support,
                       cross_border, severed_pairs, divide, distribute)
@@ -299,6 +299,8 @@ class Families:
         h.cash += h.gross-tax+grant-self.plants.spending
         self.budget += int((tax-grant).sum())
         returns = h.fund*(rng.get(h.key,"investment return",2401)-850)//10000
+        if self.conditions.planning:
+            h.fundReturn = returns
         h.fund += returns
         return dict(**industrial,**authorization,pensions=int(pension.sum()),benefits=benefits,income=int(h.gross.sum()),tax=int(tax.sum()),aid=int(grant.sum()),
                     jobDemand=self.economy.capacity, payroll=int(wages.sum()),returns=int(returns.sum()))
@@ -379,7 +381,7 @@ class Families:
         retired += events["written"]
         loan_error = loan+events["issued"]-retired-events["amortized"]-int(h.loan.sum())
         budget_error = (self.budget+events["careCost"]-self.history[-1]["budget"]-events["tax"]+events["aid"]
-                        -events["inheritTax"]-events["unclaimed"]-events["justiceNet"]-events["complianceFines"]-events["industrialNet"])
+                        -events["inheritTax"]-events["unclaimed"]-events["justiceNet"]-events["complianceFines"]-events["industrialNet"]-events["stateDefault"])
         debt_retired=events["saleDebt"]+events["seizedDebt"]
         recovered=events["saleRecovery"]+events["seizedRecovery"]
         payments=events["investorPrincipal"]+events["investorInterest"]+recovered
@@ -406,6 +408,10 @@ class Families:
         events.update(error=total-change, mortgageError=loan_error, retired=retired, estateLoans=estate_loans)
         events.update(reconcile(self,events,total,opening_firms,credit,pool,construction,fund))
         events.update(guardians(self))
+        if self.conditions.planning:
+            events.update(planning.report(h,year))
+        else:
+            events.update(plans=0,plansMet=0,plansRevised=0,plansDue=0,plansMissed=0,planExtra=0)
         self.decisions.close(self,year)
         self.history.append(self.observe(year,events))
 
@@ -443,6 +449,8 @@ class Families:
                 business=int(h.business[focus]),employer=int(p.employer[idx]+1),
                 opened=int(self.plants.started[focus]) if year>2026 else 0,
                 stake=int(self.plants.invested[focus]) if year>2026 else 0)
+            if self.conditions.planning and year>2026:
+                profile["reserve"] = planning.profile(h,focus)
         portfolios = b.portfolios()
         liens=b.encumbered()
         vacant=np.ones(len(b.owner),bool)

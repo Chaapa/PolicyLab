@@ -22,21 +22,66 @@ def payroll(r):
             and round(100*r["domesticPay"])==sum(m["payroll"]+m["shared"] for m in r["months"]))
 
 
+def resolution(previous,r):
+    banks = r["lenders"]
+    prior = r["noteOpening"]
+    need = max(0,r["stateDefault"]-r["budget"])
+    expected = max(0,min(prior,need)-r["issueLimit"]) if r["rollRestricted"] else 0
+    if not (0<=r["rolloverRate"]<=100 and (r["rolloverRate"]<100)==r["rollRestricted"]
+            and r["stateDefault"]==expected==r["localWriteoff"]+r["externalWriteoff"]
+            and 0<=r["externalWriteoff"]<=prior-previous.get("localDebt",0)
+            and r["localWriteoff"]*100==sum(b["noteLoss"] for b in banks)
+            and r["sectors"].get("localNotes",0)==-100*r["localWriteoff"]
+            and r["sectors"].get("externalNotes",0)==-100*r["externalWriteoff"]
+            and r["publicDraw"]==max(0,need-prior) and r["publicRepaid"]==max(0,prior-need)
+            and r["safetyOpening"]==previous.get("safetyLeft",r["safetyOpening"])
+            and r["safetyLeft"]>=0 and r["safetyOpening"]-r["safetyLeft"]==
+                sum(b["injection"] for b in banks)==round(r["bankAid"]*100)==
+                r["sectors"].get("bankCapital",0)==-r["sectors"].get("outsideCapital",0)
+            and r["bankFailures"]==sum(b["failed"] for b in banks)
+            and r["banksClosed"]==sum(b["closed"] for b in banks)
+            and r["recapitalized"]==sum(b["injection"]>0 for b in banks)):
+        return False
+    for k,b in enumerate(banks):
+        closed = bool(previous.get("lenders") and previous["lenders"][k]["closed"])
+        failed = not closed and r["resolutionMode"]>0 and b["capital"]-b["injection"]<=0
+        if (b["failed"]!=failed or b["closed"]!=(closed or (failed and not b["injection"]))
+                or (closed and b["advances"]) or (b["closed"] and b["notes"])
+                or (b["injection"] and (not failed or r["resolutionMode"]!=2 or b["capital"]<=0))
+                or b["injection"]<0 or not 0<=b["noteLoss"]<=b["priorNotes"]
+                or b["cash"]+b["notes"]!=b["reserves"]):
+            return False
+    return True
+
+
+def reserves(r):
+    if not 0<=r["plansMissed"]<=r["plansDue"]<=r["plans"]<=r["homes"]:
+        return False
+    if not 0<=r["plansMet"]<=r["plans"]-r["plansMissed"] or not 0<=r["plansRevised"]<=r["plans"]:
+        return False
+    if "fundOpening" not in r:
+        return r["plans"]==r["planExtra"]==r["planChoices"]==0
+    return (0<=r["planExtra"]<=r["fundSaved"] and r["fundDrawn"]>=0
+            and r["investment"]==r["fundOpening"]+r["returns"]-r["fundDrawn"]+r["fundSaved"])
+
+
 def credit(previous,r):
     limit = r["publicLimit"]
     banks = r["lenders"]
     if limit is not None:
-        due = 4*min(r["noteOpening"],limit)+8*max(0,r["noteOpening"]-limit)
-        if (round(100*r["governmentInterest"])!=due or
-                r["regularDebt"]!=min(r["publicDebt"],limit) or
-                r["aid"]!=min(r["aidRequested"],max(0,r["fundingCash"]+limit))):
+        regular = previous.get("regularDebt",min(r["noteOpening"],limit))
+        due = 4*regular+8*(r["noteOpening"]-regular)
+        available = min(limit,r["noteOpening"]*r["rolloverRate"]//100) if r["rollRestricted"] else limit
+        if (round(100*r["governmentInterest"])!=due or r["issueLimit"]!=available or
+                r["regularDebt"]!=min(r["publicDebt"],r["issueLimit"]) or
+                r["aid"]!=min(r["aidRequested"],max(0,r["fundingCash"]+r["issueLimit"]))):
             return False
     if "lenders" in previous and any(
             old["notes"]!=new["priorNotes"] or old["loans"]!=new["prior"] or old["capital"]!=new["equity"]
             for old,new in zip(previous["lenders"],banks,strict=True)):
         return False
-    return (r["noteOpening"]==max(0,-previous["budget"])
-            and r["publicDebt"]==r["noteOpening"]+r["publicDraw"]-r["publicRepaid"]==max(0,-r["budget"])
+    return (resolution(previous,r) and reserves(r) and r["noteOpening"]==max(0,-previous["budget"])
+            and r["publicDebt"]==r["noteOpening"]+r["publicDraw"]-r["publicRepaid"]-r["stateDefault"]==max(0,-r["budget"])
             and r["regularDebt"]+r["emergencyDebt"]==r["localDebt"]+r["outsideDebt"]==r["publicDebt"]
             and r["aid"]+r["aidDenied"]==r["aidRequested"] and r["aidDenied"]>=0
             and r["credit"]+r["debt"]==previous["credit"]+previous["debt"]+r["mortgageRetained"]-r["bankLoss"]
@@ -46,7 +91,7 @@ def credit(previous,r):
             and sum(b["loans"] for b in banks)==r["months"][-1]["loans"]
             and all(b["cash"]>=0 and b["cash"]+b["notes"]+b["loans"]==b["capital"]+b["deposits"]
                     and b["prior"]+b["advances"]-b["repayments"]-b["losses"]==b["loans"]
-                    and b["equity"]+b["receipts"]+b["coupon"]+b["recovery"]-b["losses"]==b["capital"]
+                    and b["equity"]+b["receipts"]+b["coupon"]+b["recovery"]-b["losses"]-b["noteLoss"]+b["injection"]==b["capital"]
                     and b["coupon"]*100==b["priorNotes"]*4 and 0<=b["recovery"]<=b["losses"] for b in banks))
 
 

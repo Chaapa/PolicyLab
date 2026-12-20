@@ -1,11 +1,12 @@
 # PolicyLab
 
-## PolicyLab 0.25 • Society & law in Colorado
+## PolicyLab 0.26 • Society & law in Colorado
 
 [Открыть симуляцию](http://127.0.0.1:8518/#society) · [Интерактивный пример](runs/colorado/society.html) · [Руководство на русском](docs/society-ru.md) · [Серии А/Б и контрольные годы](docs/series-ru.md) · [20 парных экспериментов](runs/society/seeds.csv) · [160 проверок первого года](runs/society/conditions.csv) · [200 траекторий на 20 лет](runs/society/behavior.csv) · [24 траектории на 50 лет](runs/society/families.csv) · [Распределение жилья](runs/society/concentration.csv) · [Как подключать территории](docs/regions-ru.md)
 
 Run **Start-PolicyLab.cmd** on Windows with 64-bit Python 3.12. Select Colorado and open **Society & law**. Use **Рассчитать** to compare the same starting economy without the proposal, with debate alone, with scheduled implementation, and with a vote. The saved example works offline. Colorado remains the only runnable jurisdiction. The catalog supports country, state and city entries. The district layout and legislative seats are defined in [the regional configuration](data/regions/US/CO/region.json).
 
+* Open **Кризис и планы** and choose **Пример с выплатой $500** to follow a temporary downturn from maturing state debt to the balance of each bank and the reserve target of one family. **Пять сценариев** shows five matched experiments and offers two replayable A/B plans. The new rules are optional. [Crisis guide](docs/crisis-ru.md) · [Annual results](runs/society/crisis.csv) · [Settings and comparisons](runs/society/crisis.json)
 * Open **Работа и кредит** and choose **Запустить повторный найм и лимит долга** to retain eligible December contracts, reopen vacancies during the year and finance state notes with bank liquidity. The 0.24 assumptions remain the control. **Сравнение режимов** reports the same 36,471 tenant households across three hiring rules. [Work and credit guide](docs/work-ru.md) · [Matched payroll](runs/society/wages.csv) · [Funding and layoffs](runs/society/work.csv)
 * Open **История жилья** to reconstruct a company's portfolio, trace any dwelling back to its first recorded owner and export settlements, closing prices and secured balances. **Запустить торги с залогом** switches to priced offers and optional secured borrowing. The original cash-only market remains the reference. [Property guide](docs/property-ru.md) · [120 scenarios](runs/society/property.csv)
 * Open **Доходы семей** to compare the 2026 payroll and remaining income with 2027 earnings and pensions. [Matched income groups](runs/society/income.csv) · [Rent burden accounting](runs/diagnostics/income_bridge_024.csv)

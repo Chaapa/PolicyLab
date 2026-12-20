@@ -229,3 +229,23 @@
 .workRoute b{font-size:14px}
 @media(max-width:1050px){.workRoute{grid-template-columns:repeat(6,minmax(0,1fr))}}
 @media(max-width:580px){.workRoute{grid-template-columns:repeat(3,minmax(0,1fr))}.workBars button div{gap:1px}}
+
+.crisisIntro{border-left:4px solid #157c74;background:linear-gradient(112deg,#eef9f5,#fff 82%)}
+.crisisIntro h3{margin-top:5px;font-size:19px}
+.crisisIntro .repButtons{margin:12px 0}
+.crisisLegend{display:flex;flex-wrap:wrap;gap:14px;color:#425870;font-size:13px}
+.crisisLegend span:before{content:'';display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:3px;background:#137a74}
+.crisisLegend span+span:before{background:#ce6132}
+.crisisPlot{display:flex;gap:3px;overflow-x:auto;margin:14px 0 7px;padding:3px}
+.crisisPlot button{display:grid;align-content:end;flex:1 0 42px;min-width:0;height:145px;border:1px solid transparent;color:#425870;background:#f4f7fb;padding:8px 2px;border-radius:7px;gap:5px;line-height:1.3}
+.crisisPlot button.stressYear{background:#fff1e2}
+.crisisPlot button:hover{border-color:#5c8593}
+.crisisPlot button[aria-pressed=true]{border-color:#137a74;box-shadow:inset 0 0 0 1px #137a74;color:#0a5d59}
+.crisisPlot b{font-size:12px;text-align:center}
+.crisisPlot span{display:flex;align-items:end;justify-content:center;gap:2px;height:101px;border-bottom:1px solid #b2c7d1}
+.crisisPlot i{background:#137a74;border-radius:3px 3px 0 0;width:min(34%,23px)}
+.crisisPlot i+i{background:#ce6132}
+.crisisState{padding:4px 9px;border-radius:7px;background:#e1f4ef;color:#075b52;font-size:13px;font-weight:600;white-space:nowrap}
+.crisisState.off{background:#ffeadc;color:#903d19}
+.crisisProgress{height:11px;background:#e4ebf3;border-radius:7px;overflow:hidden;margin:10px 0 16px}
+.crisisProgress i{display:block;height:100%;background:#137a74}

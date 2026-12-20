@@ -2,6 +2,7 @@
 import numpy as np
 
 from .property import totals
+from . import planning
 
 CAREER, TRAIN, SAVE, RENTAL, FOUND, CIVIC = range(6)
 PLANS = ("Работа", "Обучение", "Сбережения", "Арендный бизнес", "Своё дело", "Политика")
@@ -86,13 +87,21 @@ class Decisions:
         scores[surplus<10000,FOUND] = -np.inf
         scores[p.barred[idx]>rng.year,CIVIC] = -np.inf
         self.prior = scores
-        self.scores = scores+self.past+social
+        ordinary = scores+self.past+social
+        self.strategy = np.zeros_like(ordinary)
+        if cfg.planning:
+            pressure = planning.begin(family,rng.year,idx,years)
+            self.strategy[:,SAVE] = 34*pressure
+            self.strategy[:,RENTAL] = self.strategy[:,FOUND] = -12*pressure
+            self.strategy[:,TRAIN] = 6*(pressure==0)
+        self.scores = ordinary+self.strategy
         selected = self.scores.argmax(axis=1)
+        plan_choices = int((ordinary.argmax(axis=1)!=selected).sum())
         p.plan[:] = -1
         p.plan[idx] = selected
         self.changes = int(((self.previous[idx]>=0)&(self.previous[idx]!=selected)).sum())
-        self.influenced = int((scores.argmax(axis=1)!=selected).sum())
-        self.copied = int(((scores+self.past).argmax(axis=1)!=selected).sum())
+        self.influenced = int(((scores+self.strategy).argmax(axis=1)!=selected).sum())
+        self.copied = int(((scores+self.past+self.strategy).argmax(axis=1)!=selected).sum())
         # Save a year's essential expenses before spending. Several adults
         # may draw from one account, so tuition is cleared in a joint queue.
         study = idx[selected==TRAIN]
@@ -114,7 +123,7 @@ class Decisions:
         h.investor = totals(home,(selected==RENTAL).astype(int),len(h.live))>0
         h.savers = totals(home,(selected==SAVE).astype(int),len(h.live))
         return dict(tuition=int(paid.sum()),trainees=len(students),retrained=self.changed_trade,
-                    priorityChanges=self.changes,learnedChoices=self.influenced,peerChoices=self.copied,
+                    planChoices=plan_choices,priorityChanges=self.changes,learnedChoices=self.influenced,peerChoices=self.copied,
                     strategies=np.bincount(selected,minlength=len(PLANS)).tolist())
 
     def close(self, family, year):
@@ -167,4 +176,4 @@ class Decisions:
                     years=int(self.years[row]),wage=int(p.wage[i]),employed=bool(p.work[i]),
                     contact=None if peer<0 else int(p.id[peer]),training=bool(self.trained[i]),
                     reward=int(p.experience[i]),scores=points(self.scores),base=points(self.prior),
-                    memory=points(self.past),social=points(self.social))
+                    memory=points(self.past),social=points(self.social),strategy=points(self.strategy))

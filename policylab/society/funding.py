@@ -2,6 +2,7 @@
 import numpy as np
 
 from ..state.industry import allocate
+from . import crisis
 
 
 def service(opening,limit,month,notes):
@@ -35,7 +36,8 @@ def transfers(family,tax,parts,benefits,rng):
     requested = sum(int(a.sum()) for a in parts.values())
     cash = family.budget+int(tax.sum())
     limit = family.original*cfg.publicLimit
-    authorized = min(requested,max(0,cash+limit)) if cfg.funding else requested
+    available = crisis.ceiling(family,rng.year)
+    authorized = min(requested,max(0,cash+available)) if cfg.funding else requested
     if authorized<requested:
         claims = np.stack(list(parts.values()))
         order = np.concatenate([rng.get(family.h.key,"appropriation "+name,2**40) for name in parts])
@@ -51,19 +53,20 @@ def transfers(family,tax,parts,benefits,rng):
     if int(grant.sum())!=authorized:
         raise ArithmeticError("Unmatched transfer authorization")
     return grant,dict(aidRequested=requested,aidDenied=requested-authorized,
-                      fundingCash=cash,publicLimit=limit if cfg.funding else None)
+                      fundingCash=cash,publicLimit=limit if cfg.funding else None,issueLimit=available)
 
 
 def close(family,e):
     prior = max(0,-family.history[-1]["budget"])
+    settlement = crisis.settle(family,e,apportion)
     debt = max(0,-family.budget)
-    limit = e["publicLimit"]
+    limit = e["issueLimit"]
     regular = debt if limit is None else min(debt,limit)
     bank = family.plants.market.system
     # Mature old notes, then invest only excess liquidity in the new issue.
-    # This is an asset swap. Coupon income alone changes bank equity.
+    # The swap itself leaves equity unchanged.
     funds = np.maximum(0,bank.reserves-(bank.deposits*bank.liquidity+99)//100)//100
-    funds[bank.capital<=0] = 0
+    funds[(bank.capital<=0)|bank.closed] = 0
     local = min(regular,int(funds.sum())) if limit is not None else 0
     bank.notes = apportion(local,funds,np.arange(len(funds)))
     for k,item in enumerate(e["lenders"]):
@@ -71,7 +74,7 @@ def close(family,e):
         item["cash"] = item["reserves"]-item["notes"]
     return dict(noteOpening=prior,regularDebt=regular,emergencyDebt=debt-regular,
                 localDebt=int(bank.notes.sum()),outsideDebt=debt-int(bank.notes.sum()),
-                publicDraw=max(0,debt-prior),publicRepaid=max(0,prior-debt))
+                **settlement)
 
 
 class BankYear:

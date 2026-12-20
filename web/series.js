@@ -13,6 +13,10 @@ const repMetrics={...Object.fromEntries(Object.entries(repGroups).map(([k,v])=>[
  rehired:'Повторные наймы',domesticPay:'Оплата в местных компаниях, $',productionCredit:'Выдано фирмам, $',
  bankLoss:'Потери по ипотеке, $',aidDenied:'Сокращение выплат, $',localDebt:'Штат должен местным банкам, $',
  emergencyDebt:'Внеплановый долг, $',governmentInterest:'Проценты штата, $',mortgageRetained:'Проценты в резерв ипотеки, $',
+ stateDefault:'Списание долга штата, $',localWriteoff:'Потери местных банков по займам штату, $',
+ bankFailures:'Случаи потери капитала',banksClosed:'Банков без новых операций',recapitalized:'Восстановлено банков',
+ bankAid:'Вложения внешнего фонда, $',plansMet:'Семей с целевым резервом',plansMissed:'Семей с пропущенным сроком',
+ planExtra:'Дополнительные взносы семей, $',planChoices:'План изменил выбор, человек',investment:'Сбережения семей, $',
  purchases:'Выкупы жилья за год',median:'Медиана капитала, $',gini:'Индекс Джини'}
 const repModes={single:'Один закон',laws:'Два закона',assumptions:'Разные условия'}
 const repFilters={all:'Все повторы',approved:'Одобрены к выбранному году',applied:'Применены к выбранному году'}

@@ -17,6 +17,13 @@ def reconcile(family, e, household_change, prior_firms, prior_credit, prior_pool
                  housing=100*(int(b.balance.sum())-prior_firms),mortgages=100*(b.credit-prior_credit),
                  buyouts=100*(b.pool-prior_pool),development=100*(b.development-prior_building),
                  secured=100*(b.facility-prior_facility),outside=foreign,fractions=family.plants.remainder)
+    # Debt relief changes the net treasury position without a cash receipt.
+    # Record the cancelled claims separately from operating receipts.
+    if e["stateDefault"]:
+        flows.update(localNotes=-100*e["localWriteoff"],externalNotes=-100*e["externalWriteoff"])
+    if e["bankAid"]:
+        transfer = sum(b["injection"] for b in e["lenders"])
+        flows.update(bankCapital=transfer,outsideCapital=-transfer)
     error = sum(flows.values())
     if error or min(untracked_sales,untracked_investments,services)<0:
         raise ArithmeticError(f"Unmatched annual counterparties ({error} cents) {flows}")

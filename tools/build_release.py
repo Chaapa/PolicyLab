@@ -12,7 +12,7 @@ from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile
 
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "PolicyLab-0.25-Windows.zip"
+OUT = ROOT / "PolicyLab-0.26-Windows.zip"
 CO = Path("data/regions/US/CO")
 SOURCES = {
     "policylab": {".py", ".csv", ".css"},
@@ -61,7 +61,7 @@ def contents():
     for folder, names in (("demo", DEMO), ("diagnostics", "draws.csv monte_carlo.csv settings.json rent_burden_023.csv income_bridge_024.csv"),
                           ("colorado", RUN + " " + REPORTS), ("sharing", RUN),
                           ("economy", ECONOMIC), ("cycles", ECONOMIC),
-                          ("society", "work.json work.csv wages.csv property.json property.csv income.csv comparison.json seeds.csv conditions.csv behavior.csv stress.json stress.csv families.json families.csv concentration.csv repeats.json repeats.csv validation.json validation.csv"),
+                          ("society", "crisis.csv crisis.json work.json work.csv wages.csv property.json property.csv income.csv comparison.json seeds.csv conditions.csv behavior.csv stress.json stress.csv families.json families.csv concentration.csv repeats.json repeats.csv validation.json validation.csv"),
                           ("scale", "panels.json estimates.json panels.csv training.csv "
                                     "validation-panels.json validation-estimates.json validation-panels.csv"),
                           ("agents", RUN + " baseline_personal.parquet bill_personal.parquet personal_draws.csv")):
@@ -111,6 +111,8 @@ def verify_society():
     from tools.society_rent import verify as verify_rent
     from tools.society_property import verify as verify_property
     from tools.society_income import verify as verify_income
+    from tools.society_crisis import verify as verify_crisis
+    verify_crisis(ROOT/"runs"/"society")
     from tools.society_work import verify as verify_work
     verify_work(ROOT/"runs"/"society")
     verify_property(ROOT/"runs"/"society")
@@ -125,6 +127,7 @@ def verify_society():
     rows = study["rows"]
     if (study["model"]!=model_id() or study["conditions"]!=asdict(INITIAL)
             or study["model"] not in (root.parent/"colorado"/"society.html").read_text(encoding="utf-8")
+            or '"crisisStudy":' not in (root.parent/"colorado"/"society.html").read_text(encoding="utf-8")
             or '"workStudy":' not in (root.parent/"colorado"/"society.html").read_text(encoding="utf-8")
             or '"propertyStudy":' not in (root.parent/"colorado"/"society.html").read_text(encoding="utf-8")
             or study["rules"]!={"cap":100} or study["years"]!=20 or study["config"]["households"]!=10000

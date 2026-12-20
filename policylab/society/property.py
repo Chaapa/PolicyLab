@@ -6,7 +6,7 @@ All amounts after the handoff from the monthly engine are whole 2026 USD.
 import numpy as np
 
 from .ownership import count, totals, portfolio, exposure, control_groups, penalties, chain
-from . import exchange
+from . import exchange, planning
 
 SELF, COOP, PRIVATE, FREE = -2, -1, -3, -4
 COMPANIES = ("Пик", "Кедр", "Меридиан", "Каньон", "Атлас", "Меза", "Кварц", "Река")
@@ -451,6 +451,8 @@ class Properties:
         np.add.at(h.cash,self.controller[held],dividends[held])
         saving = 9+16*getattr(h,"savers",0)//np.maximum(1,h.adults)
         contribution = np.maximum(0,h.cash-18000)*saving//100
+        if self.conditions.planning:
+            contribution = planning.save(h,draw,contribution)
         h.cash -= contribution
         h.fund += contribution
         # A private lessor receives net cash only for rent actually paid.

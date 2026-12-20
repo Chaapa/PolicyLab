@@ -90,15 +90,16 @@ function workBanks(r,i){
  <section class="card"><h2>Как профинансированы расходы</h2>
  <div class="socGrid"><div><h3>Выплаты жителям</h3>
  ${list({fundingCash:'Баланс перед выплатами',aidRequested:'Запрошено',aid:'Получили семьи',aidDenied:'Сокращено'})}
- ${socLine('Потолок обычного долга',limited?socCash(r.publicLimit):'Без лимита')}</div>
+ ${socLine('Потолок обычного долга',limited?socCash(r.publicLimit):'Без лимита')}${r.rollRestricted?socLine('Доступно с учётом продления',socCash(r.issueLimit)):''}</div>
  <div><h3>Долг на конец года</h3>
- ${list({noteOpening:'Долг на начало года',publicDraw:'Чистое увеличение',publicRepaid:'Чистое погашение',regularDebt:'Обычный долг',emergencyDebt:'Обязательные расходы сверх лимита'})}</div></div>
+ ${list({noteOpening:'Долг на начало года',publicDraw:'Новые займы сверх старого долга',publicRepaid:'Погашено из средств штата',stateDefault:'Списано кредиторами',regularDebt:'Обычный долг',emergencyDebt:'Обязательные расходы сверх лимита'})}</div></div>
  <p>${limited?'Для обычных займов установлен общий лимит. При нехватке средств все программы выплат сокращаются пропорционально, без переноса на следующий год. Местные банки вкладывают только свободные деньги. Остаток финансируется извне. Обязательные расходы сверх лимита оплачивает отдельный внешний кредитор.':'Дефицит полностью покрывает внешний кредитор. Выплаты не сокращаются.'}</p>
  <div class="socGrid"><div>${list({localDebt:'У местных банков',outsideDebt:'У внешних кредиторов'})}</div>
  <div>${socLine('Проценты за год',c(Math.round(r.governmentInterest*100)))}${socLine('В том числе местным банкам',c(Math.round(r.localInterest*100)))}</div></div>
  <small>${limited?'Срок займов один год. На долг прошлого декабря начисляется 4% годовых в пределах лимита и 8% сверх него. При продлении в декабре кредиторы распределяют новый объём между собой.':'Начисляется 4% годовых на текущий дефицит по месяцам.'} Отрицательный баланс казны означает долг. Ставки заданы для эксперимента.</small></section>
  <section class="card"><div class="spread"><h2>Баланс банков</h2>${socGoto('production',i,'Предприятия')}</div>
  ${table(['Банк','Деньги, $','Займы штату, $','Кредиты фирмам, $','Депозиты, $','Капитал, $','Расхождение, $'],r.lenders.map((b,j)=>socRow([banks[j],...[b.cash,b.notes,b.loans,b.deposits,b.capital,b.cash+b.notes+b.loans-b.deposits-b.capital].map(v=>socNum(v/100,2))])).join(''))}
+ ${r.stateDefault||r.bankFailures||r.banksClosed?'<button class="link" onclick="crisisOpen(0)">Списание долга и судьба банков →</button>':''}
  <h3>Движение денег и кредитов за год</h3>
  ${table(['Банк','Выдано фирмам, $','Погашено, $','Проценты фирм, $','Проценты штата, $','Возврат по залогу, $','Чистый убыток по кредитам, $'],r.lenders.map((b,j)=>socRow([banks[j],...[b.advances,b.repayments,b.receipts,b.coupon,b.recovery,b.losses-b.recovery].map(v=>socNum(v/100,2))])).join(''))}
  <small>До погашения займов штату вложенные деньги недоступны для выдачи кредитов фирмам. Прибыль банка учитывает проценты и невозмещённые потери.</small></section>
@@ -133,7 +134,7 @@ function workExport(kind){
    const common={path,year:r.year}
    if(kind==='banks')r.lenders.forEach((v,j)=>data.push({...common,bank:j+1,...v}))
    else if(kind==='months')r.months.forEach(v=>data.push({...common,...v}))
-   else data.push({...common,...Object.fromEntries(['budget','aidRequested','aid','aidDenied','fundingCash','publicLimit','noteOpening','publicDraw','publicRepaid','regularDebt','emergencyDebt','localDebt','outsideDebt','governmentInterest','localInterest','credit','issued','creditDenied','amortized','mortgageInterest','mortgageRetained','mortgageRecovered','bankLoss'].map(k=>[k,r[k]]))})
+   else data.push({...common,...Object.fromEntries(['budget','aidRequested','aid','aidDenied','fundingCash','publicLimit','issueLimit','stateDefault','localWriteoff','externalWriteoff','noteOpening','publicDraw','publicRepaid','regularDebt','emergencyDebt','localDebt','outsideDebt','governmentInterest','localInterest','credit','issued','creditDenied','amortized','mortgageInterest','mortgageRetained','mortgageRecovered','bankLoss'].map(k=>[k,r[k]]))})
   }
  }
  const keys=Object.keys(data[0])

@@ -77,6 +77,7 @@ def main():
             invoke("-m", "tools.society_property")
             invoke("-m", "tools.society_income")
             invoke("-m", "tools.society_work")
+            invoke("-m", "tools.society_crisis")
             invoke("-m", "policylab.state.server", "--report")
         else:
             invoke("-m", "policylab", "demo", "--households", "10000", "--seed", "42", "--out", "runs/demo")

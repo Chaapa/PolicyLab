@@ -48,10 +48,10 @@ async function inspect(name) {
     assert.match(social(),/Выбор депутатов/)
     assert.equal(run('socState.out.scope.conditions.discipline'),run('socInitial().discipline'))
     assert.equal(run('socInitial().agenda'),0)
-    assert.equal(run('Object.keys(socInitial()).length'),40)
+    assert.equal(run('Object.keys(socInitial()).length'),47)
     assert.equal(run('Object.entries(socInitial()).every(([k,v])=>socState.out.scope.conditions[k]===v)'),true)
     const inputs=run('socParameters(socState)')
-    for(const k of ['companies','concentration','divorce','maintenance','arrivals','exits','leverage','opaque','investorFund','publicLimit']){
+    for(const k of ['companies','concentration','divorce','maintenance','arrivals','exits','leverage','opaque','investorFund','publicLimit','shockYear','shockYears','shockDepth','rollover','resolution','safetyFund','planning']){
       assert.equal(inputs.split("socState.conditions['"+k+"']").length,2)
     }
     for (const track of ['base','voted','law']){
@@ -127,6 +127,24 @@ async function inspect(name) {
       assert.ok(run("exported.split('\\n').every(row=>row.split(',').length===exported.split('\\n')[0].split(',').length)"))
       assert.doesNotMatch(run("exported"),/undefined|NaN|Infinity/)
     }
+    verify("socState.track='law';socYear(0);socTab('crisis')")
+    assert.equal(run("socState.index"),1)
+    assert.equal(run("socState.out.scope.conditions.planning"),0)
+    assert.match(social(),/Долг и списания по годам/)
+    assert.match(social(),/Какие банки сохранили капитал/)
+    verify("crisisOpen(1)")
+    assert.match(social(),/Планирование резерва выключено/)
+    verify("crisisOpen(2)")
+    assert.match(social(),/Пять сценариев на одних и тех же семьях/)
+    assert.ok(social().includes(run("socNum(socState.out.crisisStudy.summary.freeze.stateDefault,1)")))
+    verify("crisisPair('plans')")
+    assert.equal(run("JSON.parse(exported).plans[1].conditions.planning"),1)
+    verify("crisisPair('rescue')")
+    assert.equal(run("JSON.parse(exported).plans[1].conditions.resolution"),2)
+    verify("crisisOpen(0);socYear(4);crisisExport()")
+    assert.equal(run("exported.split('\\n').length"),81)
+    assert.ok(run("exported.split('\\n').every(row=>row.split(',').length===exported.split('\\n')[0].split(',').length)"))
+    assert.doesNotMatch(run("exported"),/undefined|NaN|Infinity/)
     verify("workOpen(0);socState.track='law';socTab('titles');socYear(20)")
     assert.match(social(),/Портфели сверены/)
     assert.match(social(),/Как срок продажи влияет на выкуп жилья/)

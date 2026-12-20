@@ -57,6 +57,21 @@ class Deals:
     repeated: np.ndarray
 
 
+def funded_contracts(connections,owners,cash,payment):
+    """Dividends can already have gone to child support. Share one remaining wallet."""
+    available = {}
+    funded = []
+    for deal in connections:
+        j = deal[1]
+        home = owners[j]
+        balance = available.get(home,int(cash[home]))
+        payment[j] = min(int(payment[j]),max(0,balance))
+        if payment[j]:
+            available[home] = balance-int(payment[j])
+            funded.append(deal)
+    return funded
+
+
 class Shadow:
     def __init__(self):
         # Permanent plant IDs and person indices survive moves and changes of office.
@@ -135,6 +150,7 @@ class Shadow:
         for i,j in zip(remaining,new):
             if p.home[i]!=a.lead[j]:
                 connections.append((i,j,False))
+        connections = funded_contracts(connections,a.lead,h.cash,payment)
         corrupt = np.array([x[0] for x in connections],dtype=int)
         providers = np.array([x[1] for x in connections],dtype=int)
         recurring = np.array([x[2] for x in connections],dtype=bool)
