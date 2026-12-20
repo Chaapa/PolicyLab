@@ -68,7 +68,8 @@ class Families:
         potential = np.maximum(21000+craft*170,h.gross[home]//np.maximum(1,h.adults[home]))
         self.p = p = SimpleNamespace(id=ids,home=home,age=age,alive=ids>0,craft=craft,habit=routine,
             potential=potential,work=frame.focal.to_numpy() & (a.job[home]>=0),
-            union=ids<0, opinion=np.full(len(ids),.5), parent=parent, origin=home.copy(),
+            union=ids<0, affiliation=np.zeros_like(ids), tenure=np.zeros_like(ids),
+            mandate=np.zeros(len(ids)), opinion=np.full(len(ids),.5), parent=parent, origin=home.copy(),
             generation=(~adult).astype(int),woman=(frame.sex.cat.codes.to_numpy()==1))
         self.primary_jobs = int(p.work.sum())
         opening_employment(p,frame.focal.to_numpy(),rng)

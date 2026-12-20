@@ -41,6 +41,20 @@ async function inspect(name) {
         assert.doesNotMatch(social(),/NaN|undefined|[+-]?Infinity/)
       }
     }
+    verify("socTab('election');socYear(0);socTab('parliament')")
+    assert.equal(run("socState.track"),'voted')
+    assert.match(social(),/Поимённые позиции/)
+    assert.match(social(),/Пробное голосование/)
+    assert.match(social(),/Выбор депутатов/)
+    assert.equal(run('socState.out.scope.conditions.discipline'),run('socInitial().discipline'))
+    assert.equal(run('socInitial().agenda'),0)
+    for (const track of ['base','voted','law']){
+      verify("socState.track='"+track+"';socState.division='initiative';socYear(2)")
+      verify("socState.member=socState.out.paths[socState.track].rows[2].politics.governorPerson;socRender()")
+      assert.match(social(),/Губернатор · весь штат/)
+      assert.match(social(),/История инициатив/)
+      assert.match(social(),/Личная поддержка/)
+    }
     verify("socTab('power');socYear(20)")
     const decision=run('socState.out.paths.voted.rows.filter(r=>r.politics.vote).at(-1).politics')
     assert.match(social(),decision.actors.some(a=>a.flip)?/Исход меняют/:/Исключение одной группы/)
@@ -83,6 +97,14 @@ async function inspect(name) {
     verify('let exported;saveText=(n,t)=>exported=t;socFile(true)')
     assert.equal(run('exported').split('\n').length,64)
     for (const key of ['mortgageError','buildingError','crimeError','corruption','deferred']) assert.ok(run('exported').includes(key))
+    verify('socRollFile()')
+    assert.match(run('exported'),/initiativeCast/)
+    assert.equal(run('exported').split('\n').length,1+run('Object.values(socState.out.paths).flatMap(p=>p.rows.flatMap(r=>r.politics.roster)).length'))
+    const [columns,...rolls]=run('exported').split('\r\n').map(line=>line.split(','))
+    const flag=(record,name)=>record[columns.indexOf(name)]==='true'
+    assert.ok(rolls.every(rec=>!flag(rec,'initiativeCast')))
+    assert.ok(rolls.some(rec=>flag(rec,'cast')))
+    assert.ok(rolls.every(rec=>!flag(rec,'cast')||rec[0]==='voted'))
     verify('socDealsFile()')
     assert.match(run('exported'),/partnerShare/)
     assert.equal(run('exported').split('\n').length,1+run('Object.values(socState.out.paths).flatMap(p=>p.rows.slice(1).flatMap(r=>r.jointCases)).length'))

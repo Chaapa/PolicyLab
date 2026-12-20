@@ -7,24 +7,13 @@ from ..state.policy import BASE
 from ..state.regions import ACTIVE
 from .property import SELF, FREE, count
 from .choices import CIVIC
+from .assembly import PARTIES, Slates, seats
+from .agenda import nominate
 
-PARTIES = ("Солидарность","Соседи","Свободный рынок")
 CHANNELS = ("campaign","lobby","media","union")
 ACTORS = ("Наниматели жилья","Профсоюз","Компании жилья","Другие работодатели","Собственники жилья","Редакции")
 # Campaign shares by party, not seat weights.
 ALLOC = np.array([[54,39,7],[68,24,8],[6,22,72],[9,25,66],[15,49,36],[23,49,28]])
-
-
-def seats(votes, places):
-    """Largest remainder, deterministic tie break. Each district fills all seats."""
-    x = np.asarray(votes,dtype=float)
-    if not x.sum():
-        x = np.ones(3)
-    quotas = x*places/x.sum()
-    result = np.floor(quotas).astype(int)
-    extra = np.argsort(result-quotas,kind="stable")[:places-result.sum()]
-    result[extra] += 1
-    return result
 
 
 def bargain(house,senate,platform):
@@ -134,14 +123,28 @@ class Politics:
         self.cohorts = [None,None]
         self.governor = None
         self.last = None
+        self.positions = {}
+        self.statutes = []
 
-    def session(self,family,proposal,year,channels,active=False,details=True):
+    def laws(self,year):
+        return {key:value for key,value,start,end in self.statutes if start<=year<=end}
+
+    def learn(self,key,opinion,slates):
+        # Members move their party line gradually, following their own base.
+        members = slates.supporters
+        totals = np.bincount(slates.bloc,weights=opinion-.5,minlength=len(PARTIES))
+        target = .50*totals/np.maximum(1,members)
+        prior = self.positions.get(key,np.zeros(len(PARTIES)))
+        self.positions[key] = .68*prior+.32*target
+
+    def session(self,family,proposal,year,channels,active=False,details=True,formal=False):
         p,h,b = family.p,family.h,family.units
         idx = np.flatnonzero(p.alive & (p.age>=18))
         ids,home = p.id[idx],p.home[idx]
         rng = Random(family.seed,1,year)
         rules = proposal["rules"]
         delta,stances,platform,renter,owner,member = stakes(family,rules,idx)
+        platform = platform+self.positions.get("proposal",0.)
         total = max(1,len(idx))
         center = p.opinion[idx]
         # Prior opinion moves slowly in more habitual voters. The news audience
@@ -189,13 +192,11 @@ class Politics:
         districts = h.region[home]
         layout = family.layout
         local = [np.flatnonzero(districts==i) for i in range(layout.size)]
-        rolls = [rng.get(np.arange(n),"roll call",10000,n)/10000 for n in (layout.committee,layout.house,layout.senate)]
-        governor_roll = float(rng.get([0],"veto",10000)[0])/10000
         voter_affinity = .16*(renter*1.-owner*.65)+.04*h.stress[home]-.10*(h.business[home]>0)
+        slates = Slates(family,idx,districts,voter_affinity,rng)
         influence = np.tanh(lobby/(total*5))*stances*.087
-        # Undetected payments influence the housing bloc separately from legal lobbying.
-        illicit = .065 * family.oversight.capture * stances[2]
-        influence[2] += illicit
+        # Only the legislator who retained a bribe faces this additional pressure.
+        illicit = .34*stances[2]
         campaign_reach = np.tanh(campaign/(total*12))
         persuasion = campaign_reach*stances*.048
         news = .104*stances[-1]*reach if channels["media"] else 0.
@@ -232,42 +233,33 @@ class Politics:
                 cum = np.cumsum(utilities/utilities.sum(axis=0),axis=0)
                 votes = (draws>=cum[0]).astype(int)+(draws>=cum[1])
                 def allocation(k,sizes):
-                    return sum((seats(count(votes[k,j[eligible[j]]],3),s) for j,s in zip(local,sizes)),start=np.zeros(3,int))
-                house = allocation(0,layout.seats("house"))
+                    return np.array([seats(count(votes[k,j[eligible[j]]],3),s) for j,s in zip(local,sizes)])
+                district_house = allocation(0,layout.seats("house"))
                 cohorts = list(self.cohorts)
                 if part==0 or cohorts[0] is None:
                     cohorts[0] = allocation(1,layout.seats("first"))
                 if part==1 or cohorts[1] is None:
                     cohorts[1] = allocation(1,layout.seats("second"))
-                senate = cohorts[0]+cohorts[1]
                 pop_vote = count(votes[0,eligible],3)
                 governor = int(np.argmax(count(votes[2,eligible],3))) if executive else self.governor
             else:
-                house,senate = np.array(self.last["house"]),np.array(self.last["senate"])
+                district_house = self.house
                 governor,cohorts,pop_vote = self.governor,self.cohorts,np.array(self.last["votes"])
+            house = district_house.sum(axis=0)
+            senate = (cohorts[0]+cohorts[1]).sum(axis=0)
             alliance = bargain(house,senate,platform)
-            coalition = np.isin(np.arange(3),alliance)
-            agreement = float(np.average(platform[coalition],weights=(house+senate)[coalition]))
-            # Committee composition follows the chamber. Coalition partners move
-            # partway toward a shared position without a binding bloc vote.
-            member_bias = np.where(coalition,.66*platform+.34*agreement,platform)
-            common = .50+.79*(support-.50)+pressure
-            odds = np.clip(common+member_bias,.035,.965)
-            by_party = []
-            for split,roll in zip((seats(house,layout.committee),house,senate),rolls):
-                label = np.repeat(np.arange(3),split)
-                by_party.append(count(label[roll<odds[label]],3))
-            committee,lower,upper = [int(line.sum()) for line in by_party]
-            sign = governor_roll<np.clip(common+platform[governor],.05,.95)
-            passed,steps = passage(committee,lower,upper,sign,proposal["ballot"],pro,ballots,layout)
+            chamber = slates.form(p,[district_house,*cohorts],governor)
+            roll,division = chamber.roll(rng,opinion,districts,platform,alliance,family.conditions.discipline,
+                                         pressure,0. if off==2 else illicit,"proposal")
+            passed,steps = passage(roll["committee"],roll["lower"],roll["upper"],roll["signed"],
+                                   proposal["ballot"],pro,ballots,layout)
             out = dict(year=year,election=election,executive=executive,electorate=len(idx),turnout=ballots,
                 support=round(support*100,3),prior=round(float(center.sum()*100/total),3),yes=pro,
                 house=house.tolist(),senate=senate.tolist(),votes=pop_vote.tolist(),alliance=alliance,governor=governor,
-                committee=committee,lower=lower,upper=upper,partyYes=[v.tolist() for v in by_party],
-                pressure=round(pressure*100,3),signed=bool(sign),passed=passed,checks=steps)
-            return out,opinion,cohorts
+                **roll,pressure=round(pressure*100,3),passed=passed,checks=steps)
+            return out,opinion,cohorts,district_house,chamber,division,eligible
 
-        result,opinion,cohorts = evaluate()
+        result,opinion,cohorts,district_house,chamber,division,eligible = evaluate()
         parties = []
         if details:
             for i,name in enumerate(ACTORS):
@@ -280,17 +272,64 @@ class Politics:
                      disabled=(i==1 and not has_union) or (i==5 and not channels["media"])))
         result.update(actors=parties, funding=shares.sum(axis=0).tolist(),members=int(member.sum()),totalLobby=int(lobby.sum()),
                       audience=int(reach.sum()) if channels["media"] else 0,active=active)
-        result["illicitPressure"] = round(float(illicit)*100,3)
         result["scandals"] = np.round(scandals,3).tolist()
-        result["officeholders"] = family.oversight.appoint(p,result,rng)
-        elected = family.oversight.seats[family.oversight.seats>=0]
+        result["supporters"] = slates.supporters.tolist()
+        result["platform"] = np.round(platform*100,3).tolist()
+        result["roster"] = chamber.record(division)
+        result["formal"] = formal
+        result["current"] = self.laws(year)
+        result["initiative"] = None
+        self.learn("proposal",opinion,slates)
+        # Public election positions are visible in every branch, even if the bill
+        # never reaches the floor. Keep paired paths identical until implementation.
+        if election:
+            chamber.feedback(p,division)
+        self.initiative(family,rules,rng,chamber,slates,idx,districts,eligible,channels,reach,lobby,result)
+        slates.commit(p,family.oversight,chamber)
+        elected = chamber.people
+        result["officeholders"] = len(elected)
         family.decisions.election(family,elected,year)
         result["volunteers"] = int(((p.plan==CIVIC)&p.alive).sum())
         result["volunteersSeated"] = int((p.plan[elected]==CIVIC).sum())
         governor = family.oversight.seats[-1]
         result["governorPerson"] = int(p.id[governor]) if governor>=0 else None
         p.opinion[idx] = opinion
+        self.house = district_house
         self.cohorts = cohorts
         self.governor = result["governor"]
         self.last = result
         return result
+
+    def initiative(self,family,rules,rng,chamber,slates,idx,districts,eligible,channels,reach,lobby,result):
+        """Preview votes never affect future eligibility or policy."""
+        year,p,h = rng.year,family.p,family.h
+        home,ids = p.home[idx],p.id[idx]
+        total = max(1,len(idx))
+        bill = nominate(family,chamber,idx,districts,set(rules)|set(self.laws(year+1)),rng)
+        if bill:
+            key = bill["key"]
+            own,groups,line,*_ = stakes(family,{key:bill["value"]},idx)
+            line = line+self.positions.get(key,0.)
+            preference = .502+own+.045*h.stress[home]+.018*(p.craft[idx]-55)/45
+            if channels["media"]:
+                preference += .104*groups[-1]*reach
+            if channels["union"]:
+                preference += .12*groups[1]*p.union[idx]
+            preference = preference.clip(.015,.985)
+            lobbying = float((np.tanh(lobby/(total*5))*groups*.087).sum())
+            pro = int(((rng.get(ids,"initiative ballot "+key,10000)/10000<preference)&eligible).sum())
+            roll,decision = chamber.roll(rng,preference,districts,line,result["alliance"],
+                    family.conditions.discipline,lobbying,.34*groups[2],key,bill["sponsor"])
+            passed,steps = passage(roll["committee"],roll["lower"],roll["upper"],roll["signed"],
+                                   bill["ballot"],pro,result["turnout"],family.layout)
+            enabled = bool(family.conditions.agenda)
+            bill.update(**roll,checks=steps,passed=passed,enacted=enabled and passed,yes=pro,
+                        support=round(float(preference.sum()*100/total),3),pressure=round(lobbying*100,3))
+            if enabled:
+                self.learn(key,preference,slates)
+                chamber.feedback(p,decision,steps)
+                if passed:
+                    self.statutes.append((key,bill["value"],bill["start"],bill["end"]))
+            for row,yes in zip(result["roster"],decision["yes"]):
+                row["initiative"] = bool(yes)
+            result["initiative"] = bill

@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 
 
+from policylab.society.agenda import AMENDMENTS
 from policylab.society.bills import EXAMPLE, analyze
 from policylab.society.settings import INITIAL, model_id
 from policylab.society.evidence import ownership_history
@@ -35,6 +36,7 @@ LONG = {
     "noDeals": dict(payrollRisk=0,contractRisk=0),
     "records": dict(crosscheck=90),
     "recordsFunded": dict(crosscheck=90,audit=30),
+    "legislature": dict(agenda=1),
 }
 
 
@@ -47,11 +49,15 @@ def compare_paths(run,proposal,reference):
             authority = Politics()
             for year in range(2026,2027+DEFAULT_YEARS):
                 if year>2026:
-                    f.year(year,{})
-                authority.session(f,proposal,year,DEFAULTS["channels"],False,False)
+                    f.year(year,authority.laws(year))
+                f.history[-1]["politics"] = authority.session(f,proposal,year,DEFAULTS["channels"],False,False)
             rows = f.history
         last = rows[-1]
+        sessions = [r["politics"] for r in rows[:-1]]
+        enacted = [s["initiative"] for s in sessions if s["initiative"] and s["initiative"]["enacted"]]
         yield dict(seed=run.cfg.seed,variant=name,
+            enacted=len(enacted), sessionsWithLaw=sum(bool(r["politics"]["current"]) for r in rows),
+            **{"enacted_"+k:sum(b["key"]==k for b in enacted) for k in AMENDMENTS},
             **{k:last[k] for k in ("employees","domesticJobs","plantsOpen","stressed","median","budget","owners","price","topInvestor")},
             **{k:sum(r[k] for r in rows[1:]) for k in ("newFirms","plantClosures","sectorOutput","built","deferred",
                 "learnedChoices","peerChoices","retrained","ventureCash","productionCredit","businessDefaults","recovered","payrollCases","undeclaredPay","payrollTax",

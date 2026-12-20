@@ -8,7 +8,8 @@ from ..state.library import ROOT
 from ..state.regions import ACTIVE
 from ..state.production import MONETARY
 from ..state.policy import BASE
-from .bills import EXAMPLE, analyze
+from .bills import EXAMPLE, CATALOG, analyze
+from .agenda import AMENDMENTS
 from .families import Families
 from .choices import PLANS
 from .settings import Conditions, INITIAL, model_id
@@ -32,12 +33,15 @@ def calculate(run,proposal,*,years,follow,branch,channels,details=True,condition
         for year in range(2026,2027+years):
             active = effective is not None and year>=effective and (not end or year<=end)
             if year>2026:
-                households.year(year,proposal["rules"] if active else {})
+                laws = assembly.laws(year)
+                if active:
+                    laws.update(proposal["rules"])
+                households.year(year,laws)
             row = households.history[-1]
             row["active"] = active
             vote = ((path=="voted" and effective is None) or (path=="law" and year==2026))
             vote = vote and (year-2026)%2==0 and (end is None or year<end)
-            politics = assembly.session(households,proposal,year,channels,active,details and vote)
+            politics = assembly.session(households,proposal,year,channels,active,details and vote,formal=vote and path=="voted")
             if path=="voted" and vote and politics["passed"]:
                 effective = passed = max(start,year+1)
             politics["vote"] = vote
@@ -50,6 +54,7 @@ def calculate(run,proposal,*,years,follow,branch,channels,details=True,condition
     first = paths["base"]["rows"][0]
     threshold = proposal["rules"].get("cap")
     return dict(proposal=proposal,paths=paths,effective=passed,parties=PARTIES,plans=PLANS,
+                amendments={k:dict(value=v,label=CATALOG[k].label,unit=CATALOG[k].unit) for k,v in AMENDMENTS.items()},
                 scope=dict(region=ACTIVE.code,name=ACTIVE.name,layout=asdict(run.layout),seed=run.cfg.seed,homes=run.cfg.households,people=first["population"],follow=follow,
                            branch=branch,channels=channels,years=years,config=asdict(run.cfg),
                            conditions=asdict(conditions),model=model_id(),

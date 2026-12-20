@@ -5,7 +5,6 @@ All amounts are whole dollars. An event never creates household or public money.
 """
 import numpy as np
 
-from .choices import CIVIC
 from .shadow import Shadow
 
 
@@ -17,37 +16,11 @@ class Integrity:
         self.parties = np.full(layout.house+layout.senate+1, -1, dtype=int)
         self.scandals = np.zeros(3)
         self.perceived = 0.0
-        self.capture = 0.
+        p.bribed = np.zeros(len(p.id),bool)
         self.last = []
         p.risk = rng.get(p.id, "risk appetite", 1001)
         for key in ("record", "barred", "illegal", "penalty", "hiddenEmployer", "agreements"):
             setattr(p, key, np.zeros_like(p.id))
-
-    def appoint(self, p, result, rng):
-        """Fill the seats actually won, keeping incumbents until turnover or removal."""
-        party = np.r_[np.repeat(np.arange(3), result["house"]),
-                      np.repeat(np.arange(3), result["senate"]), result["governor"]]
-        eligible = p.alive & (p.age >= 18) & (p.barred <= rng.year)
-        keep = (self.seats >= 0) & eligible[self.seats] & (party == self.parties)
-        if result["election"]:
-            house = self.layout.house
-            rotation = rng.get(np.arange(len(keep)), "political retirement", 100)
-            keep[:house] &= rotation[:house] >= 22
-            keep[house:-1] &= rotation[house:-1] >= 11
-            if result["executive"]:
-                keep[-1] = False
-        self.parties = party
-        self.seats[~keep] = -1
-        eligible[self.seats[keep]] = False
-        candidates = np.flatnonzero(eligible)
-        slots = np.flatnonzero(~keep)
-        if len(slots) and len(candidates):
-            motivation = (p.plan[candidates]==CIVIC)*150 + p.ambition[candidates]*.55 + p.craft[candidates]*.2
-            rank = motivation + rng.get(p.id[candidates],"candidates",10000)/100
-            order = np.argsort(-rank,kind="stable")
-            # At tiny scales a seat can have no individual agent attached.
-            self.seats[slots[:len(candidates)]] = candidates[order[:len(slots)]]
-        return int((self.seats >= 0).sum())
 
     def settle(self, family, rng, rules, receipts):
         p, h, cfg = family.p, family.h, family.conditions
@@ -209,7 +182,8 @@ class Integrity:
         self.scandals = self.scandals * .58 + np.bincount(parties[removed], minlength=3)
         # Hidden events are unavailable to observers estimating the risk of a finding.
         self.perceived = .70*self.perceived + .30*int(proved.sum())/max(1,int(leads.sum()))
-        self.capture = float(np.tanh((bribe & ~proved).sum()/5))
+        p.bribed[:] = False
+        p.bribed[offenders[bribe & ~proved]] = True
         owed = int(returned[public|evasion].sum())
         fines = int(penalty.sum())
         justice = owed + fines - gains - spent - unpaid

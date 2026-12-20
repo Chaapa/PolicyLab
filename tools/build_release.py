@@ -12,7 +12,7 @@ from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile
 
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "PolicyLab-0.19-Windows.zip"
+OUT = ROOT / "PolicyLab-0.20-Windows.zip"
 CO = Path("data/regions/US/CO")
 SOURCES = {
     "policylab": {".py", ".csv", ".css"},
@@ -145,6 +145,10 @@ def verify_society():
             or set(study["longRuns"])!=set(LONG) or any(int(r["error"]) for r in paths)):
         raise ValueError("Check individual decisions and long-run settlements")
     for row in paths:
+        if (int(row["enacted"])!=sum(int(v) for k,v in row.items() if k.startswith("enacted_"))
+                or not 0<=int(row["sessionsWithLaw"])<=study["years"]
+                or (row["variant"]!="legislature" and (int(row["sessionsWithLaw"]) or int(row["enacted"])))):
+            raise ValueError("Check autonomous legislation and effective years")
         if (int(row["crimeError"]) or not 0<=float(row["favoredOrders"])<=float(row["orders"])
                 or (row["variant"]=="noDeals" and any(float(row[k]) for k in
                     ("payrollCases","kickbacks","favoredOrders","newBans")))):

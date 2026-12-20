@@ -124,6 +124,25 @@
 .socTrail span{font-size:13px}
 .socBody .socTrail small{color:inherit}
 @media(max-width:760px){.socTrail{grid-template-columns:1fr}.socTrail>div+div:before{content:'↓';left:22px;top:-23px}}
+.socBody .socNominations>div{grid-template-columns:minmax(115px,1.65fr) minmax(40px,1fr) 30px}
+.socRoster{display:grid;grid-template-columns:1.28fr 1fr;gap:25px;align-items:start}
+.socRoster>*{min-width:0}
+.socSeatGroup h3 small{font-weight:500;margin-left:6px;color:#51667c}
+.socSeats{display:grid;grid-template-columns:repeat(auto-fill, minmax(28px,1fr));gap:5px;margin:9px 0 15px}
+.socSeats button{font-size:17px;font-weight:650;line-height:1;height:30px;padding:0;border:0;border-radius:6px;background:#edf2f6}
+.socSeats .yes{background:#d6f1e8;color:#006356}
+.socSeats .no{background:#f9e3ce;color:#864618}
+.socSeats .committee{box-shadow:inset 0 -3px 0 currentColor}
+.socSeats button:hover,.socSeats button[aria-pressed=true]{outline:2px solid #163653;outline-offset:1px}
+.socMember{border-radius:11px;padding:17px 19px;background:#f4f8fc}
+.socMember h3{margin-top:11px}
+.socMember .socLine{padding:7px 0}
+.socTerm{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.socTerm button{font-size:12px;min-height:28px;padding:4px 8px}
+.socTerm [aria-pressed=true]{color:white;background:#163653}
+@media(max-width:980px){.socRoster{grid-template-columns:1fr;gap:8px}.socMember{padding:14px}}
+#socResults,#socSeats{scroll-margin-top:82px}
+
 
 
 

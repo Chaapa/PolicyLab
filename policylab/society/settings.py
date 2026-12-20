@@ -33,6 +33,8 @@ class Conditions:
     contractRisk: int = 100
     crosscheck: int = 20
     debar: int = 2
+    discipline: int = 65
+    agenda: int = 0
 
     def __post_init__(self):
         for key, value in asdict(self).items():
@@ -52,7 +54,8 @@ LIMITS = dict(cooperative=(0, 1000000), mortgages=(0, 1000000), offer=(0, 100),
               fine=(0, 500), citizen=(0, 500), official=(0, 500), ban=(0, 50),
               learning=(0, 100), peers=(0, 100), land=(0, 2000), exports=(25, 160),
               imports=(50, 250), orders=(0, 250), loanRate=(0, 36), creditSupply=(0, 200),
-              payrollRisk=(0,500), contractRisk=(0,500), crosscheck=(0,100), debar=(0,50))
+              payrollRisk=(0,500), contractRisk=(0,500), crosscheck=(0,100), debar=(0,50),
+              discipline=(0,100), agenda=(0,1))
 INITIAL = Conditions()
 
 
