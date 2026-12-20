@@ -47,6 +47,10 @@ def check_year(previous,r,layout):
                    and sum(b["amount"] for b in r["benefits"].values())<=r["aid"]),
     )
     for v,key in ((recorded,"yes"),(recorded["initiative"],"initiative")):
+        if key=="yes" and v["support"] is None:
+            checks["absent"] = (not v["formal"] and v["passed"] is None and not recorded["execution"]
+                                 and not v["checks"] and not any("yes" in m for m in roster))
+            continue
         if v:
             checks[key] = (sum(m[key] for m in roster if m["committee"])==v["committee"]
                 and sum(m[key] for m in roster if m["seat"]<=layout.house)==v["lower"]

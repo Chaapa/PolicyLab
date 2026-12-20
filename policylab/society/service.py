@@ -1,4 +1,4 @@
-"""Compare no reform, adoption in 2027, and implementation after a successful vote."""
+"""Four matched worlds: no proposal, debate, scheduled and voted implementation."""
 from copy import deepcopy
 from dataclasses import asdict
 import json
@@ -21,6 +21,25 @@ from .ownership import exposure
 DEFAULT_YEARS = 20
 DEFAULTS = dict(run=0, text=EXAMPLE, years=DEFAULT_YEARS, conditions=asdict(INITIAL), follow=1, branch=0, channels=dict.fromkeys(CHANNELS,True))
 SAVED = ROOT/"runs"/"society"
+PATHS = ("base","law","voted","absent")
+PAIRS = {"discussion": ("base","absent"), "implementation": ("law","base"),
+         "process": ("voted","absent"), "voteVsSchedule": ("voted","law")}
+
+
+def comparisons(paths):
+    """Report differences in observed quantities only, never infer missing values."""
+    result = {}
+    for label,(left,right) in PAIRS.items():
+        series,first = [],{}
+        for a,b in zip(paths[left]["rows"],paths[right]["rows"],strict=True):
+            delta = {k:round(value-b[k],8) for k,value in a.items()
+                     if k!="year" and type(value) in (float,int) and type(b.get(k)) in (float,int)}
+            for k,value in delta.items():
+                if value:
+                    first.setdefault(k,a["year"])
+            series.append(dict(year=a["year"],delta=delta))
+        result[label] = dict(left=left,right=right,firstDifference=first,rows=series)
+    return result
 
 
 def calculate(run,proposal,*,years,follow,branch,channels,details=True,conditions=INITIAL):
@@ -31,12 +50,12 @@ def calculate(run,proposal,*,years,follow,branch,channels,details=True,condition
     passed = None
     paths = {}
     # Start with an unaltered December journal, including in the adoption scenario.
-    for path in ("base","law","voted"):
+    for path in PATHS:
         households, assembly = deepcopy(population),deepcopy(authority)
         effective = start if path=="law" else None
         cap_clause = first_applied = None
         for year in range(2026,2027+years):
-            applied,execution = resolve(clauses,year,effective,households.history[-1])
+            applied,execution = resolve([] if path=="absent" else clauses,year,effective,households.history[-1])
             active = bool(applied)
             if active and first_applied is None:
                 first_applied = year
@@ -56,8 +75,8 @@ def calculate(run,proposal,*,years,follow,branch,channels,details=True,condition
             vote = ((path=="voted" and effective is None) or (path=="law" and year==2026))
             vote = vote and (year-2026)%2==0 and (end is None or year<end)
             # Voters see the schedule under discussion, campaigns obey only law in force.
-            debate = proposal
-            if proposal.get("structured"):
+            debate = None if path=="absent" else proposal
+            if debate and proposal.get("structured"):
                 debate = dict(proposal,rules=discussed(clauses,year))
             politics = assembly.session(households,debate,year,channels,active,details and vote,
                                         formal=vote and path=="voted",applied=applied)
@@ -74,7 +93,10 @@ def calculate(run,proposal,*,years,follow,branch,channels,details=True,condition
             purchases=households.moves[:60],effective=effective,firstApplied=first_applied)
     first = paths["base"]["rows"][0]
     threshold = proposal["rules"].get("cap")
-    return dict(proposal=proposal,paths=paths,catalog=catalog(run.layout),effective=passed,parties=PARTIES,plans=PLANS,
+    approved = next((r["year"] for r in paths["voted"]["rows"]
+                     if r["politics"]["formal"] and r["politics"]["passed"]),None)
+    return dict(proposal=proposal,paths=paths,comparisons=comparisons(paths),introduced=2026,approved=approved,
+                catalog=catalog(run.layout),effective=passed,parties=PARTIES,plans=PLANS,
                 amendments={k:dict(value=v,label=CATALOG[k].label,unit=CATALOG[k].unit) for k,v in AMENDMENTS.items()},
                 scope=dict(region=ACTIVE.code,name=ACTIVE.name,layout=asdict(run.layout),seed=run.cfg.seed,homes=run.cfg.households,people=first["population"],follow=follow,
                            branch=branch,channels=channels,years=years,config=asdict(run.cfg),

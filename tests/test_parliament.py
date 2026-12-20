@@ -32,6 +32,9 @@ def check_roll(v,layout):
     assert all(m["seat"]<=layout.house for m in roster if m["committee"])
     assert sum(m["committee"] for m in roster)<=layout.committee
     for bill,column in [(v,"yes"),(v["initiative"],"initiative")]:
+        if column=="yes" and v["support"] is None:
+            assert not v["formal"] and not v["checks"] and not any("yes" in m for m in roster)
+            continue
         if not bill:
             continue
         masks = (lambda m:m["committee"],lambda m:m["seat"]<=layout.house,
@@ -141,7 +144,10 @@ def test_policy_isolation_and_sunset(settled):
     for k,path in reserved["paths"].items():
         for r in path["rows"][1:]:
             a = r["politics"]["initiative"]
-            assert not a or "child" not in a["nominations"]
+            if k=="absent":
+                assert not r["active"] and not r["politics"]["execution"]
+            else:
+                assert not a or "child" not in a["nominations"]
             if k=="law":
                 assert r["aid"]==12*(120*r["children"]+r["seniors"]*r["politics"]["current"].get("senior",0))
 

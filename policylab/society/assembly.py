@@ -152,6 +152,10 @@ class Delegation:
                             payment=payment, probability=probability, draw=draw)
 
     def record(self, votes):
+        if votes is None:
+            return [dict(seat=int(slot+1),person=int(self.ids[i]),party=int(self.party[i]),
+                         district=int(self.area[i]),tenure=int(self.tenure[i]),committee=bool(self.committee[i]))
+                    for i,slot in enumerate(self.slot)]
         return [dict(seat=int(slot+1),person=int(self.ids[i]),party=int(self.party[i]),
                      district=int(self.area[i]),tenure=int(self.tenure[i]),committee=bool(self.committee[i]),
                      **{k:bool(v[i]) if k=="yes" else round(float(v[i])*100,3)

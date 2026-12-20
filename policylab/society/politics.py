@@ -144,7 +144,9 @@ class Politics:
         idx = np.flatnonzero(p.alive & (p.age>=18))
         ids,home = p.id[idx],p.home[idx]
         rng = Random(family.seed,1,year)
-        rules = proposal["rules"]
+        # A missing proposal leaves the general election and endogenous agenda intact.
+        present = proposal is not None
+        rules = proposal["rules"] if present else {}
         delta,stances,platform,renter,owner,member = stakes(family,rules,idx)
         platform = platform+self.positions.get("proposal",0.)
         total = max(1,len(idx))
@@ -214,7 +216,7 @@ class Politics:
             use_union = has_union and off!=1
             signals = persuasion.sum()-(persuasion[off] if off>=0 else 0.)
             exposure = neutral+signals+(news if off!=5 else 0.)+(organizing if use_union else 0.)
-            opinion = exposure.clip(.015,.985)
+            opinion = exposure.clip(.015,.985) if present else np.full(len(idx),.5)
             support = float(opinion.sum()/total)
             eligible = turnout_roll<(.43+.0027*np.minimum(p.age[idx],80)+.15*np.abs(opinion-.5)
                          +.09*member*use_union+.035*owner+.032*(np.abs(signals)>0.02))
@@ -254,19 +256,24 @@ class Politics:
             senate = (cohorts[0]+cohorts[1]).sum(axis=0)
             alliance = bargain(house,senate,platform)
             chamber = slates.form(p,[district_house,*cohorts],governor)
-            roll,division = chamber.roll(rng,opinion,districts,platform,alliance,family.conditions.discipline,
-                                         pressure,0. if off==2 else illicit,"proposal")
-            passed,steps = passage(roll["committee"],roll["lower"],roll["upper"],roll["signed"],
-                                   proposal["ballot"],pro,ballots,layout)
+            if present:
+                roll,division = chamber.roll(rng,opinion,districts,platform,alliance,family.conditions.discipline,
+                                             pressure,0. if off==2 else illicit,"proposal")
+                passed,steps = passage(roll["committee"],roll["lower"],roll["upper"],roll["signed"],
+                                       proposal["ballot"],pro,ballots,layout)
+            else:
+                roll,division,passed,steps = {},None,None,[]
             out = dict(year=year,election=election,executive=executive,electorate=len(idx),turnout=ballots,
                 support=round(support*100,3),prior=round(float(center.sum()*100/total),3),yes=pro,
                 house=house.tolist(),senate=senate.tolist(),votes=pop_vote.tolist(),alliance=alliance,governor=governor,
                 **roll,pressure=round(pressure*100,3),passed=passed,checks=steps)
+            if not present:
+                out.update(support=None,prior=None,yes=None,pressure=None)
             return out,opinion,cohorts,district_house,chamber,division,eligible
 
         result,opinion,cohorts,district_house,chamber,division,eligible = evaluate()
         parties = []
-        if details:
+        if details and present:
             for i,name in enumerate(ACTORS):
                 other = evaluate(i)[0]
                 parties.append(dict(name=name,n=people[i],budget=int(receipts[i]),spending=int(campaign[i]),
@@ -284,10 +291,11 @@ class Politics:
         result["formal"] = formal
         result["current"] = self.laws(year)
         result["initiative"] = None
-        self.learn("proposal",opinion,slates)
+        if present:
+            self.learn("proposal",opinion,slates)
         # Public election positions are visible in every branch, even if the bill
         # never reaches the floor. Keep paired paths identical until implementation.
-        if election:
+        if election and present:
             chamber.feedback(p,division)
         self.initiative(family,rules,rng,chamber,slates,idx,districts,eligible,channels,reach,lobby,result)
         slates.commit(p,family.oversight,chamber)

@@ -6,7 +6,7 @@ from dataclasses import asdict, replace
 import json
 
 from policylab.society.law import compile_law
-from policylab.society.service import DEFAULTS, SAVED, calculate
+from policylab.society.service import DEFAULTS, SAVED, PATHS, calculate
 from policylab.society.settings import INITIAL, model_id
 from policylab.state.engine import simulate, Experiment
 from policylab.state.library import write_json
@@ -59,7 +59,7 @@ def summary(rows,model):
     for key,(title,clauses,settings) in SCENARIOS.items():
         group = [r for r in rows if r["variant"]==key]
         for r in group:
-            if (int(r["sectorError"]) or int(r["checks"])<3*YEARS*9
+            if (int(r["sectorError"]) or int(r["checks"])<len(PATHS)*YEARS*9
                     or int(r["firstDirect"])>int(r["firstGroup"])
                     or (key=="group" and (int(r["newAffiliates"]) or int(r["firstHidden"])))
                     or (key=="unfunded" and (int(r["investigated"]) or int(r["convicted"])))

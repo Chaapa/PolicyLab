@@ -89,6 +89,7 @@ def sample(run,proposal,years,scenarios=None,paths_out=None):
                        channels=DEFAULTS["channels"],details=False)
     paths = {k:v["rows"] for k,v in result["paths"].items()}
     reference,law,vote = (paths[k] for k in ("base","law","voted"))
+    absent = paths["absent"]
     if scenarios is not None:
         scenarios.extend(compare_conditions(run,proposal,law[1]))
     if paths_out is not None:
@@ -104,6 +105,9 @@ def sample(run,proposal,years,scenarios=None,paths_out=None):
     for k in ("owners","corporate","mortgages","debt","investment","gini","median","budget","population","stressed","opinion","campaign","lobby","employees","plantsOpen","domesticJobs","sectorOutput","publicDebt","crimes","evasion","corruption","kickbacks","undeclaredPay","favoredOrders"):
         row["law_"+k] = law[-1][k]-reference[-1][k]
         row["voted_"+k] = vote[-1][k]-reference[-1][k]
+        if k!="opinion":
+            row["discussion_"+k] = reference[-1][k]-absent[-1][k]
+            row["process_"+k] = vote[-1][k]-absent[-1][k]
     return row
 
 
@@ -131,7 +135,7 @@ def study(jobs=1):
             collect(pool.map(population,range(42,62)))
     else:
         collect(map(population,range(42,62)))
-    metrics = ["forced","buyouts","coop","ownerGain","capital","unsold",*[k for k in sample_rows[0] if k.startswith(("law_","voted_"))]]
+    metrics = ["forced","buyouts","coop","ownerGain","capital","unsold",*[k for k in sample_rows[0] if k.startswith(("law_","voted_","discussion_","process_"))]]
     intervals = {str(c):{k:estimate([v[k] for v in sample_rows],1-c/100) for k in metrics} for c in (90,95,99)}
     means = {}
     for name, params in VARIANTS.items():
