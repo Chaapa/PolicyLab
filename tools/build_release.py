@@ -12,7 +12,7 @@ from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile
 
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "PolicyLab-0.29-Windows.zip"
+OUT = ROOT / "PolicyLab-0.30-Windows.zip"
 CO = Path("data/regions/US/CO")
 SOURCES = {
     "policylab": {".py", ".csv", ".css"},
@@ -62,7 +62,7 @@ def contents():
     for folder, names in (("demo", DEMO), ("diagnostics", "draws.csv monte_carlo.csv settings.json rent_burden_023.csv income_bridge_024.csv"),
                           ("colorado", RUN + " " + REPORTS), ("sharing", RUN),
                           ("economy", ECONOMIC), ("cycles", ECONOMIC),
-                          ("society", "recovery.csv recovery.json life.csv life.json wallets.csv wallets.json crisis.csv crisis.json work.json work.csv wages.csv property.json property.csv income.csv comparison.json seeds.csv conditions.csv behavior.csv stress.json stress.csv families.json families.csv concentration.csv repeats.json repeats.csv validation.json validation.csv"),
+                          ("society", "foundation.csv foundation.json recovery.csv recovery.json life.csv life.json wallets.csv wallets.json crisis.csv crisis.json work.json work.csv wages.csv property.json property.csv income.csv comparison.json seeds.csv conditions.csv behavior.csv stress.json stress.csv families.json families.csv concentration.csv repeats.json repeats.csv validation.json validation.csv"),
                           ("scale", "panels.json estimates.json panels.csv training.csv "
                                     "validation-panels.json validation-estimates.json validation-panels.csv"),
                           ("agents", RUN + " baseline_personal.parquet bill_personal.parquet personal_draws.csv")):
@@ -113,6 +113,8 @@ def verify_society():
     from tools.society_property import verify as verify_property
     from tools.society_income import verify as verify_income
     from tools.society_recovery import verify as verify_recovery
+    from tools.society_foundation import verify as verify_foundation
+    verify_foundation(ROOT/"runs"/"society")
     verify_recovery(ROOT/"runs"/"society")
     from tools.society_life import verify as verify_life
     verify_life(ROOT/"runs"/"society")

@@ -85,6 +85,16 @@ async function main(){
   assert.equal(JSON.parse(run('saved')).plans[1].draft.law.clauses[0].phase,5)
   await run("repEnter('one')")
   assert.equal(element('#socResults').hidden,false)
+  run("socTab('foundation');socYear(0)")
+  check('#socResults',/Первый год расчёта/)
+  for(const path of ['absent','base','voted','law']){
+    run("socState.track='"+path+"';socYear(1)")
+    check('#socResults',/Очередь расследований/)
+  }
+  run('foundationCSV()')
+  assert.equal(run("saved.split('\\n').length"),1+4*run('socState.years'))
+  assert.match(run('saved'),/lateRestored/)
+  assert.doesNotMatch(run('saved'),/undefined|NaN|Infinity/)
   if(!port)return
   await run("repEnter('many')")
   run("socState.years=3;repState.size=500;repState.count=3;repState.seed=71;socState.text=socExamples[0][1].replace('100','10');repPin('laws');socState.text=socExamples[1][1]")
@@ -112,5 +122,16 @@ async function main(){
   await until("repState.task?.status==='complete'&&repState.result?.spec.mode==='assumptions'&&repState.result?.rows.length===3")
   check('#repPane',/Разводы на 1 000 пар/)
   assert.equal(run('repState.message'),'')
+  await run("repEnter('one')")
+  run("socState.years=3;foundationSet()")
+  assert.equal(run("socState.conditions.purchaseMode"),2)
+  await run("socRunOne()")
+  assert.equal(run('socState.error'),'')
+  assert.equal(run('socState.tab'),'foundation')
+  run("socYear(3)")
+  check('#socResults',/Сначала надзор/)
+  assert.ok(run("Object.entries(foundationPreset).every(([k,v])=>socState.out.scope.conditions[k]===v)"))
+  run("socTab('justice')")
+  check('#socResults',/Из прошлых лет проверено/)
 }
 main().then(()=>console.log('Series, filters, historical checks and exports OK'+(port?' · live pause, resume, replay and family OK':''))).catch(e=>{console.error(e.stack.slice(0,900));process.exitCode=1})

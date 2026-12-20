@@ -1,5 +1,6 @@
 """One-command local bootstrap, simulation and test run. Standard library only."""
 import argparse
+import json
 from pathlib import Path
 import os
 import socket
@@ -12,34 +13,44 @@ import venv
 ROOT = Path(__file__).resolve().parent
 
 
-def prepare_statutes(online):
-    """Fetch only the missing edition. Never replace local evidence on a mismatch."""
-    from policylab.state.library import ARCHIVE, DATA, EDITION_SHA, ORIGIN, digest
-    target = DATA / ARCHIVE
+def pinned_archive(target, url, expected, online):
+    """Fetch missing inputs and preserve local evidence on a mismatch."""
+    from policylab.state.library import digest
     if target.exists():
-        if digest(target) != EDITION_SHA:
+        if digest(target) != expected:
             raise ValueError(f"Unexpected edition at {target}. Review the file before proceeding.")
         return
     if not online:
         raise FileNotFoundError(f"Missing {target}. Use --online once to fetch the pinned edition.")
-    print(f"Downloading {ORIGIN + ARCHIVE}", flush=True)
-    DATA.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(dir=DATA) as folder:
-        staged = Path(folder) / ARCHIVE
-        with urlopen(ORIGIN + ARCHIVE, timeout=90) as response, staged.open("wb") as stream:
+    print(f"Downloading {url}", flush=True)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=target.parent) as folder:
+        staged = Path(folder) / target.name
+        with urlopen(url, timeout=90) as response, staged.open("wb") as stream:
             while block := response.read(1024 * 1024):
                 if stream.tell() + len(block) > 64 * 1024 * 1024:
                     raise ValueError("Unexpected archive size")
                 stream.write(block)
-        if digest(staged) != EDITION_SHA:
-            raise ValueError("The Colorado archive failed its SHA-256 check. No file was installed.")
+        if digest(staged) != expected:
+            raise ValueError(f"{target.name} failed its SHA-256 check. No file was installed.")
         staged.rename(target)
+
+
+def prepare_state(online, quick):
+    from policylab.state.library import ARCHIVE, DATA, EDITION_SHA, ORIGIN
+    pinned_archive(DATA/ARCHIVE, ORIGIN+ARCHIVE, EDITION_SHA, online)
+    if not quick:
+        from tools.society_history import PANEL, SOURCE, archive
+        panel = {r["year"]:r for r in json.loads(PANEL.read_text(encoding="utf-8"))}
+        for year in (2022,2023,2024):
+            pinned_archive(archive(year,"h"), SOURCE.format(year,"h"),
+                           panel[year]["sources"]["h"]["sha256"], online)
 
 
 def main():
     parser = argparse.ArgumentParser(description="Reproduce the PolicyLab state or credit experiment")
     parser.add_argument("--env", type=Path, default=ROOT / ".venv")
-    parser.add_argument("--online", action="store_true", help="Allow PyPI and the pinned Colorado archive")
+    parser.add_argument("--online", action="store_true", help="Allow PyPI and pinned Colorado inputs")
     parser.add_argument("--app", action="store_true", help="Serve the verified local run")
     parser.add_argument("--port", type=int)
     parser.add_argument("--state", action="store_true", help="Run the Colorado economy")
@@ -71,7 +82,7 @@ def main():
                *source, "-r", requirements)
 
     if options.state:
-        invoke("-c", f"from reproduce import prepare_statutes; prepare_statutes({options.online})")
+        invoke("-c", f"from reproduce import prepare_state; prepare_state({options.online}, {options.quick})")
     if not options.quick:
         if options.state:
             invoke("-m", "policylab.state.history")
@@ -109,6 +120,7 @@ def main():
             invoke("-m", "tools.society_wallets")
             invoke("-m", "tools.society_life")
             invoke("-m", "tools.society_recovery")
+            invoke("-m", "tools.society_foundation")
             invoke("-m", "policylab.state.server", "--report")
         else:
             invoke("-m", "policylab", "demo", "--households", "10000", "--seed", "42", "--out", "runs/demo")
