@@ -27,7 +27,53 @@ async function inspect(name) {
     }
   }
   await run(script)
-  assert.equal(run('comparing()'), ['report','benefits','agents'].includes(name))
+  assert.equal(run('comparing()'), ['report','benefits','agents','scale'].includes(name))
+  if(name==='scale'){
+    assert.match(stage(),/Scale & precision/)
+    assert.match(stage(),/Policy effects and significance/)
+    assert.match(stage(),/5,000 households meet this tolerance/)
+    assert.match(stage(),/Base · Outside/)
+    assert.match(stage(),/5,000 homes pass against the larger reference/)
+    assert.match(stage(),/seeds 142–161/)
+    verify("scaleMeasure='budget';scaleView()")
+    assert.match(stage(),/Keep 10,000 homes/)
+    verify("scaleMeasure='career';scaleView()")
+    assert.match(stage(),/20 independent draws/)
+    assert.match(stage(),/64 \/ 64/)
+    assert.equal(run("scaleInfo().panels.length"),4)
+    assert.equal(run("scaleInfo().draws"),20)
+    assert.match(stage(),/Adjusted p/)
+    verify("baselineView=true;scaleView()")
+    assert.match(stage(),/5,000 households meet this tolerance/)
+    assert.equal(run("scaleFit(scaleInfo().panels[0])"),'Outside')
+    assert.equal(run("scaleFit(scaleInfo().panels[1])"),'Unresolved')
+    for (const k of run('Object.keys(scaleMeasures)')){
+      for (const confidence of [90,95,99]){
+        for(const b of [true,false]){
+          verify("scaleMeasure='"+k+"';scaleLevel="+confidence+";baselineView="+b+";scaleView()")
+          assert.ok(stage().includes(confidence+'% CI'))
+          assert.equal(/Policy effects and significance/.test(stage()),!b)
+        }
+      }
+    }
+    verify("scaleLimits.budget=.01;scaleTarget.residents=3000000;scaleView()")
+    assert.match(stage(),/No smaller size confirmed/)
+    verify("let result;saveText=(n,t)=>result=t;exportStudy()")
+    assert.match(run('result'),/adjusted_p/)
+    assert.match(run('result'),/effect_gap/)
+    verify("go(20)")
+    assert.match(stage(),/Preference for routine/)
+    assert.match(stage(),/5 years before January/)
+    assert.match(stage(),/Skills before and after January/)
+    verify("loadSample('Familiar routine')")
+    assert.match(stage(),/Used familiar skills/)
+    verify("agentSettings()")
+    assert.match(element('#modal').innerHTML,/Routine influence/)
+    verify("data.sampling=null;go(21)")
+    assert.match(stage(),/single run/)
+    console.log('scale · levels, gaps, projection, significance, history, habitual choice and CSV checked')
+    return
+  }
   if(name==='agents'){
     assert.equal(run('personId'),18000)
     assert.equal(run('personMonth'),3)
@@ -227,7 +273,7 @@ async function inspect(name) {
   }
   console.log(name + ' · all saved intervals and views checked')
 }
-inspect('overview').then(() => inspect('report')).then(() => inspect('authority')).then(()=>inspect('benefits')).then(()=>inspect('agents')).catch(e => {
+inspect('overview').then(() => inspect('report')).then(() => inspect('authority')).then(()=>inspect('benefits')).then(()=>inspect('agents')).then(()=>inspect('scale')).catch(e => {
   console.error(e.message.slice(0, 350))
   process.exitCode = 1
 })

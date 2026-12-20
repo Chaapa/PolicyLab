@@ -54,6 +54,8 @@ def main():
             invoke("-m", "policylab", "state", "--agent-model", "1", "--behavior-model", "1",
                    "--years", "5", "--seeds", "10", "--out", "runs/agents")
             invoke("-m", "tools.repeat_agents")
+            invoke("-m", "tools.scale_study")
+            invoke("-m", "tools.scale_study","--validation")
             invoke("-m", "policylab.state.server", "--report")
         else:
             invoke("-m", "policylab", "demo", "--households", "10000", "--seed", "42", "--out", "runs/demo")

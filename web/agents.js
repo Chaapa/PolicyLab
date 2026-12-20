@@ -1,5 +1,8 @@
 // Annual personal histories. Decisions belong to the completed run and a stable resident ID.
 const oddsLabels={practice_access:'Time for practice',learning_chance:'Learning success',contact_chance:'Peer contact',task_chance:'Task success',review_access:'Employer review',promotion_chance:'Promotion check'}
+const preparationLabels={training_years:'Years of training',habit_strength:'Routine influence'}
+const agentFields={...preparationLabels,...oddsLabels}
+const openingNote=a=>a.training_years?a.training_years+' years of prior training · routine influence '+a.habit_strength+'%':'Original learning rules · no prior training'
 const personalGoals={
  Mastery:'Prioritizes craft and learns more easily.',
  Advancement:'Takes challenging work more often.',
@@ -9,7 +12,7 @@ const personalGoals={
 let personRun=null,personHome=null,personId=0,personMonth=1,personQuery=0,personPrior=null
 function agentAssumptions(a){
  if(!a.agent_model)return 'Reference economy without individual skill checks.'
- return 'Individual skill checks · draw '+a.agent_draw+' · '+Object.keys(oddsLabels).map(k=>oddsLabels[k]+' '+a[k]+'%').join(' / ')+'.'
+ return openingNote(a)+' · draw '+a.agent_draw+' · '+Object.keys(oddsLabels).map(k=>oddsLabels[k]+' '+a[k]+'%').join(' / ')+'.'
 }
 const agentPct=bp=>(bp/100).toFixed(2)+'%'
 const personRow=(id,month,side=branch())=>personHome.decisions[side][id][month-1]
@@ -18,7 +21,7 @@ function eventLabel(r){
  if(r.passed)return 'No slot'
  if(r.review)return 'Review missed'
  if(r.active)return r.completed?'Task completed':'Task missed'
- return r.learned?'Skill improved':r.practice?'Practice missed':'No practice'
+ return r.learned?'Skill improved':r.practice?'Practice missed':r.available?'Used familiar skills':'No practice'
 }
 function agentAnnual(id=personId){
  const rows=personHome.decisions[branch()][id]
@@ -29,7 +32,7 @@ function currentPerson(){
  return personHome.members.find(p=>p.person===personId)
 }
 function sampleList(){
- const order=['Promotion and raise','Different paths','Skilled but unsuccessful','Lost a promotion slot','Early breakthrough','Hired through a contact','Learning with a peer','Working adult','Monthly practice','Resident']
+ const order=['Promotion and raise','Different paths','Skilled but unsuccessful','Lost a promotion slot','Early breakthrough','Hired through a contact','Learning with a peer','Familiar routine','Working adult','Monthly practice','Resident']
  return order.filter(k=>run.agents.examples[k])
 }
 function loadSample(label){
@@ -67,15 +70,16 @@ async function agentToJournal(){
 }
 function agentSettings(){
  const c=run.config
- const fields=Object.entries(oddsLabels).map(([k,name])=>{
+ const fields=Object.entries(agentFields).map(([k,name])=>{
   const bounds=data.agentSettings[k]
-  return `<label class="oddsControl"><span>${name}</span><input aria-label="${name}" id="odds_${k}" type="range" min="0" max="${bounds.max}" value="${c[k]}" oninput="this.nextElementSibling.textContent=this.value+'%'" ${fixed?'disabled':''}><b>${c[k]}%</b></label>`
+  const suffix=k==='training_years'?' yr':'%'
+  return `<label class="oddsControl"><span>${name}</span><input aria-label="${name}" id="odds_${k}" type="range" min="0" max="${bounds.max}" value="${c[k]}" oninput="this.nextElementSibling.textContent=this.value+'${suffix}'" ${fixed?'disabled':''}><b>${c[k]}${suffix}</b></label>`
  }).join('')
- modal('Chance settings',`<p>Set the rules before simulating. Time for practice and employer reviews are monthly opportunity rates. The other four values are starting chances. Individual skills and circumstances change them.</p>
+ modal('Chance settings',`<p>Prior training builds skills and work experience before January. With training on, routine reduces exploration. Set years to 0 for the original fast-learning rules. The six other rates govern 2026 and later.</p>
  <div class="oddsGrid">${fields}</div>
  <div class="spread"><label>Personal draw <input type="number" step="1" min="0" max="999999" id="odds_agent_draw" aria-label="Personal draw" value="${c.agent_draw}" ${fixed?'disabled':''}></label>
  <small>Population seed ${c.seed}</small></div>
- <p class="space">A zero turns off that check. Positive skill chances are limited to 1–95%. Each roll ranges from 0.00 to 99.99. It must fall below the chance to pass. Skills, goals and peer links are synthetic assumptions.</p>
+ <p class="space">A zero rate disables that event. Positive skill chances are limited to 1–95%. Each roll ranges from 0.00 to 99.99. It must fall below the chance to pass. Skills, goals and peer links are synthetic assumptions.</p>
  ${fixed?'<p>Open the local app to edit rates or draw again.</p>':`<div class="spread space"><button class="link" onclick="resetOdds()">Reset settings</button><button class="primary" onclick="applyOdds()">Apply & simulate</button></div>
  <small>Replaces the current run. Both paths use the same settings. The population and other market draws stay fixed.</small>`}`)
 }
@@ -83,13 +87,13 @@ function resetOdds(){
  for(const [k,v] of Object.entries(data.agentSettings)){
   const input=$('#odds_'+k)
   if(!input)continue
-  input.value=v.initial
-  if(k!=='agent_draw')input.nextElementSibling.textContent=v.initial+'%'
+  input.value=k==='training_years'?5:v.initial
+  if(k!=='agent_draw')input.nextElementSibling.textContent=input.value+(k==='training_years'?' yr':'%')
  }
 }
 function applyOdds(){
  const values={}
- for(const k of [...Object.keys(oddsLabels),'agent_draw']){
+ for(const k of [...Object.keys(agentFields),'agent_draw']){
   const input=$('#odds_'+k)
   if(!input.reportValidity())return
   values[k]=Number(input.value)
@@ -138,7 +142,7 @@ function personProfile(p,r){
  <div class="personGoal"><b>${p.goal}</b><p>${esc(goal)}</p></div>
  <div class="spread"><b>Skills at month start</b><small>0–100</small></div>
  ${skills.map(([name,v,initial])=>`<div class="personalMeter"><span>${name}${v>initial?` <small>+${v-initial} this year</small>`:''}</span><b>${v}</b><div><i style="width:${v}%"></i></div></div>`).join('')}
- <button class="skillTest" onclick="skillExperiment()">${icon('slider',15)} Test different skills</button>
+ ${previousSkills(p)}<button class="skillTest" onclick="skillExperiment()">${icon('slider',15)} Test different skills</button>
  <div class="agentData"><span>Age group</span><b>${esc(p.age)}</b><span>Peer</span><b>${!p.contact?'None':link?`<button class="link" onclick="loadPerson(${Math.floor(p.contact/100)},${p.contact})">#${p.contact} ↗</button>`:'#'+p.contact}</b>
  ${p.focal?`<span>Experience</span><b>${r.experience} months</b><span>Career level</span><b>${r.level} of ${run.agents.max_level}</b>
  <span>Employer</span><b>${r.job<0?'No job':'#'+(r.job+1)}</b><span>Hourly wage</span><b>${r.job<0?'—':money(r.wage,2)}</b><span>Of which level pay</span><b>${money(r.premium,2)}</b>`:''}</div>
@@ -193,11 +197,13 @@ function agentChecks(p,r){
  const lessonDone=studied>=100
  const lead=r.referral_used?' Hired via referral.':r.referral>=0?' Job lead at #'+(r.referral+1)+'.':''
  const contactMessage=!r.has_peer?'No peer in this circle':r.connected?(r.mentor?'Peer helped with learning.':'Connected.')+lead:'No help this month'
- const accessMessage=lessonDone?'Both skills at 100':r.practice?'Practiced '+skill:'No time for practice'
- const learnMessage=!r.practice?'No practice':r.learned?`${skill} +${Math.min(3,100-studied)} next month`:'No skill increase'
+ const accessMessage=lessonDone?'Both skills at 100':r.available?'Time available for '+skill:'No time for practice'
+ const learnMessage=!r.practice?'No practice':r.learned?`${skill} +${r.gain} next month`:'No skill increase'
  let checks=oddsCheck('Peer contact',r.has_peer,r.contact_bp,r.contact_roll,r.connected,contactMessage,
   modifierLine(c.contact_chance,factors.contact_chance)+' A more skilled peer can help with practice. Adult contact opens up to two extra stores. Workers can hear of a job at their contact’s prior employer.')
- checks+=oddsCheck('Time to practice',!lessonDone,r.access_bp,r.access_roll,r.practice,accessMessage,'The monthly opportunity rate applies before the learning check. A resident favors their weaker skill, with a bias toward their goal.')
+ checks+=oddsCheck('Time to practice',!lessonDone,r.access_bp,r.access_roll,r.available,accessMessage,'The monthly opportunity rate applies before the learning check. A resident favors their weaker skill, with a bias toward their goal.')
+ if(c.training_years)checks+=oddsCheck('Try a new technique',r.available,r.explore_bp,r.explore_roll,r.practice,!r.available?'No opportunity':r.practice?'Tried a new approach':'Used familiar skills',
+  `85% − ${agentPct(25*(r.craft+r.team))} for existing skills − ${agentPct(Math.floor(p.routine*c.habit_strength/2))} for routine. The chance stays between 5% and 95%. Familiar skills still count for work and contact. A successful lesson adds ${studied<60?2:1} point${studied<60?'s':''} next month.`)
  checks+=oddsCheck('Learning',r.practice,r.learning_bp,r.learning_roll,r.learned,learnMessage,
   modifierLine(c.learning_chance,factors.learning_chance))
  if(p.focal){
@@ -264,11 +270,11 @@ function compareDraws(p){
 }
 function exportAgent(){
  const rows=personHome.decisions[0][personId],keys=Object.keys(rows[0]),p=currentPerson()
- const settings=[...Object.keys(oddsLabels),'agent_draw']
- const header=['path','seed','goal','aptitude','initiative','peer',...settings.map(k=>'config_'+k),...keys]
+ const settings=[...Object.keys(agentFields),'agent_draw','balanced']
+ const header=['path','seed','goal','aptitude','initiative','peer','routine','prior_craft','prior_team','prior_experience',...settings.map(k=>'config_'+k),...keys]
  const result=[header]
  for(const i of comparing()?[0,1]:[0])for(const entry of personHome.decisions[i][personId]){
-  result.push([i?'proposal':'baseline',run.config.seed,p.goal,p.aptitude,p.initiative,p.contact,...settings.map(k=>run.config[k]),...keys.map(k=>entry[k])])
+  result.push([i?'proposal':'baseline',run.config.seed,p.goal,p.aptitude,p.initiative,p.contact,p.routine,p.prior_craft,p.prior_team,p.prior_experience,...settings.map(k=>run.config[k]),...keys.map(k=>entry[k])])
  }
  saveCSV('Colorado-resident-'+personId+'.csv',result)
 }
@@ -276,7 +282,7 @@ function agentsView(){
  if(personRun!==run){
   personRun=run;personQuery++;personHome=null;personPrior=null;personId=0;personMonth=1
  }
- const title=`<div class="pageTitle peopleTitle"><div class="spread"><h1>Agents</h1><div class="wrap">${comparisonModes()}
+ const title=`<div class="pageTitle peopleTitle"><div class="spread"><h1>Agents</h1><div class="wrap"><button class="link" onclick="go(21)">Scale & precision</button>${comparisonModes()}
  ${run.agents?`<button onclick="agentSettings()">${icon('slider',16)} Chance settings</button>${fixed?'':`<button class="primary" onclick="simulateAgents({agent_draw:(run.config.agent_draw+1)%1000000})">Draw again</button>`}`:''}</div></div>
  <p>Follow one resident through 2026. Abilities affect the odds. Contacts, employers and other candidates shape the opportunities.</p></div>`
  if(!run.agents){
@@ -292,8 +298,27 @@ function agentsView(){
   return
  }
  const p=currentPerson(),r=personRow(personId,personMonth)
- $('#stage').innerHTML=title+changesSummary()+`<div class="agentMeta"><b>${fmt(scopeData.all.n)} residents</b><span>Population seed ${run.config.seed}</span><span>Personal draw ${run.config.agent_draw}</span><span>${fixed?'Saved year':'Draw again keeps people and market shocks fixed'}</span></div>`+
- agentIntro()+compareDraws(p)+`<div class="personGrid">${personProfile(p,r)}${personEvents(p,r)}</div>`+agentComparison(p)+agentPopulation()+
+ $('#stage').innerHTML=title+changesSummary()+`<div class="agentMeta"><b>${fmt(scopeData.all.n)} residents</b><span>Population seed ${run.config.seed}</span><span>Personal draw ${run.config.agent_draw}</span><span>${openingNote(run.config)}</span><span>${fixed?'Saved year':'Draw again keeps people and market shocks fixed'}</span></div>`+
+ agentIntro()+compareDraws(p)+`<div class="personGrid">${personProfile(p,r)}${personEvents(p,r)}</div>`+agentComparison(p)+trainingPopulation()+agentPopulation()+
  `<div class="agentMethod"><p>Skills, peer circles and all probabilities are assumptions. Levels carry across jobs, up to ${run.agents.max_level} × ${run.agents.raise_bp/100}% extra pay. One worker per participating household earns modeled wages. Learning and contacts extend to everyone.</p>
- <div class="wrap"><button onclick="go(19)">Long run</button><button onclick="go(17)">Who benefits?</button><button onclick="go(14)">Models</button></div></div>`
+ <div class="wrap"><button onclick="go(21)">Scale & precision</button><button onclick="go(19)">Long run</button><button onclick="go(17)">Who benefits?</button><button onclick="go(14)">Models</button></div></div>`
+}
+function previousSkills(p){
+ if(!run.config.training_years)return ''
+ const rows=[['Craft',p.prior_craft,p.initial_craft],['Teamwork',p.prior_team,p.initial_team]]
+ if(p.focal)rows.push(['Experience (mo)',p.prior_experience,p.initial_experience])
+ return `<div class="priorSkills"><div class="spread"><b>Preference for routine</b><strong>${p.routine}/100</strong></div>
+ <details><summary>${run.config.training_years} years before January</summary>
+ ${table(['Skill','Before','Jan'],rows.map(([t,a,b])=>`<tr><td>${t}</td><td>${a}</td><td>${b}</td></tr>`).join(''))}
+ <small>Training runs once before both paths. A higher preference for routine makes trying a new technique less likely.</small></details></div>`
+}
+function trainingPopulation(){
+ const a=run.agents.preparation,s=run.agents.paths[branch()]
+ if(!a?.years)return ''
+ return `<section class="card trainingSummary"><div class="spread"><h2>Skills before and after January</h2>${badge('All residents · 2026',true)}</div>
+ <div class="trainingNumbers">
+ <div><small>Mean skill · before → January</small><b>${fmt(a.before)} → ${fmt(a.opening)}</b>${fmt(a.both)} improved both skills in ${a.years} years</div>
+ <div><small>Familiar approach</small><b>${s.available?pct(100*(s.available-s.explored)/s.available):'—'}</b>${fmt(s.available-s.explored)} of ${fmt(s.available)} opportunities</div>
+ <div><small>Combined gain per resident</small><b>+${s.progress.toFixed(2)} in 2026</b>+${a.steps.toFixed(2)} during preparation</div></div>
+ <p>The historical phase develops skills and work experience only. No debt, wages, employers or promotions carry in from those years. Existing skills still count each month. Adjust the training period and routine in Chance settings.</p></section>`
 }

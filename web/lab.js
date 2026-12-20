@@ -134,6 +134,7 @@ function draw(){
  if(page===18)historyCheck()
  if(page===19)pathView()
  if(page===20)agentsView()
+ if(page===21)scaleView()
 }
 function segmentChart(){
  const measures={jobs:'Jobs filled',short:'Households short',homeless_temp:'Temporary housing',closed:'Firms closed',rent_late:'Rent overdue',openings:'Job slots'}

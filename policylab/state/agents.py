@@ -4,7 +4,8 @@ from types import SimpleNamespace
 import numpy as np
 import pandas as pd
 
-from .inputs import DATA, TENURE, TIERS
+from .inputs import TENURE, TIERS
+from .sampling import frame, balanced_cells, design
 from .markets import Random, total_by
 from .behavior import Memory
 from .ownership import Register, register
@@ -34,6 +35,9 @@ class Experiment:
     review_access: int = 30
     promotion_chance: int = 20
     agent_draw: int = 0
+    training_years: int = 0
+    habit_strength: int = 75
+    balanced: int = 0
 
     def __post_init__(self):
         for key, (low, high) in SETTINGS.items():
@@ -62,11 +66,14 @@ class World:
 
 
 def population(cfg):
-    cells = pd.read_csv(DATA / "cells.csv")
+    cells = frame()
     ids = np.arange(1, cfg.households + 1, dtype=np.int64)
     rng = Random(cfg.seed, 0)
-    pick = rng.get(ids, "donor cell", int(cells.weight.sum()))
-    rows = cells.iloc[np.searchsorted(cells.weight.cumsum(), pick, side="right")]
+    if cfg.balanced:
+        rows = cells.iloc[balanced_cells(cells.weight, ids, rng)]
+    else:
+        pick = rng.get(ids, "donor cell", int(cells.weight.sum()))
+        rows = cells.iloc[np.searchsorted(cells.weight.cumsum(), pick, side="right")]
 
     def col(k):
         return rows[k].to_numpy()
@@ -178,6 +185,7 @@ def landlords(h, rng, cfg):
 def create(cfg):
     rng = Random(cfg.seed, 0)
     h = population(cfg)
+    h.survey_weight, _ = design(h.cell, cfg.balanced)
     f = employers(h, rng, cfg)
     l = landlords(h, rng, cfg)
     book = register(h, f, l, rng, cfg.ownership_model)
@@ -193,6 +201,7 @@ def profiles(h):
         labor=np.where(~h.worker, "Outside modeled jobs", np.where(h.skill < 2100, "Lower wage", "Higher wage")),
         liquidity=np.where(h.cash == 0, "No savings", np.where(h.cash*12 < h.annual*100, "Under one month", "One month or more")),
         district=np.array(["North", "Central", "South"])[h.region], children=h.kids, size=h.size,
+        donor_cell=h.cell, survey_weight=h.survey_weight,
         annual_start_usd=h.annual, opening_cash=h.cash, opening_escrow=h.deposit,
         continuity_preference=h.caution, company_count=h.company_count, rental_count=h.rental_count,
         rental_units=h.rental_units))

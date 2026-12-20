@@ -10,7 +10,7 @@ from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile
 
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "PolicyLab-0.11-Windows.zip"
+OUT = ROOT / "PolicyLab-0.12-Windows.zip"
 CO = Path("data/regions/US/CO")
 SOURCES = {
     "policylab": {".py", ".csv", ".css"},
@@ -25,7 +25,7 @@ baseline_ledger.csv baseline_outcomes.parquet beneficiaries.csv beneficiaries.js
 bill_households.parquet bill_landlords.parquet bill_ledger.csv bill_outcomes.parquet examples.json
 groups.csv horizon.json manifest.json performance.json residents.csv seeds.csv summary.json
 synthetic_households.parquet synthetic_residents.parquet uncertainty.json"""
-REPORTS = """authority.html agents.html benefits.html overview.html report.html economic-outlook.csv
+REPORTS = """authority.html agents.html scale.html benefits.html overview.html report.html economic-outlook.csv
 economic-outlook.html menu.csv menu.json policy-impact-group.csv policy-impact.csv policy-impact.html"""
 DEMO = """annual.parquet balances.parquet before_cap.json before_cap.parquet before_repeal.json
 before_repeal.parquet contracts.parquet events.parquet firms.parquet groups.parquet households.parquet
@@ -53,6 +53,8 @@ def contents():
         yield ROOT / CO / name
     for folder, names in (("demo", DEMO), ("diagnostics", "draws.csv monte_carlo.csv settings.json"),
                           ("colorado", RUN + " " + REPORTS), ("sharing", RUN),
+                          ("scale", "panels.json estimates.json panels.csv training.csv "
+                                    "validation-panels.json validation-estimates.json validation-panels.csv"),
                           ("agents", RUN + " baseline_personal.parquet bill_personal.parquet personal_draws.csv")):
         for name in names.split():
             yield ROOT / "runs" / folder / name
@@ -64,6 +66,16 @@ def digest(path):
 
 
 def verify_runs(files):
+    study = json.loads((ROOT / "runs/scale/panels.json").read_text(encoding="utf-8"))
+    pairs = {(r["homes"],r["seed"]) for r in study["rows"]}
+    if (pairs != {(n,s) for n in (500,2000,5000,10000) for s in range(42,62)}
+            or len(study["rows"]) != len(pairs) or any(r["error"] for r in study["rows"])):
+        raise ValueError("Rebuild the paired sample-size comparison")
+    validation = json.loads((ROOT / "runs/scale/validation-panels.json").read_text(encoding="utf-8"))
+    pairs = {(r["homes"],r["seed"]) for r in validation["rows"]}
+    if (pairs != {(n,s) for n in (5000,10000,15000) for s in range(142,162)}
+            or len(validation["rows"]) != len(pairs) or any(r["error"] for r in validation["rows"])):
+        raise ValueError("Rebuild the independent sample-size check")
     for folder in ("colorado", "sharing", "agents"):
         run = ROOT / "runs" / folder
         meta = json.loads((run / "manifest.json").read_text(encoding="utf-8"))

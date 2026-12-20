@@ -1,5 +1,7 @@
 # PolicyLab • Colorado 2026
 
+Version 0.12 adds [prior training and sample-size tests](scale-ru.md). The [new example](../runs/colorado/scale.html) uses 64 survey cells and five years of preparation. Weights apply to the annual estimates in **Scale & precision**. Other pages and the ledger report the simulated people, homes and transactions.
+
 The live app starts with [probabilistic agents](probabilistic-agents.md) and adaptive household behavior. These add learning, referrals, task performance and limited career advancement to the markets described here. The CLI keeps the reference economy by default for comparisons with the original reports.
 
 See the [atlas guide](atlas.md) for survey comparisons, residents, institutional decisions and text proposals.

@@ -34,6 +34,8 @@ def statistics(panel, residents):
               "task": ("active", "completed", "task_bp"),
               "promotion": ("review", "passed", "promotion_bp")}
     return dict(bands=bands, checks={k:check(e, *args) for k,args in stages.items()},
+                available=int(e.available.sum()), explored=int(e.practice.sum()),
+                progress=float(e.gain.sum()/len(residents)),
                 awards=int(e.promoted.sum()), advanced=int(e.loc[e.promoted, "person"].nunique()),
                 referrals=int(e.referral_used.sum()), eligible=int(e.eligible.sum()),
                 premium=int((panel.households.career_premium *
@@ -60,6 +62,8 @@ def sample_events(panel, residents):
     add("Early breakthrough", e.promoted & e.craft.lt(40))
     add("Hired through a contact", e.referral_used)
     add("Learning with a peer", ~active_worker & e.mentor & e.learned)
+    if "available" in e:
+        add("Familiar routine", e.available & ~e.practice)
     add("Monthly practice", e.practice)
     add("Working adult", active_worker)
     add("Resident", e.month.eq(1))
@@ -79,7 +83,14 @@ def agent_summary(run):
             i = different[0]
             examples["Different paths"] = dict(home=int(e.home.iat[i]), person=int(e.person.iat[i]),
                                                month=int(e.month.iat[i]))
-    return dict(paths=[base,bill], examples=examples, raise_bp=RAISE_BP, max_level=MAX_LEVEL)
+    p = run.residents
+    prep = dict(years=run.cfg.training_years,
+                before=float((p.prior_craft+p.prior_team).mean()/2),
+                opening=float((p.initial_craft+p.initial_team).mean()/2),
+                steps=float(((p.initial_craft-p.prior_craft)+(p.initial_team-p.prior_team)).mean()),
+                both=int(((p.initial_craft>p.prior_craft)&(p.initial_team>p.prior_team)).sum()))
+    return dict(paths=[base,bill], preparation=prep, examples=examples,
+                raise_bp=RAISE_BP, max_level=MAX_LEVEL)
 
 
 def personal_journal(run, hid):

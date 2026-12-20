@@ -1,5 +1,7 @@
 # How a resident advances in PolicyLab 0.11
 
+This example uses 0.11 settings. In 0.12 the live app adds [prior training and balanced sampling](scale-ru.md). To reproduce the earlier population, use **Settings**, set **Years of prior training** and **Balance population groups** to zero, retain seed 42 and 10,000 households, and simulate current rules. The [new saved comparison](../runs/colorado/scale.html) opens the 0.12 model with both features on.
+
 [Live Agents](http://127.0.0.1:8518/#agents) · [Saved comparison](../runs/colorado/agents.html) · [Ten draws with fixed profiles](../runs/agents/personal_draws.csv)
 
 ## Try one worker

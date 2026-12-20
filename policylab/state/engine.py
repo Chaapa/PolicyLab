@@ -222,7 +222,7 @@ def simulate(cfg=Experiment(), policy=BASE, verify=True, progress=None, *, basel
     people = profiles(common.h)
     population = residents(common.h, cfg.seed)
     if cfg.agent_model:
-        common.agents = PersonalAgents(common.h, population, cfg.seed)
+        common.agents = PersonalAgents(common.h, population, cfg)
     common.h.seniors = np.bincount(population.home[population.senior], minlength=cfg.households+1)[1:]
     history = []
     decisions = []

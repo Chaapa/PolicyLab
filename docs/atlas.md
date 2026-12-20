@@ -1,6 +1,6 @@
-# PolicyLab 0.11 • Interpreting a run
+# PolicyLab 0.12 • Interpreting a run
 
-Open [Agents](../runs/colorado/agents.html) to follow a resident, test a different skill level and inspect an employer's promotion decisions. The [probability guide](probabilistic-agents.md) explains the monthly order, individual checks, competition and pay. The other saved experiments preserve their original settings with personal checks disabled.
+Open [Scale & precision](../runs/colorado/scale.html) to compare population sizes, inspect confidence intervals and follow a trained resident in **Agents**. Read the [sampling and training guide in Russian](scale-ru.md). The [original agent example](../runs/colorado/agents.html) and its [probability guide](probabilistic-agents.md) preserve the 0.11 configuration. The four older reports have personal checks disabled.
 
 ## Regional scope
 

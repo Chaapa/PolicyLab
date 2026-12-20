@@ -1,0 +1,62 @@
+.priorSkills{border-top:1px solid var(--line);margin-top:16px;padding-top:12px;font-size:13px}
+.priorSkills strong{color:#08786f}
+.priorSkills summary,.scalePage summary{color:#17465a;cursor:pointer;font-weight:600;padding:11px 0}
+.trainingNumbers,.scaleCounts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:17px 0 12px}
+.trainingNumbers div,.scaleCounts div{padding:0 12px;border-left:2px solid #9ed5c6;color:var(--muted);font-size:12px}
+.trainingNumbers b,.scaleCounts b,.projectionBody strong{display:block;color:#17364a;font-size:21px;font-weight:650;letter-spacing:-.6px}
+.trainingNumbers small,.scaleCounts small{font-size:12px}
+.scalePage .pageTitle h1{margin-top:0}
+.scalePage h2{margin:0;font-size:19px;letter-spacing:-.35px}
+.scalePage p,.trainingSummary p{font-size:13px;line-height:1.55;color:var(--muted);margin:7px 0}
+.scalePage .scaleTools{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:16px 0 5px}
+.scaleTools label,.projectionBody label{display:grid;gap:5px;font-weight:550;font-size:12px;color:#425b72;min-width:0}
+.scaleTools label:first-child{flex:1 1 235px}
+.scaleTools label:nth-child(2){flex:1 1 150px}
+.scaleTools label:nth-child(3){flex:0 1 156px}
+.scaleTools input,.scaleTools select,.projectionBody input{width:100%;font-size:14px;color:#183346;height:39px;font-weight:500}
+.scaleFinding{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;background:#eff8f5;border:1px solid #cde7de;border-radius:12px;padding:17px 19px;margin:17px 0}
+.scaleFinding h2{font-size:22px;color:#154e48;letter-spacing:-.6px;margin:3px 0 0}
+.scaleFinding p{margin:0}
+.scaleFinding .eyebrow{font-size:11px;letter-spacing:1px;color:#13766a}
+.scalePage .scaleRow{display:grid;grid-template-columns:minmax(105px,.75fr) minmax(155px,1.35fr) minmax(160px,1.55fr) 92px;gap:18px;padding:14px 0;border-bottom:1px solid #e4eced;align-items:center}
+.scaleRow b{font-size:16px;color:#17374a}
+.scaleRow small,.projectionBody small{display:block;color:#53697a;font-size:12px;font-weight:450}
+.scalePage .scaleCols{color:var(--muted);font-size:12px;padding:6px 0 9px;font-weight:550}
+.scaleBand{height:20px;position:relative;background:linear-gradient(transparent 46%,#dfe8eb 46% 54%,transparent 54%);margin-bottom:3px}
+.scaleBand i,.scaleBand b,.scaleBand em,.scaleBand strong{position:absolute;display:block}
+.scaleBand i{background:#d2efe4;top:0;bottom:0;border-left:1px dashed #479e82;border-right:1px dashed #479e82}
+.scaleBand b{left:50%;width:1px;background:#599587;height:100%}
+.scaleBand em{background:#325775;height:3px;top:9px}
+.scaleBand em:before,.scaleBand em:after{content:"";position:absolute;top:-3px;height:9px;border-left:1px solid #325775}
+.scaleBand em:after{right:0}
+.scaleBand strong{height:11px;width:11px;border:1px solid white;top:5px;border-radius:100%;transform:translateX(-50%);background:#173957}
+.scaleStatus{display:inline-flex;justify-self:start;padding:4px 10px;border-radius:12px;color:#425b72;font-size:12px;font-weight:600;background:#eff2f5}
+.scaleStatus.within{background:#dff4e9;color:#116754}
+.scaleStatus.outside{background:#fbe9e6;color:#994231}
+.scaleStatus.unresolved{background:#f9f0d7;color:#7a541c}
+.scalePage .scaleCaption,.scalePage .scaleMicro{font-size:12px;line-height:1.55;margin-top:11px}
+.scaleCaption i{display:inline-block;width:15px;height:10px;background:#d2efe4;margin-right:6px}
+.scalePage .scaleForm,.scalePage .scaleTests{margin-top:15px;padding:6px 0 0;border-top:1px solid var(--line)}
+.scalePage .scaleBottom{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.scaleBottom .card{min-width:0}
+.scaleCounts{grid-template-columns:1fr 1fr}
+.projectionBody{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:15px 0}
+.projectionBody label{flex:0 1 155px}
+.projectionBody strong{font-size:22px;color:#08776c;overflow-wrap:anywhere}
+.scalePage #trialIssue{color:#a64431}
+#scaleFill{width:0;height:100%;background:#20a488;transition:width .2s}
+@media(max-width:1100px){
+ .scalePage .scaleBottom{grid-template-columns:1fr;gap:0}
+ .scalePage .scaleRow{gap:9px}
+}
+@media(max-width:860px){
+ .scalePage .scaleRow{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:10px 15px}
+ .scalePage .scaleCols{display:none}
+ .scalePage .scaleRow>div:nth-child(3){grid-column:1/-1;grid-row:3}
+ .scaleRow>div:nth-child(3) small:before{content:"Gap · "}
+ .scaleRow .fitPair{grid-row:2;grid-column:1/-1;display:flex;align-items:center;gap:10px}
+ .trainingNumbers{grid-template-columns:1fr}
+ .scaleTools label:nth-child(3){flex:1 1 120px}
+ .scaleTools input,.scaleTools select{width:100%}
+ .scaleFinding h2{font-size:19px}
+}

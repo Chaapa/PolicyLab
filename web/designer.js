@@ -104,7 +104,10 @@ function designer(){
 
 }
 const assumptions={
- households:['Households',100,15000,100,10000,'Larger populations reduce sampling noise and take longer to simulate.'],
+ households:['Households',100,15000,1,10000,'Keep every household together. The number of individual agents depends on family sizes.'],
+ balanced:['Balance population groups',0,1,1,1,'1 covers all 64 survey groups with proportional quotas and at least one home per group. 0 draws each household independently.'],
+ training_years:['Years of prior training',0,10,1,5,'Prepare skills and work experience before January. Set 0 for the original fast-learning model. Requires personal skills.'],
+ habit_strength:['Influence of routine, %',0,100,1,75,'Higher values make residents who prefer familiarity less likely to try new techniques after training.'],
  job_supply:['Job openings, % of reference',65,145,1,100,'Scales initial job capacity. Firms compete for one worker per participating home.'],
  rental_supply:['Rental units per 100 renters',100,155,1,105,'Vacant units affect new leases, rents paid and missed matches.'],
  units_per_owner:['Renter households per rental owner',2,100,1,12,'Target portfolio size before vacancies. Each district rounds its number of operators down, with at least one per active rental market.'],
@@ -115,6 +118,8 @@ function settingsView(){
  $('#stage').innerHTML=head('Model settings','Change how the economy is built. These assumptions are separate from legislation.')+
  `<form onsubmit="event.preventDefault();rebuildModel()" class="card">
  <div class="spread"><h2>Starting conditions</h2><button type="button" class="link" onclick="go(14)">Models & agents</button><button type="button" class="link" onclick="resetAssumptions()">Restore defaults</button></div>
+ <div class="setting"><div><label for="agentTarget"><b>Approximate resident count</b></label><p class="small">Estimate using the current average household size. The simulator always generates whole households.</p></div>
+ <div class="adjust"><button type="button" class="link" onclick="go(21)">Scale & precision</button><input id="agentTarget" name="agentTarget" type="number" step="1" min="1" max="100000" oninput="budgetHomes(this.value)"></div></div>
  ${Object.entries(assumptions).map(([k,[name,min,max,step,def,info]])=>`<div class="setting"><div><label for="num_${k}"><b>${name}</b></label><p class="small">${info} Default · ${fmt(def)}</p></div>
  <div class="adjust">${k==='seed'?'':`<input aria-label="${name} slider" id="range_${k}" type="range" min="${min}" max="${max}" step="${step}" value="${run.config[k]}" oninput="document.getElementById('num_${k}').value=this.value;previewSettings()">`}
  <input type="number" id="num_${k}" min="${min}" max="${max}" required step="1" value="${run.config[k]}" oninput="previewSettings('${k}')"></div></div>`).join('')}
@@ -123,10 +128,19 @@ function settingsView(){
  ${detailBtn('sample','Population method')} ${detailBtn('owners','Rental market assumptions')}${footer()}`
  previewSettings()
 }
+function budgetHomes(value){
+ if(!value)return
+ const count=Math.max(100,Math.min(15000,Math.round(Number(value)*run.config.households/scopeData.all.n)))
+ $('#num_households').value=count
+ $('#range_households').value=count
+ previewSettings('agentTarget')
+}
 function previewSettings(key){
  if(key&&$('#range_'+key))$('#range_'+key).value=$('#num_'+key).value
  const h=Number($('#num_households').value)
- $('#newEstimate').textContent='About '+fmt(Math.max(.2,(data.rate||4)*(.12+.88*h/10000)*12/21))+' seconds'
+ const people=Math.round(h*scopeData.all.n/run.config.households)
+ if(!key||key==='households')$('#agentTarget').value=people
+ $('#newEstimate').textContent='About '+fmt(people)+' residents · '+fmt(h)+' homes · '+fmt(Math.max(.2,(data.rate||4)*(.12+.88*h/10000)*12/21))+' seconds'
 }
 function resetAssumptions(){
  for(const [k,v] of Object.entries(assumptions)){$('#num_'+k).value=v[4];previewSettings(k)}

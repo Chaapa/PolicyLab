@@ -13,6 +13,7 @@ SETTINGS = {
     "agent_model": (0, 1), "practice_access": (0, 100), "learning_chance": (0, 95),
     "contact_chance": (0, 95), "task_chance": (0, 95), "review_access": (0, 100),
     "promotion_chance": (0, 95), "agent_draw": (0, 999999),
+    "training_years": (0, 10), "habit_strength": (0, 100), "balanced": (0, 1),
 }
 GOALS = ("Mastery", "Advancement", "Stability", "Cooperation")
 MAX_LEVEL = 4
@@ -56,8 +57,8 @@ def allocate_reviews(employer, passed, slots, tie, person):
 
 
 class PersonalAgents:
-    def __init__(self, h, population, seed):
-        rng = Random(seed, 0)
+    def __init__(self, h, population, cfg):
+        rng = Random(cfg.seed, 0)
         self.id = ids = population.person.to_numpy()
         self.home = home = population.home.to_numpy()-1
         self.focal = focal = population.focal.to_numpy()
@@ -73,6 +74,12 @@ class PersonalAgents:
         self.initiative = rng.get(ids, "initiative", 101)
         self.goal = rng.get(ids, "personal goal", len(GOALS))
         self.experience = focal * rng.get(ids, "prior experience", 25)
+        self.habit = rng.get(ids, "preference for routine", 101)
+        population["routine"] = self.habit
+        population["prior_craft"] = self.craft
+        population["prior_team"] = self.team
+        population["prior_experience"] = self.experience
+        self.prepare(cfg.seed, cfg.training_years)
         self.level = ids*0
         self.streak = ids*0
         # A worker's contact is in the same labor market. Other circles use
@@ -86,6 +93,23 @@ class PersonalAgents:
                             ("contact", np.where(self.peer >= 0, ids[self.peer], 0))):
             population[name] = value
         self.records = None
+
+    def topic(self):
+        team = (self.team-12*(self.goal == 3) < self.craft-12*(self.goal == 0))
+        return np.where(self.craft >= 100, True, np.where(self.team >= 100, False, team))
+
+    def prepare(self, seed, years):
+        """Skill history only. Today's laws, chance controls and personal draw cannot alter it."""
+        for i in range(12*years):
+            rng = Random(seed, 1+i%12, 2026-years+i//12)
+            team = self.topic()
+            skill = np.where(team, self.team, self.craft)
+            time = rng.get(self.id, "prior training time", 10000) < 6000
+            odds = chance(50, 45*(self.aptitude-50), 25*(50-skill), 600*(self.goal == 0))
+            learned = time & (rng.get(self.id, "prior learning", 10000) < odds)
+            self.craft = np.minimum(100, self.craft + 3*(learned & ~team))
+            self.team = np.minimum(100, self.team + 3*(learned & team))
+            self.experience += self.focal & (rng.get(self.id, "prior work", 10000) < 7000)
 
     def homes(self, values, missing=0):
         """Map one value for each focal worker to the household labor account."""
@@ -113,17 +137,24 @@ class PersonalAgents:
         self.referral = self.homes(referral, -1)
 
         # Practice the weaker skill, with extra priority for the agent's goal.
-        study_team = (self.team-12*(self.goal == 3) < self.craft-12*(self.goal == 0))
-        study_team = np.where(self.craft >= 100, True, np.where(self.team >= 100, False, study_team))
+        study_team = self.topic()
         skill = np.where(study_team, self.team, self.craft)
         mentor = connected & (np.where(study_team, self.team[peer], self.craft[peer]) > skill)
         access_bp = np.full_like(skill, cfg.practice_access*100)
         access_roll = roll("free time")
-        practice = (skill < 100) & (access_roll < access_bp)
+        available = (skill < 100) & (access_roll < access_bp)
+        # Experienced residents often use their existing repertoire instead.
+        explore_bp = (np.clip(8500 - 25*(self.craft+self.team) -
+                              self.habit*cfg.habit_strength//2, 500, 9500)
+                      if cfg.training_years else np.full_like(skill, 10000))
+        explore_roll = roll("try a new technique")
+        practice = available & (explore_roll < explore_bp)
         learning_bp = chance(cfg.learning_chance, 45*(self.aptitude-50), 25*(50-skill),
                              600*(self.goal == 0), 1000*mentor, -300*pressure)
         learning_roll = roll("practice")
         learned = practice & (learning_roll < learning_bp)
+        step = np.where(skill < 60, 2, 1) if cfg.training_years else 3
+        gain = np.minimum(step, 100-skill) * learned
 
         self.premium = self.homes(self.level[w] * RAISE_BP)
         self.ranking = self.homes((self.craft[w]-50)*15 + (self.team[w]-50)*5 +
@@ -133,7 +164,8 @@ class PersonalAgents:
             craft=self.craft, team=self.team, experience=self.experience, level=self.level,
             streak=self.streak, pressure=pressure, has_peer=peer >= 0, contact_bp=contact_bp,
             contact_roll=contact_roll, connected=connected, mentor=mentor, study_team=study_team,
-            access_bp=access_bp, access_roll=access_roll, practice=practice, learning_bp=learning_bp,
+            access_bp=access_bp, access_roll=access_roll, available=available, explore_bp=explore_bp,
+            explore_roll=explore_roll, practice=practice, gain=gain, learning_bp=learning_bp,
             learning_roll=learning_roll, learned=learned)
 
     def perform(self, world, cfg, rng, work):
@@ -194,8 +226,8 @@ class PersonalAgents:
 
         # Effects go into next month's opening state. Keep levels on a job switch.
         e = self.log
-        self.craft = np.minimum(100, self.craft + 3*(e["learned"] & ~e["study_team"]))
-        self.team = np.minimum(100, self.team + 3*(e["learned"] & e["study_team"]))
+        self.craft = self.craft + e["gain"] * ~e["study_team"]
+        self.team = self.team + e["gain"] * e["study_team"]
         self.experience = self.experience.copy()
         self.experience[w] += info["active"]
         self.streak = self.streak.copy()

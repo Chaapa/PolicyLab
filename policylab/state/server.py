@@ -23,8 +23,14 @@ from .programs import compile_rules
 from .history import FILE as HISTORY
 from .horizon import Horizon
 from .talents import SETTINGS
+from .precision import OPENING, LEVELS, Study, evaluate, relevant
 
 WEB = ROOT / "web"
+
+
+def saved_panels():
+    path = DEFAULT.parent / "scale" / "panels.json"
+    return load(path) if path.is_file() else None
 
 
 def load(path):
@@ -43,7 +49,12 @@ def schema():
 
 
 def extras(summary):
-    out = {}
+    out = {"validation": None}
+    path = DEFAULT.parent / "scale" / "validation-panels.json"
+    if path.exists() and summary["config"]["seed"] == 42 and summary["config"]["households"]==10000:
+        rows = relevant(load(path),Experiment(**summary["config"]),BASE.amend(summary["policy"]),summary.get("program",""))
+        if rows:
+            out["validation"] = {str(c):evaluate(rows,15000,c) for c in LEVELS}
     if (DEFAULT / "menu.json").exists():
         out["menu"] = load(DEFAULT / "menu.json")
     for folder in (DEFAULT, DEFAULT.parent / "sharing", DEFAULT.parent / "agents"):
@@ -66,13 +77,13 @@ def html(boot=None):
 
     def combine(*files):
         return "\n".join((WEB/f).read_text(encoding="utf-8") for f in files)
-    return (template.replace("/*THEME*/", combine("style.css","atlas.css","explore.css","workbench.css","reports.css","fonts/inter.css","interface.css","benefits.css","agents.css"))
+    return (template.replace("/*THEME*/", combine("style.css","atlas.css","explore.css","workbench.css","reports.css","fonts/inter.css","interface.css","benefits.css","agents.css","scale.css"))
             .replace("/*GEO*/null", combine("map.json").replace("<", "\\u003c"))
             .replace("/*DATA*/null", payload)
             .replace("/*MODELS*/null", json.dumps(models).replace("<", "\\u003c"))
             .replace("/*APP*/", combine("lab.js","institutions.js","economy.js","surveys.js","assistant.js",
                                        "explore.js","designer.js","geography.js","workbench.js","council.js","session.js",
-                                       "reports.js","cohorts.js","models.js","interface.js","benefits.js","audit.js","horizon.js","agents.js","atlas.js")))
+                                       "reports.js","cohorts.js","models.js","interface.js","benefits.js","audit.js","horizon.js","agents.js","scale.js","atlas.js")))
 
 
 def make_report(paired, destination, *, authority_copy=None, start_view=None):
@@ -82,6 +93,7 @@ def make_report(paired, destination, *, authority_copy=None, start_view=None):
     intervals += [(1,m) for m in range(1,13)]
     views = {f"{a}-{b}":summary_window(paired,a,b) for a,b in dict.fromkeys(intervals)}
     boot = dict(**schema(), **extras(summary), result=summary, windows=views, serial=0,
+                sampling=Study(paired, saved_panels()).initial(),
                 horizon=Horizon(paired).through(5),
                 window=views[f"{paired.cfg.start}-12"],
                 examples={k:trace(paired,v) for k,v in summary["examples"].items()})
@@ -99,6 +111,8 @@ def report():
                          BASE.amend(dict(sharing=2000))), DEFAULT/"benefits.html", start_view="benefits")
     make_report(simulate(Experiment(behavior_model=1, agent_model=1),
                          BASE.amend(PACKAGES["Workers and tenants"])), DEFAULT/"agents.html", start_view="agents")
+    make_report(simulate(Experiment(**OPENING), BASE.amend(PACKAGES["Workers and tenants"])),
+                DEFAULT/"scale.html", start_view="scale")
 
 
 class Service:
@@ -112,6 +126,8 @@ class Service:
         self.initial = None
         self.windows = {}
         self.horizons = {}
+        self.studies = {}
+        self.saved = saved_panels()
         self.progress = dict(phase="Ready", step=0)
         path = DEFAULT / "performance.json"
         self.rate = max(0.1,load(path)["seconds"] if path.exists() else 4.0)
@@ -147,13 +163,25 @@ class Service:
                 self.serial += 1
                 self.current, self.result = paired, result
                 self.horizons = {k:v for k,v in self.horizons.items() if k==0}
+                self.studies = {k:v for k,v in self.studies.items() if k==0}
+                self.studies[self.serial] = Study(paired,self.saved)
                 self.windows = {(self.serial,cfg.start,12):window}
                 seconds = time.perf_counter()-start
                 self.rate = .35*self.rate + .65*seconds/factor
                 return dict(result=self.result, window=window, serial=self.serial, elapsed=round(seconds,2),
-                            rate=self.rate, **extras(self.result))
+                            rate=self.rate, sampling=self.studies[self.serial].initial(), **extras(self.result))
             finally:
                 self.progress = dict(phase="Ready",step=0)
+
+    def precision(self,payload):
+        if (not isinstance(payload,dict) or set(payload)!={"run","sizes","repeats","step"}
+                or type(payload["run"]) is not int):
+            raise ValueError("Select a completed run and a panel design.")
+        with self.lock:
+            study = self.studies.get(payload["run"])
+            if study is None:
+                raise ValueError("That simulation is no longer active. Run it again.")
+            return study.advance(payload["sizes"], payload["repeats"], payload["step"])
 
     def extend(self,payload):
         if not isinstance(payload,dict) or set(payload)!={"run","years"} or type(payload["run"]) is not int:
@@ -191,9 +219,11 @@ class Service:
         if route == "/api/start":
             with self.lock:
                 if self.initial is None:
-                    self.baseline = simulate(Experiment(start=1, agent_model=1, behavior_model=1), baseline_only=True)
+                    self.baseline = simulate(Experiment(start=1, **OPENING), baseline_only=True)
                     result = summarize(self.baseline)
-                    self.initial = dict(result=result, serial=0, window=summary_window(self.baseline,1,12))
+                    self.studies[0] = Study(self.baseline,self.saved)
+                    self.initial = dict(result=result, serial=0, window=summary_window(self.baseline,1,12),
+                                        sampling=self.studies[0].initial())
                 return dict(**self.schema, **self.initial,rate=self.rate,**extras(self.initial["result"]))
         if route == "/api/search":
             return search(arg("q")[:160], arg("book"), 45)
@@ -258,7 +288,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_data(dict(error=str(exc)), status=400)
 
     def do_POST(self):
-        if self.path not in ("/api/run","/api/draft","/api/prepare","/api/advice","/api/cohort","/api/horizon") or not self.valid_host():
+        if self.path not in ("/api/run","/api/draft","/api/prepare","/api/advice","/api/cohort","/api/horizon","/api/precision") or not self.valid_host():
             return self.send_error(403)
         if self.headers.get("Origin") not in (None, "http://" + self.headers["Host"]):
             return self.send_error(403)
@@ -267,6 +297,8 @@ class Handler(BaseHTTPRequestHandler):
             if not 0 < size < 48_000 or self.headers.get_content_type() != "application/json":
                 raise ValueError("Use a small JSON bill.")
             payload=json.loads(self.rfile.read(size))
+            if self.path=="/api/precision":
+                return self.send_data(self.server.lab.precision(payload))
             if self.path=="/api/horizon":
                 return self.send_data(self.server.lab.extend(payload))
             if self.path == "/api/cohort":

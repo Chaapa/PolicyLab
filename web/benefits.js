@@ -138,7 +138,7 @@ async function trySharing(){
  if(!canTrySharing()||busy)return
  const previous={draft,config}
  draft={...data.base,sharing:2000}
- config={...run.config,start:4,agent_model:0,behavior_model:1,ownership_model:1,payout:50}
+ config={...run.config,start:4,agent_model:0,training_years:0,balanced:0,behavior_model:1,ownership_model:1,payout:50}
  await launch(false)
  if(data.serial===0){
   draft=previous.draft;config=previous.config;rail()
