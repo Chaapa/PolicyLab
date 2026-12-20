@@ -39,7 +39,8 @@ def test_editor_examples_resolve_and_reach_archived_headings():
         assert p["ready"] and p["groups"] and not p["gaps"]
         assert p["terms"][0]["mechanism"]
         assert all(read_block(item["id"])["citation"]==item["ref"] for item in p["sources"])
-        keys.update(p["rules"])
+        assert set(p["rules"]) == {t["key"] for t in p["terms"]} | set(p["modifiers"])
+        keys.update(t["key"] for t in p["terms"])
     assert keys==set(CATALOG)
     p = analyze(EXAMPLE)
     assert p["rules"]==dict(cap=100)
@@ -153,7 +154,9 @@ def test_demography_liquidity_and_inheritance(settled):
         assert row["population"]==prev["population"]+row["births"]-row["deaths"]
         assert sum(row["regions"])==sum(row["generations"])==row["population"]
         assert row["homes"]==prev["homes"]+row["departures"]-row["families"]-row["estates"]
-        assert row["budget"]==prev["budget"]+row["unclaimed"]+row["inheritTax"]+row["tax"]-row["aid"]
+        assert row["budget"]==(prev["budget"]+row["unclaimed"]+row["inheritTax"]+row["tax"]-row["aid"]
+                                +row["justiceNet"]+row["complianceFines"])
+        assert not any(row[k] for k in ("firmError","lenderError","budgetError","crimeError"))
         assert row["owners"]>=row["mortgages"] and row["corporate"]==0
         assert 0<=row["gini"]<=1 and not row["error"]
     events=family.history[1:]

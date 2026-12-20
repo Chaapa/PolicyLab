@@ -21,7 +21,7 @@ async function inspect(name) {
   const stage = () => element('#stage').innerHTML
   const verify = expression => {
     run(expression)
-    for (const id of ['#stage', '#rail', '#voteArea', '#ranking', '#modal', '#case', '#powerSummary', '#govMap', '#govDetail', '#reportPlot', '#cohortResult']) {
+    for (const id of ['#stage', '#rail', '#voteArea', '#ranking', '#modal', '#case', '#powerSummary', '#govMap', '#govDetail', '#reportPlot', '#cohortResult', '#socResults']) {
       const bad = /NaN|undefined|[+-]?Infinity|Unable to start/.exec(element(id).innerHTML)
       assert.ok(!bad, name + ' · ' + expression + ' · ' + id + ' · ' + (bad || [''])[0])
     }
@@ -41,8 +41,17 @@ async function inspect(name) {
         assert.doesNotMatch(social(),/NaN|undefined|[+-]?Infinity/)
       }
     }
-    verify("socTab('power');socYear(18)")
-    assert.match(social(),/Исход меняют/)
+    verify("socTab('power');socYear(20)")
+    const decision=run('socState.out.paths.voted.rows.filter(r=>r.politics.vote).at(-1).politics')
+    assert.match(social(),decision.actors.some(a=>a.flip)?/Исход меняют/:/Исключение одной группы/)
+    assert.equal(run("socYears(3)"),'года')
+    for(const [tab,field,metrics,label] of [['justice','crimeMetric','socJusticeMetrics',/Дела и участники/],['market','marketMetric','socMarketMetrics',/Остаток на стройку/]]){
+      for(const key of run('Object.keys('+metrics+')')){
+        verify("socState."+field+"="+JSON.stringify(key)+";socTab("+JSON.stringify(tab)+");socYear(1)")
+        assert.match(social(),label)
+        assert.match(social(),/socPlot/)
+      }
+    }
     for(const key of run('Object.keys(socFields)')){
       verify("socState.field="+JSON.stringify(key)+";socTab('effects')")
       assert.match(social(),/socPlot/)
@@ -53,9 +62,12 @@ async function inspect(name) {
     await run('socSource(0)')
     assert.match(element('#modal').innerHTML,/General powers/)
     for(const level of [90,95,99])verify('socState.confidence='+level+';socTab("study")')
+    assert.match(social(),/Проверка начальных условий/)
+    assert.match(social(),/Проверка по доле собственников/)
+    assert.equal(run('Object.keys(socState.out.study.sensitivity).length'),8)
     verify('let exported;saveText=(n,t)=>exported=t;socFile(true)')
     assert.equal(run('exported').split('\n').length,64)
-    assert.match(run('exported'),/mortgageError/)
+    for (const key of ['mortgageError','buildingError','crimeError','corruption','deferred']) assert.ok(run('exported').includes(key))
     verify('socFile(false)')
     assert.equal(JSON.parse(run('exported')).paths.law.rows[1].forced,1972)
     verify("socHelp();go(22);go(23)")

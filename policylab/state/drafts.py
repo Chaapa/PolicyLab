@@ -29,6 +29,28 @@ PATTERNS = {
 OLLAMA = os.environ.get("POLICYLAB_OLLAMA_MODEL", "").strip()
 
 
+def complete_clause(key, text):
+    """Match the whole clause so a negation, territory or exception cannot vanish."""
+    from ..society.bills import PATTERNS as annual
+    if re.search(r"\b(?:не|not|never|don't|нельзя|только|кроме|except|unless|лишь|для богатых)\b",text):
+        return False
+    if key == "sharing":
+        return bool(re.fullmatch(
+            r"(?:worker profit[- ]sharing \d+(?:\.\d+)?%|employee profit[- ]sharing \d+(?:\.\d+)?%|"
+            r"(?:distribute|share|pay) \d+(?:\.\d+)?% of (?:positive )?(?:after-tax )?profits? (?:to|with) (?:employees|workers)|"
+            r"(?:выплачивать|платить|передавать|отдавать) (?:сотрудникам|работникам) \d+(?:\.\d+)?% (?:чистой )?прибыли|"
+            r"доля прибыли (?:для )?(?:сотрудников|работников) \d+(?:\.\d+)?%)",text))
+    shape = re.sub(r"-?\d+(?:\.\d+)?", "#", text)
+    if any(re.fullmatch(pattern,shape) for pattern in annual.get(key,())):
+        return True
+    name = "(?:" + PATTERNS[key] + ")"
+    action = (r"(?:(?:ввести|установить|повысить|снизить|ограничить|выплачивать|платить|запретить|отменить|"
+              r"обнулить|убрать|разрешить|set|limit|raise|lower|pay|give|waive|ban|abolish|remove|allow|no) )?(?:the )?")
+    number = r"(?:до |to |of |at |на уровне |в размере |[=:] )?\$? ?#(?: ?(?:долларов|dollars?|usd|%|\$))?"
+    period = r"(?: (?:per hour|per month|в час|в месяц|ежемесячно|месяц\w*|months?|час\w*|hours?|в год|per year))?"
+    return bool(re.fullmatch(action+"(?:"+name+"(?:(?: |: )"+number+")?|"+number+" "+name+")"+period,shape))
+
+
 def parse_bill(text):
     if not isinstance(text,str) or not 1<=len(text.strip())<=2000:
         raise ValueError("Enter a proposal of up to 2,000 characters.")
@@ -48,6 +70,9 @@ def parse_bill(text):
             rejected.append(raw.strip())
             continue
         key = keys[0]
+        if not complete_clause(key,s):
+            rejected.append(raw.strip())
+            continue
         if key=="senior":
             s=re.sub(r"(?:старше|от)\s*65|65\+","",s)
         unit = RULES[key].unit

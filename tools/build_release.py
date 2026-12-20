@@ -1,6 +1,7 @@
 """Bundle the offline Windows app and optionally verify a clean local installation."""
 import argparse
 import csv
+from dataclasses import asdict
 import hashlib
 import json
 from pathlib import Path
@@ -11,7 +12,7 @@ from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile
 
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "PolicyLab-0.15-Windows.zip"
+OUT = ROOT / "PolicyLab-0.16-Windows.zip"
 CO = Path("data/regions/US/CO")
 SOURCES = {
     "policylab": {".py", ".csv", ".css"},
@@ -60,7 +61,7 @@ def contents():
     for folder, names in (("demo", DEMO), ("diagnostics", "draws.csv monte_carlo.csv settings.json"),
                           ("colorado", RUN + " " + REPORTS), ("sharing", RUN),
                           ("economy", ECONOMIC), ("cycles", ECONOMIC),
-                          ("society", "comparison.json seeds.csv"),
+                          ("society", "comparison.json seeds.csv conditions.csv"),
                           ("scale", "panels.json estimates.json panels.csv training.csv "
                                     "validation-panels.json validation-estimates.json validation-panels.csv"),
                           ("agents", RUN + " baseline_personal.parquet bill_personal.parquet personal_draws.csv")):
@@ -99,18 +100,44 @@ def verify_stress(economy, mode):
 
 
 def verify_society():
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0,str(ROOT))
+    from policylab.society.settings import INITIAL, model_id
+    from tools.society_study import VARIANTS
     root = ROOT / "runs" / "society"
     study = json.loads((root / "comparison.json").read_text(encoding="utf-8"))
     rows = study["rows"]
-    if (study["rules"]!={"cap":100} or study["years"]!=20 or study["config"]["households"]!=10000
+    if (study["model"]!=model_id() or study["conditions"]!=asdict(INITIAL)
+            or study["model"] not in (root.parent/"colorado"/"society.html").read_text(encoding="utf-8")
+            or study["rules"]!={"cap":100} or study["years"]!=20 or study["config"]["households"]!=10000
             or study["count"]!=len(rows) or [r["seed"] for r in rows]!=list(range(42,62))
             or study["adopted"]!=sum(r["introduced"] for r in rows)
-            or any(r["maxError"] or r["forced"]!=r["buyouts"]+r["coop"] for r in rows)):
+            or any(r["maxError"] or r["forced"]!=r["buyouts"]+r["coop"]+r["unsold"] for r in rows)):
         raise ValueError("Check society replications, dwelling transfers and accounts")
     with (root / "seeds.csv").open(encoding="utf-8") as file:
         csv_rows = list(csv.DictReader(file))
     if csv_rows != [{k:"" if v is None else str(v) for k,v in row.items()} for row in rows]:
         raise ValueError("Rebuild society export")
+    with (root/"conditions.csv").open(encoding="utf-8") as file:
+        variants = list(csv.DictReader(file))
+    expected = {(seed,key) for seed in range(42,62) for key in VARIANTS}
+    if (len(variants)!=len(expected) or {(int(r["seed"]),r["variant"]) for r in variants}!=expected
+            or set(study["sensitivity"])!=set(VARIANTS)):
+        raise ValueError("Missing or repeated scenario in conditions.csv")
+    for row in variants:
+        if (int(row["forced"])!=sum(int(row[k]) for k in ("coop","buyouts","unsold"))
+                or not 0<=int(row["convicted"])<=int(row["investigated"])<=int(row["crimes"])):
+            raise ValueError("Invalid property transfers or case totals")
+    for key, params in VARIANTS.items():
+        subset = [r for r in variants if r["variant"]==key]
+        means = {k:sum(int(r[k]) for r in subset)/len(subset) for k in variants[0] if k not in ("seed","variant")}
+        if study["sensitivity"][key]!=dict(settings=params,averages=means):
+            raise ValueError("Rebuild society sensitivity estimates")
+    for observation in study["history"]["observations"]:
+        year = observation["year"]
+        source = "csv_hco.zip" if year==2024 else f"history/{year}-housing.zip"
+        if digest(ROOT/CO/"population"/source)!=observation["digest"]:
+            raise ValueError("Housing history archive changed")
 
 
 def verify_runs(files):

@@ -26,8 +26,20 @@ class Instrument:
 
 
 CATALOG = {
+    "oversight": Instrument("Работа по выявлению нарушений","justice","%",0,100,None,
+        "Изменить вероятность появления сигнала о нарушении. Для проверки ещё нужны деньги и доказательства.",
+        ("Пострадавшие","Жители","Выборные лица"),(("2-3-103","Полномочия аудитора"),("18-8-404","Злоупотребление полномочиями"))),
+    "audit": Instrument("Расходы на расследования","justice","$/чел. в год",0,500,None,
+        "Зарезервировать из доступных поступлений сумму на жителя. Одна проверка стоит $1 500. Списываются только выполненные проверки.",
+        ("Жители","Аудиторы","Казна"),(("2-3-103","Полномочия аудитора"),("18-8-407","Присвоение публичного имущества"))),
+    "fine": Instrument("Штраф за незаконное обогащение","justice","%",0,500,None,
+        "При доказанном нарушении вернуть деньги и взыскать штраф с доступного остатка семьи. Процент считается от суммы нарушения.",
+        ("Пострадавшие","Нарушители","Казна"),(("18-4-401","Имущественные нарушения"),("18-1.3-603","Возмещение ущерба"))),
+    "ban": Instrument("Отстранение за коррупцию","justice","лет",0,50,None,
+        "После доказанного присвоения или взятки лишить должности и исключить из кандидатов на указанный срок.",
+        ("Выборные лица","Избиратели"),(("18-8-404","Злоупотребление полномочиями"),("18-8-407","Присвоение публичного имущества"))),
     "cap": Instrument("Лимит жилья на компанию", "housing", "объектов", 0, 1000000, None,
-        "Суммировать квартиры каждого прямого владельца по всему штату. Сверх лимита сначала предложить выкуп жильцу, остаток продать внешнему кооперативу за 90% оценки. Договоры сохраняются. Новые покупки сверх лимита закрыты.",
+        "Суммировать квартиры каждого прямого владельца по всему штату. Сверх лимита сначала предложить выкуп жильцу, затем кооперативу при наличии средств. Непроданные объекты остаются у собственника. После срока взимается до $1 200 за лишний объект в год. Договоры сохраняются.",
         ("Арендаторы", "Корпорации", "Ипотечные кредиторы", "Кооператив"),
         (("7-103-102","Полномочия корпорации по приобретению и владению имуществом"),
          ("38-35-109","Регистрация документов о переходе прав"),
@@ -88,6 +100,10 @@ USD = r"\$? ?#(?: ?(?:доллар(?:ов|а)?|usd|\$|dollars?))?"
 MONTH = r"(?: (?:в месяц|ежемесячно|per month|monthly|a month)|/мес|/month)?"
 PAY = r"(?:(?:ввести |установить )?(?:выплату |пособие )?|выплачивать |платить |pay |give )"
 PATTERNS = {
+    "oversight": (RATE+r"(?:выявление нарушений|контроль нарушений|detection rate)"+TO+r"# ?%",),
+    "audit": (RATE+r"(?:расходы на расследования|бюджет расследований|investigation budget)"+TO+USD+r" (?:на жителя в год|per resident per year)",),
+    "fine": (RATE+r"(?:штраф за незаконное обогащение|illegal gain fine)"+TO+r"# ?%",),
+    "ban": (RATE+r"(?:отстранение за коррупцию|corruption disqualification)(?: на| for| to)? # (?:лет|года?|years?)",),
     "cap": CAPS,
     "rent_growth": (RATE+r"(?:годовой )?(?:рост(?:а)? (?:аренды|арендной платы)|повышение аренды|rent(?:al)? (?:growth|increase|increases)(?: cap)?)"+TO+r"# ?%(?: в год| годовых| annually| per year)?",),
     "income": (RATE+r"(?:ндфл|подоходный налог|налог на доходы физических лиц|(?:personal )?income tax)"+TO+r"# ?%",),
@@ -103,6 +119,7 @@ for k, target in {
     PATTERNS[k] = (PAY+target+TO+USD+MONTH, PAY+USD+MONTH+" "+target+MONTH)
 
 TOPICS = (
+    (r"коррупц|злоупотреблен|corruption","ban"), (r"хищен|преступ|расследован|investigation","audit"),
     (r"жил|квартир|недвижим|housing|residential|homes?|properties", "cap"),
     (r"аренд|rent", "rent_growth"), (r"налог|tax", "income"),
     (r"зарплат|труд|wage|worker", "wage"), (r"наслед|inherit|estate tax", "inherit"),
@@ -124,7 +141,7 @@ GAPS = (
      "Нет механизма отбора по этому условию или исключению. Необходимо определить, к кому относится исключение."),
     (r"дочерн|аффилир|бенефициар|subsidiar|beneficial owner|холдинг",
      "Нужны связи между юридическими лицами и конечными владельцами. Лимит сейчас проверяется для прямого собственника."),
-    (r"конфискац|изъят|изъять|штраф|санкци|fine\b|penalt",
+    (r"конфискац|изъят|изъять|штраф(?! за незаконное обогащение)|санкци|(?<!illegal gain )fine\b|penalt",
      "Требуются правила санкций, взыскания и обжалования."),
     (r"муниципал|округ|по город|per (?:county|city)|в денвере|городе",
      "Нужна модель местной юрисдикции. Расчёт охватывает весь штат."),
@@ -158,7 +175,7 @@ def recognize(string):
         if not any(re.fullmatch(r, pattern) for r in shapes):
             continue
         spec = CATALOG[key]
-        factor = 100 if spec.unit.startswith("%") or key == "wage" else 1
+        factor = 100 if key in ("wage","rent_growth","income","inherit") else 1
         value = Decimal(numbers[0]) * factor
         if value != int(value) or not spec.minimum <= value <= spec.maximum:
             return None, f"Допустимый диапазон {spec.minimum/factor:g}–{spec.maximum/factor:g} {spec.unit}. Проверьте точность числа."
@@ -212,16 +229,41 @@ def analyze(text):
     if not isinstance(text,str) or not 1 <= len(text.strip()) <= 2000:
         raise ValueError("Введите от 1 до 2 000 символов.")
     clean = re.sub(r"(?<=\d),(?=\d)",".",text.casefold().replace("ё","е"))
+    # A proposal may explicitly opt into a package. Unknown clauses still
+    # block the entire package. Dates refer to implementation, not the vote.
+    package = clean.strip().startswith(("пакет:", "package:"))
+    clean = re.sub(r"^\s*(пакет|package):\s*", "", clean)
+    schedule = re.match(r"^\s*(?:с|from) (\d{4})(?: года)?(?: (?:по|through) (\d{4})(?: год)?)?[, ]+(.+)$",clean,re.S)
+    start, end = 2027, None
+    if schedule:
+        start, end = int(schedule[1]), int(schedule[2]) if schedule[2] else None
+        clean = schedule[3]
     clauses = [s.strip(" .") for s in re.split(r"[\n;,]|\.\s+|\s+(?:and|и|а также)\s+",clean) if s.strip(" .")]
     rules, gaps, related = {}, [], []
+    if not 2027<=start<=2076 or (end is not None and not start<=end<=2076):
+        gaps.append(dict(clause=text, reason="Проверьте начало и конец действия в диапазоне 2027–2076."))
+    modifiers = {}
     for clause in clauses or [clean]:
-        key, value = recognize(clause)
+        qualifier = re.fullmatch(r"(.+?) (?:при доходе семьи ниже|кроме семей с доходом от|if household income is below) \$?(\d+) (?:в месяц|per month)",clause)
+        phase = re.fullmatch(r"(.+?) (?:за|over) (\d+) (?:лет|года?|years?)",clause)
+        key, value = recognize((qualifier or phase)[1] if qualifier or phase else clause)
+        if qualifier:
+            limit = int(qualifier[2])
+            if key not in ("child","senior","dividend") or not 1<=limit<=1000000:
+                key, value = None, "Месячный порог применяется к выплатам и должен быть от $1 до $1 000 000."
+            else:
+                modifiers[key+"_below"] = limit
+        if phase:
+            if key!="cap" or not 1<=int(phase[2])<=25:
+                key, value = None, "Срок продажи от 1 до 25 лет применяется к лимиту собственности."
+            else:
+                modifiers["phase"] = int(phase[2])
         if not key or key in rules:
             related.extend(k for pattern,k in TOPICS if re.search(pattern,clause))
             gaps.append(dict(clause=clause, reason=value if not key else "Два значения одного правила. Оставьте одно."))
         else:
             rules[key] = value
-    if len({CATALOG[k].domain for k in rules}) > 1:
+    if not package and len({CATALOG[k].domain for k in rules}) > 1:
         gaps.append(dict(clause=text, reason="Разные предметы регулирования. Разделите на отдельные проекты для голосования."))
     ballot = rules.get("income",0) > BASE.income or rules.get("inherit",0)>0
     keys = list(dict.fromkeys([*rules,*related]))
@@ -240,7 +282,8 @@ def analyze(text):
                 other.extend(participants)
     terms = [dict(key=k,value=v,label=CATALOG[k].label,unit=CATALOG[k].unit,
                   mechanism=CATALOG[k].mechanism,base=CATALOG[k].base) for k,v in rules.items()]
-    return dict(text=text, ready=bool(rules) and not gaps, rules=rules if not gaps else {}, terms=terms,
+    return dict(text=text, ready=bool(rules) and not gaps, rules={**rules,**modifiers} if not gaps else {}, terms=terms,
+                package=package, start=start,end=end,modifiers=modifiers,
                 groups=list(dict.fromkeys([g for k in keys for g in CATALOG[k].groups]+other)),
                 monthly=[RULES[k].label for k in monthly],
                 needs=[CATALOG[k].label for k in dict.fromkeys(related) if k not in rules],

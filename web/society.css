@@ -84,3 +84,18 @@
 @media(max-width:1120px){.socStats{gap:9px}.socBody .socK{padding:13px}.socGrid{gap:10px}.socBody .card{padding:16px}.socBody .socCaption{text-align:left}}
 @media(max-width:900px){.socGrid{grid-template-columns:1fr;gap:0}.socStats{grid-template-columns:repeat(2,minmax(0,1fr))}.socCompose{flex-wrap:wrap}.socCompose textarea{flex:1 0 100%;min-height:44px;height:53px}.socExamples span{display:none}.socBody .socVote h2{margin-top:13px}.socTabs{gap:0 13px}.socTabs button{font-size:13px}.socSettings{grid-template-columns:1fr}.socBody .socCaption{display:flex;gap:10px;flex-wrap:wrap}.socBody .socHeading{gap:7px}}
 @media(max-width:550px){.socBody .card{padding:14px}.socCompose button{flex:1;padding:8px}.socYears{gap:5px}.socYears select{width:94px}.socSource{grid-template-columns:1fr}.socKey{font-size:12px}.socBody .socPlot{min-height:105px}.socSteps>div{font-size:12px}.socSteps strong{font-size:11px}.socBody .socK{padding:11px}.socK b{font-size:20px}.socK span{font-size:12px}}
+.socBody .socSub{margin:12px 0 16px}
+.socBars{display:grid;gap:12px;margin:17px 0}
+.socBars>div{display:grid;grid-template-columns:125px minmax(30px,1fr) 40px;align-items:center;gap:10px;font-size:13px}
+.socBars>div>div{height:13px;border-radius:4px;background:#ecf0f3;overflow:hidden}
+.socBars i{display:block;height:100%;background:#137e77;border-radius:4px}
+.socBars>div:first-child i{background:#355d7a}
+.socBars b{text-align:right}
+.socComposer .socSettings input{width:100%;min-width:0}
+.socComposer details[open]{border-top:1px solid #e4e9ed;padding:12px 0}
+.socBody .socSub select,.socBody .card select{max-width:100%}
+.socStats .socK{min-width:0;overflow-wrap:anywhere}
+.socBody .socSettings label{align-content:space-between}
+.socBody .socTabs{row-gap:0}
+@media(max-width:550px){.socBars>div{grid-template-columns:104px minmax(10px,1fr) 34px;font-size:12px;gap:6px}.socBody .socSub{flex-wrap:wrap;gap:8px}}
+

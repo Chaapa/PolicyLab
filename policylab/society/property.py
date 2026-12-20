@@ -20,14 +20,25 @@ def totals(keys, values, n):
 
 
 class Properties:
-    def __init__(self, world, h, rng):
+    def __init__(self, world, h, rng, conditions):
         a, l = world.h, world.l
         n = len(a.id)
         h.unit = np.arange(n)
-        self.n = len(COMPANIES)
-        # Model statewide chains by grouping whole local portfolios, not single leases.
-        group = np.searchsorted([25,40,52,61,68,73,77,80], rng.get(l.id, "portfolio",100), side="right")
-        group[group == self.n] = PRIVATE
+        self.conditions = conditions
+        self.credit = n * conditions.mortgages
+        self.pool = n * conditions.cooperative
+        self.development = 0  # Retained net rents, separate from the one-time buyout fund.
+        self.deadline = None
+        self.n = max(1, round(n / 1250))
+        self.names = [COMPANIES[i % len(COMPANIES)] + (f" {1+i//8}" if i>=8 else "")
+                      for i in range(self.n)]
+        # Scale the number of firms with the sample. Preserve the reference draw
+        # at 10,000 households. Partial groups use the same portfolio weights.
+        draw = rng.get(l.id, "portfolio", 100)
+        weights = np.resize([25,15,12,9,7,5,4,3], self.n).astype(float)
+        cut = weights.cumsum() * 80 / weights.sum()
+        group = np.searchsorted(cut, draw, side="right")
+        group[draw>=80] = PRIVATE
         occupied = a.landlord >= 0
         vacant = l.units-count(a.landlord[occupied], len(l.id))
         extra = np.repeat(l.id,vacant)
@@ -35,16 +46,25 @@ class Properties:
                            [SELF,FREE,group[a.landlord]],default=COOP)
         self.owner = np.r_[tenure, group[extra]]
         self.zone = np.r_[h.region,l.region[extra]]
-        self.rent = np.r_[np.where(occupied,a.rent//100,np.maximum(800,a.home_cost//100)),l.ask[extra]].clip(400,4700)
+        self.rent = np.r_[np.where(occupied,a.rent//100,np.maximum(800,a.home_cost//100)),
+                          l.ask[extra]//100].clip(400,4700)
+        self.ask = np.r_[np.where(occupied,l.ask[a.landlord]//100,self.rent[:n]),
+                         l.ask[extra]//100].clip(400,4700)
         self.price = (self.rent*164 + rng.get(self.ids,"location premium",65000)).clip(85000,900000)
-        # Rent-free households have a right of occupancy, not title.
         h.loan = (a.tenure==1)*self.price[:n]*(25+rng.get(a.id,"mortgage ltv",56))//100
         h.term = (a.tenure==1)*(8+rng.get(a.id,"term",23))
         h.security = a.deposit//100
+        h.late = np.zeros(n, dtype=np.int64)
         self.controller = np.full(self.n,-1,dtype=int)
         self.balance = np.zeros(self.n,dtype=np.int64)
         self.proceeds = self.balance.copy()
         self.acquired = self.balance.copy()
+        self.investor = np.full(len(self.owner), -1, dtype=int)
+        lessor = np.r_[a.landlord, extra]
+        private = self.owner == PRIVATE
+        self.investor[private] = world.register.lessor[lessor[private]]
+        # Avoid attributing an initial tenant's own lease to the same household.
+        self.investor[:n][self.investor[:n] == np.arange(n)] = -1
         for i in range(self.n):
             block = np.flatnonzero(group==i)
             if len(block):
@@ -52,6 +72,21 @@ class Properties:
                 self.balance[i] = max(0,int(l.balance[block].sum()//100))
         self.start = self.portfolios()
         self.total_built = 0
+
+    def interests(self, h):
+        owned = self.investor >= 0
+        held = self.controller >= 0
+        assets = totals(self.investor[owned], self.price[owned], len(h.live))
+        assets += totals(self.controller[held], self.company_values()[held], len(h.live))
+        return assets
+
+    def reassign(self, old, into):
+        # A family moves its investment titles with its other assets.
+        if len(old):
+            mapping = np.arange(max(int(np.max(old)), int(self.investor.max()))+1)
+            mapping[old] = into
+            linked = self.investor >= 0
+            self.investor[linked] = mapping[self.investor[linked]]
 
     @property
     def ids(self):
@@ -75,14 +110,31 @@ class Properties:
         u = h.unit[idx]
         sale = self.equity(h)[idx]
         h.cash[idx] += sale+h.security[idx]
-        h.loan[idx] = h.term[idx] = h.security[idx] = 0
+        h.loan[idx] = h.term[idx] = h.security[idx] = h.late[idx] = 0
         self.owner[u[np.isin(self.owner[u],(SELF,FREE))]] = COOP
         return int(sale.sum())
 
+    def departures(self,h,zones,ids,rng,regional):
+        """Allocate vacancies first. The same saved dollar can fund only one build."""
+        free = count(self.zone,3)-count(h.region[h.live],3)
+        available = self.development
+        accepted = np.zeros(len(ids),bool)
+        for i in np.argsort(rng.get(ids,"independent home queue",2**40),kind="stable"):
+            area = zones[i]
+            cost = int(regional[area])*174
+            if free[area]:
+                free[area] -= 1
+            elif available >= cost:
+                available -= cost
+            else:
+                continue
+            accepted[i] = True
+        return accepted
+
     def place(self,h,new,regional):
-        # Match only to actual vacancies. A new cooperative unit is built when a
-        # new family cannot find space locally. Moving does not create dwellings.
+        # New units require a funded order. Retained rents can be spent next year.
         self.total_new = 0
+        self.construction_cost = 0
         left = np.ones(len(self.owner),bool)
         left[h.unit[h.live]] = False
         for zone in range(3):
@@ -91,13 +143,21 @@ class Properties:
             more = len(incoming)-len(vacancies)
             if more>0:
                 rent = int(regional[zone])
+                cost = more*rent*174
+                if cost > self.development:
+                    raise ArithmeticError("Unfunded housing construction")
+                self.development -= cost
+                self.construction_cost += cost
                 vacancies = np.r_[vacancies,len(left)+self.total_new+np.arange(more)]
                 self.total_new += more
                 self.owner = np.r_[self.owner,np.full(more,COOP)]
                 self.rent = np.r_[self.rent,np.full(more,rent)]
+                self.ask = np.r_[self.ask,np.full(more,rent)]
+                self.investor = np.r_[self.investor,np.full(more,-1)]
                 self.price = np.r_[self.price,np.full(more,rent*174)]
                 self.zone = np.r_[self.zone,np.full(more,zone)]
             h.unit[incoming] = vacancies[:len(incoming)]
+        self.rent[h.unit[new]] = self.ask[h.unit[new]]
         h.live[new] = True
         self.total_built += self.total_new
 
@@ -118,85 +178,163 @@ class Properties:
             h.security[win] = 0
             h.unit[win] = units[:len(win)]
             h.region[win] = zone
+            self.rent[h.unit[win]] = self.ask[h.unit[win]]
             moved[win] = True
         return moved
 
     def sales(self,h,rng,rules):
-        """A tenant bid has priority. The residual buyer is an external cooperative."""
+        """One title per sale. Cash, demand and an actual buyer precede the transfer."""
         owner = self.title(h)
         values = self.price[h.unit]
+        cash = np.maximum(0, h.cash+h.security-3500)
+        # Borrow only what is needed if the contractual payment would otherwise
+        # exceed the lending standard. Cash buyers can transact without a lender.
+        serviceable = np.maximum(0, h.gross*32//100 - values//80)*12
+        request = np.minimum(values-values//10, serviceable)
         can = (h.live & (owner!=SELF) & (owner!=FREE) & (h.adults>0) &
-               (h.cash+h.security >= values//10+3500) & (h.arrears==0) &
-               (h.gross*32 >= values*8))
+               (cash>=values-request) & (h.arrears==0))
         willing = rng.get(h.key,"buy home",10000)
         before = self.portfolios()
         cap = rules.get("cap")
+        cfg = self.conditions
         forced = np.zeros(len(self.owner),bool)
+        # Readiness is an initial propensity. Compare ownership cost with rent,
+        # and adjust the *increment* relative to the ordinary market.
+        monthly_cost = ((request*5//100 + request//30 + values//80)//12)
+        relative = (self.rent[h.unit] - monthly_cost) / np.maximum(1, self.rent[h.unit])
+        threshold = np.rint(cfg.takeup*100 + .40*min(cfg.takeup*100,10000-cfg.takeup*100)*
+                            np.tanh(relative)).astype(int)
         if cap is not None:
+            if self.deadline is None:
+                self.deadline = rng.year + rules.get("phase",cfg.phase) - 1
+            years = max(1, self.deadline-rng.year+1)
             bid = np.zeros(len(self.owner),bool)
-            bid[h.unit[can & (willing<6700)]] = True
+            bid[h.unit[can & (willing<threshold)]] = True
             for i,n in enumerate(before):
                 if n>cap:
                     stock = np.flatnonzero(self.owner==i)
                     rank = np.lexsort((rng.get(stock,"order of sale",2**32),~bid[stock]))
-                    forced[stock[rank[:n-cap]]] = True
-        takes = can & (willing < np.where(forced[h.unit],6700,240))
+                    forced[stock[rank[:(n-cap+years-1)//years]]] = True
+        candidates = np.flatnonzero(can & (willing < np.where(forced[h.unit],threshold,240)))
+        # Every applicant receives the same queue draw in each policy branch.
+        order = np.argsort(rng.get(h.key[candidates],"mortgage queue",2**40),kind="stable")
+        takes = np.zeros(len(h.live),bool)
+        refused = 0
+        for j in candidates[order]:
+            loan = min(self.credit, int(request[j]))
+            if cash[j] + loan < values[j]:
+                refused += 1
+                continue
+            takes[j] = True
+            h.loan[j] = loan
+            self.credit -= loan
         buy = h.unit[takes]
-        down = values[takes]//10
+        down = values[takes] - h.loan[takes]
         h.cash[takes] += h.security[takes]-down
         h.security[takes] = 0
-        h.loan[takes] = values[takes]-down
-        h.term[takes] = 30
+        h.term[takes] = np.where(h.loan[takes]>0,30,0)
         new_loan = int(h.loan[takes].sum())
         paid = np.zeros(len(self.owner),dtype=np.int64)
-        paid[forced] = self.price[forced]*9//10
         paid[buy] = self.price[buy]
+        residual = forced.copy()
+        residual[buy] = False
+        coop = np.zeros(len(forced), bool)
+        stock = np.flatnonzero(residual)
+        offer = self.price[stock]*cfg.offer//100
+        for j in np.argsort(rng.get(stock,"cooperative queue",2**40),kind="stable"):
+            price = int(offer[j])
+            if 0 < price <= self.pool:
+                self.pool -= price
+                paid[stock[j]] = price
+                coop[stock[j]] = True
+        # Real sellers receive proceeds. Ordinary third-party sales are outside.
+        private = (paid>0)&(self.investor>=0)
+        np.add.at(h.cash,self.investor[private],paid[private])
+        self.investor[private] = -1
         corporate = self.owner>=0
         sold = corporate & (paid>0)
         earned = totals(self.owner[sold],paid[sold],self.n)
         self.balance += earned
         self.proceeds += earned
-        coop = forced.copy()
-        coop[buy] = False
         self.owner[coop] = COOP
         self.owner[buy] = SELF
         after = self.portfolios()
-        if (cap is not None and np.any(after>cap)) or int((before-after).sum())!=int(sold.sum()):
+        pending = int(np.maximum(0,after-cap).sum()) if cap is not None else 0
+        if int((before-after).sum())!=int(sold.sum()):
             raise ArithmeticError("Inconsistent transfers of residential title")
         cash_in = int(paid[coop].sum())
         if int(earned.sum())+int(paid[~corporate].sum()) != int(down.sum())+new_loan+cash_in:
             raise ArithmeticError("Unfunded property transfer")
         return takes, dict(forced=int(forced.sum()), buyouts=int(forced[buy].sum()), coop=int(coop.sum()),
                            cooperativeCost=cash_in, purchases=int(takes.sum()), issued=new_loan,
-                           down=int(down.sum()), sellers=int(paid.sum()), proceeds=int(earned.sum()))
+                           down=int(down.sum()), sellers=int(paid.sum()), proceeds=int(earned.sum()),
+                           unsold=int(residual.sum()-coop.sum()),excess=pending,creditDenied=refused,
+                           deadline=self.deadline, privateSales=int(paid[private].sum()))
 
-    def expand(self,rng,rules):
-        """Compete for a rotating pool of private listings with accumulated funds."""
+    def expand(self,h,rng,rules):
+        """Bid for listed titles, constrained by cash, expected yield and law."""
         listings = np.flatnonzero((self.owner==PRIVATE) & (rng.get(self.ids,"offer to chains",100)<12))
         stock = self.portfolios()
-        available = np.maximum(0,rules.get("cap",len(self.owner))-stock)
+        cap = rules.get("cap")
         start = int(self.balance.sum())
         acquired = np.zeros(self.n,dtype=np.int64)
-        # Bound acquisitions by a capital reserve, use a common lottery for bidders.
-        cash = self.balance//3
-        bids = rng.get(listings,"portfolio bids",2**32)
+        # Maintenance reserve depends on the portfolio. Household investors keep
+        # a year of essential expenses. No numerical cap on private holdings.
+        book = self.company_values()-self.balance
+        cash = np.maximum(0, self.balance-book//80)
+        investments = np.bincount(self.investor[self.investor>=0],minlength=len(h.live))
+        room = h.cash-h.adults*13200-h.kids*6900-h.arrears
+        candidates = np.flatnonzero(h.live & (h.adults>0) & (room>0))
+        offers = rng.get(h.key,"rental investment",10000)
+        investors = candidates[offers[candidates] < 400]
+        priority = rng.get(listings,"portfolio bids",2**32)
         order = np.argsort(rng.get(listings,"portfolio listings",2**32))
+        private_cost = private_sale = private_count = 0
+        demand = np.zeros(len(self.owner),bool)
         for j in order:
             unit = listings[j]
-            price = self.price[unit]
-            bidders = np.flatnonzero((available>0)&(cash>=price)&(stock>0))
-            if not len(bidders):
+            price = int(self.price[unit])
+            seller = self.investor[unit]
+            # Expected net rent must cover the opportunity cost of capital and
+            # management. Only bids that can actually settle exert price pressure.
+            net_bp = self.rent[unit]*12*5800//price
+            firms = (cash>=price) & (net_bp > 230 + 2*np.sqrt(stock+acquired))
+            if cap is not None:
+                firms &= stock+acquired < cap
+            commercial = np.flatnonzero(firms)
+            retail = investors[(room[investors]>=price) & (investors!=seller) &
+                               (h.unit[investors]!=unit) & (net_bp>250+10*investments[investors])]
+            count_bids = len(commercial)+len(retail)
+            if not count_bids:
                 continue
-            buyer = bidders[bids[j]%len(bidders)]
-            self.owner[unit] = buyer
-            cash[buyer] -= price
-            self.balance[buyer] -= price
-            available[buyer] -= 1
-            acquired[buyer] += 1
+            demand[unit] = count_bids > 1
+            index = priority[j] % count_bids
+            if index < len(commercial):
+                buyer = commercial[index]
+                self.owner[unit] = buyer
+                self.investor[unit] = -1
+                cash[buyer] -= price
+                self.balance[buyer] -= price
+                acquired[buyer] += 1
+            else:
+                buyer = retail[index-len(commercial)]
+                self.investor[unit] = buyer
+                room[buyer] -= price
+                h.cash[buyer] -= price
+                investments[buyer] += 1
+                private_count += 1
+                private_cost += price
+            if seller>=0:
+                h.cash[seller] += price
+                private_sale += price
+                investments[seller] -= 1
+        self.price[demand] += self.price[demand]//100
         self.acquired += acquired
-        if not np.array_equal(self.portfolios(),stock+acquired):
+        if not np.array_equal(self.portfolios(),stock+acquired) or (self.balance<0).any():
             raise ArithmeticError("Unmatched corporate purchases")
-        return dict(acquired=int(acquired.sum()),acquisitionCost=start-int(self.balance.sum()))
+        return dict(acquired=int(acquired.sum()),acquisitionCost=start-int(self.balance.sum()),
+                    privateCost=private_cost, privateProceeds=private_sale, investorPurchases=private_count,
+                    contested=int(demand.sum()))
 
     def settle(self,h,rng,rules):
         """Clear housing and ordinary bills, then invest discretionary cash."""
@@ -234,17 +372,75 @@ class Properties:
         contribution = np.maximum(0,h.cash-18000)*14//100
         h.cash -= contribution
         h.fund += contribution
+        # A private lessor receives net cash only for rent actually paid.
+        active = tenant & (self.investor[occupied]>=0)
+        personal = share[active]*58//100
+        np.add.at(h.cash,self.investor[occupied[active]],personal)
+        cooperative = tenant & (title==COOP)
+        retained = int(share[cooperative].sum())*58//100
+        self.development += retained
+        # Vacancies still cost the owners money. For occupied units the 42%
+        # operating share of rent already includes ordinary maintenance.
+        vacant = np.ones(len(self.owner),bool)
+        vacant[h.unit[h.live]] = False
+        costs = self.price//80
+        managed = vacant & (self.owner>=0)
+        charge = totals(self.owner[managed],costs[managed],self.n)
+        commercial_cost = np.minimum(self.balance,charge)
+        self.balance -= commercial_cost
+        managed = vacant & (self.investor>=0)
+        charge = totals(self.investor[managed],costs[managed],len(h.cash))
+        household_cost = np.minimum(h.cash,charge)
+        h.cash -= household_cost
+        h.arrears += charge-household_cost
+        h.stress |= h.arrears>0
+        coop_cost = min(self.development,int(costs[vacant & (self.owner==COOP)].sum()))
+        self.development -= coop_cost
+        # A lender repossesses after two consecutive principal shortfalls.
+        # The family keeps occupancy as a tenant. The recovered asset is sold
+        # outside at a discount. No second collection from the household.
+        h.late = np.where(principal<amort,h.late+1,0)
+        failed = (h.late>=2) & owner
+        repaid = np.minimum(self.price[occupied[failed]]*85//100,h.loan[failed])
+        repossessed = int(h.loan[failed].sum())
+        residual = np.maximum(0,self.price[occupied[failed]]*85//100-h.loan[failed])
+        h.cash[failed] += residual
+        self.credit += int(principal.sum()+repaid.sum())
+        self.owner[occupied[failed]] = PRIVATE
+        h.loan[failed] = h.term[failed] = h.late[failed] = 0
+        self.rent[occupied[failed]] = self.ask[occupied[failed]]
+        # Vacancies exert downward pressure on market offers. The ceiling applies
+        # only to existing leases. A new lease starts at the independent ask.
+        occupied_units = np.zeros(len(self.owner),bool)
+        occupied_units[h.unit[tenant]] = True
+        self.ask += self.ask*np.where(occupied_units,np.where(self.owner>=0,330,180),
+                                        np.where(self.owner==SELF,100,-250))//10000
+        self.ask = np.maximum(self.ask,1)
         growth = np.minimum(rules.get("rent_growth",10000),np.where(self.owner>=0,330,180))
-        self.rent += (self.owner!=SELF)*self.rent*growth//10000
+        self.rent += occupied_units*self.rent*growth//10000
+        self.rent[~occupied_units] = self.ask[~occupied_units]
         self.price += self.price*(rng.get(self.ids,"house prices",901)-295)//10000
-        return dict(amortized=int(principal.sum()), invested=int(contribution.sum()), dividends=int(dividends[held].sum()),
+        self.price = np.maximum(1,self.price)
+        charge = 0
+        if self.deadline is not None and rng.year >= self.deadline and "cap" in rules:
+            excess = np.maximum(0,self.portfolios()-rules["cap"])
+            penalty = np.minimum(self.balance, excess*1200)
+            self.balance -= penalty
+            charge = int(penalty.sum())
+        return dict(netRent=int(net.sum()), amortized=int(principal.sum()), privateRent=int(personal.sum()),
+                    retainedRent=retained, coopVacancy=coop_cost, firmVacancy=int(commercial_cost.sum()),
+                    privateVacancy=int(household_cost.sum()),
+                    defaults=int(failed.sum()), written=repossessed, liquidation=int(residual.sum()),
+                    bankLoss=repossessed-int(repaid.sum()), complianceFines=charge, invested=int(contribution.sum()), dividends=int(dividends[held].sum()),
                     rents=int(share.sum()), rentMean=round(float(rent[tenant].mean())/12,2) if tenant.any() else None,
                     stressed=int((h.live & h.stress).sum()), paid=int(paid.sum()))
 
-    def check(self,h,cap):
+    def check(self,h,cap,excess=0):
         units = h.unit[h.live]
         if (len(units)!=len(np.unique(units)) or np.any(h.region[h.live]!=self.zone[units])
                 or np.any((h.loan>0)&((self.title(h)!=SELF)|~h.live))
-                or (cap is not None and self.portfolios().max()>cap)
+                or (cap is not None and int(np.maximum(0,self.portfolios()-cap).sum())!=excess)
+                or self.pool<0 or self.development<0 or self.credit<0 or np.any(self.balance<0)
+                or np.any((self.investor>=0)&((self.owner!=PRIVATE)|~h.live[self.investor]))
                 or np.any(~h.live[self.controller[self.controller>=0]])):
             raise ArithmeticError("Invalid title, mortgage, controller or duplicate occupancy")

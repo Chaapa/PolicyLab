@@ -4,27 +4,65 @@ const socExamples=[
  ['Аренда','Ограничить рост аренды до 3% в год.'],['Дети','Платить $200 на ребенка ежемесячно.'],
  ['Пожилым','Платить $150 пенсионерам.'],['Дивиденд','Выплачивать $100 каждому жителю.'],
  ['Оплата труда','Установить минимальную ставку $20 в час.'],['Налоги','Установить подоходный налог 6%.'],
- ['Наследство','Ввести налог на наследство 10%.'],['Агитация','Ограничить расходы на агитацию до $5000.']
+ ['Наследство','Ввести налог на наследство 10%.'],['Агитация','Ограничить расходы на агитацию до $5000.'],
+ ['Аудит','Установить расходы на расследования $30 на жителя в год.'],
+ ['Контроль','Установить выявление нарушений 90%.'],['Штраф','Ввести штраф за незаконное обогащение 200%.'],
+ ['Отстранение','Установить отстранение за коррупцию на 7 лет.'],
+ ['Срок и доход','С 2028 по 2031 год платить $200 на ребенка при доходе семьи ниже $4500 в месяц.'],
+ ['Пакет мер','Пакет: запретить компаниям владеть более 100 квартирами за 3 года. Установить выявление нарушений 85%.']
 ]
 const socChannels={campaign:'Финансирование агитации',lobby:'Лоббирование',union:'Работа профсоюза',media:'Влияние СМИ'}
-const socViews={election:'Выборы',power:'Влияние',effects:'Последствия',families:'Семьи',legal:'Правовая карта',study:'20 прогонов'}
-const socBranches={base:'Без реформы',law:'Сразу с 2027',voted:'После голосования'}
+const socViews={election:'Выборы',power:'Влияние',justice:'Преступность и власть',market:'Рынок жилья',effects:'Последствия',families:'Семьи',legal:'Правовая карта',study:'20 прогонов'}
+const socBranches={base:'Без реформы',law:'Без голосования',voted:'После голосования'}
 const socRoles=['Север','Центр','Юг'],socColors=['#187f80','#cd8329','#5166ae']
 const socFields={owners:'Семьи в собственном жилье',corporate:'Жильё у компаний',mortgages:'Семьи с ипотекой',debt:'Остаток ипотек, $',median:'Медиана капитала, $',investment:'Инвестиции семей, $',gini:'Индекс Джини',top10:'Доля верхних 10%, %',stressed:'Семьи с недоплатой',budget:'Бюджет нарастающим итогом, $',population:'Жители',homes:'Семьи',children:'Дети',employees:'Занятые',seniors:'Жители от 65 лет',opinion:'Поддержка проекта, %',campaign:'Агитация, $',lobby:'Лоббирование, $'}
-const socNum=(n,d=0)=>n==null?'—':Number(n).toLocaleString('ru-RU',{maximumFractionDigits:d})
-const socDiff=(n,d=0)=>n==null?'—':(n>0?'+':'')+socNum(n,d)
+// The same initial conditions are used on all three paths. A law can override
+// a parameter from its effective date only.
+const socAssumptions={
+ oversight:['Выявление нарушений, %',55,0,100],
+ audit:['Расследования, $ на жителя в год',10,0,500],
+ fine:['Штраф, % от суммы',100,0,500],
+ ban:['Отстранение от власти, лет',4,0,50],
+ citizen:['Риск у граждан, % от исходного',100,0,500],
+ official:['Риск у политиков, % от исходного',100,0,500],
+ cooperative:['Фонд выкупа, $ на исходную семью',100000,0,1000000],
+ mortgages:['Свободные деньги кредиторов, $ на семью',25000,0,1000000],
+ offer:['Предложение кооператива, % оценки',90,0,100],
+ takeup:['Готовность жильцов к выкупу, %',67,0,100],
+ phase:['Срок продажи излишков, лет',1,1,25]
+}
+const socPresets={standard:['Исходные',{}],lowTakeup:['Мало желающих',{takeup:25}],noBuyer:['Без фонда выкупа',{cooperative:0}],creditStress:['Дефицит кредита',{mortgages:0}],threeYears:['Продажа за 3 года',{phase:3}],weak:['Слабый контроль',{oversight:10,audit:1}],strong:['Сильный контроль',{oversight:90,audit:30}],noCrime:['Без преступлений',{citizen:0,official:0}]}
+const socInitial=()=>Object.fromEntries(Object.entries(socAssumptions).map(([k,a])=>[k,a[1]]))
+function socPreset(key) {
+ const s=socInit()
+ if(s.loading||fixed)return
+ s.conditions={...socInitial(),...socPresets[key][1]}
+ s.dirty=true;s.open=true;s.error='';socView()
+}
+function socParameters(s){
+ const item=([k,[title,base,min,max]])=>`<label>${title}<input type="number" aria-label="${title}" min="${min}" max="${max}" step="1" value="${s.conditions[k]}" onchange="socState.conditions['${k}']=this.value===''?null:Number(this.value);socChanged()"></label>`
+ const inputs=Object.entries(socAssumptions)
+ return `<h3>Начальные условия</h3><div class="socExamples">${Object.entries(socPresets).map(([k,[name]])=>`<button onclick="socPreset('${k}')">${name}</button>`).join('')}</div>
+ <p>Выбор сценария заменяет значения ниже для всех трёх траекторий. Нажмите «Рассчитать». Для проверки отдельной реформы оставьте здесь исходные значения и измените текст закона.</p>
+ <div class="socSettings">${inputs.slice(0,6).map(item).join('')}</div>
+ <h3>Покупатели и кредит</h3><div class="socSettings">${inputs.slice(6).map(item).join('')}</div>
+ <small>Капитал вносится один раз. Платежи по ипотеке снова доступны для кредитования. Процент выкупа меняется с отношением цены аренды к расходам на покупку.</small>`
+}
+const socYears=n=>({one:'год',few:'года',other:'лет',many:'лет'})[new Intl.PluralRules('ru').select(n)]
+const socNum=(n,d=0)=>!Number.isFinite(n)?'—':Number(n).toLocaleString('ru-RU',{maximumFractionDigits:d})
+const socDiff=(n,d=0)=>!Number.isFinite(n)?'—':(n>0?'+':'')+socNum(n,d)
 const socCash=n=>n==null?'—':'$'+socNum(n)
 const socCompact=n=>n==null?'—':Intl.NumberFormat('ru-RU',{notation:'compact',maximumFractionDigits:2}).format(n)
 const socRow=cells=>'<tr>'+cells.map(c=>'<td>'+c+'</td>').join('')+'</tr>'
 const socCard=(title,n,sub)=>`<div class="socK"><span>${title}</span><b>${n}</b><small>${sub}</small></div>`
 const socLine=(t,c)=>`<div class="socLine"><span>${t}</span><strong>${c}</strong></div>`
-const socSpecial=t=>/владеть|владение жиль|лимит .*(?:жил|квартир)|налог на наслед|расходы на агитацию|финансирование избирательных|corporate ownership|own(?:ing)? (?:over|more than)|inheritance tax|estate tax|campaign spending|residential (?:units|properties)/i.test(t)
+const socSpecial=t=>/расследован|выявление нарушений|отстранение за коррупцию|незаконное обогащение|investigation budget|illegal gain fine|detection rate|corruption disqualification|пакет:|package:|не более .*квартир|владеть|владение жиль|лимит .*(?:жил|квартир)|налог на наслед|расходы на агитацию|финансирование избирательных|corporate ownership|own(?:ing)? (?:over|more than)|inheritance tax|estate tax|campaign spending|residential (?:units|properties)/i.test(t)
 let socState=null
 function socInit(){
  if(!socState||data.serial!==socState.serial){
   socState={serial:data.serial,text:data.society?.proposal.text||socExamples[0][1],years:20,follow:1,branch:0,
    channels:Object.fromEntries(Object.keys(socChannels).map(k=>[k,true])),out:data.society||null,
-   tab:'election',index:0,track:'law',field:'owners',confidence:95,dirty:false,loading:false,error:'',open:false}
+   tab:'election',index:0,track:'law',conditions:socInitial(),crimeMetric:'illegalNet',marketMetric:'excess',field:'owners',confidence:95,dirty:false,loading:false,error:'',open:false}
  }
  return socState
 }
@@ -37,11 +75,11 @@ function socNav(){
 }
 function socHelp(){
  modal('Как читать результаты',`<div class="socBody"><h3>От декабря 2026 к 2076 году</h3>
- <p>Исходные жители, их навыки, жильё и счета приходят из выбранного расчёта. Далее работает годовая модель. Возраст внутри группы, родственные связи, структура холдингов и условия ипотеки заданы экспериментально. Возраст выхода из занятости — 66 лет.</p>
+ <p>Исходные жители, их навыки, жильё и счета приходят из выбранного расчёта. Далее работает годовая модель. Возраст внутри группы, родственные связи, структура холдингов и условия ипотеки заданы экспериментально. В 2026 году дополнительно оцениваем занятость других взрослых по возрастным данным ACS. После 65 лет неработающие получают пенсию.</p>
  <p>У семей совместное имущество. Старший ребёнок в другой семье может принять жильё с ипотекой, если он снимает жильё в том же районе и хватает средств на налог. Иначе он получает остаток от продажи после погашения долга. Если получателя нет, остаток переходит в бюджет. Стартовые ресурсы семьи влияют на обучение и занятость детей.</p>
  <h3>Кто принимает решение</h3><p>Три вымышленные партии получают места пропорционально голосам в трёх модельных районах. Каждые два года переизбираются Палата и часть Сената, раз в четыре года — губернатор. Голосование за проект проходит в год выборов до первого успеха. Для повышения налогов предусмотрен референдум. Судебное оспаривание и процедуры реальной кампании здесь не прогнозируются.</p>
  <p>Агитация финансируется из условных бюджетов организаций, отдельно от счетов семей. Доли ресурсов, идеология, интересы групп и отклик избирателей — допущения. Поддержка показывает среднюю склонность взрослых одобрить проект. Оценки по одному населению описывают один ход событий.</p>
- <h3>Что входит в сравнение</h3><p>Во всех ветках совпадают начальные условия и случайные события для одних и тех же людей. Суммы в долларах 2026 года. Годовой расчёт упрощает занятость и расходы, не повторяет помесячные торги и не моделирует дефолт по ипотеке. Бюджет включает только перечисленные в модели налоги, выплаты и невостребованное наследство.</p></div>`)
+ <h3>Что входит в сравнение</h3><p>Во всех ветках совпадают начальные условия и случайные события для одних и тех же людей. Суммы в долларах 2026 года. Годовой расчёт использует общую потребность в труде и упрощённые счета. При двух годах подряд с недоплатой основного долга жильё продаётся, семья становится арендатором. Бюджет начинается с результата 2026 года. Далее в него входят налог на доходы, выплаты, наследство, изъятия, штрафы и расходы контроля.</p><h3>Преступность и власть</h3><p>Доходы от имущественных преступлений, присвоения и взяток происходят из средств пострадавших семей, бюджета и жилищных компаний. Проверки требуют денег. Доказанное нарушение влечёт возврат средств и штраф в пределах денег семьи. Влияние взяток и обычный лоббизм учитываются отдельно. Частоты и поведенческие параметры экспериментальные.</p></div>`)
 }
 function socFromWriter(){
  const s=socInit()
@@ -70,9 +108,11 @@ async function socRun(preview=false){
  s.loading=true;s.error='';s.dirty=false;s.out=null;s.open=false
  socView()
  try{
-  const out=await request('society',{run:s.serial,text:s.text,years:s.years,follow:s.follow,branch:s.branch,channels:s.channels,preview})
+  const out=await request('society',{run:s.serial,text:s.text,years:s.years,follow:s.follow,branch:s.branch,channels:s.channels,conditions:s.conditions,preview})
   if(ticket!==s.ticket)return
-  s.out=out;s.tab=out.paths?'election':'legal';s.index=0;s.track='law'
+  s.out=out
+  const justice=out.proposal.terms.some(term=>['oversight','audit','fine','ban'].includes(term.key))
+  s.tab=out.paths?(justice?'justice':'election'):'legal';s.index=out.paths&&justice?Math.min(s.years,out.proposal.start-2026):0;s.track='law'
   s.field=({campaign:'campaign',income:'budget',child:'budget',dividend:'budget',senior:'budget',inherit:'budget',rent_growth:'stressed',wage:'employees'})[out.proposal.terms[0]?.key]||'owners'
  }catch(e){if(ticket===s.ticket)s.error=e.message}
  finally{if(s.ticket===ticket){s.loading=false;if(page===23&&s===socState)socView()}}
@@ -86,20 +126,20 @@ function socView(){
  `<section class="card socComposer"><fieldset ${locked}><div class="socCompose"><textarea id="socInput" rows="2" maxlength="2000" aria-label="Текст проекта" oninput="socState.text=this.value;socChanged()">${esc(s.text)}</textarea>
  <button onclick="socRun(true)">Проверить</button><button class="primary" onclick="socRun()">${icon('play',15)} Рассчитать</button></div>
  <div class="socExamples"><span>Примеры</span>${socExamples.map(([name,t],i)=>`<button aria-pressed="${s.text===t}" onclick="socChoose(${i})">${name}</button>`).join('')}</div>
- <details ${s.open?'open':''} ontoggle="if(socState)socState.open=this.open"><summary>Условия · ${s.years} лет · Семья №${s.follow} · Каналы влияния ${Object.values(s.channels).filter(Boolean).length} из 4</summary>
+ <details ${s.open?'open':''} ontoggle="if(socState)socState.open=this.open"><summary>Условия · ${s.years} ${socYears(s.years)} · Семья №${s.follow} · Каналы влияния ${Object.values(s.channels).filter(Boolean).length} из 4</summary>
  <div class="socSettings"><label>Лет после 2026<input aria-label="Срок в годах" type="number" min="1" max="50" value="${s.years}" onchange="socState.years=Number(this.value);socChanged()"></label>
  <label>Семья в начале расчёта<input aria-label="Номер семьи" type="number" min="1" max="${run.config.households}" value="${s.follow}" onchange="socState.follow=Number(this.value);socChanged()"></label>
  <label>Баланс на декабрь<select onchange="socState.branch=Number(this.value);socChanged()">${options(hasLaw()?{0:'Исходные правила',1:'После поправок 2026'}:{0:'Исходные правила'},s.branch)}</select></label></div>
- <div class="wrap">${Object.entries(socChannels).map(([k,label])=>`<label><input type="checkbox" ${s.channels[k]?'checked':''} onchange="socState.channels['${k}']=this.checked;socChanged()"> ${label}</label>`).join('')}</div></details>
+ <div class="wrap">${Object.entries(socChannels).map(([k,label])=>`<label><input type="checkbox" ${s.channels[k]?'checked':''} onchange="socState.channels['${k}']=this.checked;socChanged()"> ${label}</label>`).join('')}</div>${socParameters(s)}</details>
  </fieldset></section>`
- $('#stage').innerHTML=`<div class="socBody" lang="ru"><div class="spread socHeading"><div><div class="eyebrow">Colorado · PolicyLab 0.15</div><h1>Общество и законы</h1></div>
+ $('#stage').innerHTML=`<div class="socBody" lang="ru"><div class="spread socHeading"><div><div class="eyebrow">Colorado · PolicyLab 0.16</div><h1>Общество и законы</h1></div>
  <div class="socCaption"><b>${socNum(run.config.households)} семей · seed ${run.config.seed}</b><small>${saved} · 2026–${last}</small></div></div>
  ${editor}<div id="socResults" aria-live="polite"></div></div>`
  socRender()
 }
 function socTab(tab){
  const s=socState
- if(['effects','families'].includes(tab)&&!s.index)s.index=tab==='effects'?1:s.years
+ if(['effects','families','justice','market'].includes(tab)&&!s.index)s.index=tab==='families'?s.years:1
  s.tab=tab;socRender()
 }
 function socYear(index){
@@ -119,14 +159,17 @@ function socRender(){
  <input type="range" min="0" max="${last}" step="1" value="${i}" aria-label="Год сравнения" oninput="this.parentElement.firstElementChild.textContent=2026+Number(this.value)" onchange="socYear(this.value)">
  <button aria-label="Следующий год" onclick="socYear(${i+1})" ${i===last?'disabled':''}>›</button>
  <select aria-label="Выбрать год" onchange="socYear(this.value)">${Array.from({length:last+1},(_,x)=>`<option value="${x}" ${i===x?'selected':''}>${2026+x}${o.paths.voted.rows[x].politics.vote?' · голосование':''}</option>`).join('')}</select></div>`
- const views={election:socElection,power:socPower,effects:socEffects,families:socFamilies,study:socStudy,legal:()=>socLegal(o.proposal,false)}
+ const views={election:socElection,power:socPower,justice:socJustice,market:socMarket,effects:socEffects,families:socFamilies,study:socStudy,legal:()=>socLegal(o.proposal,false)}
  root.innerHTML=`<div class="socTabs">${tabs}</div>${['study','legal'].includes(s.tab)?'':line}${views[s.tab](o,i)}<p class="socFoot">Синтетическое население и вымышленные участники · <button class="link" onclick="socHelp()">Допущения и ограничения</button></p>`
 }
 function socLegal(p,preview){
  return `<section class="card"><div class="spread"><h2>${p.ready?'Как будет исполнен проект':'Расчёт недоступен'}</h2>
  ${preview&&p.ready?'<button class="primary" onclick="socRun()">Рассчитать последствия →</button>':''}</div>
  ${p.gaps.length?`<div class="note warn"><b>Проект целиком остановлен.</b>${p.gaps.map(g=>`<p>«${esc(g.clause)}» — ${esc(g.reason)}</p>`).join('')}${p.needs.length?`<p>Близкие механизмы · ${p.needs.map(esc).join(', ')}</p>`:''}</div>`:''}
- ${p.monthly?.length?`<p>В годовой модели этого механизма нет. Близкие правила в <button class="link" onclick="socMonthly()">редакторе 2026 года</button> · ${p.monthly.map(esc).join(", ")}.</p>`:""}${p.terms.map(t=>`<div class="socRule"><h3>${esc(t.label)} · ${socNum(t.value/((t.unit.startsWith('%')||t.key==='wage')?100:1),2)} ${esc(t.unit)}</h3><p>${esc(t.mechanism)}</p></div>`).join('')}
+ ${p.monthly?.length?`<p>В годовой модели этого механизма нет. Близкие правила в <button class="link" onclick="socMonthly()">редакторе 2026 года</button> · ${p.monthly.map(esc).join(", ")}.</p>`:""}${p.terms.map(t=>`<div class="socRule"><h3>${esc(t.label)} · ${socNum(t.value/((['rent_growth','income','inherit','wage'].includes(t.key))?100:1),2)} ${esc(t.unit)}</h3><p>${esc(t.mechanism)}</p></div>`).join('')}
+ ${p.ready?`<p><b>${p.package?'Пакет мер':'Предложение'}</b> · с ${p.start} года${p.end?' по '+p.end+' включительно':''}. При более позднем одобрении — с января следующего года.</p>
+ ${p.modifiers.phase?`<p>Срок продажи излишков · ${p.modifiers.phase} ${socYears(p.modifiers.phase)}.</p>`:''}
+ ${p.terms.filter(t=>p.modifiers[t.key+'_below']).map(t=>`<p>${esc(t.label)} · если месячный доход семьи строго меньше ${socCash(p.modifiers[t.key+'_below'])}.</p>`).join('')}`:''}
  ${p.groups.length?`<p><b>Кого затронет</b> · ${p.groups.map(esc).join(', ')}</p>`:'<p>Нельзя надёжно определить участников и прогноз последствий.</p>'}
  ${p.ready?`<p>Комитет → Палата → Сенат → ${p.ballot?'референдум':'губернатор или преодоление вето'}. Это модель процедуры. Правовые риски требуют отдельной проверки.</p>`:''}</section>
  <section class="card"><h2>Положения для проверки</h2><p>Связи найдены по теме и механизму в <a href="${esc(p.archive)}" target="_blank" rel="noopener">архиве Колорадо за 2026 год</a>. Это ориентиры для чтения. Они не подтверждают законность предложения или наличие такого запрета.</p>
@@ -148,13 +191,14 @@ const socParty=(o,n)=>`<span class="socParty" style="--party:${socColors[n]}">${
 const socGoto=(tab,i,label)=>`<button class="link" onclick="socState.index=${i};socTab('${tab}')">${label} →</button>`
 function socOutcome(o){
  const last=o.scope.years+2026
+ if(o.effective&&o.proposal.end&&o.proposal.end<last)return 'Действовал с '+o.effective+' по '+o.proposal.end
  return o.effective?o.effective>last?'Вступит в силу в '+o.effective:'Действует с '+o.effective:'Не принят'
 }
 function socElection(o,i){
  const v=o.paths.voted.rows[i].politics,r=socCycle(o,i),c=r.checks.at(-1)
  const verdict=r.passed?'Проект принят':'Проект отклонён'
  const control=v.alliance.map(k=>o.parties[k]).join(' + ')
- const instant=o.paths.law.rows[1],cap=o.affected!=null
+ const instant=o.paths.law.rows[Math.min(o.scope.years,o.proposal.start-2026)],cap=o.affected!=null&&instant.active
  const leg=o.paths.voted.rows.findLast(row=>row.politics.vote).year
  const chamber=(title,counts)=>`<div class="socChamber"><div class="spread"><b>${title}</b><small>${counts.reduce((x,y)=>x+y,0)} мест</small></div>
  <div class="socChairs">${counts.map((n,k)=>n?`<span style="flex:${n};background:${socColors[k]}">${n}</span>`:'').join('')}</div></div>`
@@ -174,13 +218,13 @@ function socElection(o,i){
  <div class="socStats">${socCard('Поддержка · '+v.year,socNum(v.support,1)+'%',socDiff(v.support-v.prior,1)+' п. п. за год')}
  ${socCard('Право голоса',socNum(v.electorate),v.election?'Явка '+socNum(100*v.turnout/Math.max(1,v.electorate),1)+'%':'Между выборами')}
  ${socCard('Агитация', '$'+socCompact(v.funding.reduce((a,b)=>a+b,0)),v.election?'Все участники':'В этом году выборов нет')}
- ${socCard(cap?'Продажа сверх лимита':'Бюджет в 2027, $',cap?socNum(instant.forced):socCompact(instant.budget),socGoto('effects',1,'Если ввести сразу'))}</div>
+ ${socCard(cap?'К продаже в '+instant.year:'Бюджет в '+instant.year+', $',cap?socNum(instant.forced):socCompact(instant.budget),socGoto('effects',instant.year-2026,'Без голосования'))}</div>
  <section class="card"><div class="spread"><h2>Выборы и повторное рассмотрение</h2>${leg!==r.year?socGoto('election',leg-2026,'К последнему голосованию'):''}</div>
  <p>Смена состава каждые два года. После принятия повторного голосования по проекту нет. Поддержка показывает среднюю склонность взрослых одобрить норму.</p>
  ${table(['Год','Явка','Поддержка','Губернатор','Коалиция','Решение'],o.paths.voted.rows.filter(x=>x.politics.election).map(row=>{
  const x=row.politics
  return socRow([`<button class="link" onclick="socYear(${row.year-2026})">${row.year}</button>`,socNum(100*x.turnout/Math.max(1,x.electorate),1)+'%',socNum(x.support,1)+'%',socParty(o,x.governor),
- x.alliance.map(k=>o.parties[k]).join(' + '),x.vote?(x.passed?'Принят':'Отказ · '+x.checks.at(-1).name):'Уже действует'])
+ x.alliance.map(k=>o.parties[k]).join(' + '),x.vote?(x.passed?'Принят':'Отказ · '+x.checks.at(-1).name):o.proposal.end&&row.year>o.proposal.end?'Срок истёк':o.effective&&row.year<o.effective?'Ожидает начала':o.effective?'Уже действует':'Срок истёк'])
  }).join(''))}
  </section>`
 }
@@ -194,7 +238,7 @@ function socPower(o,i){
  ${table(['Группа','Отношение','Поддержка, п. п.','За в Палате, Δ','За в Сенате, Δ','Без группы'],r.actors.map(x=>socRow([x.name,x.disabled?'Отключена':x.stance>0?'За':x.stance<0?'Против':'Нейтрально',
  `<span class="socImpact"><i style="width:${Math.min(100,Math.abs(x.change)*100/Math.max(.01,Math.abs(focus.change)))}%;background:${x.change<0?'#c06c42':'#17897e'}"></i></span> ${socDiff(x.change,2)}`,socDiff(x.seats),socDiff(x.senators),`<b class="${x.flip?'socPivot':''}">${x.without?'Принят':'Отказ'}</b>`])).join(''))}
  <small>Голоса в палатах — расчёт возможного голосования, даже если проект остановлен раньше. Эффекты групп пересекаются и не складываются.</small></section>
- <section class="card"><h2>Агитация и лоббирование · ${r.year}</h2><p>Профсоюз объединяет ${socNum(r.members)} работников. Охват СМИ — ${socNum(r.audience)} взрослых. Изменение шанса поддержки законодателем за счёт лоббирования до ограничений — ${socDiff(r.pressure,2)} п. п.</p>
+ <section class="card"><h2>Агитация и лоббирование · ${r.year}</h2><p>Профсоюз объединяет ${socNum(r.members)} работников. Охват СМИ — ${socNum(r.audience)} взрослых. Изменение шанса поддержки законодателем за счёт лоббирования и скрытых выплат — ${socDiff(r.pressure,2)} п. п.</p>
  ${table(['Участник','Число¹','Ресурс, $',...o.parties,'Лоббизм, $'],r.actors.map(x=>socRow([x.name,socNum(x.n),socNum(x.budget),...x.contributions.map(n=>socNum(n)),socNum(x.lobby)])).join(''))}
  <small>¹ По строкам указаны взрослые арендаторы, члены профсоюза, компании, семьи с бизнесом, взрослые собственники и аудитория СМИ. Расходы в пользу партий — модельная независимая агитация. СМИ влияют через охват. Ресурс — доступный бюджет, без списания со счетов семей.</small></section>
  <section class="card"><h2>Расклад по партиям · ${r.year}</h2>
@@ -207,37 +251,109 @@ function socCompanies(f){
 }
 function socChart(o,key,i){
  const groups=Object.keys(socBranches),colors=['#647a90','#087e71','#c67827']
- const all=groups.flatMap(k=>o.paths[k].rows.map(r=>r[key])).filter(x=>x!=null)
+ const all=groups.flatMap(k=>o.paths[k].rows.map(r=>r[key])).filter(Number.isFinite)
+ if(!all.length)return '<p>Для этого показателя ещё нет наблюдений.</p>'
  const min=Math.min(...all),max=Math.max(...all)
  const x=j=>84+640*j/o.scope.years,y=v=>max===min?93:161-137*(v-min)/(max-min)
- return `<svg class="socPlot" viewBox="0 0 760 204" role="img" aria-label="${socFields[key]}">
- ${(max===min?[min]:[min,(min+max)/2,max]).map(v=>`<path stroke="#d7e3ed" d="M84 ${y(v)} H724"/><text x="74" y="${y(v)+4}" text-anchor="end">${key==='gini'?socNum(v,4):socCompact(v)}</text>`).join('')}
+ const series=(k,j)=>{
+  let d='',pen=false
+  const rows=o.paths[k].rows
+  for(const [t,row] of rows.entries()){
+   if(!Number.isFinite(row[key])){pen=false;continue}
+   d+=(pen?'L':'M')+x(t)+' '+y(row[key])+' ';pen=true
+  }
+  const dot=Number.isFinite(rows[i][key])?`<circle r="4" fill="${colors[j]}" cx="${x(i)}" cy="${y(rows[i][key])}"/>`:''
+  return `<path d="${d}" fill="none" stroke="${colors[j]}" stroke-width="3" ${j===2?'stroke-dasharray="6,4"':''}/>${dot}`
+ }
+ return `<svg class="socPlot" viewBox="0 0 760 204" role="img" aria-label="${socFields[key]||socExtra[key]}">
+ ${(max===min?[min]:[min,(min+max)/2,max]).map(v=>`<path stroke="#d7e3ed" stroke-dasharray="3,4" d="M84 ${y(v)} H724"/><text x="74" y="${y(v)+4}" text-anchor="end">${key==='gini'?socNum(v,4):socCompact(v)}</text>`).join('')}
  <path stroke="#8da8b2" stroke-dasharray="3,3" d="M${x(i)} 14 V172"/>
- ${groups.map((k,j)=>{
- let d=o.paths[k].rows.map((r,t)=>`${t?'L':'M'}${x(t)} ${y(r[key])}`).join(' ')
- return `<path d="${d}" fill="none" stroke="${colors[j]}" stroke-width="3" ${j===2?'stroke-dasharray="6,4"':''}/><circle r="4" fill="${colors[j]}" cx="${x(i)}" cy="${y(o.paths[k].rows[i][key])}"/>`
- }).join('')}
+ ${groups.map(series).join('')}
  ${Array.from(new Set([0,Math.floor(o.scope.years/2),o.scope.years])).map(n=>`<text x="${x(n)}" y="188" text-anchor="middle">${2026+n}</text>`).join('')}</svg>
  <div class="socKey">${groups.map((k,j)=>`<span class="socParty" style="--party:${colors[j]}">${socBranches[k]} · <b>${socNum(o.paths[k].rows[i][key],key==='gini'?5:1)}</b></span>`).join('')}</div>`
+}
+const socJusticeMetrics={crimes:'Все нарушения',corruption:'Коррупционные эпизоды',bribes:'Взятки',illegalNet:'Не возвращено, $',civilianLoss:'Ущерб семьям до возвратов, $',publicLoss:'Присвоено из бюджета, $',bribeCash:'Выплачено взяток, $',investigated:'Расследования',convicted:'Доказанные случаи',removed:'Отстранённые политики',auditCost:'Стоимость проверок, $',justiceNet:'Итог для бюджета, $'}
+const socMarketMetrics={buyouts:'Выкупы жильцами',unsold:'Без сделки за год',excess:'Сверх лимита на конец года',creditDenied:'Отказы из-за нехватки кредита',defaults:'Взыскание жилья',topInvestor:'Крупнейший частный портфель',biggest:'Крупнейшая компания',rentMean:'Средняя аренда в месяц, $',pool:'Остаток фонда, $',credit:'Доступно для ипотеки, $',built:'Построено за год',deferred:'Отложили переезд из-за дефицита жилья',development:'Остаток на стройку, $',constructionCost:'Строительство за год, $'}
+const socExtra={...socJusticeMetrics,...socMarketMetrics}
+function socTrend(o,i,keys,field){
+ const s=socState
+ return `<section class="card"><div class="spread"><h2>Сравнение траекторий</h2><select aria-label="Динамика показателя" onchange="socState.${field}=this.value;socRender()">${options(keys,s[field])}</select></div>
+ ${socChart(o,s[field],i)}<small>Одинаковые исходные семьи и случайные события. Прочерк означает отсутствие измерения за этот год.</small></section>`
+}
+function socJustice(o,i){
+ const s=socState,rows=o.paths[s.track].rows,r=rows[i],c=o.scope.conditions
+ const caption=`<div class="spread socSub"><h2>Преступность и власть · ${r.year}</h2>${socTrack()}</div>`
+ if(!i)return caption+`<section class="card"><p>По итогам выборов назначено ${r.politics.officeholders} человек. Первые данные о нарушениях появятся в 2027 году.</p>${socGoto('justice',1,'К первому году')}</section>`
+ const civilBack=r.restored-r.publicRestored,missing=r.crimes-r.casesReported
+ const sum=k=>rows.slice(1,i+1).reduce((a,b)=>a+b[k],0)
+ const status={proved:'Доказано',dismissed:'Не доказано',unfunded:'Нет средств',hidden:'Нет сигнала'}
+ const steps=[['Нарушения',r.crimes],['Поступил сигнал',r.casesReported],['Проверено',r.investigated],['Доказано',r.convicted]]
+ const subject=x=>x.office?(x.office===101?'Губернатор':x.office>65?'Сенатор':'Депутат')+' · '+o.parties[x.party]:'Житель'
+ return caption+`
+ <div class="socStats">${socCard('Нарушения',socNum(r.crimes),socNum(r.civilianCases)+' со стороны граждан')}${socCard('Коррупция',r.corruption,'Взяток · '+r.bribes)}${socCard('Отстранены',r.removed,'За весь срок · '+sum('removed'))}${socCard('Не возвращено','$'+socCompact(r.illegalNet),'После взыскания дохода')}</div>
+ <div class="socGrid">
+ <section class="card"><h2>От нарушения до решения</h2>
+ <div class="socBars">${steps.map(([label,n])=>`<div><span>${label}</span><div><i style="width:${100*n/Math.max(1,r.crimes)}%"></i></div><b>${socNum(n)}</b></div>`).join('')}</div>
+ <p>Без сигнала · ${missing}. Без финансирования · ${r.casesReported-r.investigated}. Недостаточно доказательств · ${r.investigated-r.convicted}.</p>
+ ${socLine('Доступно на проверки',socCash(r.auditAvailable))}${socLine('Потрачено по $1 500 за дело',socCash(r.auditCost))}
+ <small>Наблюдатель видит все события. Избиратели узнают о доказанных нарушениях.</small></section>
+ <section class="card"><h2>Куда ушли деньги</h2><p>Потоки за ${r.year} год в долларах 2026 года.</p>
+ ${socLine('От пострадавших семей',socCash(r.civilianLoss))}${socLine('Возвращено семьям',socCash(civilBack))}
+ ${socLine('Присвоено из казны',socCash(r.publicLoss))}${socLine('Взятки из касс компаний',socCash(r.bribeCash))}
+ ${socLine('Возвращено и изъято в казну',socCash(r.publicRestored))}${socLine('Штрафы нарушителей',socCash(r.fines))}
+ ${socLine('Итог для бюджета с расходами',socDiff(r.justiceNet)+' $')}
+ <small>У нарушителей осталось за весь срок ${socCash(sum('illegalNet'))} до штрафов. Сумма штрафов за тот же период — ${socCash(sum('fines'))}.</small></section></div>
+ ${socTrend(o,i,socJusticeMetrics,'crimeMetric')}
+ <section class="card"><h2>Дела и участники</h2><p>До 12 эпизодов за год. В начале списка — дела выбранной семьи и политиков. Участники вымышлены.</p>
+ ${r.cases.length?table(['Получатель','Житель / семья','Источник','Доход, $','Возврат, $','Штраф, $','Итог'],r.cases.map(x=>socRow([subject(x),x.person+' / '+x.household,x.sponsor?'Компания «'+x.sponsor+'»':x.office?'Бюджет':'Семья №'+x.victim,socNum(x.amount),socNum(x.returned),socNum(x.fine),status[x.status]])).join('')):'<p>В этом году эпизодов нет.</p>'}
+ <div class="socGrid"><div><h3>Последствия для власти</h3><p>Отстранение после доказанной коррупции. Дальше партия теряет поддержку. Эффект затухает с каждым годом.</p>
+ ${socLine('Занято должностей',r.politics.officeholders)}${socLine('Губернатор',r.politics.governorPerson?'Житель №'+r.politics.governorPerson:'—')}${socLine('Влияние скрытых выплат на голосование',socDiff(r.politics.illicitPressure,3)+' п. п.')}</div>
+ <div><h3>Условия этого года</h3>${socLine('Выявление',r.oversight+'%')}${socLine('Штраф',r.sanction+'%')}${socLine('Оценка риска наказания агентами',socNum(r.realizedRisk,2)+'%')}
+ <small>Базовый риск граждан · ${c.citizen}%. Политиков · ${c.official}%. Это множители исходных частот.</small></div></div></section>`
+}
+function socMarket(o,i){
+ const s=socState,r=o.paths[s.track].rows[i],c=o.scope.conditions,initial=o.paths.base.rows[0]
+ const caption=`<div class="spread socSub"><h2>Рынок жилья · ${r.year}</h2>${socTrack()}</div>`
+ const scale=`<p>В начале ${socNum(initial.corporate)} объектов у ${initial.firms.length} компаний. ${o.affected==null?'Лимит не задан.':'Под действие лимита попадает '+socNum(o.affected)+' ('+socNum(100*o.affected/Math.max(1,initial.corporate),1)+'%).'} Портфели синтетические и меняются с размером выборки.</p>`
+ if(!i)return caption+`<section class="card">${scale}${socCompanies(r.firms)}${socGoto('market',1,'Первый год')}</section>`
+ return caption+`<div class="socStats">${socCard('К продаже за год',socNum(r.forced),'Включая прошлые обязательства')}${socCard('Купили жильцы',socNum(r.buyouts),'Из обязательных продаж')}${socCard('Кооператив',socNum(r.coop),socCash(r.cooperativeCost))}${socCard('Без сделки',socNum(r.unsold),'Остаются у владельца')}</div>
+ <section class="card">${scale}
+ <div class="socGrid"><div><h3>Исполнение закона</h3>
+ ${socLine('Сверх лимита на конец года',socNum(r.excess))}${socLine('Последний год исполнения',r.deadline??'—')}
+ ${socLine('Взыскано с компаний',socCash(r.complianceFines))}${socLine('Остаток фонда выкупа',socCash(r.pool))}
+ <small>Выкуп за ${c.offer}% оценки. Исходная готовность жильцов · ${c.takeup}%. По истечении срока непроданное жильё остаётся на балансе. Начисляется до $1 200 за объект в год.</small></div>
+ <div><h3>Деньги кредиторов</h3>${socLine('Ипотека выдана',socCash(r.issued))}${socLine('Не хватило кредита',socNum(r.creditDenied))}${socLine('Взыскано объектов',r.defaults)}${socLine('Потери кредиторов',socCash(r.bankLoss))}${socLine('Осталось для выдачи',socCash(r.credit))}</div></div></section>
+ ${socTrend(o,i,socMarketMetrics,'marketMetric')}
+ <section class="card"><h2>Хватает ли жилья для новых семей</h2>
+ <p>Сначала заселяются свободные объекты в районе. Стройку кооператив оплачивает из накопленной выручки по аренде за вычетом расходов. Если средств не хватает, молодой житель остаётся с семьёй и может попробовать снова.</p>
+ <div class="socGrid"><div>${socLine('Начали жить отдельно',socNum(r.departures))}${socLine('Отложили переезд',socNum(r.deferred))}${socLine('Построено за год',socNum(r.built))}${socLine('Пустует на конец года',socNum(r.units-r.homes))}</div>
+ <div>${socLine('Стройка за год',socCash(r.constructionCost))}${socLine('Поступило от аренды',socCash(r.retainedRent))}${socLine('Содержание пустого жилья',socCash(r.coopVacancy))}${socLine('Остаток на стройку',socCash(r.development))}</div></div>
+ <small>Затраты на пустующие объекты у компаний · ${socCash(r.firmVacancy)}. У частных инвесторов · ${socCash(r.privateVacancy)}. Фонд выкупа ведётся отдельно.</small></section>
+ <section class="card"><h2>Кто скупает жильё</h2><p>Компании и частные инвесторы конкурируют за выставленные объекты. Высокая цена, расходы на управление и нехватка ликвидных средств сокращают спрос.</p>
+ <div class="socGrid"><div>${socLine('Куплено компаниями',r.acquired)}${socLine('Частными инвесторами',r.investorPurchases)}${socLine('Было несколько покупателей',r.contested)}</div><div>
+ ${socLine('Объектов у семей-инвесторов',r.holdings)}${socLine('Самый крупный частный портфель',r.topInvestor)}${socLine('Крупнейшая компания',r.biggest)}</div></div>
+ ${socCompanies(r.firms)}<small>Покупки компаний и выручка от продаж в таблице приведены с начала 2027 года.</small></section>`
 }
 function socTrack(){
  return `<select aria-label="Ветка расчёта" onchange="socState.track=this.value;socRender()">${options(socBranches,socState.track)}</select>`
 }
 function socEffects(o,i){
  const s=socState,r=o.paths[s.track].rows[i],u=o.paths.base.rows[i],d=o.paths.law.rows[i],v=o.paths.voted.rows[i]
- const n=o.paths.law.rows[1],cap=o.affected!=null
- const changes=socDiff(n.owners-o.paths.base.rows[1].owners)
+ const first=o.proposal.start-2026,n=o.paths.law.rows[first],cap=o.affected!=null&&n
+ const changes=n?socDiff(n.owners-o.paths.base.rows[first].owners):'—'
  return `<section class="card"><div class="spread"><h2>Три траектории</h2><select aria-label="Показатель графика" onchange="socState.field=this.value;socRender()">${options(socFields,s.field)}</select></div>
  <p>К концу ${2026+o.scope.years} года · ${socOutcome(o).toLowerCase()}. До вступления в силу ветка с голосованием совпадает с исходной.</p>
  ${socChart(o,s.field,i)}</section>
- ${cap?`<section class="card"><h2>Что будет при введении в 2027 году</h2>
- <p>Из ${socNum(n.forced)} объектов сверх лимита жильцы выкупят ${socNum(n.buyouts)}, остальные ${socNum(n.coop)} перейдут кооперативу. Аренда сохраняется. Внешнему покупателю потребуется ${socCash(n.cooperativeCost)}.</p>
+ ${cap?`<section class="card"><h2>Что будет при введении в ${n.year} году</h2>
+ <p>Из ${socNum(n.forced)} объектов, подлежащих продаже в этом году, жильцы выкупят ${socNum(n.buyouts)}, ${socNum(n.coop)} перейдут кооперативу. Без сделки останутся ${socNum(n.unsold)}. Аренда сохраняется. Внешнему покупателю потребуется ${socCash(n.cooperativeCost)}.</p>
  <p>Изменение числа семей в собственном жилье относительно обычного года — <b>${changes}</b>. В обеих ветках часть семей покупает жильё самостоятельно.</p></section>`:''}
  <section class="card"><h2>Сравнение · ${r.year}</h2>
- ${table(['Показатель','Без реформы','Сразу с 2027','После голосования','Δ после голосования'],Object.entries(socFields).map(([k,name])=>{
+ ${table(['Показатель','Без реформы','Без голосования','После голосования','Δ после голосования'],Object.entries(socFields).map(([k,name])=>{
  const places=k==='gini'?5:1
  return socRow([name,...[u,d,v].map(row=>socNum(row[k],places)),socDiff(v[k]-u[k],places)])
  }).join(''))}
+ <p>В декабре 2026 года учтено ${socNum(o.paths.base.rows[0].primaryJobs)} рабочих мест в помесячном расчёте. Вместе с оценкой остальных работающих взрослых по возрастным группам — ${socNum(o.paths.base.rows[0].employees)}. Далее работает годовая модель спроса на труд.</p>
+ ${o.scope.branch?`<p>Декабрь после поправок. Продолжены параметры ${Object.keys(o.scope.carried).join(', ')}. Формулы · ${o.scope.schedules.join(', ')||'—'}. Только в исходном балансе · ${o.scope.skipped.join(', ')||'—'}.</p>`:''}
  <small>Капитал семьи включает жильё за вычетом ипотеки, долю бизнеса, накопления, залог и инвестиции за вычетом долгов. Для Джини и доли верхних 10% отрицательный капитал считается нулевым.</small></section>
  <section class="card"><div class="spread"><h2>Жильё и денежные потоки · ${r.year}</h2>${socTrack()}</div>
  ${i?`<div class="socGrid"><div>${socLine('Обязательные продажи',socNum(r.forced))}${socLine('Из них выкупы жильцами',socNum(r.buyouts))}${socLine('Внешний кооператив',socCash(r.cooperativeCost))}${socLine('Новые покупки компаний',socNum(r.acquired))}${socLine('Средняя аренда в месяц',socCash(r.rentMean))}</div><div>
@@ -260,6 +376,7 @@ function socFamilies(o,i){
  <div><h3>Жители по поколениям</h3>${r.generations.map((n,j)=>socLine(j===0?'Взрослые 2026 года':j===1?'Дети первого поколения':'Поколение '+(j+1),socNum(n))).join('')}</div></div></section>
  <section class="card"><h2>Семья №${o.scope.follow} и её потомки</h2>
  <p>${f?`В ${r.year} году семья №${f.household} · ${f.adults} взр. · ${f.children} дет. · ${socRoles[f.district]} · объект №${f.unit} · ${title(f.owner)}`:'В этой линии не осталось наблюдаемых членов семьи.'}</p>
+ ${f?`<div class="socGrid"><div>${socLine('Инвестиционные объекты семьи',f.rentalUnits)}${socLine('Чистый ущерб семье за всё время',socCash(f.crimeLoss))}</div><div>${socLine('Невозвращённый доход жителя',socCash(f.proceeds))}${socLine('Штрафы жителя',socCash(f.fines))}</div></div>`:''}
  <p>Прослеживаем первого взрослого и после его смерти старшего из живых детей. Измените номер начальной семьи в условиях расчёта.</p>
  ${table(['Год','Житель','Возраст','Семья','Доход, $','Ипотека, $','Фонд, $','Капитал, $','Квинтиль'],path.rows.slice(0,i+1).map(x=>{
  const p=x.profile
@@ -269,6 +386,22 @@ function socFamilies(o,i){
  <p>В строках — положение родительской семьи, в столбцах — нынешнее положение выросших детей 25–44 лет, живущих отдельно. Квинтиль 1 соответствует нижним 20% по капиталу, 5 — верхним 20%.</p>
  ${moved?table(['От родителей ↓','1','2','3','4','5'],r.mobility.map((row,k)=>socRow([k+1,...row.map(n=>socNum(n))])).join('')):'<p>Пока нет выросших детей с отдельным бюджетом.</p>'}
  ${ancestry.length?`<details><summary>Переходы между семьями · первые ${ancestry.length}</summary>${table(['Год','От семьи','К семье','Чистая сумма, $','Объект №','Бизнес, $','Налог, $'],ancestry.map(a=>socRow([a.year,a.source,a.recipient,socNum(a.amount),a.unit??'—',socNum(a.business),socNum(a.tax)])).join(''))}</details>`:''}</section>`
+}
+function socChecks(t) {
+ const a=t.sensitivity,h=t.history
+ const lines=keys=>Object.entries(socPresets).map(([k,[name]])=>socRow([name,...keys.map(key=>socNum(a[k].averages[key],1))])).join('')
+ return `<section class="card"><h2>Проверка начальных условий</h2>
+ <p>Один закон, восемь наборов условий. Каждый проверен на одних и тех же 20 выборках семей. В таблицах — средние за 2027 год при немедленном исполнении.</p>
+ <h3>Контроль и нарушения</h3>
+ ${table(['Условия','Нарушения','Коррупция','Проверки','Доказано','Отстранены','Осталось у нарушителей, $','Проверки, $'],lines(['crimes','corruption','investigated','convicted','removed','illegalNet','auditCost']))}
+ <p>Слабый контроль — 10% выявления и $1 на жителя. Сильный — 90% и $30. После возврата незаконного дохода штраф учитывается отдельно. Эти числа описывают эксперимент.</p>
+ <h3>Рынок жилья</h3>
+ ${table(['Условия','Выкупы','Кооператив','Без сделки','Сверх лимита','Отказ в кредите','Фонд потратил, $'],lines(['buyouts','coop','unsold','excess','creditDenied','cooperativeCost']))}
+ <p>Вариант с малым спросом задаёт 25% исходной готовности. Дефицит кредита обнуляет начальный резерв. Погашенные долги пополняют его. При поэтапной продаже часть обязательств ещё не наступила.</p></section>
+ <section class="card"><h2>Проверка по доле собственников</h2>
+ <p>К доле семей в собственном жилье в каждом исходном обследовании Колорадо прибавляем годовое изменение в модели без реформы (${socDiff(h.drift,2)} п. п.). Сравниваем с очередной выборкой ACS.</p>
+ ${table(['Год','До, %','Расчёт, %','Наблюдение, %','Ошибка, п. п.'],h.rows.map(r=>socRow([r.year,socNum(r.start,2),socNum(r.estimate,2),socNum(r.actual,2),socDiff(r.error,2)])).join(''))}
+ <p>Средняя абсолютная ошибка — ${socNum(h.mae,2)} п. п., при неизменной доле — ${socNum(h.flatMae,2)} п. п. ${h.mae>h.flatMae?'В этой проверке сохранение исходной доли точнее.':''} Две пары лет позволяют оценить переносимость одной величины. Преступность и коррупция по этим данным не проверялись.</p></section>`
 }
 function socStudy(o){
  const t=o.study,ci=socState.confidence,m=t.intervals[ci]
@@ -281,7 +414,7 @@ function socStudy(o){
  <p>В ${t.adopted} из ${t.count} прогонов правило успело вступить в силу к 2046 году. Сравнение охватывает 20 населений по 10 000 семей, seed 42–61. Для каждого использованы одни и те же события во всех трёх ветках.</p>
  <h3>Введение в 2027 году</h3>${table(['Показатель','Среднее',ci+'% ДИ'],rows(labels))}
  ${['law','voted'].map(k=>`<h3>${socBranches[k]} · изменение к 2046 году</h3>${table(['Показатель','Среднее',ci+'% ДИ'],rows(Object.fromEntries(Object.keys(socFields).filter(key=>m[k+'_'+key]).map(key=>[k+'_'+key,socFields[key]]))))}`).join('')}
- <p>Отдельные интервалы Стьюдента для средних по симуляциям. Они не учитывают погрешность допущений и не показывают шансы реального принятия закона.</p></section>`
+ <p>Отдельные интервалы Стьюдента для средних по симуляциям. Они не учитывают погрешность допущений и не показывают шансы реального принятия закона.</p></section>${socChecks(t)}`
 }
 function socExport(){
  const o=socState.out

@@ -65,14 +65,21 @@ def stakes(family,terms,idx):
     actor = np.zeros(6)
     strength = 0.
     for k,v in terms.items():
-        if k=="cap":
+        if k.endswith("_below") or k in ("phase","startYear","endYear"):
+            continue
+        if k in ("oversight","fine","audit","ban"):
+            size = np.clip((v-getattr(family.conditions,k))/max(1,getattr(family.conditions,k)),-1.,1.)
+            harmed = h.harmed[home]>0
+            scale += (.08+.23*harmed-.30*(p.record[idx]>0))*size
+            actor += np.array([.50,.62,-.25,-.20,.40,.65])*size
+        elif k=="cap":
             stock = b.start
-            size = max(.015,float(np.maximum(stock-v,0).sum())/max(1,stock.sum()))
+            size = float(np.maximum(stock-v,0).sum())/max(1,stock.sum())
             affected = (kind>=0) & (stock[kind.clip(0)]>v)
             scale += (renter*.19+affected*.16-owner*.10)*size
             actor += np.array([1.,.51,-1.,-.37,-.31,.15])*size
         elif k=="rent_growth":
-            size = max(.015,min(1,(330-v)/330))
+            size = max(0.,min(1,(330-v)/330))
             scale += (renter*.43-owner*.08)*size
             actor += np.array([1,.65,-1,-.38,-.24,.23])*size
         elif k=="wage":
@@ -86,6 +93,8 @@ def stakes(family,terms,idx):
         elif k in ("child","senior","dividend"):
             size = min(1,v/300)
             eligible = {"child":h.kids[home]>0,"senior":p.age[idx]>=65,"dividend":np.ones(len(idx),bool)}[k]
+            if k+"_below" in terms:
+                eligible &= h.gross[home]<terms[k+"_below"]*12
             scale += (.41*eligible-.1)*size
             actor += np.array([.78,.73,-.35,-.65,-.27,.14])*size
         elif k=="inherit":
@@ -121,8 +130,17 @@ class Politics:
         # Prior opinion moves slowly in more habitual voters. The news audience
         # and the size of each contributor pool are re-derived every year.
         base = .502 + delta + .045*h.stress[home] + .018*(p.craft[idx]-55)/45
-        if active:
-            base += np.where(h.stress[home],-.09,.02)
+        # Observed personal exposure, never a generic bonus for passing a bill.
+        # Household stress, arrears and victimization form persistent interests.
+        if "cap" in rules:
+            stake = np.isin(home, b.controller[b.start>rules["cap"]])
+            base -= .16*stake
+        if "rent_growth" in rules:
+            exposed = (b.rent[h.unit[home]]*12 > h.gross[home]*.30) & renter
+            base += .09*exposed*(rules["rent_growth"]<330)
+        if active and any(k in rules for k in ("child","senior","dividend","income","wage")):
+            base += np.where(h.stress[home],-.09,.02)*np.minimum(1,np.abs(delta)*5)
+        scandals = family.oversight.scandals.copy()
         inertia = .17+.36*p.habit[idx]/100
         neutral = center*inertia+(1-inertia)*base
         reach = rng.get(ids,"news",100)<(50+np.minimum(35,p.age[idx]//2))
@@ -157,6 +175,9 @@ class Politics:
         governor_roll = float(rng.get([0],"veto",10000)[0])/10000
         voter_affinity = .16*(renter*1.-owner*.65)+.04*h.stress[home]-.10*(h.business[home]>0)
         influence = np.tanh(lobby/(total*5))*stances*.087
+        # Undetected payments influence the housing bloc separately from legal lobbying.
+        illicit = .065 * family.oversight.capture * stances[2]
+        influence[2] += illicit
         campaign_reach = np.tanh(campaign/(total*12))
         persuasion = campaign_reach*stances*.048
         news = .104*stances[-1]*reach if channels["media"] else 0.
@@ -186,6 +207,9 @@ class Politics:
                 utilities += platform[:,None]*(opinion-.5)*1.8
                 if self.governor is not None:
                     utilities[self.governor] += (.12-.65*h.stress[home])
+                # Voters see adjudicated cases only. Unobserved misconduct is
+                # absent from electoral inputs, including the media channel.
+                utilities -= .14*np.tanh(scandals[:,None]/3)*(.5+.5*reach*channels["media"])
                 utilities = utilities.clip(.015)
                 cum = np.cumsum(utilities/utilities.sum(axis=0),axis=0)
                 votes = (draws>=cum[0]).astype(int)+(draws>=cum[1])
@@ -238,6 +262,11 @@ class Politics:
                      disabled=(i==1 and not has_union) or (i==5 and not channels["media"])))
         result.update(actors=parties, funding=shares.sum(axis=0).tolist(),members=int(member.sum()),totalLobby=int(lobby.sum()),
                       audience=int(reach.sum()) if channels["media"] else 0,active=active)
+        result["illicitPressure"] = round(float(illicit)*100,3)
+        result["scandals"] = np.round(scandals,3).tolist()
+        result["officeholders"] = family.oversight.appoint(p,result,rng)
+        governor = family.oversight.seats[100]
+        result["governorPerson"] = int(p.id[governor]) if governor>=0 else None
         p.opinion[idx] = opinion
         self.cohorts = cohorts
         self.governor = result["governor"]
