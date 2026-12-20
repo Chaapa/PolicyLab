@@ -59,7 +59,7 @@ def summary(rows,model):
     for key,(title,clauses,settings) in SCENARIOS.items():
         group = [r for r in rows if r["variant"]==key]
         for r in group:
-            if (int(r["sectorError"]) or int(r["checks"])<len(PATHS)*YEARS*9
+            if (int(r["sectorError"]) or int(r["checks"])<len(PATHS)*YEARS*11
                     or int(r["firstDirect"])>int(r["firstGroup"])
                     or (key=="group" and (int(r["newAffiliates"]) or int(r["firstHidden"])))
                     or (key=="unfunded" and (int(r["investigated"]) or int(r["convicted"])))

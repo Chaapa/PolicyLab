@@ -37,6 +37,12 @@ class Conditions:
     agenda: int = 0
     affiliate: int = 0
     filing: int = 25000
+    companies: int = 8
+    concentration: int = 100
+    divorce: int = 15
+    maintenance: int = 300
+    arrivals: int = 3
+    exits: int = 3
 
     def __post_init__(self):
         for key, value in asdict(self).items():
@@ -57,7 +63,8 @@ LIMITS = dict(cooperative=(0, 1000000), mortgages=(0, 1000000), offer=(0, 100),
               learning=(0, 100), peers=(0, 100), land=(0, 2000), exports=(25, 160),
               imports=(50, 250), orders=(0, 250), loanRate=(0, 36), creditSupply=(0, 200),
               payrollRisk=(0,500), contractRisk=(0,500), crosscheck=(0,100), debar=(0,50),
-              discipline=(0,100), agenda=(0,1), affiliate=(0,1), filing=(0,10000000))
+              discipline=(0,100), agenda=(0,1), affiliate=(0,1), filing=(0,10000000),
+              companies=(1,64),concentration=(0,100),divorce=(0,200),maintenance=(0,3000),arrivals=(0,50),exits=(0,50))
 INITIAL = Conditions()
 
 

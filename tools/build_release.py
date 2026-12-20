@@ -12,7 +12,7 @@ from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile
 
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "PolicyLab-0.21.2-Windows.zip"
+OUT = ROOT / "PolicyLab-0.22-Windows.zip"
 CO = Path("data/regions/US/CO")
 SOURCES = {
     "policylab": {".py", ".csv", ".css"},
@@ -61,7 +61,7 @@ def contents():
     for folder, names in (("demo", DEMO), ("diagnostics", "draws.csv monte_carlo.csv settings.json"),
                           ("colorado", RUN + " " + REPORTS), ("sharing", RUN),
                           ("economy", ECONOMIC), ("cycles", ECONOMIC),
-                          ("society", "comparison.json seeds.csv conditions.csv behavior.csv stress.json stress.csv"),
+                          ("society", "comparison.json seeds.csv conditions.csv behavior.csv stress.json stress.csv families.json families.csv concentration.csv"),
                           ("scale", "panels.json estimates.json panels.csv training.csv "
                                     "validation-panels.json validation-estimates.json validation-panels.csv"),
                           ("agents", RUN + " baseline_personal.parquet bill_personal.parquet personal_draws.csv")):
@@ -105,6 +105,8 @@ def verify_society():
     from policylab.society.settings import INITIAL, model_id
     from tools.society_study import LONG, VARIANTS
     from tools.society_stress import verify as verify_stress
+    from tools.society_families import verify as verify_families
+    verify_families(ROOT/"runs"/"society")
     verify_stress(ROOT/"runs"/"society")
     root = ROOT / "runs" / "society"
     study = json.loads((root / "comparison.json").read_text(encoding="utf-8"))

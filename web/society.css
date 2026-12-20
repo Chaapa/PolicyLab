@@ -63,7 +63,7 @@
 .socChairs span{display:block;color:white;text-align:center;padding:4px 0;font-weight:700}
 .socLine{display:flex;align-items:baseline;gap:9px;justify-content:space-between;font-size:13px;padding:10px 0;border-top:1px solid #e6ecf1}
 .socLine span{color:var(--muted)}
-.socLine strong{text-align:right}
+.socLine strong{text-align:right;min-width:0;overflow-wrap:anywhere}
 .socImpact{display:inline-flex;justify-content:flex-end;align-items:center;width:62px;margin-right:6px}
 .socImpact i{height:7px;border-radius:3px}
 .socPivot{color:#076b60;background:#dff5ee;border-radius:5px;padding:3px 6px}

@@ -26,16 +26,25 @@ class Properties:
         self.crews = self.land.copy()
         self.needs = np.zeros(self.districts,dtype=np.int64)
         self.lots = 0
-        self.n = max(1, round(n / 1250))
+        self.n = conditions.companies
         self.names = [COMPANIES[i % len(COMPANIES)] + (f" {1+i//8}" if i>=8 else "")
                       for i in range(self.n)]
-        # Scale the number of firms with the sample. Preserve the reference draw
-        # at 10,000 households. Partial groups use the same portfolio weights.
+        # A landlord's whole block stays together, including vacant dwellings.
+        # Place its midpoint in the target distribution by units, not landlords.
         draw = rng.get(l.id, "portfolio", 100)
-        weights = np.resize([25,15,12,9,7,5,4,3], self.n).astype(float)
-        cut = weights.cumsum() * 80 / weights.sum()
-        group = np.searchsorted(cut, draw, side="right")
-        group[draw>=80] = PRIVATE
+        # Blend uniform shares with the synthetic profile using integer arithmetic.
+        # Company count and total corporate stock stay fixed for this comparison.
+        profile = np.resize(np.array([25,15,12,9,7,5,4,3],dtype=np.int64), self.n)
+        weight = conditions.concentration
+        weights = (100-weight)*profile.sum()+weight*self.n*profile
+        corporate = np.flatnonzero(draw<80)
+        order = corporate[np.argsort(rng.get(l.id[corporate],"opening block",2**40),kind="stable")]
+        block_size = l.units[order]
+        midpoint = 2*block_size.cumsum()-block_size
+        group = np.full(len(l.id),PRIVATE,dtype=int)
+        if block_size.sum():
+            group[order] = np.searchsorted(2*block_size.sum()*weights.cumsum(),
+                                           midpoint*weights.sum(),side="left")
         occupied = a.landlord >= 0
         vacant = l.units-count(a.landlord[occupied], len(l.id))
         extra = np.repeat(l.id,vacant)

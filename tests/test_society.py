@@ -151,10 +151,10 @@ def test_demography_liquidity_and_inheritance(settled):
     for year in range(2027,2077):
         family.year(year,{"inherit":1200,"cap":0})
         prev,row = family.history[-2:]
-        assert row["population"]==prev["population"]+row["births"]-row["deaths"]
+        assert row["population"]==prev["population"]+row["births"]-row["deaths"]+row["arrived"]-row["leftState"]
         assert sum(row["regions"])==sum(row["generations"])==row["population"]
-        assert row["homes"]==prev["homes"]+row["departures"]-row["families"]-row["estates"]
-        assert row["budget"]==(prev["budget"]+row["unclaimed"]+row["inheritTax"]+row["tax"]-row["aid"]
+        assert row["homes"]==prev["homes"]+row["departures"]-row["families"]-row["estates"]+row["enterHomes"]-row["exitHomes"]
+        assert row["budget"]==(prev["budget"]-row["careCost"]+row["unclaimed"]+row["inheritTax"]+row["tax"]-row["aid"]
                                 +row["justiceNet"]+row["complianceFines"]+row["industrialNet"])
         assert not any(row[k] for k in ("firmError","lenderError","budgetError","crimeError"))
         assert row["owners"]>=row["mortgages"] and row["corporate"]==0

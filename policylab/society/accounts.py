@@ -8,7 +8,7 @@ def reconcile(family, e, household_change, prior_firms, prior_credit, prior_pool
     untracked_sales = e["sellers"]-e["proceeds"]-e["privateSales"]
     untracked_investments = e["acquisitionCost"]+e["privateCost"]-e["privateProceeds"]
     services = e["paid"]-e["amortized"]-e["netRent"]-e["privateRent"]-e["retainedRent"]
-    external = (e["estateOutside"]-e["mergerSale"]-e["auction"]+untracked_sales+untracked_investments+
+    external = (-e["migrationCash"]-e["exitLoan"]+e["estateOutside"]-e["mergerSale"]-e["auction"]+untracked_sales+untracked_investments+
                 services+e["privateVacancy"]+e["firmVacancy"]+e["coopVacancy"]+e["auditCost"]+
                 e["tuition"]+e["structureCost"]+e["constructionCost"]-e["sitePay"]-e["outsidePay"]-e["pensions"]-e["returns"])
     foreign = 100*external+e["industryOutside"]-family.plants.materials

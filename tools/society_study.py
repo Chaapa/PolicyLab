@@ -60,6 +60,7 @@ def compare_paths(run,proposal,reference):
             **{"enacted_"+k:sum(b["key"]==k for b in enacted) for k in AMENDMENTS},
             **{k:last[k] for k in ("employees","domesticJobs","plantsOpen","stressed","median","budget","owners","price","topInvestor")},
             **{k:sum(r[k] for r in rows[1:]) for k in ("newFirms","plantClosures","sectorOutput","built","deferred",
+                "arrived","leftState","divorces","sharedEstates","supportPaid","careCost",
                 "learnedChoices","peerChoices","retrained","ventureCash","productionCredit","businessDefaults","recovered","payrollCases","undeclaredPay","payrollTax",
                 "payrollBack","kickbacks","kickbackCash","kickbackBack","favoredOrders","blockedOrders","orders",
                 "newBans","extraSignals","linkedProved","repeatDeals","investigated","convicted","auditCost",

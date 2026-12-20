@@ -89,6 +89,7 @@ def calculate(run,proposal,*,years,follow,branch,channels,details=True,condition
             row["lobby"] = politics["totalLobby"]
             row["politics"] = politics
         paths[path] = dict(rows=households.history,audit=review(households.history,run.layout),
+                           subjectLeft=bool(households.p.emigrated[households.subject]),
                            inheritances=households.receipts[:70],
             purchases=households.moves[:60],effective=effective,firstApplied=first_applied)
     first = paths["base"]["rows"][0]

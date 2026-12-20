@@ -60,7 +60,7 @@ def test_reorganisation_requires_assets_and_real_payment(settled):
 
 def test_unknown_parents_and_joint_fines(settled):
     assert len(set(groups(np.array([-1,-1,50,50,65]))))==4
-    f=Families(settled)
+    f=Families(settled,conditions=replace(INITIAL,companies=2))
     b=f.units
     b.controller[:]=0
     b.balance[:]=[120,350]

@@ -18,6 +18,14 @@ def check_year(previous,r,layout):
     errors = ("error","mortgageError","firmError","lenderError","budgetError","buildingError",
               "crimeError","sectorError","industrialError")
     checks = dict(
+        demography=(r["population"]==previous["population"]+r["births"]-r["deaths"]+r["arrived"]-r["leftState"]
+               and r["homes"]==previous["homes"]+r["departures"]-r["families"]-r["estates"]+r["enterHomes"]-r["exitHomes"]
+               and r["migrationCash"]==r["entryCash"]-r["exitCash"]+r["exitEquity"]-r["exitBills"]),
+        custody=(r["children"]==r["residentCare"]+r["publicCare"]+r["kinCare"]
+               and r["careCost"]==6900*(r["publicCare"]+r["kinCare"])
+               and r["supportPaid"]+r["supportArrears"]+r["supportClosed"]==
+                   previous.get("supportArrears",0)+r["supportDue"]
+               and r["divorces"]<=r["departures"] and r["sharedEstates"]*2<=r["heirs"]),
         accounts=all(r[k]==0 for k in errors) and len(r["months"])==12 and all(m["error"]==0 for m in r["months"]),
         stock=(r["units"]==previous["units"]+r["built"] and r["homes"]<=r["units"]
                and r["corporate"]==sum(portfolios.values()) and r["owners"]+r["corporate"]+r["holdings"]<=r["units"]
