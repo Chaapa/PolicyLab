@@ -170,9 +170,58 @@ def personal_accounts(previous,r):
             and r["sectors"].get("insuranceFund",0)==-100*r["coverPaid"])
 
 
+def staffed(r):
+    mode,unit = r["careMode"],r["careOverhead"]
+    cap,limit = r["careBudget"],r["issueLimit"]
+    authorized = cap if limit is None else min(cap,max(0,r["careOpening"]+limit))
+    if not (mode in (1,2,3,4) and 0<unit and 0<r["careWage"] and 0<=cap
+            and (mode!=1 or cap==0) and (mode==2 or r["careAdded"]==0)
+            and (mode in (3,4) or r["careDiscount"]==0)
+            and r["fundingCash"]==r["careOpening"]-r["carePublic"]+r["industrialNet"]+r["tax"]
+            and 0<=r["careUnused"]==authorized-r["carePublic"]<=r["careAuthorized"]==authorized
+            and r["carePublic"]==r["careDiscount"]+r["careExpansion"]
+            and r["careExpansion"]==unit*r["careAdded"]
+            and 0<=r["careNoRequest"]<=r["careShortHomes"]<=r["homes"]
+            and bool(r["careShortHomes"])==bool(r["timeShort"])
+            and 0<=r["careHelped"]<=r["careBuyers"] and bool(r["careHelped"])==bool(r["careDiscount"])
+            and 0<=12*r["careStaff"]<=r["careStaffHours"]<=1800*r["careStaff"]
+            and r["careStaff"]<=r["employees"] and r["careStaffHours"]<=r["workHours"]
+            and 0<=r["carePayroll"]==r["careStaffHours"]*r["careWage"]<=r["payroll"]
+            and r["careInputs"]==unit*(r["nurseryUsed"]+r["nannyUsed"]+r["careAdded"])
+            and r["sectors"].get("careSupplies")==100*r["careInputs"]
+            and 0<=r["careSurplus"]==r["careReceipts"]-r["carePayroll"]-r["careInputs"]):
+        return False
+    fields = ("base","available","capacity","used","demand","shifts","added",
+              "payroll","inputs","paid","discount","receipts")
+    remaining = None
+    hours = added = aid = 0
+    for key,b in sorted(r["providers"].items(),key=lambda x:(x[1]["rate"],x[0]!="nursery")):
+        ratio = 5 if key=="nursery" else 1
+        if (b["ratio"]!=ratio or b["rate"]<unit+(r["careWage"]+ratio-1)//ratio
+                or len({len(b[k]) for k in fields})!=1 or sum(b["paid"])!=r[key+"Paid"]
+                or 12*sum(b["used"])!=r[key+"Used"]
+                or (remaining is not None and b["available"]!=remaining)):
+            return False
+        remaining = []
+        for values in zip(*(b[k] for k in fields)):
+            base,available,capacity,used,wanted,shifts,more,pay,cost,paid,discount,total = values
+            if (min(values)<0 or capacity!=min(base+more,available*ratio)
+                    or more!=max(0,used-base) or shifts!=min(capacity,wanted)//ratio or used!=shifts*ratio
+                    or pay!=12*shifts*r["careWage"] or cost!=12*(used+more)*unit
+                    or paid+discount!=12*b["rate"]*used or total!=paid+discount+12*more*unit
+                    or (mode==3 and discount>paid) or total<pay+cost):
+                return False
+            remaining.append(available-shifts)
+            hours += 12*shifts
+            added += 12*more
+            aid += discount
+    return (set(r["providers"])=={"nursery","nanny"} and hours==r["careStaffHours"]
+            and added==r["careAdded"] and aid==r["careDiscount"])
+
+
 def services(r):
-    if (r["nurseryPaid"]+r["nannyPaid"]!=r["careReceipts"]
-            or r["sectors"].get("childcare",0)!=100*r["careReceipts"]
+    if (r["nurseryPaid"]+r["nannyPaid"]+r.get("carePublic",0)!=r["careReceipts"]
+            or r["sectors"].get("childcare",0)!=100*r.get("careSurplus",r["careReceipts"])
             or not 0<=r["skilled"]<=r["trainees"] or not r["skilled"]<=r["skillGain"]<=12*r["skilled"]
             or r["skillGain"]>6*r["skilled"] and not r["courseScale"]
             or not 0<=r["careWaiting"]<=r["homes"] or not 0<=r["careBuyers"]<=r["homes"]):
@@ -181,6 +230,8 @@ def services(r):
         return not any(r[k] for k in ("careBuyers","careWaiting","nurseryUsed","nannyUsed","nurseryPaid","nannyPaid"))
     if (r["careBuyers"]>0)!=(r["careReceipts"]>0):
         return False
+    if r.get("careMode"):
+        return staffed(r)
     for name in ("nursery","nanny"):
         book = r["providers"][name]
         if (book["rate"]<1 or len({len(book[k]) for k in ("used","capacity","demand","receipts")})!=1
@@ -222,7 +273,8 @@ def life(previous,r):
         fields = ("workHours","siteHours","awayHours","freeHours","studyUsed","careUsed")
         if (any(r[k]<0 for k in fields) or sum(r[k] for k in fields)!=r["timeBudget"]
                 or r["careUsed"]+r["timeShort"]+r["nannyUsed"]+r["nurseryUsed"]!=r["careNeeded"] or r["timeShort"]<0
-                or r["workHours"]!=sum(m["hours"] for m in r["months"])+r["externalHours"]
+                or r["workHours"]!=sum(m["hours"] for m in r["months"])+r["externalHours"]+r.get("careStaffHours",0)
+                or (r.get("careMode") and r["careOpening"]!=previous["budget"]+r["inheritTax"]+r["unclaimed"])
                 or not 0<=r["workStudents"]<=r["timeStudents"]==r["trainees"]):
             return False
     elif any(r[k] for k in ("workStudents","timeRefused","careUsed","timeShort","studyUsed","workHours","freeHours")):

@@ -285,6 +285,10 @@ class Families:
         industrial = self.plants.operate(self,rng,rules)
         self.industrial = self.plants.industrial
         self.economy.jobs = int(p.work.sum())
+        if self.calendar and self.conditions.careMode:
+            # The industrial market already cleared against the remaining hours.
+            p.wage += self.calendar.staff_pay
+            p.work |= self.calendar.shift>0
         p.union = p.work & np.where(p.union,rng.get(p.id,"leave union",100)>6,
                     rng.get(p.id,"union",1000)<48+65*h.stress[home])
         wages = totals(home,p.wage,len(h.live))
@@ -350,9 +354,11 @@ class Families:
         events["moved"] = int(moved.sum())
         events["migrants"] = int((h.adults[moved]+h.kids[moved]).sum())
         self.book.roster(self)
-        events.update(self.decisions.begin(self,rng))
+        events.update(self.decisions.begin(self,rng,rules.get("wage",BASE.wage)))
         events.update(nurseryPaid=0,nannyPaid=0,careReceipts=0)
         if self.calendar and self.calendar.services:
+            if self.conditions.careMode:
+                events.update(self.calendar.market)
             for key,(_,fee,_) in self.calendar.services.items():
                 self.book.flows[key] = -fee
                 events[key+"Paid"] = int(fee.sum())
@@ -419,7 +425,7 @@ class Families:
                   +events["depositYield"]-events["uninsuredLoss"])
         retired += events["written"]
         loan_error = loan+events["issued"]-retired-events["amortized"]-int(h.loan.sum())
-        budget_error = (self.budget+events["careCost"]-self.history[-1]["budget"]-events["tax"]+events["aid"]
+        budget_error = (self.budget+events["careCost"]+events.get("carePublic",0)-self.history[-1]["budget"]-events["tax"]+events["aid"]
                         -events["inheritTax"]-events["unclaimed"]-events["justiceNet"]-events["complianceFines"]-events["industrialNet"]-events["stateDefault"])
         debt_retired=events["saleDebt"]+events["seizedDebt"]
         recovered=events["saleRecovery"]+events["seizedRecovery"]

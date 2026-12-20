@@ -60,12 +60,15 @@ def family(t,i):
     data = {}
     for key,(paid,charge,requests) in t.services.items():
         data[key] = dict(hours=int(paid[i]),fee=int(charge[i]),requested=int(requests[i]))
+        if hasattr(t,"discounts"):
+            data[key]["subsidy"] = int(t.discounts[key][i])
     return data
 
 
 def close(t,f):
     out = dict(nurseryUsed=0,nannyUsed=0,nurseryPaid=0,nannyPaid=0,careBuyers=0,
-               careWaiting=0,careReceipts=0,careCase=None)
+               careWaiting=0,careReceipts=0,careCase=None,
+               careShortHomes=int((t.short>0).sum()),careNoRequest=int((t.short>0).sum()))
     if not t.services:
         return out
     waiting = np.zeros_like(t.need)
@@ -79,6 +82,8 @@ def close(t,f):
     waiting = np.minimum(waiting,t.need-t.purchased)
     out["careWaiting"] = int((waiting>0).sum())
     out["careBuyers"] = int((t.purchased>0).sum())
+    requested = sum(x[2] for x in t.services.values())
+    out["careNoRequest"] = int(((t.short>0)&(requested==0)).sum())
     if out["careBuyers"]:
         course = totals(t.home,t.course>0,len(t.need))>0
         both = (t.services["nursery"][0]>0)&(t.services["nanny"][0]>0)

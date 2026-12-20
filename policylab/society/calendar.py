@@ -94,7 +94,8 @@ class Calendar:
         if np.any(idle<0) or np.any((self.course>0)!=f.decisions.trained):
             raise ArithmeticError("Unfunded class or overbooked month")
         hours = self.worked.sum(axis=0)
-        employed = (hours+self.site*12)>0
+        service = getattr(self,"shift",0)*12
+        employed = (hours+self.site*12+service)>0
         both = (self.course>0)&employed
         local = int(hours[~self.external].sum())
         if local!=sum(m["hours"] for m in events["months"]):
@@ -108,14 +109,15 @@ class Calendar:
                     workStudents=int(both.sum()),timeRefused=int(self.denied.sum()),
                     careNeeded=int(self.need.sum())*12,careUsed=int(self.care.sum())*12,
                     timeShort=int(self.short.sum())*12,studyUsed=int(self.course.sum())*12,
-                    siteHours=int(self.site.sum())*12,workHours=int(hours.sum()),
+                    siteHours=int(self.site.sum())*12,workHours=int((hours+service).sum()),
                     awayHours=int(self.absent.sum()),freeHours=int(idle.sum()),
                     externalHours=int(hours[self.external].sum()),timeCase=case,
                     careShared=int((totals(home,self.care>0,n)>=2).sum()),**childcare.close(self,f))
 
     def record(self,f,j):
         p = f.p
-        return dict(person=int(p.id[j]),household=int(self.home[j])+1,monthly=self.month,
+        paid = dict(providerHours=int(self.shift[j]),providerPay=int(self.staff_pay[j])) if hasattr(self,"shift") else {}
+        return dict(**paid,person=int(p.id[j]),household=int(self.home[j])+1,monthly=self.month,
                     wage=int(p.wage[j]),gain=int(self.gain[j]),care=int(self.care[j]),study=int(self.course[j]),
                     site=int(self.site[j]),available=int(self.free[j]),refused=bool(self.denied[j]),
                     external=bool(self.external[j]),worked=self.worked[:,j].tolist(),

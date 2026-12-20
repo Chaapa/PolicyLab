@@ -2,7 +2,7 @@
 import numpy as np
 
 from .property import totals
-from . import planning, goals, childcare
+from . import planning, goals, childcare, care_market
 from .calendar import Calendar
 
 CAREER, TRAIN, SAVE, RENTAL, FOUND, CIVIC = range(6)
@@ -23,7 +23,7 @@ class Decisions:
         self.memory = np.zeros((len(p.id),len(PLANS)),float)
         self.scores = self.past = self.social = None
 
-    def begin(self, family, rng):
+    def begin(self, family, rng, wage_floor=None):
         p,h,b = family.p,family.h,family.units
         cfg = family.conditions
         idx = np.flatnonzero(p.alive & (p.age>=18))
@@ -56,7 +56,9 @@ class Decisions:
         years = np.minimum(p.horizon[idx],np.maximum(1,80-p.age[idx]))
         self.years = years
         family.calendar = Calendar(family,idx) if cfg.timeHours else None
-        if family.calendar and (cfg.nurseryHours or cfg.nannyHours):
+        if family.calendar and cfg.careMode:
+            care_market.arrange(family.calendar,family,rng,wage_floor)
+        elif family.calendar and (cfg.nurseryHours or cfg.nannyHours):
             childcare.arrange(family.calendar,family,rng)
         surplus = h.cash[home]-h.arrears[home]-h.adults[home]*13200-h.kids[home]*6900
         stress = h.stress[home]
