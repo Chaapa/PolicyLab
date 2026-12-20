@@ -71,7 +71,7 @@ function proposalWriter(){
  <p>${formulaEdit?'Keep the existing slider values and replace the formula schedule.':'Write in English, Russian or monthly formulas. Checking a new proposal replaces the current draft.'}</p>
  <textarea id="writeInput" rows="5" aria-label="Proposal text or formulas" maxlength="4000" placeholder="Pay $180 per child if household income is below 4500" oninput="reviseText(this.value)">${esc(proposalInput)}</textarea>
  <div class="spread"><button class="primary" id="checkWriting" onclick="checkWriting()" ${writing?'disabled':''}>${writing?'Checking…':'Check proposal'}</button>
- <button class="link" onclick="openDocument()">Draft document ↗</button></div>
+ <button class="link" onclick="openDocument()">Draft document ↗</button></div>${formulaEdit?'':'<button class="link" onclick="socFromWriter()">Society & law · Elections and long-term effects →</button>'}
  <div id="writerStatus" role="status">${writingStatus()}</div>
  <div class="deskChips">${sampleProposals.map(([n],i)=>`<button onclick="chooseSample(${i})">${n}</button>`).join('')}</div>
  <details class="formulaHelp"><summary>Formula guide & available variables</summary>
@@ -101,6 +101,7 @@ function manualMapping(){
 async function checkWriting(){
  if(writing||busy)return
  const input=proposalInput,mode=formulaEdit,stage=JSON.stringify(lawPayload())
+ if(!mode&&socSpecial(input))return socFromWriter()
  if(!input.trim())return toast('Enter a proposal or choose an example.')
  writing=true;pendingText=true;preparedCopy=null;designer();rail()
  try{

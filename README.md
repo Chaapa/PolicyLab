@@ -1,5 +1,13 @@
 # PolicyLab
 
+## PolicyLab 0.15 • Society & law
+
+[Открыть симуляцию](http://127.0.0.1:8518/#society) · [Интерактивный отчёт](runs/colorado/society.html) · [Руководство на русском](docs/society-ru.md) · [Данные 20 прогонов](runs/society/seeds.csv)
+
+**Society & law** starts from the actual closing accounts of the selected synthetic 2026 Colorado economy. Type a proposal in Russian or English. Check the interpretation, legal references and implementation assumptions. Unrecognized or conflicting clauses block the entire calculation. Nine rule families are currently executable. The annual extension covers up to 50 years of family formation, inheritance, housing, mortgage payments, investments and moves between three districts.
+
+Use **Выборы** to follow elections and votes. In **Влияние**, removing one organization for a single decision recomputes its effect on opinion, seats and passage. The settings switches remove channels for the entire horizon. **Последствия** compares no reform, immediate adoption and adoption after a vote. **Семьи** follows a household and its descendants. **20 прогонов** reports paired uncertainty for the standard 100-unit limit. These are experimental institutions and behaviors, with a simplified annual economy after 2026. Other workspaces retain the original monthly settlement and manual passage scenarios.
+
 ## PolicyLab 0.14 • Colorado policy simulation
 
 **Economy** · [Launch the local model](http://127.0.0.1:8518/#cycles) · [Explore seven scenarios offline](runs/colorado/cycles.html) · [Банки, предпринимательство и инфляция](docs/cycles-ru.md) · [Matched runs](runs/cycles/stress_seeds.csv) · [0.13 example](runs/colorado/economy.html)

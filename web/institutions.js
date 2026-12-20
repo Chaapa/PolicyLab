@@ -7,7 +7,7 @@ function powerLinks(){
  const active=page===2?'rank':powerPanel
  const tabs=Object.entries(buttons).map(([k,t])=>`<button ${active===k?'class="selected" aria-current="page"':''} aria-label="${t}" onclick="powerSwitch('${k}')"><span>${t}</span><span class="powerShort">${short[k]}</span></button>`).join('')
  return `<div class="govHeading"><h1>${active==='rank'?'Policy priorities':'Who decides in Colorado?'}</h1>
- <div class="powerTabs" role="group" aria-label="Power">${tabs}</div></div>`
+ <div class="powerTabs" role="group" aria-label="Power">${tabs}${!fixed||data?.society?'<button onclick="go(23)">Elections ↗</button>':''}</div></div>`
 }
 function powerSwitch(k){
  if(k==='rank')return go(2)

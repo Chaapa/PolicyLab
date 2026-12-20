@@ -1,0 +1,321 @@
+"""Cohorts, kinship and annual household accounts following the 2026 settlement."""
+from types import SimpleNamespace
+import numpy as np
+
+from ..state.markets import Random
+from ..state.policy import BASE
+from .property import COMPANIES, Properties, SELF, count, totals
+
+
+def extend(table, n, **values):
+    for k, arr in vars(table).items():
+        setattr(table,k,np.concatenate([arr,np.broadcast_to(values.get(k,0),(n,)).astype(arr.dtype)]))
+
+
+def quintile(wealth, live):
+    result = np.zeros(len(wealth),int)
+    order = np.flatnonzero(live)
+    ranked = order[np.argsort(wealth[order],kind="stable")]
+    result[ranked] = 1+np.arange(len(ranked))*5//max(1,len(ranked))
+    return result
+
+
+def mortality(age):
+    # Annual risk per 10,000. Last category is a finite lifespan in this experiment.
+    return np.select([age<18,age<40,age<55,age<65,age<75,age<85,age<95,age<106],
+                     [5,11,35,90,200,510,1320,3100],default=10000)
+
+
+class Families:
+    def __init__(self, run, branch=0, follow=1):
+        self.seed = run.cfg.seed
+        w = run.ending_worlds[branch]
+        panel = run.law if branch else run.base
+        a, frame = w.h, run.residents
+        rng = Random(self.seed,0)
+        ids = frame.person.to_numpy().copy()
+        home = frame.home.to_numpy()-1
+        band = frame.age.cat.codes.to_numpy()
+        bounds = np.array([0,18,25,35,45,55,65,75,91])
+        age = bounds[band]+rng.get(ids,"age in band",2**32)%(bounds[band+1]-bounds[band])
+        head = a.size.cumsum()-a.size
+        adult = age>=18
+        # The first eligible adult is a guardian proxy. Insufficient age gap stays unknown.
+        parent = np.where(~adult & (age[head[home]]>=age+16),head[home],-1)
+        n = len(a.id)
+        z = np.zeros(n,dtype=np.int64)
+        self.h = h = SimpleNamespace(key=a.id.copy(),live=a.id>0,region=a.region.copy(),
+            adults=a.size-a.kids,kids=a.kids.copy(),cash=a.cash//100,arrears=(a.bills+a.fees+a.rent_due)//100,
+            gross=z.copy(),stress=(a.bills+a.fees+a.rent_due)>0,fund=z.copy(),origin=z.copy(),
+            inherited=z.copy(),business=z.copy(),line=a.id.copy())
+        self.original = n
+        self.units = Properties(w,h,rng)
+        self.stock = len(self.units.owner)
+        self.budget = 0
+
+        end = panel.households.tail(n)
+        h.business = end.company_capital.to_numpy()//100
+        h.gross = (panel.households.wages.to_numpy().reshape(12,n).sum(axis=0)+a.other*12)//100
+        # Annual potential for an adult. Use settled wages and non-labor income to
+        # anchor the initial family total, retaining an opportunity for non-workers.
+        craft = (w.agents.craft.copy() if w.agents is not None else rng.get(ids,"craft",81)+10)
+        routine = (w.agents.habit.copy() if w.agents is not None else rng.get(ids,"habit",101))
+        potential = np.maximum(21000+craft*170,h.gross[home]//np.maximum(1,h.adults[home]))
+        self.p = p = SimpleNamespace(id=ids,home=home,age=age,alive=ids>0,craft=craft,habit=routine,
+            potential=potential,work=frame.focal.to_numpy() & (a.job[home]>=0),
+            union=ids<0, opinion=np.full(len(ids),.5), parent=parent, origin=home.copy(),
+            generation=(~adult).astype(int),woman=(frame.sex.cat.codes.to_numpy()==1))
+        self.industrial = int(np.maximum(0,w.f.capital[~w.f.closed]).sum()//100)
+        self.trace_home = follow-1
+        self.subject = int(head[follow-1])
+
+        self.moves = []
+        self.receipts = []
+        self.history = []
+        h.origin = quintile(self.wealth(),h.live)
+        p.status = h.origin[home].copy()
+        p.union = p.work & (rng.get(ids,"initial union",100)<24)
+
+        self.history.append(self.observe(2026))
+
+    def assets(self):
+        h = self.h
+        return int(h.cash.sum()+h.security.sum()+h.fund.sum())
+
+    def wealth(self):
+        h = self.h
+        return np.where(h.live,h.cash+h.security+h.fund+h.business+self.units.equity(h)-h.arrears,0)
+
+    def roster(self):
+        p,h = self.p,self.h
+        h.adults = count(p.home[p.alive & (p.age>=18)],len(h.live))
+        h.kids = count(p.home[p.alive & (p.age<18)],len(h.live))
+
+    def deaths(self,rng,rules):
+        p,h,b = self.p,self.h,self.units
+        lost = p.alive & (rng.get(p.id,"mortality",10000)<mortality(p.age))
+        p.alive[lost] = False
+        p.union[lost] = p.work[lost] = False
+        self.roster()
+        ends = np.flatnonzero(h.live & (h.adults+h.kids==0))
+        h.live[ends] = False
+        homes, loans, terms = h.unit[ends], h.loan[ends].copy(), h.term[ends].copy()
+        titled = b.owner[homes]==SELF
+        sale = b.release(h,ends)
+        heir = np.full(len(h.live),-1,dtype=int)
+        # Multiple heirs are represented by one recipient household. The oldest
+        # surviving child has priority. Keep cross-household links after a move.
+        eligible = np.flatnonzero(p.alive & (p.parent>=0))
+        ordered = eligible[np.argsort(p.age[eligible],kind="stable")]
+        links = p.home[p.parent[ordered]]
+        heir[links] = p.home[ordered]
+        amounts = h.cash[ends]+h.fund[ends]-h.arrears[ends]
+        remaining = np.maximum(0,amounts)
+        beneficiaries = heir[ends]
+        gets = beneficiaries>=0
+        tax = remaining*rules.get("inherit",0)//10000*gets
+        net = remaining*gets-tax
+        # A local renting heir may take title and the matching mortgage together.
+        # Reserve one dwelling per recipient. An estate unable to cover tax in
+        # cash is liquidated instead. The seller's net equity is counted once.
+        eligible = gets & titled & (h.region[beneficiaries]==h.region[ends])
+        eligible &= (b.title(h)[beneficiaries]!=SELF) & (h.adults[beneficiaries]>0)
+        equity = b.price[homes]-loans
+        candidates = np.flatnonzero(eligible & (equity>0) & (net>=equity))
+        _,first = np.unique(beneficiaries[candidates],return_index=True)
+        chosen = candidates[first]
+        recipients = beneficiaries[chosen]
+        kind = np.zeros_like(remaining)
+        kind[chosen] = equity[chosen]
+        b.release(h,recipients)
+        h.unit[recipients] = homes[chosen]
+        b.owner[homes[chosen]] = SELF
+        h.loan[recipients],h.term[recipients] = loans[chosen],terms[chosen]
+        cash = net-kind
+        np.add.at(h.cash,beneficiaries[gets],cash[gets])
+        np.add.at(h.inherited,beneficiaries[gets],net[gets])
+        np.add.at(h.business,beneficiaries[gets],h.business[ends[gets]])
+        control = (b.controller>=0) & ~h.live[b.controller]
+        b.controller[control] = heir[b.controller[control]]
+        for k in np.flatnonzero(gets & (net>0)):
+            self.receipts.append(dict(year=rng.year, source=int(ends[k]+1), recipient=int(beneficiaries[k]+1),
+                                      amount=int(net[k]), tax=int(tax[k]), business=int(h.business[ends[k]]),
+                                      unit=int(homes[k]+1) if kind[k] else None, propertyEquity=int(kind[k])))
+        unclaimed = int(remaining[~gets].sum())
+        changes = sale+int(cash.sum()-(h.cash[ends]+h.fund[ends]).sum())
+        h.cash[ends] = h.fund[ends] = h.arrears[ends] = h.business[ends] = 0
+        h.stress[ends] = False
+        self.budget += unclaimed+int(tax.sum())
+        return dict(deaths=int(lost.sum()), estates=len(ends), inherited=int(net.sum()), inheritTax=int(tax.sum()),
+                    heirs=int((net>0).sum()), inheritedUnits=len(chosen), inheritedEquity=int(kind.sum()),
+                    unclaimed=unclaimed, estateCash=changes)
+
+    def form(self,rng,local):
+        p,h,b = self.p,self.h,self.units
+        heads = np.full(len(h.live),len(p.id),int)
+        adult = np.flatnonzero(p.alive & (p.age>=18))
+        np.minimum.at(heads,p.home[adult],adult)
+        # Adults may leave even when nobody can finance a gift. A last caregiver stays.
+        chance = 1350+(100-p.habit)*10+(p.craft-50)*6
+        split = np.flatnonzero(p.alive & (p.age>=19) & (p.age<=34) & (h.adults[p.home]>=2)
+            & (np.arange(len(p.id))!=heads[p.home]) & (p.generation>0)
+            & (p.origin==p.home) & (rng.get(p.id,"leave",10000)<chance))
+        new = len(h.live)+np.arange(len(split))
+        old = p.home[split]
+        gifts = np.maximum(h.cash[old]-5500,0)//(6*np.maximum(1,h.adults[old]))
+        np.add.at(h.cash,old,-gifts)
+        extend(h,len(split),key=10_000_000+p.id[split],region=h.region[old],
+               cash=gifts,origin=p.status[split],line=h.line[old])
+        p.home[split] = new
+        b.place(h,new,local)
+        self.roster()
+        singles = np.flatnonzero(p.alive & (p.age>=20) & (p.age<71) & (h.adults[p.home]==1)
+                    & (rng.get(p.id,"pairing",10000)<np.where(p.age<45,940,280)))
+        couples = []
+        if len(singles)>1:
+            district = h.region[p.home[singles]]
+            rank = np.lexsort((rng.get(p.id[singles],"meeting",2**32),p.age[singles]//10,district))
+            left,right = singles[rank[:len(rank)//2*2]].reshape(-1,2).T
+            a,c = p.home[left],p.home[right]
+            ok = (h.region[a]==h.region[c]) & (h.line[a]!=h.line[c]) & (np.abs(p.age[left]-p.age[right])<=12)
+            a,c = a[ok],c[ok]
+            prefer = (b.title(h)[c]==SELF)&(b.title(h)[a]!=SELF)
+            into,out = np.where(prefer,c,a),np.where(prefer,a,c)
+            couples = out
+            sale = b.release(h,out)
+            for arr in (h.cash,h.fund,h.arrears,h.inherited,h.business,h.gross):
+                arr[into] += arr[out]
+                arr[out] = 0
+            h.live[out] = h.stress[out] = False
+            mapping = np.arange(len(h.live))
+            mapping[out] = into
+            p.home = mapping[p.home]
+            held = b.controller>=0
+            b.controller[held] = mapping[b.controller[held]]
+            self.roster()
+        else:
+            sale = 0
+        return dict(families=len(couples), departures=len(split), gifts=int(gifts.sum()), resale=sale, built=b.total_new)
+
+    def births(self,rng):
+        p,h = self.p,self.h
+        home = p.home
+        odds = np.where((p.age>=24)&(p.age<=34),1030,390)
+        odds = odds * np.where(h.adults[home]>=2,115,70)//100
+        odds = odds * np.where(h.stress[home],65,100)//100
+        odds = odds * np.where(h.kids[home]>=3,30,100)//100
+        mothers = np.flatnonzero(p.alive & p.woman & (p.age>=19) & (p.age<=43) &
+                                 (rng.get(p.id,"newborn",10000)<odds))
+        where = home[mothers]
+        # IDs are keyed to the mother and year, independent of other families' births.
+        ids = rng.get(p.id[mothers],"birth id",2**50)+2**51
+        craft = 9+rng.get(ids,"child aptitude",42)+p.craft[mothers]//5
+        extend(p,len(ids),id=ids,home=where,alive=True,parent=mothers,age=0,origin=where,
+               generation=p.generation[mothers]+1,status=quintile(self.wealth(),h.live)[where],
+               potential=18000+craft*245,craft=craft,habit=rng.get(ids,"child habits",101),
+               opinion=.5,woman=rng.get(ids,"sex",2))
+        self.roster()
+        return int(len(ids))
+
+    def earn(self,rng,rules):
+        h,p = self.h,self.p
+        home = p.home
+        kids = (p.age<18) & p.alive
+        training = np.where(kids,4800+p.status*430,950-p.habit*6)
+        learns = p.alive & (rng.get(p.id,"practice",10000)<training)
+        p.craft = np.minimum(100,p.craft+learns*np.where(kids,3,1))
+        p.potential += learns*np.where(kids,800,400)
+        floor = rules.get("wage",BASE.wage)*18
+        wage = np.maximum(floor,p.potential)
+        odds = (6600+17*p.craft+440*p.work+100*p.status+np.array([-180,280,-110])[h.region[home]]
+                -np.maximum(0,floor-p.potential)//14)
+        p.work = p.alive & (p.age>=18)&(p.age<66)&(rng.get(p.id,"labor",10000)<odds.clip(1500,9780))
+        p.union = p.work & np.where(p.union,rng.get(p.id,"leave union",100)>6,
+                    rng.get(p.id,"union",1000)<48+65*h.stress[home])
+        salary = wage*p.work+np.where(p.alive & (p.age>=66),np.maximum(15200,p.potential*36//100),0)
+        h.gross = totals(home,salary,len(h.live))
+        seniors = count(home[(p.age>=65)&p.alive],len(h.live))
+        tax = np.maximum(0,h.gross-h.adults*15600)*rules.get("income",BASE.income)//10000
+        grant = (h.kids*rules.get("child",0)+seniors*rules.get("senior",0)+
+                 (h.kids+h.adults)*rules.get("dividend",0))*12
+        h.cash += h.gross-tax+grant
+        self.budget += int((tax-grant).sum())
+        returns = h.fund*(rng.get(h.key,"investment return",2401)-850)//10000
+        h.fund += returns
+        return dict(income=int(h.gross.sum()),tax=int(tax.sum()),aid=int(grant.sum()),returns=int(returns.sum()))
+
+    def year(self,year,rules):
+        h,p,b = self.h,self.p,self.units
+        before = self.assets()
+        loan = int(h.loan.sum())
+        pop = int(p.alive.sum())
+
+        rng = Random(self.seed,0,year)
+        p.age[p.alive] += 1
+        local = [int(np.median(b.rent[b.zone==z])) if (b.zone==z).any() else 1300 for z in range(3)]
+        events = self.deaths(rng,rules)
+        estate_loans = loan-int(h.loan.sum())
+        events.update(self.form(rng,local))
+        retired = loan-int(h.loan.sum())
+        events["births"] = self.births(rng)
+        moved = b.migrate(h,rng,local)
+        events["moved"] = int(moved.sum())
+        events["migrants"] = int((h.adults[moved]+h.kids[moved]).sum())
+        events.update(self.earn(rng,rules))
+        takes,transfer = b.sales(h,rng,rules)
+        events.update(transfer)
+        for k in np.flatnonzero(takes)[:3]:
+            self.moves.append(dict(year=year,home=int(k+1),unit=int(h.unit[k]+1),loan=int(h.loan[k])))
+        events.update(b.expand(rng,rules))
+        events.update(b.settle(h,rng,rules))
+        total = self.assets()-before
+        change = (events["estateCash"]+events["resale"]+events["income"]+events["aid"]-events["tax"]+
+                  events["returns"]-events["down"]-events["paid"]+events["dividends"])
+        loan_error = loan+events["issued"]-retired-events["amortized"]-int(h.loan.sum())
+        b.check(h,rules.get("cap"))
+        if (total!=change or loan_error or np.any(h.cash<0) or np.any(h.fund<0) or
+            not np.array_equal(h.live,(h.adults+h.kids)>0) or len(b.owner)!=self.stock+b.total_built
+            or int(p.alive.sum())!=pop+events["births"]-events["deaths"]
+            or int(h.live.sum())+events["estates"]+events["families"]-events["departures"]!=self.history[-1]["homes"]):
+            raise ArithmeticError(f"Unmatched family flows for {year}: {total-change}, {loan_error}")
+        events.update(error=total-change, mortgageError=loan_error, retired=retired, estateLoans=estate_loans)
+        self.history.append(self.observe(year,events))
+
+    def observe(self,year,events=None):
+        h,p,b = self.h,self.p,self.units
+        money = self.wealth()
+        wealth = np.sort(money[h.live])
+        pos = np.maximum(wealth,0)
+        n = len(wealth)
+        gini = (2*np.dot(pos.astype(float),np.arange(1,n+1))/pos.sum()-n-1)/n if pos.sum() else None
+        youth = p.alive & (p.generation>0) & (p.age>=25) & (p.age<45) & (p.home!=p.origin)
+        q = quintile(money,h.live)
+        mobility = np.zeros((5,5),int)
+        np.add.at(mobility,(p.status[youth]-1,q[p.home[youth]]-1),1)
+        idx = self.subject
+        focus = p.home[idx]
+        linked = np.flatnonzero((p.parent==idx)&p.alive)
+        if not p.alive[idx] and len(linked):
+            self.subject = int(linked[p.age[linked].argmax()])
+            idx = self.subject
+            focus = p.home[idx]
+        profile = None
+        if p.alive[idx] or h.live[focus]:
+            profile = dict(person=int(p.id[idx]) if p.alive[idx] else None,household=int(focus+1),
+                age=int(p.age[idx]) if p.alive[idx] else None,adults=int(h.adults[focus]),children=int(h.kids[focus]),
+                generation=int(p.generation[idx]),district=int(h.region[focus]),fund=int(h.fund[focus]),income=int(h.gross[focus]),
+                loan=int(h.loan[focus]),wealth=int(money[focus]),inherited=int(h.inherited[focus]),
+                owner=int(b.title(h)[focus]),unit=int(h.unit[focus]+1),rank=int(q[focus]))
+        portfolios = b.portfolios()
+        firms = [dict(name=name,units=int(portfolios[i]),initial=int(b.start[i]),controller=int(b.controller[i]+1),
+                      value=int(v),proceeds=int(b.proceeds[i]),acquired=int(b.acquired[i])) for i,(name,v) in enumerate(zip(
+                          COMPANIES,b.company_values()))]
+        return dict(year=year,population=int(p.alive.sum()),homes=n,children=int(h.kids.sum()),
+             seniors=int((p.alive & (p.age>=65)).sum()),employees=int((p.alive&p.work).sum()),
+             regions=count(h.region[p.home[p.alive]],3).tolist(),generations=count(p.generation[p.alive],3).tolist(),
+             owners=int((h.live & (b.title(h)==SELF)).sum()),mortgages=int((h.loan>0).sum()),
+             debt=int(h.loan.sum()),investment=int(h.fund.sum()),corporate=int(portfolios.sum()),
+             biggest=int(portfolios.max()),units=len(b.owner),firms=firms,profile=profile,budget=self.budget,
+             median=float(np.median(wealth)) if n else None,gini=round(float(gini),5) if gini is not None else None,
+             top10=round(float(pos[-((n+9)//10):].sum())*100/pos.sum(),3) if pos.sum() else None,
+             mobility=mobility.tolist(), **(events or {}))

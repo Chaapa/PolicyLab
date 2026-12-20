@@ -11,7 +11,7 @@ from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile
 
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "PolicyLab-0.14-Windows.zip"
+OUT = ROOT / "PolicyLab-0.15-Windows.zip"
 CO = Path("data/regions/US/CO")
 SOURCES = {
     "policylab": {".py", ".csv", ".css"},
@@ -26,7 +26,7 @@ baseline_ledger.csv baseline_outcomes.parquet beneficiaries.csv beneficiaries.js
 bill_households.parquet bill_landlords.parquet bill_ledger.csv bill_outcomes.parquet examples.json
 groups.csv horizon.json manifest.json performance.json residents.csv seeds.csv summary.json
 synthetic_households.parquet synthetic_residents.parquet uncertainty.json"""
-REPORTS = """authority.html agents.html scale.html economy.html cycles.html benefits.html overview.html report.html economic-outlook.csv
+REPORTS = """authority.html agents.html scale.html economy.html cycles.html society.html benefits.html overview.html report.html economic-outlook.csv
 economic-outlook.html menu.csv menu.json policy-impact-group.csv policy-impact.csv policy-impact.html"""
 DEMO = """annual.parquet balances.parquet before_cap.json before_cap.parquet before_repeal.json
 before_repeal.parquet contracts.parquet events.parquet firms.parquet groups.parquet households.parquet
@@ -60,6 +60,7 @@ def contents():
     for folder, names in (("demo", DEMO), ("diagnostics", "draws.csv monte_carlo.csv settings.json"),
                           ("colorado", RUN + " " + REPORTS), ("sharing", RUN),
                           ("economy", ECONOMIC), ("cycles", ECONOMIC),
+                          ("society", "comparison.json seeds.csv"),
                           ("scale", "panels.json estimates.json panels.csv training.csv "
                                     "validation-panels.json validation-estimates.json validation-panels.csv"),
                           ("agents", RUN + " baseline_personal.parquet bill_personal.parquet personal_draws.csv")):
@@ -97,7 +98,23 @@ def verify_stress(economy, mode):
         raise ValueError("Check the matched economic stress tests")
 
 
+def verify_society():
+    root = ROOT / "runs" / "society"
+    study = json.loads((root / "comparison.json").read_text(encoding="utf-8"))
+    rows = study["rows"]
+    if (study["rules"]!={"cap":100} or study["years"]!=20 or study["config"]["households"]!=10000
+            or study["count"]!=len(rows) or [r["seed"] for r in rows]!=list(range(42,62))
+            or study["adopted"]!=sum(r["introduced"] for r in rows)
+            or any(r["maxError"] or r["forced"]!=r["buyouts"]+r["coop"] for r in rows)):
+        raise ValueError("Check society replications, dwelling transfers and accounts")
+    with (root / "seeds.csv").open(encoding="utf-8") as file:
+        csv_rows = list(csv.DictReader(file))
+    if csv_rows != [{k:"" if v is None else str(v) for k,v in row.items()} for row in rows]:
+        raise ValueError("Rebuild society export")
+
+
 def verify_runs(files):
+    verify_society()
     for mode,name in enumerate(("scale", "economy", "cycles")):
         verify_panels(ROOT / "runs" / name)
         if mode:

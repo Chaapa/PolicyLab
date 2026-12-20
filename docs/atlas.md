@@ -1,4 +1,6 @@
-# PolicyLab 0.14 • Interpreting a run
+# PolicyLab 0.15 • Interpreting a run
+
+Open [Society & law](../runs/colorado/society.html) for the twenty-year example with three paths. Use the [live model](http://127.0.0.1:8518/#society) for new proposals, population settings, family selection and channel switches. [Assumptions and limitations](society-ru.md) describe the separate annual projection, source retrieval, political institutions, timing and accounting.
 
 Start with [the 0.14 economy](../runs/colorado/cycles.html). **Banks & money** follows deposit creation, direct payments, bank quotes and a fixed-bundle price index. **Founders** links household investments to company books. **Markets** tracks output and inventories. **Long run** tracks monthly cycles and provides an optional external recapitalization experiment. The [Russian guide](cycles-ru.md) covers assumptions and confidence intervals.
 

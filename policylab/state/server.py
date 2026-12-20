@@ -9,6 +9,7 @@ from urllib.parse import parse_qs, urlsplit
 import webbrowser
 
 from .agents import Experiment
+from ..society.service import experiment as civic_experiment, snapshot as civic_snapshot
 from .analysis import summarize, trace
 from .engine import simulate
 from .library import INDEX, LANDING, ROOT, search, read_block
@@ -89,13 +90,13 @@ def html(boot=None):
 
     def combine(*files):
         return "\n".join((WEB/f).read_text(encoding="utf-8") for f in files)
-    return (template.replace("/*THEME*/", combine("style.css","atlas.css","explore.css","workbench.css","reports.css","fonts/inter.css","interface.css","benefits.css","agents.css","scale.css","industry.css"))
+    return (template.replace("/*THEME*/", combine("style.css","atlas.css","explore.css","workbench.css","reports.css","fonts/inter.css","interface.css","benefits.css","agents.css","scale.css","industry.css","society.css"))
             .replace("/*GEO*/null", combine("map.json").replace("<", "\\u003c"))
             .replace("/*DATA*/null", payload)
             .replace("/*MODELS*/null", json.dumps(models).replace("<", "\\u003c"))
             .replace("/*APP*/", combine("lab.js","institutions.js","economy.js","surveys.js","assistant.js",
                                        "explore.js","designer.js","geography.js","workbench.js","council.js","session.js",
-                                       "reports.js","cohorts.js","models.js","interface.js","benefits.js","audit.js","horizon.js","agents.js","scale.js","industry.js","cycles.js","atlas.js")))
+                                       "reports.js","cohorts.js","models.js","interface.js","benefits.js","audit.js","horizon.js","agents.js","scale.js","industry.js","cycles.js","society.js","atlas.js")))
 
 
 def make_report(paired, destination, *, authority_copy=None, start_view=None):
@@ -112,6 +113,8 @@ def make_report(paired, destination, *, authority_copy=None, start_view=None):
     if start_view in ("economy","cycles"):
         boot["shocks"] = {name:compare_economy(paired,{**settings(paired.cfg),**overrides})
                           for name,overrides in summary["industry"]["presets"].items()}
+    if start_view=="society":
+        boot["society"] = civic_snapshot(paired)
     if start_view=="cycles":
         boot["recapitalized"] = Horizon(paired,True).through(5)
     destination.write_text(html(dict(boot, startView=start_view)),encoding="utf-8")
@@ -134,6 +137,8 @@ def report():
                 DEFAULT/"economy.html", start_view="economy")
     make_report(simulate(Experiment(**MONETARY), BASE.amend(PACKAGES["Workers and tenants"])),
                 DEFAULT/"cycles.html", start_view="cycles")
+    make_report(simulate(Experiment(start=1, **MONETARY), baseline_only=True),
+                DEFAULT/"society.html", start_view="society")
 
 
 class Service:
@@ -204,6 +209,16 @@ class Service:
             if active is None or serial not in (0,self.serial):
                 raise ValueError("That economy is no longer active.")
             return compare_economy(active,payload["controls"])
+
+    def society(self, payload):
+        if not isinstance(payload, dict) or type(payload.get("run")) is not int:
+            raise ValueError("Выберите расчёт 2026 года.")
+        with self.lock:
+            serial = payload["run"]
+            active = self.baseline if serial == 0 else self.current
+            if active is None or serial not in (0, self.serial):
+                raise ValueError("Исходная экономика изменилась. Обновите страницу.")
+            return civic_experiment(active, payload)
 
     def precision(self,payload):
         if (not isinstance(payload,dict) or set(payload)!={"run","sizes","repeats","step"}
@@ -325,7 +340,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_data(dict(error=str(exc)), status=400)
 
     def do_POST(self):
-        if self.path not in ("/api/run","/api/draft","/api/prepare","/api/advice","/api/cohort","/api/horizon","/api/precision","/api/shock") or not self.valid_host():
+        if self.path not in ("/api/run","/api/draft","/api/prepare","/api/advice","/api/cohort","/api/horizon","/api/precision","/api/shock","/api/society") or not self.valid_host():
             return self.send_error(403)
         if self.headers.get("Origin") not in (None, "http://" + self.headers["Host"]):
             return self.send_error(403)
@@ -334,6 +349,8 @@ class Handler(BaseHTTPRequestHandler):
             if not 0 < size < 48_000 or self.headers.get_content_type() != "application/json":
                 raise ValueError("Use a small JSON bill.")
             payload=json.loads(self.rfile.read(size))
+            if self.path == "/api/society":
+                return self.send_data(self.server.lab.society(payload))
             if self.path=="/api/shock":
                 return self.send_data(self.server.lab.shock(payload))
             if self.path=="/api/precision":

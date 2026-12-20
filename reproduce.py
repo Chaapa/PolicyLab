@@ -68,6 +68,7 @@ def main():
             invoke("-m", "tools.scale_study", "--cycles")
             invoke("-m", "tools.scale_study", "--cycles", "--validation")
             invoke("-m", "tools.economy_study", "--cycles")
+            invoke("-m", "tools.society_study")
             invoke("-m", "policylab.state.server", "--report")
         else:
             invoke("-m", "policylab", "demo", "--households", "10000", "--seed", "42", "--out", "runs/demo")

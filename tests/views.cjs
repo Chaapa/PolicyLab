@@ -28,6 +28,40 @@ async function inspect(name) {
   }
   await run(script)
   assert.equal(run('comparing()'), ['report','benefits','agents','scale','economy','cycles'].includes(name))
+  if(name==='society'){
+    const social=()=>element('#socResults').innerHTML
+    assert.match(stage(),/Общество и законы/)
+    assert.equal(run('socState.out.scope.homes'),10000)
+    assert.equal(run('socState.out.proposal.rules.cap'),100)
+    assert.equal(run('socState.out.study.count'),20)
+    for (const tab of run('Object.keys(socViews)')){
+      verify('socTab('+JSON.stringify(tab)+')')
+      for (const year of [0,1,7,18,20]){
+        verify('socYear('+year+')')
+        assert.doesNotMatch(social(),/NaN|undefined|[+-]?Infinity/)
+      }
+    }
+    verify("socTab('power');socYear(18)")
+    assert.match(social(),/Исход меняют/)
+    for(const key of run('Object.keys(socFields)')){
+      verify("socState.field="+JSON.stringify(key)+";socTab('effects')")
+      assert.match(social(),/socPlot/)
+    }
+    for(const branch of ['base','voted','law'])verify('socState.track='+JSON.stringify(branch)+';socTab("families")')
+    verify("socTab('legal')")
+    assert.match(social(),/7-103-102/)
+    await run('socSource(0)')
+    assert.match(element('#modal').innerHTML,/General powers/)
+    for(const level of [90,95,99])verify('socState.confidence='+level+';socTab("study")')
+    verify('let exported;saveText=(n,t)=>exported=t;socFile(true)')
+    assert.equal(run('exported').split('\n').length,64)
+    assert.match(run('exported'),/mortgageError/)
+    verify('socFile(false)')
+    assert.equal(JSON.parse(run('exported')).paths.law.rows[1].forced,1972)
+    verify("socHelp();go(22);go(23)")
+    console.log("society · legislative references, power, elections, controls, generations and exports checked")
+    return
+  }
   if(name==='economy'||name==='cycles'){
     assert.match(stage(),/Test a shock/)
     assert.match(stage(),/Company books/)
@@ -336,7 +370,7 @@ async function inspect(name) {
   }
   console.log(name + ' · all saved intervals and views checked')
 }
-inspect('overview').then(() => inspect('report')).then(() => inspect('authority')).then(()=>inspect('benefits')).then(()=>inspect('agents')).then(()=>inspect('scale')).then(()=>inspect('economy')).then(()=>inspect('cycles')).catch(e => {
+inspect('society').then(()=>inspect('overview')).then(() => inspect('report')).then(() => inspect('authority')).then(()=>inspect('benefits')).then(()=>inspect('agents')).then(()=>inspect('scale')).then(()=>inspect('economy')).then(()=>inspect('cycles')).catch(e => {
   console.error(e.message.slice(0, 350))
   process.exitCode = 1
 })

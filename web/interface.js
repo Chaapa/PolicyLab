@@ -1,5 +1,6 @@
 // Static line drawings. Icons are hidden from speech when the parent carries the label.
 const symbols={
+  23:'M3 19h18v3H3z M6 16H3v-4h5 M16 12h5v4h-3 M5 7l7-5 7 5-7 9z M10 8l2 2 3-4',
   22:'M3 21V10l6 4v-4l6 4V4h4l2 17H3z M7 17h1m3 0h1m3 0h1',
   21:'M3 4v5m0-2.5h15M18 4v5m-8-5v5M6 15v5m0-2.5h15M21 15v5m-6-5v5',
   19:'M3 19V5M3 19h18M6 14l5-6 4 3 6-7M17 4h4v4',
@@ -41,10 +42,10 @@ function icon(name,size=18){
  return `<svg class="uiIcon" width="${size}" height="${size}" viewBox="0 0 24 24" fill="${name==='play'?'currentColor':'none'}" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${symbols[name]||symbols.dot}"/></svg>`
 }
 const coloradoFlag='<svg viewBox="0 0 36 24" width="25" height="17" aria-hidden="true" class="stateFlag"><path fill="#28499a" d="M0 0h36v24H0z"/><path fill="#fff" d="M0 8h36v8H0z"/><path fill="#cb3446" d="M22 8a9 9 0 1 0 0 8h-8V8z"/><circle cx="14" cy="12" r="4.3" fill="#ffc44b"/></svg>'
-const menuPages={5:'Overview',22:'Economy',20:'Agents',21:'Scale & precision',17:'Who benefits?',18:'History check',19:'Long run',1:'Trends',15:'Reports',6:'Groups',9:'Ownership',8:'Change law',7:'Power',3:'Laws',4:'Journal',10:'Ask',14:'Models'}
+const menuPages={5:'Overview',22:'Economy',23:'Society & law',20:'Agents',21:'Scale & precision',17:'Who benefits?',18:'History check',19:'Long run',1:'Trends',15:'Reports',6:'Groups',9:'Ownership',8:'Change law',7:'Power',3:'Laws',4:'Journal',10:'Ask',14:'Models'}
 const currentSection=()=>({0:6,2:7,11:6,12:5,13:14,16:6}[page]??page)
 function menuLinks(compact=false){
- const categories=[['Analysis',[5,22,17,20,21,15,6,1,9,19]],['Policy',[...(fixed?[]:[8]),7,3,4]],['Tools',[...(fixed?[]:[10]),14,18]]]
+ const categories=[['Analysis',[5,22,...(!fixed||data?.society?[23]:[]),17,20,21,15,6,1,9,19]],['Policy',[...(fixed?[]:[8]),7,3,4]],['Tools',[...(fixed?[]:[10]),14,18]]]
  const close=compact?"$('#modal').close();":''
  return categories.map(([group,items])=>`<div class="navSet"><div class="navGroup">${group}</div>${items.map(i=>`<button class="sectionLink" ${i===currentSection()?'aria-current="page"':''} onclick="${close}${i===7?"powerSwitch('map')":'go('+i+')'}">${icon(i,19)}<span>${menuPages[i]}</span></button>`).join('')}</div>`).join('')
 }
@@ -72,6 +73,7 @@ function renderNavigation(){
  <button class="sectionLink" aria-label="Help" onclick="guideBook()">${icon('help',18)}<span>Help</span></button></div>`
 }
 function rail(){
+ if(page===23)return socNav()
  const n=draftCount(),pending=pendingText||n>0
  const action=pendingText?'Check proposal':n?page===8?'Start test':'Review & test':'Start test'
  $('#nav').innerHTML=`<button class="menuToggle" aria-label="Open navigation" onclick="sectionMenu()">${icon('menu',21)}</button>

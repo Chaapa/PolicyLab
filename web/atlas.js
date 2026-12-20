@@ -77,8 +77,9 @@ function startProgress(onlyBase=false){
  const timer=setInterval(pull,220);pull()
  return ()=>{done=true;clearInterval(timer);box.close()}
 }
-// A direct link for the Colorado authority map, also available in a saved report.
-if(['#economy','#cycles'].includes(globalThis.location?.hash)||['economy','cycles'].includes(initialData?.startView))enterRegion(initialData?.region||'US-CO',22)
+// Direct links never request a missing offline workspace.
+if((!fixed||initialData?.society) && (['#society','#elections','#legislation'].includes(globalThis.location?.hash)||initialData?.startView==='society'))enterRegion(initialData?.region||'US-CO',23)
+else if(['#economy','#cycles'].includes(globalThis.location?.hash)||['economy','cycles'].includes(initialData?.startView))enterRegion(initialData?.region||'US-CO',22)
 else if(globalThis.location?.hash==='#scale'||initialData?.startView==='scale')enterRegion(initialData?.region||'US-CO',21)
 else if(globalThis.location?.hash==='#agents'||initialData?.startView==='agents')enterRegion(initialData?.region||'US-CO',20)
 else if(globalThis.location?.hash==='#history')enterRegion(initialData?.region||'US-CO',18)
