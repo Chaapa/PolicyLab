@@ -44,10 +44,11 @@ def resolution(previous,r):
         return False
     for k,b in enumerate(banks):
         closed = bool(previous.get("lenders") and previous["lenders"][k]["closed"])
-        failed = not closed and r["resolutionMode"]>0 and b["capital"]-b["injection"]<=0
+        after = b["capital"]-b.get("writeDown",0)+b.get("saverYield",0)
+        failed = not closed and r["resolutionMode"]>0 and after-b["injection"]<=0
         if (b["failed"]!=failed or b["closed"]!=(closed or (failed and not b["injection"]))
                 or (closed and b["advances"]) or (b["closed"] and b["notes"])
-                or (b["injection"] and (not failed or r["resolutionMode"]!=2 or b["capital"]<=0))
+                or (b["injection"] and (not failed or r["resolutionMode"]!=2 or after<=0))
                 or b["injection"]<0 or not 0<=b["noteLoss"]<=b["priorNotes"]
                 or b["cash"]+b["notes"]!=b["reserves"]):
             return False
@@ -65,6 +66,63 @@ def reserves(r):
             and r["investment"]==r["fundOpening"]+r["returns"]-r["fundDrawn"]+r["fundSaved"])
 
 
+def goal_budget(r):
+    if "priorities" not in r:
+        return r["lifeBudget"]==r["goalSpent"]==r["goalShort"]==r["goalSwitches"]==0
+    return (0<=r["goalSpent"]<=r["reserved"]<=r["lifeBudget"]
+            and r["goalSpent"]==r["schoolSpent"]+r["homeSpent"]+r["bufferSpent"]
+            and r["schoolSpent"]==r["tuition"]==1200*r["schoolGoals"]
+            and 0<=r["homeSpent"]<=r["down"] and r["bufferSpent"]==r["planExtra"]
+            and 0<=r["goalShort"]<=sum(r["priorities"])<=r["plans"]
+            and 0<=r["goalSwitches"]<=sum(r["priorities"]))
+
+
+def personal_accounts(previous,r):
+    books = r["lenders"]
+    if "coverStart" not in r:
+        return not any(b.get("saverStart") for b in books) and not any(
+            r[k] for k in ("placed","rushClaims","depositLoss","coverPaid","uninsuredLoss","depositYield"))
+    if sum(b["priorNotes"] for b in books)>100*previous.get("regularDebt",0):
+        return False
+    for j,b in enumerate(books):
+        original = previous.get("lenders")
+        if original:
+            prior = original[j]
+            if (prior["deposits"]!=b["openMoney"] or prior["reserves"]!=b["openReserves"]
+                    or prior["closed"] and b["saverStart"]):
+                return False
+        claims = b["firstClaims"]+b["laterClaims"]
+        if not (0<=b["firstPaid"]==min(b["firstClaims"],b["queueCash"])
+                and b["firstPaid"]<=b["withdrawn"]==min(b["queueCash"],claims)
+                and 0<=b["withdrawn"]<=claims<=b["saverStart"]
+                and b["queueCash"]==(b["openReserves"]+b["saverStart"]-b["priorNotes"])//100*100
+                and 0<=b["purchasedNotes"]<=b["saverStart"]*(20,40,60)[j]//100
+                and b["priorNotes"]==b["originalNotes"]+b["purchasedNotes"]
+                and b["saverStart"]==b["withdrawn"]+b["depositRecovery"]+b["writeDown"]
+                and 0<=b["insurance"]<=b["policyClaims"]<=b["writeDown"]<=b["saverStart"]-b["withdrawn"]
+                and b["policyClaims"]<=b["clients"]*r["insuredLimit"]*100
+                and 0<=b["saverYield"]<=min(b["coupon"],b["depositRecovery"]//100)
+                and 0<=b["saverHarm"]<=b["clients"] and 0<=b["pendingCount"]<=b["rushCount"]<=b["clients"]
+                and b["deposits"]==b["openMoney"]+b["advances"]-b["repayments"]
+                and b["reserves"]==b["openReserves"]+b["receipts"]+b["coupon"]+b["recovery"]
+                    -b["noteLoss"]+b["injection"]+b["writeDown"]-b["saverYield"]):
+            return False
+    sums = {"placed":"saverStart","rushPaid":"withdrawn","matured":"depositRecovery",
+            "depositLoss":"writeDown","claimedCover":"policyClaims","coverPaid":"insurance",
+            "depositYield":"saverYield"}
+    counts = {"depositors":"clients","rushPeople":"rushCount","waiting":"pendingCount","saversHit":"saverHarm"}
+    return (all(100*r[key]==sum(b[field] for b in books) for key,field in sums.items())
+            and all(r[key]==sum(b[field] for b in books) for key,field in counts.items())
+            and 100*r["rushClaims"]==sum(b["firstClaims"]+b["laterClaims"] for b in books)
+            and 0<=r["rushQueued"]==r["rushClaims"]-r["rushPaid"]
+            and r["coverStart"]==previous.get("coverLeft",r["coverStart"])
+            and r["coverPaid"]==min(r["claimedCover"],r["coverStart"])==r["coverStart"]-r["coverLeft"]
+            and r["uninsuredLoss"]==r["depositLoss"]-r["coverPaid"]
+            and r["placed"]==r["rushPaid"]+r["matured"]+r["uninsuredLoss"]+r["coverPaid"]
+            and r["sectors"].get("accountAdjustment",0)==100*(r["depositLoss"]-r["depositYield"])
+            and r["sectors"].get("insuranceFund",0)==-100*r["coverPaid"])
+
+
 def credit(previous,r):
     limit = r["publicLimit"]
     banks = r["lenders"]
@@ -77,10 +135,11 @@ def credit(previous,r):
                 r["aid"]!=min(r["aidRequested"],max(0,r["fundingCash"]+r["issueLimit"]))):
             return False
     if "lenders" in previous and any(
-            old["notes"]!=new["priorNotes"] or old["loans"]!=new["prior"] or old["capital"]!=new["equity"]
+            old["notes"]!=new.get("originalNotes",new["priorNotes"]) or old["loans"]!=new["prior"] or old["capital"]!=new["equity"]
             for old,new in zip(previous["lenders"],banks,strict=True)):
         return False
-    return (resolution(previous,r) and reserves(r) and r["noteOpening"]==max(0,-previous["budget"])
+    return (resolution(previous,r) and reserves(r) and goal_budget(r) and personal_accounts(previous,r)
+            and r["noteOpening"]==max(0,-previous["budget"])
             and r["publicDebt"]==r["noteOpening"]+r["publicDraw"]-r["publicRepaid"]-r["stateDefault"]==max(0,-r["budget"])
             and r["regularDebt"]+r["emergencyDebt"]==r["localDebt"]+r["outsideDebt"]==r["publicDebt"]
             and r["aid"]+r["aidDenied"]==r["aidRequested"] and r["aidDenied"]>=0
@@ -91,7 +150,8 @@ def credit(previous,r):
             and sum(b["loans"] for b in banks)==r["months"][-1]["loans"]
             and all(b["cash"]>=0 and b["cash"]+b["notes"]+b["loans"]==b["capital"]+b["deposits"]
                     and b["prior"]+b["advances"]-b["repayments"]-b["losses"]==b["loans"]
-                    and b["equity"]+b["receipts"]+b["coupon"]+b["recovery"]-b["losses"]-b["noteLoss"]+b["injection"]==b["capital"]
+                    and b["equity"]+b["receipts"]+b["coupon"]+b["recovery"]-b["losses"]-b["noteLoss"]+b["injection"]
+                    +b.get("writeDown",0)-b.get("saverYield",0)==b["capital"]
                     and b["coupon"]*100==b["priorNotes"]*4 and 0<=b["recovery"]<=b["losses"] for b in banks))
 
 

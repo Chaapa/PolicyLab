@@ -25,7 +25,10 @@ TOTALS = ("budget", "owners", "stressed", "population", "employees", "domesticJo
           "retainedJobs","joblessMonths","displaced","rehired","domesticPay","productionCredit","bankLoss",
           "aidDenied","localDebt","emergencyDebt","governmentInterest","mortgageRetained",
           "stateDefault","localWriteoff","bankFailures","banksClosed","recapitalized","bankAid",
-          "plansMet","plansMissed","planExtra","planChoices","investment")
+          "plansMet","plansMissed","planExtra","planChoices","investment",
+          "depositors","placed","rushClaims","rushPaid","rushQueued","depositLoss","claimedCover",
+          "coverPaid","uninsuredLoss","saversHit","depositYield","lifeBudget","goalSpent","goalShort",
+          "goalSwitches","schoolSpent","homeSpent","bufferSpent")
 MODES = {"single":1, "laws":2, "assumptions":2}
 
 

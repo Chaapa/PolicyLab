@@ -183,6 +183,8 @@ class Enterprises:
         staff = 2+rng.get(p.id[people],"venture size",4)
         cost = staff*(1950+rate*150//100)
         room = h.cash[home]-h.adults[home]*13200-h.kids[home]*6900-h.arrears[home]
+        if hasattr(h,"committed"):
+            room -= h.committed[home]
         # Prospective founders need an unmet local opportunity as well as funds.
         prospect = self.signals()[area,sector]
         interest = self.market.system.policy if hasattr(self.market.system,"policy") else 800

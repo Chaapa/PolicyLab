@@ -63,6 +63,8 @@ def close(family,e):
     limit = e["issueLimit"]
     regular = debt if limit is None else min(debt,limit)
     bank = family.plants.market.system
+    if family.wallets:
+        settlement.update(family.wallets.mature(family,e["lenders"]))
     # Mature old notes, then invest only excess liquidity in the new issue.
     # The swap itself leaves equity unchanged.
     funds = np.maximum(0,bank.reserves-(bank.deposits*bank.liquidity+99)//100)//100

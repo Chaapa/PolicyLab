@@ -26,7 +26,7 @@ def auction(b,h,rng,rules):
     dues=b.lien*5//100+np.minimum(b.lien,b.instalment)
     cash=np.maximum(0,b.balance-book//80-b.admin_due-totals(b.owner[corporate],dues[corporate],b.n))
     holdings=np.bincount(b.investor[b.investor>=0],minlength=len(h.live))
-    room=h.cash-h.adults*13200-h.kids*6900-h.arrears
+    room=h.cash-h.adults*13200-h.kids*6900-h.arrears-getattr(h,"committed",0)
     retail=np.flatnonzero(h.live & (h.adults>0) & (room>0) & getattr(h,"investor",False))
     order=np.argsort(rng.get(listings,"portfolio listings",2**32),kind="stable")
     priority=rng.get(listings,"equal offer",2**40)

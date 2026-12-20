@@ -56,7 +56,11 @@ class Conditions:
     rollover: int = 100
     resolution: int = 0  # legacy, run-off, limited external recapitalization
     safetyFund: int = 100
-    planning: int = 0
+    planning: int = 0  # annual, reserve, competing goals
+    accountLimit: int = 0  # zero preserves the original aggregate deposit model
+    panic: int = 0
+    insuredLimit: int = 1000
+    insurancePool: int = 300
 
     def __post_init__(self):
         for key, value in asdict(self).items():
@@ -82,7 +86,8 @@ LIMITS = dict(cooperative=(0, 1000000), mortgages=(0, 1000000), offer=(0, 100),
               auction=(0,1),investorFund=(0,1000000),leverage=(0,80),opaque=(0,100),
               hiringCycle=(0,2),funding=(0,1),publicLimit=(0,1000000),
               shockYear=(2027,2076),shockYears=(1,50),shockDepth=(0,100),
-              rollover=(0,100),resolution=(0,2),safetyFund=(0,1000000),planning=(0,1))
+              rollover=(0,100),resolution=(0,2),safetyFund=(0,1000000),planning=(0,2),
+              accountLimit=(0,1000000),panic=(0,100),insuredLimit=(0,1000000),insurancePool=(0,1000000))
 INITIAL = Conditions()
 
 

@@ -248,6 +248,9 @@ class Properties:
         request = np.minimum(values-values//10, serviceable)
         can = (h.live & (owner!=SELF) & (owner!=FREE) & (h.adults>0) &
                (cash>=values-request) & (h.arrears==0))
+        if self.conditions.planning==2:
+            cash = np.minimum(cash,h.homeBudget+h.security)
+            can &= cash>=values-request
         willing = rng.get(h.key,"buy home",10000)
         before = self.portfolios()
         group = portfolio(self,rules.get("consolidated",False))
@@ -260,6 +263,7 @@ class Properties:
         relative = (self.rent[h.unit] - monthly_cost) / np.maximum(1, self.rent[h.unit])
         threshold = np.rint(cfg.takeup*100 + .40*min(cfg.takeup*100,10000-cfg.takeup*100)*
                             np.tanh(relative)).astype(int)
+        planned = (h.topGoal==3) if self.conditions.planning==2 else np.zeros(len(h.live),bool)
         if cap is None:
             self.deadline = None
         else:
@@ -274,7 +278,7 @@ class Properties:
                     stock = np.flatnonzero(labels==i)
                     rank = np.lexsort((rng.get(stock,"order of sale",2**32),~bid[stock]))
                     forced[stock[rank[:(n-cap+years-1)//years]]] = True
-        candidates = np.flatnonzero(can & (willing < np.where(forced[h.unit],threshold,240)))
+        candidates = np.flatnonzero(can & (willing < np.where(forced[h.unit],threshold,240+planned*1800)))
         # Every applicant receives the same queue draw in each policy branch.
         order = np.argsort(rng.get(h.key[candidates],"mortgage queue",2**40),kind="stable")
         takes = np.zeros(len(h.live),bool)
@@ -289,6 +293,10 @@ class Properties:
             self.credit -= loan
         buy = h.unit[takes]
         down = values[takes] - h.loan[takes]
+        if self.conditions.planning==2:
+            h.homeOut = np.zeros_like(h.cash)
+            h.homeOut[takes] = np.maximum(0,down-h.security[takes])
+            h.committed = h.bufferBudget+np.where(takes,0,h.homeBudget)
         h.cash[takes] += h.security[takes]-down
         h.security[takes] = 0
         h.term[takes] = np.where(h.loan[takes]>0,30,0)
@@ -358,7 +366,7 @@ class Properties:
         book = self.company_values()-self.balance+self.admin_due
         cash = np.maximum(0, self.balance-book//80-self.admin_due)
         investments = np.bincount(self.investor[self.investor>=0],minlength=len(h.live))
-        room = h.cash-h.adults*13200-h.kids*6900-h.arrears
+        room = h.cash-h.adults*13200-h.kids*6900-h.arrears-getattr(h,"committed",0)
         candidates = np.flatnonzero(h.live & (h.adults>0) & (room>0))
         investors = candidates[h.investor[candidates]] if hasattr(h,"investor") else np.array([],dtype=int)
         priority = rng.get(listings,"portfolio bids",2**32)
@@ -450,7 +458,7 @@ class Properties:
         self.balance[held] -= dividends[held]
         np.add.at(h.cash,self.controller[held],dividends[held])
         saving = 9+16*getattr(h,"savers",0)//np.maximum(1,h.adults)
-        contribution = np.maximum(0,h.cash-18000)*saving//100
+        contribution = np.maximum(0,h.cash-18000-getattr(h,"committed",0))*saving//100
         if self.conditions.planning:
             contribution = planning.save(h,draw,contribution)
         h.cash -= contribution

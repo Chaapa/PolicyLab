@@ -13,7 +13,7 @@ from .integrity import Integrity
 from .choices import Decisions, initialize
 from .enterprises import Enterprises
 from .accounts import reconcile
-from . import income, funding, planning
+from . import income, funding, planning, wallets, goals
 
 from .kinship import (extend, link_partners, start_relations, guardians, care_and_support,
                       cross_border, severed_pairs, divide, distribute)
@@ -82,6 +82,7 @@ class Families:
         self.plants = Enterprises(run,branch,p,conditions)
         h.business = self.plants.wealth(n)
         self.industrial = int(np.maximum(0,self.plants.f.capital+self.plants.f.machines-self.plants.f.loan).sum()//100)
+        self.wallets = wallets.Wallets(self) if conditions.accountLimit else None
         self.trace_home = follow-1
         self.subject = int(head[follow-1])
 
@@ -333,6 +334,8 @@ class Families:
         events["moved"] = int(moved.sum())
         events["migrants"] = int((h.adults[moved]+h.kids[moved]).sum())
         events.update(self.decisions.begin(self,rng))
+        if self.wallets:
+            self.wallets.open(self,rng)
         events.update(self.earn(rng,rules))
         events.update(care_and_support(self))
         # Direct inheritance or a change of household can unite tenant and title.
@@ -367,6 +370,8 @@ class Families:
         self.economy.close(events["paid"]+events["marketSpend"],int(h.live.sum()))
         self.budget += events["complianceFines"]
         events.update(funding.close(self,events))
+        if not self.wallets:
+            events.update(dict.fromkeys(wallets.FIELDS,0))
         case = events.get("closureCase")
         if case:
             j = case["home"]-1
@@ -377,7 +382,8 @@ class Families:
                   events["returns"]-events["down"]-events["paid"]+events["dividends"]+
                   events["crimeCash"]+events["privateSales"]+events["privateProceeds"]-
                   events["privateCost"]+events["privateRent"]+events["liquidation"]-events["privateVacancy"]
-                  -events["tuition"]-events["ventureCash"]-events["marketSpend"]+events["ownerPayments"])
+                  -events["tuition"]-events["ventureCash"]-events["marketSpend"]+events["ownerPayments"]
+                  +events["depositYield"]-events["uninsuredLoss"])
         retired += events["written"]
         loan_error = loan+events["issued"]-retired-events["amortized"]-int(h.loan.sum())
         budget_error = (self.budget+events["careCost"]-self.history[-1]["budget"]-events["tax"]+events["aid"]
@@ -412,6 +418,7 @@ class Families:
             events.update(planning.report(h,year))
         else:
             events.update(plans=0,plansMet=0,plansRevised=0,plansDue=0,plansMissed=0,planExtra=0)
+        events.update(goals.report(h))
         self.decisions.close(self,year)
         self.history.append(self.observe(year,events))
 
@@ -451,6 +458,10 @@ class Families:
                 stake=int(self.plants.invested[focus]) if year>2026 else 0)
             if self.conditions.planning and year>2026:
                 profile["reserve"] = planning.profile(h,focus)
+                if self.conditions.planning==2:
+                    profile["goals"] = goals.profile(h,focus)
+            if self.wallets and year>2026:
+                profile["accounts"] = self.wallets.profile(focus)
         portfolios = b.portfolios()
         liens=b.encumbered()
         vacant=np.ones(len(b.owner),bool)

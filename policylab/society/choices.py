@@ -2,7 +2,7 @@
 import numpy as np
 
 from .property import totals
-from . import planning
+from . import planning, goals
 
 CAREER, TRAIN, SAVE, RENTAL, FOUND, CIVIC = range(6)
 PLANS = ("Работа", "Обучение", "Сбережения", "Арендный бизнес", "Своё дело", "Политика")
@@ -94,6 +94,14 @@ class Decisions:
             self.strategy[:,SAVE] = 34*pressure
             self.strategy[:,RENTAL] = self.strategy[:,FOUND] = -12*pressure
             self.strategy[:,TRAIN] = 6*(pressure==0)
+            if cfg.planning==2:
+                goals.begin(family,idx)
+                top = h.topGoal[home]
+                self.strategy[:,TRAIN] += 24*(top==goals.SCHOOL+1)
+                self.strategy[:,CAREER] += 16*(top==goals.HOME+1)
+                self.strategy[:,SAVE] += 12*(top==goals.BUFFER+1)
+                blocked = (h.schoolBudget[home]<1200)|(p.age[idx]>=65)|(p.craft[idx]>=100)
+                scores[blocked,TRAIN] = ordinary[blocked,TRAIN] = -np.inf
         self.scores = ordinary+self.strategy
         selected = self.scores.argmax(axis=1)
         plan_choices = int((ordinary.argmax(axis=1)!=selected).sum())
@@ -109,10 +117,14 @@ class Decisions:
         self.trained = np.zeros(len(p.id),bool)
         for j in study[np.argsort(rng.get(p.id[study],"course queue",2**32))]:
             i = p.home[j]
+            if cfg.planning==2 and paid[i]+1200>h.schoolBudget[i]:
+                continue
             if h.cash[i]-h.arrears[i]-13200*h.adults[i]-6900*h.kids[i]>=1200:
                 h.cash[i] -= 1200
                 paid[i] += 1200
                 self.trained[j] = True
+        if cfg.planning==2:
+            h.schoolOut = paid
         students = np.flatnonzero(self.trained)
         sector = signals[h.region[p.home[students]]].argmax(axis=1)
         self.changed_trade = int((p.trade[students]!=sector).sum())

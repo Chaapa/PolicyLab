@@ -24,6 +24,9 @@ def reconcile(family, e, household_change, prior_firms, prior_credit, prior_pool
     if e["bankAid"]:
         transfer = sum(b["injection"] for b in e["lenders"])
         flows.update(bankCapital=transfer,outsideCapital=-transfer)
+    if e["depositLoss"] or e["depositYield"]:
+        flows.update(accountAdjustment=100*(e["depositLoss"]-e["depositYield"]),
+                     insuranceFund=-100*e["coverPaid"])
     error = sum(flows.values())
     if error or min(untracked_sales,untracked_investments,services)<0:
         raise ArithmeticError(f"Unmatched annual counterparties ({error} cents) {flows}")

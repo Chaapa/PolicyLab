@@ -48,10 +48,10 @@ async function inspect(name) {
     assert.match(social(),/Выбор депутатов/)
     assert.equal(run('socState.out.scope.conditions.discipline'),run('socInitial().discipline'))
     assert.equal(run('socInitial().agenda'),0)
-    assert.equal(run('Object.keys(socInitial()).length'),47)
+    assert.equal(run('Object.keys(socInitial()).length'),51)
     assert.equal(run('Object.entries(socInitial()).every(([k,v])=>socState.out.scope.conditions[k]===v)'),true)
     const inputs=run('socParameters(socState)')
-    for(const k of ['companies','concentration','divorce','maintenance','arrivals','exits','leverage','opaque','investorFund','publicLimit','shockYear','shockYears','shockDepth','rollover','resolution','safetyFund','planning']){
+    for(const k of ['companies','concentration','divorce','maintenance','arrivals','exits','leverage','opaque','investorFund','publicLimit','shockYear','shockYears','shockDepth','rollover','resolution','safetyFund','planning','accountLimit','panic','insuredLimit','insurancePool']){
       assert.equal(inputs.split("socState.conditions['"+k+"']").length,2)
     }
     for (const track of ['base','voted','law']){
@@ -145,6 +145,25 @@ async function inspect(name) {
     assert.equal(run("exported.split('\\n').length"),81)
     assert.ok(run("exported.split('\\n').every(row=>row.split(',').length===exported.split('\\n')[0].split(',').length)"))
     assert.doesNotMatch(run("exported"),/undefined|NaN|Infinity/)
+    verify("socYear(0);socTab('wallets')")
+    assert.equal(run("socState.index"),1)
+    assert.equal(run("socState.out.scope.conditions.accountLimit"),0)
+    assert.match(social(),/Личные вклады отключены/)
+    verify("walletOpen(2)")
+    assert.match(social(),/Резерв, учёба и своё жильё/)
+    verify("walletOpen(3)")
+    assert.match(social(),/Шесть сценариев на одинаковых выборках/)
+    assert.ok(social().includes(run("socNum(socState.out.walletStudy.summary.insured.uninsuredLoss,1)")))
+    for(const key of ['panic','insurance','goals','rescue']){
+      verify("walletPair('"+key+"')")
+      assert.equal(run("JSON.parse(exported).plans.length"),2)
+    }
+    for(const mode of ['totals','family']){
+      verify("walletExport('"+mode+"')")
+      assert.equal(run("exported.split('\\n').length"),81)
+      assert.ok(run("exported.split('\\n').every(row=>row.split(',').length===exported.split('\\n')[0].split(',').length)"))
+      assert.doesNotMatch(run("exported"),/undefined|NaN|Infinity/)
+    }
     verify("workOpen(0);socState.track='law';socTab('titles');socYear(20)")
     assert.match(social(),/Портфели сверены/)
     assert.match(social(),/Как срок продажи влияет на выкуп жилья/)

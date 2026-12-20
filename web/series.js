@@ -17,6 +17,12 @@ const repMetrics={...Object.fromEntries(Object.entries(repGroups).map(([k,v])=>[
  bankFailures:'Случаи потери капитала',banksClosed:'Банков без новых операций',recapitalized:'Восстановлено банков',
  bankAid:'Вложения внешнего фонда, $',plansMet:'Семей с целевым резервом',plansMissed:'Семей с пропущенным сроком',
  planExtra:'Дополнительные взносы семей, $',planChoices:'План изменил выбор, человек',investment:'Сбережения семей, $',
+ depositors:'Вкладчики',placed:'Внесено на личные счета, $',rushClaims:'Запрошено досрочно, $',rushPaid:'Выдано досрочно, $',
+ rushQueued:'Отложено до декабря, $',depositLoss:'Потери до страховки, $',claimedCover:'Требования к фонду, $',
+ coverPaid:'Возмещено вкладчикам, $',uninsuredLoss:'Непокрытый убыток, $',saversHit:'Вкладчики с потерями',
+ depositYield:'Проценты по вкладам, $',lifeBudget:'Доступно на цели семей, $',goalSpent:'Потрачено на цели, $',
+ goalShort:'Семей с нехваткой бюджета на цели',goalSwitches:'Семей со сменой главной цели',
+ schoolSpent:'Курсы из бюджета целей, $',homeSpent:'Собственные деньги на первый взнос, $',bufferSpent:'Пополнение резерва по плану, $',
  purchases:'Выкупы жилья за год',median:'Медиана капитала, $',gini:'Индекс Джини'}
 const repModes={single:'Один закон',laws:'Два закона',assumptions:'Разные условия'}
 const repFilters={all:'Все повторы',approved:'Одобрены к выбранному году',applied:'Применены к выбранному году'}

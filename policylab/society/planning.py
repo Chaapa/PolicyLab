@@ -41,6 +41,8 @@ def save(h,draw,normal):
     installment = (gap+h.remaining-1)//h.remaining
     extra = np.minimum(installment,np.maximum(0,h.cash-18000-normal)//5)
     h.extra = np.where((h.savers>0) & ~h.stress,extra,0)
+    if hasattr(h,"bufferBudget"):
+        h.extra = np.minimum(h.extra,h.bufferBudget)
     h.fundDraw = draw
     h.saved = normal+h.extra
     return h.saved
