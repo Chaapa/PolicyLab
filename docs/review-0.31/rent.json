@@ -1,0 +1,59 @@
+{
+  "csv": "204c3f8614018c17b06652ff5e2d6e67d0f38d8cff6fda0985e777e2b98066ab",
+  "generator": "793870353f99f3450014ad820423663e2755827caa15c2db499596e9960a45df",
+  "model": "a20f597d0a2878ed252eaa73b0e0ae167cabffe22918a9a0634a55b69402f2e3",
+  "results": {
+    "original.combined": {
+      "burdenedFromZero": 5216,
+      "external": 5.737097659212929,
+      "fromZero": 5244,
+      "localAndSite": -0.0031893318075334643,
+      "matched": 59088,
+      "membership": 3.3930968147696796,
+      "other": -3.7926436795317304,
+      "pctA": 56.476874724994,
+      "pctB": 61.57469141452732,
+      "pension": -0.23457470835852157,
+      "rent": -0.0019700647514967074
+    },
+    "original.reference": {
+      "burdenedFromZero": 4710,
+      "external": 7.687402689545017,
+      "fromZero": 4739,
+      "localAndSite": 0.019872531054272363,
+      "matched": 59100,
+      "membership": 3.4819707508625597,
+      "other": -3.6946923913684016,
+      "pctA": 48.77371197951261,
+      "pctB": 56.09912416058028,
+      "pension": -0.16884457287914054,
+      "rent": -0.0002968261466354663
+    },
+    "replication.combined": {
+      "burdenedFromZero": 5141,
+      "external": 5.864310287938874,
+      "fromZero": 5172,
+      "localAndSite": 0.024499252001182425,
+      "matched": 59199,
+      "membership": 3.3780379127325415,
+      "other": -3.733952862923757,
+      "pctA": 56.34574912498929,
+      "pctB": 61.59376956195443,
+      "pension": -0.28205996345034257,
+      "rent": -0.002814189333355953
+    },
+    "replication.reference": {
+      "burdenedFromZero": 4733,
+      "external": 7.719861445837255,
+      "fromZero": 4763,
+      "localAndSite": 0.007864068761103927,
+      "matched": 59130,
+      "membership": 3.547144559505057,
+      "other": -3.548907798712187,
+      "pctA": 48.56748646883258,
+      "pctB": 56.09391428882074,
+      "pension": -0.19954060090963632,
+      "rent": 6.145506574561921e-06
+    }
+  }
+}

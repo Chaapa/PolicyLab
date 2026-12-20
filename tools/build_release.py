@@ -12,7 +12,7 @@ from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile
 
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "PolicyLab-0.30-Windows.zip"
+OUT = ROOT / "PolicyLab-0.31-Windows.zip"
 CO = Path("data/regions/US/CO")
 SOURCES = {
     "policylab": {".py", ".csv", ".css"},
@@ -54,7 +54,7 @@ def contents():
         raise FileNotFoundError("Prepare the local Windows wheels before building.")
     yield from wheels
     for name in ("region.json", "laws/crs2026-htm.zip", "laws/statutes.json", "laws/session-2025.json",
-                 "population/cells.csv", "population/acs.json", "population/person-model.json",
+                 "population/cells.csv", "population/acs.json", "population/person-model.json","population/income-sources.json",
                  "population/evidence.json", "population/gender.json", "population/csv_hco.zip",
                  "population/history/2022-housing.zip", "population/history/2023-housing.zip",
                  "population/history/rent-check.json", "population/history/acs-panel.json"):
@@ -114,6 +114,10 @@ def verify_society():
     from tools.society_income import verify as verify_income
     from tools.society_recovery import verify as verify_recovery
     from tools.society_foundation import verify as verify_foundation
+    from tools.society_transition import verify as verify_transition
+    from tools.transition_rent import verify as verify_rent_sources
+    verify_transition(ROOT/"docs"/"review-0.31")
+    verify_rent_sources(ROOT/"docs"/"review-0.31")
     verify_foundation(ROOT/"runs"/"society")
     verify_recovery(ROOT/"runs"/"society")
     from tools.society_life import verify as verify_life

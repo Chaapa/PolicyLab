@@ -1,0 +1,5045 @@
+{
+  "changes": [
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.47230859736112,
+        "employment": 67.38349360667864,
+        "ownership": 66.09183878083016,
+        "rentBurden": 51.023102310231025,
+        "seniors": 16.572821245482814,
+        "vacancy": 3.258971871968963
+      },
+      "opening": {
+        "children": 20.362792659776417,
+        "employment": 68.38118444750503,
+        "ownership": 66.03999999999999,
+        "rentBurden": 53.01972685887709,
+        "seniors": 16.296140054840752,
+        "vacancy": 3.0067895247332665
+      },
+      "seed": 42,
+      "weight": 0
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.47230859736112,
+        "employment": 67.38349360667864,
+        "ownership": 66.10186484860637,
+        "rentBurden": 55.61005518087063,
+        "seniors": 16.572821245482814,
+        "vacancy": 3.258971871968963
+      },
+      "opening": {
+        "children": 20.362792659776417,
+        "employment": 68.38118444750503,
+        "ownership": 66.03999999999999,
+        "rentBurden": 53.01972685887709,
+        "seniors": 16.296140054840752,
+        "vacancy": 3.0067895247332665
+      },
+      "seed": 42,
+      "weight": 50
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.47230859736112,
+        "employment": 67.38349360667864,
+        "ownership": 66.05173450972529,
+        "rentBurden": 56.53504744413836,
+        "seniors": 16.572821245482814,
+        "vacancy": 3.258971871968963
+      },
+      "opening": {
+        "children": 20.362792659776417,
+        "employment": 68.38118444750503,
+        "ownership": 66.03999999999999,
+        "rentBurden": 53.01972685887709,
+        "seniors": 16.296140054840752,
+        "vacancy": 3.0067895247332665
+      },
+      "seed": 42,
+      "weight": 100
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.47230859736112,
+        "employment": 67.9330022191694,
+        "ownership": 65.82113495087228,
+        "rentBurden": 56.62491760052736,
+        "seniors": 16.572821245482814,
+        "vacancy": 3.258971871968963
+      },
+      "opening": {
+        "children": 20.362792659776417,
+        "employment": 68.38118444750503,
+        "ownership": 66.03999999999999,
+        "rentBurden": 53.01972685887709,
+        "seniors": 16.296140054840752,
+        "vacancy": 3.0067895247332665
+      },
+      "seed": 42,
+      "weight": 0
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.47230859736112,
+        "employment": 67.9330022191694,
+        "ownership": 65.85121315420093,
+        "rentBurden": 61.40510948905109,
+        "seniors": 16.572821245482814,
+        "vacancy": 3.258971871968963
+      },
+      "opening": {
+        "children": 20.362792659776417,
+        "employment": 68.38118444750503,
+        "ownership": 66.03999999999999,
+        "rentBurden": 53.01972685887709,
+        "seniors": 16.296140054840752,
+        "vacancy": 3.0067895247332665
+      },
+      "seed": 42,
+      "weight": 50
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.47230859736112,
+        "employment": 67.69523406953397,
+        "ownership": 65.86123922197714,
+        "rentBurden": 61.24125342257377,
+        "seniors": 16.572821245482814,
+        "vacancy": 3.258971871968963
+      },
+      "opening": {
+        "children": 20.362792659776417,
+        "employment": 68.38118444750503,
+        "ownership": 66.03999999999999,
+        "rentBurden": 53.01972685887709,
+        "seniors": 16.296140054840752,
+        "vacancy": 3.0067895247332665
+      },
+      "seed": 42,
+      "weight": 100
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.54551596014187,
+        "employment": 67.0049952173451,
+        "ownership": 66.17735773175146,
+        "rentBurden": 47.55525787006028,
+        "seniors": 16.601925350447562,
+        "vacancy": 3.5492629945694354
+      },
+      "opening": {
+        "children": 20.422147963284125,
+        "employment": 68.29320150959443,
+        "ownership": 66.03,
+        "rentBurden": 53.17147192716237,
+        "seniors": 16.49253415676156,
+        "vacancy": 3.025601241272302
+      },
+      "seed": 43,
+      "weight": 0
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.54551596014187,
+        "employment": 67.0049952173451,
+        "ownership": 66.1371405590187,
+        "rentBurden": 54.19612665232093,
+        "seniors": 16.601925350447562,
+        "vacancy": 3.5492629945694354
+      },
+      "opening": {
+        "children": 20.422147963284125,
+        "employment": 68.29320150959443,
+        "ownership": 66.03,
+        "rentBurden": 53.17147192716237,
+        "seniors": 16.49253415676156,
+        "vacancy": 3.025601241272302
+      },
+      "seed": 43,
+      "weight": 50
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.54551596014187,
+        "employment": 67.0049952173451,
+        "ownership": 66.08686909310275,
+        "rentBurden": 55.73971761817066,
+        "seniors": 16.601925350447562,
+        "vacancy": 3.5492629945694354
+      },
+      "opening": {
+        "children": 20.422147963284125,
+        "employment": 68.29320150959443,
+        "ownership": 66.03,
+        "rentBurden": 53.17147192716237,
+        "seniors": 16.49253415676156,
+        "vacancy": 3.025601241272302
+      },
+      "seed": 43,
+      "weight": 100
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.54551596014187,
+        "employment": 67.88181528323946,
+        "ownership": 65.90589181580535,
+        "rentBurden": 55.93844095015055,
+        "seniors": 16.601925350447562,
+        "vacancy": 3.5492629945694354
+      },
+      "opening": {
+        "children": 20.422147963284125,
+        "employment": 68.29320150959443,
+        "ownership": 66.03,
+        "rentBurden": 53.17147192716237,
+        "seniors": 16.49253415676156,
+        "vacancy": 3.025601241272302
+      },
+      "seed": 43,
+      "weight": 0
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.54551596014187,
+        "employment": 67.88181528323946,
+        "ownership": 65.90589181580535,
+        "rentBurden": 60.256410256410255,
+        "seniors": 16.601925350447562,
+        "vacancy": 3.5492629945694354
+      },
+      "opening": {
+        "children": 20.422147963284125,
+        "employment": 68.29320150959443,
+        "ownership": 66.03,
+        "rentBurden": 53.17147192716237,
+        "seniors": 16.49253415676156,
+        "vacancy": 3.025601241272302
+      },
+      "seed": 43,
+      "weight": 50
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.54551596014187,
+        "employment": 67.90838558826655,
+        "ownership": 65.90589181580535,
+        "rentBurden": 61.01953601953603,
+        "seniors": 16.601925350447562,
+        "vacancy": 3.5492629945694354
+      },
+      "opening": {
+        "children": 20.422147963284125,
+        "employment": 68.29320150959443,
+        "ownership": 66.03,
+        "rentBurden": 53.17147192716237,
+        "seniors": 16.49253415676156,
+        "vacancy": 3.025601241272302
+      },
+      "seed": 43,
+      "weight": 100
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.634054167541464,
+        "employment": 66.21342786095974,
+        "ownership": 65.879291362226,
+        "rentBurden": 48.61751152073733,
+        "seniors": 16.77094268318287,
+        "vacancy": 3.0846832864487306
+      },
+      "opening": {
+        "children": 20.49142327306444,
+        "employment": 68.21627352239598,
+        "ownership": 66.02,
+        "rentBurden": 53.0804248861912,
+        "seniors": 16.533906519998315,
+        "vacancy": 2.9973809292850873
+      },
+      "seed": 44,
+      "weight": 0
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.634054167541464,
+        "employment": 66.21342786095974,
+        "ownership": 65.879291362226,
+        "rentBurden": 53.895313451004256,
+        "seniors": 16.77094268318287,
+        "vacancy": 3.0846832864487306
+      },
+      "opening": {
+        "children": 20.49142327306444,
+        "employment": 68.21627352239598,
+        "ownership": 66.02,
+        "rentBurden": 53.0804248861912,
+        "seniors": 16.533906519998315,
+        "vacancy": 2.9973809292850873
+      },
+      "seed": 44,
+      "weight": 50
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.634054167541464,
+        "employment": 66.21342786095974,
+        "ownership": 65.86928235411871,
+        "rentBurden": 55.27836933373897,
+        "seniors": 16.77094268318287,
+        "vacancy": 3.0846832864487306
+      },
+      "opening": {
+        "children": 20.49142327306444,
+        "employment": 68.21627352239598,
+        "ownership": 66.02,
+        "rentBurden": 53.0804248861912,
+        "seniors": 16.533906519998315,
+        "vacancy": 2.9973809292850873
+      },
+      "seed": 44,
+      "weight": 100
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.634054167541464,
+        "employment": 67.58372572879742,
+        "ownership": 65.72915624061656,
+        "rentBurden": 56.062107697390154,
+        "seniors": 16.77094268318287,
+        "vacancy": 3.0846832864487306
+      },
+      "opening": {
+        "children": 20.49142327306444,
+        "employment": 68.21627352239598,
+        "ownership": 66.02,
+        "rentBurden": 53.0804248861912,
+        "seniors": 16.533906519998315,
+        "vacancy": 2.9973809292850873
+      },
+      "seed": 44,
+      "weight": 0
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.634054167541464,
+        "employment": 67.54139992592985,
+        "ownership": 65.72915624061656,
+        "rentBurden": 60.81162931556632,
+        "seniors": 16.77094268318287,
+        "vacancy": 3.0846832864487306
+      },
+      "opening": {
+        "children": 20.49142327306444,
+        "employment": 68.21627352239598,
+        "ownership": 66.02,
+        "rentBurden": 53.0804248861912,
+        "seniors": 16.533906519998315,
+        "vacancy": 2.9973809292850873
+      },
+      "seed": 44,
+      "weight": 50
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.634054167541464,
+        "employment": 67.58901645415587,
+        "ownership": 65.72915624061656,
+        "rentBurden": 61.205330102967906,
+        "seniors": 16.77094268318287,
+        "vacancy": 3.0846832864487306
+      },
+      "opening": {
+        "children": 20.49142327306444,
+        "employment": 68.21627352239598,
+        "ownership": 66.02,
+        "rentBurden": 53.0804248861912,
+        "seniors": 16.533906519998315,
+        "vacancy": 2.9973809292850873
+      },
+      "seed": 44,
+      "weight": 100
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.508944318468128,
+        "employment": 66.81458003169573,
+        "ownership": 66.03659762718681,
+        "rentBurden": 50.082644628099175,
+        "seniors": 16.616276140085663,
+        "vacancy": 3.6053498740065915
+      },
+      "opening": {
+        "children": 20.424994740164106,
+        "employment": 68.27243403310243,
+        "ownership": 66.02,
+        "rentBurden": 53.21797207043109,
+        "seniors": 16.385440774247844,
+        "vacancy": 3.081992634231445
+      },
+      "seed": 45,
+      "weight": 0
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.508944318468128,
+        "employment": 66.81458003169573,
+        "ownership": 66.02654333400362,
+        "rentBurden": 55.69852941176471,
+        "seniors": 16.616276140085663,
+        "vacancy": 3.6053498740065915
+      },
+      "opening": {
+        "children": 20.424994740164106,
+        "employment": 68.27243403310243,
+        "ownership": 66.02,
+        "rentBurden": 53.21797207043109,
+        "seniors": 16.385440774247844,
+        "vacancy": 3.081992634231445
+      },
+      "seed": 45,
+      "weight": 50
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.508944318468128,
+        "employment": 66.78288431061806,
+        "ownership": 66.01648904082043,
+        "rentBurden": 57.18223583460949,
+        "seniors": 16.616276140085663,
+        "vacancy": 3.6053498740065915
+      },
+      "opening": {
+        "children": 20.424994740164106,
+        "employment": 68.27243403310243,
+        "ownership": 66.02,
+        "rentBurden": 53.21797207043109,
+        "seniors": 16.385440774247844,
+        "vacancy": 3.081992634231445
+      },
+      "seed": 45,
+      "weight": 100
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.508944318468128,
+        "employment": 67.9133650290544,
+        "ownership": 65.84556605670622,
+        "rentBurden": 55.73933178961297,
+        "seniors": 16.616276140085663,
+        "vacancy": 3.6053498740065915
+      },
+      "opening": {
+        "children": 20.424994740164106,
+        "employment": 68.27243403310243,
+        "ownership": 66.02,
+        "rentBurden": 53.21797207043109,
+        "seniors": 16.385440774247844,
+        "vacancy": 3.081992634231445
+      },
+      "seed": 45,
+      "weight": 0
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.508944318468128,
+        "employment": 67.91864764923402,
+        "ownership": 65.84556605670622,
+        "rentBurden": 60.98081023454158,
+        "seniors": 16.616276140085663,
+        "vacancy": 3.6053498740065915
+      },
+      "opening": {
+        "children": 20.424994740164106,
+        "employment": 68.27243403310243,
+        "ownership": 66.02,
+        "rentBurden": 53.21797207043109,
+        "seniors": 16.385440774247844,
+        "vacancy": 3.081992634231445
+      },
+      "seed": 45,
+      "weight": 50
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.508944318468128,
+        "employment": 67.91864764923402,
+        "ownership": 65.84556605670622,
+        "rentBurden": 61.46816935729515,
+        "seniors": 16.616276140085663,
+        "vacancy": 3.6053498740065915
+      },
+      "opening": {
+        "children": 20.424994740164106,
+        "employment": 68.27243403310243,
+        "ownership": 66.02,
+        "rentBurden": 53.21797207043109,
+        "seniors": 16.385440774247844,
+        "vacancy": 3.081992634231445
+      },
+      "seed": 45,
+      "weight": 100
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.600353148911125,
+        "employment": 66.68431642486497,
+        "ownership": 65.87222110955338,
+        "rentBurden": 50.314049586776854,
+        "seniors": 16.84183973766081,
+        "vacancy": 3.2645548774581035
+      },
+      "opening": {
+        "children": 20.419090985749218,
+        "employment": 68.1112582781457,
+        "ownership": 66.03,
+        "rentBurden": 53.082295778924994,
+        "seniors": 16.666666666666664,
+        "vacancy": 3.128935386999898
+      },
+      "seed": 46,
+      "weight": 0
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.600353148911125,
+        "employment": 66.68431642486497,
+        "ownership": 65.87222110955338,
+        "rentBurden": 56.81749164895232,
+        "seniors": 16.84183973766081,
+        "vacancy": 3.2645548774581035
+      },
+      "opening": {
+        "children": 20.419090985749218,
+        "employment": 68.1112582781457,
+        "ownership": 66.03,
+        "rentBurden": 53.082295778924994,
+        "seniors": 16.666666666666664,
+        "vacancy": 3.128935386999898
+      },
+      "seed": 46,
+      "weight": 50
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.600353148911125,
+        "employment": 66.63136715027004,
+        "ownership": 65.86220708992589,
+        "rentBurden": 58.31815421979356,
+        "seniors": 16.84183973766081,
+        "vacancy": 3.2645548774581035
+      },
+      "opening": {
+        "children": 20.419090985749218,
+        "employment": 68.1112582781457,
+        "ownership": 66.03,
+        "rentBurden": 53.082295778924994,
+        "seniors": 16.666666666666664,
+        "vacancy": 3.128935386999898
+      },
+      "seed": 46,
+      "weight": 100
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.600353148911125,
+        "employment": 67.27205337286878,
+        "ownership": 65.63188463849389,
+        "rentBurden": 57.974851091992065,
+        "seniors": 16.84183973766081,
+        "vacancy": 3.2645548774581035
+      },
+      "opening": {
+        "children": 20.419090985749218,
+        "employment": 68.1112582781457,
+        "ownership": 66.03,
+        "rentBurden": 53.082295778924994,
+        "seniors": 16.666666666666664,
+        "vacancy": 3.128935386999898
+      },
+      "seed": 46,
+      "weight": 0
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.600353148911125,
+        "employment": 67.27205337286878,
+        "ownership": 65.63188463849389,
+        "rentBurden": 62.94844739222189,
+        "seniors": 16.84183973766081,
+        "vacancy": 3.2645548774581035
+      },
+      "opening": {
+        "children": 20.419090985749218,
+        "employment": 68.1112582781457,
+        "ownership": 66.03,
+        "rentBurden": 53.082295778924994,
+        "seniors": 16.666666666666664,
+        "vacancy": 3.128935386999898
+      },
+      "seed": 46,
+      "weight": 50
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.600353148911125,
+        "employment": 67.42031134173462,
+        "ownership": 65.63188463849389,
+        "rentBurden": 62.70726560144709,
+        "seniors": 16.84183973766081,
+        "vacancy": 3.2645548774581035
+      },
+      "opening": {
+        "children": 20.419090985749218,
+        "employment": 68.1112582781457,
+        "ownership": 66.03,
+        "rentBurden": 53.082295778924994,
+        "seniors": 16.666666666666664,
+        "vacancy": 3.128935386999898
+      },
+      "seed": 46,
+      "weight": 100
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.48511854716664,
+        "employment": 67.09489822891884,
+        "ownership": 66.06676050673637,
+        "rentBurden": 49.01445466491459,
+        "seniors": 16.663864133176393,
+        "vacancy": 3.511835467597979
+      },
+      "opening": {
+        "children": 20.429112326461926,
+        "employment": 68.25103098234112,
+        "ownership": 66.03999999999999,
+        "rentBurden": 53.74810318664643,
+        "seniors": 16.390408077408498,
+        "vacancy": 2.9879705083430297
+      },
+      "seed": 47,
+      "weight": 0
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.48511854716664,
+        "employment": 67.09489822891884,
+        "ownership": 66.08686909310275,
+        "rentBurden": 54.589963280293766,
+        "seniors": 16.663864133176393,
+        "vacancy": 3.511835467597979
+      },
+      "opening": {
+        "children": 20.429112326461926,
+        "employment": 68.25103098234112,
+        "ownership": 66.03999999999999,
+        "rentBurden": 53.74810318664643,
+        "seniors": 16.390408077408498,
+        "vacancy": 2.9879705083430297
+      },
+      "seed": 47,
+      "weight": 50
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.48511854716664,
+        "employment": 67.09489822891884,
+        "ownership": 66.08686909310275,
+        "rentBurden": 56.028151774785805,
+        "seniors": 16.663864133176393,
+        "vacancy": 3.511835467597979
+      },
+      "opening": {
+        "children": 20.429112326461926,
+        "employment": 68.25103098234112,
+        "ownership": 66.03999999999999,
+        "rentBurden": 53.74810318664643,
+        "seniors": 16.390408077408498,
+        "vacancy": 2.9879705083430297
+      },
+      "seed": 47,
+      "weight": 100
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.48511854716664,
+        "employment": 68.01480306634946,
+        "ownership": 65.8656746430726,
+        "rentBurden": 56.38578011849901,
+        "seniors": 16.663864133176393,
+        "vacancy": 3.511835467597979
+      },
+      "opening": {
+        "children": 20.429112326461926,
+        "employment": 68.25103098234112,
+        "ownership": 66.03999999999999,
+        "rentBurden": 53.74810318664643,
+        "seniors": 16.390408077408498,
+        "vacancy": 2.9879705083430297
+      },
+      "seed": 47,
+      "weight": 0
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.48511854716664,
+        "employment": 68.01480306634946,
+        "ownership": 65.88578322943897,
+        "rentBurden": 61.04014598540146,
+        "seniors": 16.663864133176393,
+        "vacancy": 3.511835467597979
+      },
+      "opening": {
+        "children": 20.429112326461926,
+        "employment": 68.25103098234112,
+        "ownership": 66.03999999999999,
+        "rentBurden": 53.74810318664643,
+        "seniors": 16.390408077408498,
+        "vacancy": 2.9879705083430297
+      },
+      "seed": 47,
+      "weight": 50
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.48511854716664,
+        "employment": 68.02008987575998,
+        "ownership": 65.88578322943897,
+        "rentBurden": 60.97931873479319,
+        "seniors": 16.663864133176393,
+        "vacancy": 3.511835467597979
+      },
+      "opening": {
+        "children": 20.429112326461926,
+        "employment": 68.25103098234112,
+        "ownership": 66.03999999999999,
+        "rentBurden": 53.74810318664643,
+        "seniors": 16.390408077408498,
+        "vacancy": 2.9879705083430297
+      },
+      "seed": 47,
+      "weight": 100
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.52227857651842,
+        "employment": 67.21164495543483,
+        "ownership": 65.83433614119535,
+        "rentBurden": 46.8985887758451,
+        "seniors": 16.54441044557153,
+        "vacancy": 3.315881326352532
+      },
+      "opening": {
+        "children": 20.441244579175613,
+        "employment": 68.3107535986452,
+        "ownership": 66.03,
+        "rentBurden": 53.385970239902825,
+        "seniors": 16.38667845564397,
+        "vacancy": 3.044405662206706
+      },
+      "seed": 48,
+      "weight": 0
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.52227857651842,
+        "employment": 67.21164495543483,
+        "ownership": 65.7942238267148,
+        "rentBurden": 52.609223300970875,
+        "seniors": 16.54441044557153,
+        "vacancy": 3.315881326352532
+      },
+      "opening": {
+        "children": 20.441244579175613,
+        "employment": 68.3107535986452,
+        "ownership": 66.03,
+        "rentBurden": 53.385970239902825,
+        "seniors": 16.38667845564397,
+        "vacancy": 3.044405662206706
+      },
+      "seed": 48,
+      "weight": 50
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.52227857651842,
+        "employment": 67.21164495543483,
+        "ownership": 65.80425190533494,
+        "rentBurden": 54.96206373292868,
+        "seniors": 16.54441044557153,
+        "vacancy": 3.315881326352532
+      },
+      "opening": {
+        "children": 20.441244579175613,
+        "employment": 68.3107535986452,
+        "ownership": 66.03,
+        "rentBurden": 53.385970239902825,
+        "seniors": 16.38667845564397,
+        "vacancy": 3.044405662206706
+      },
+      "seed": 48,
+      "weight": 100
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.52227857651842,
+        "employment": 67.73376931596434,
+        "ownership": 65.61371841155234,
+        "rentBurden": 56.49030561945448,
+        "seniors": 16.54441044557153,
+        "vacancy": 3.315881326352532
+      },
+      "opening": {
+        "children": 20.441244579175613,
+        "employment": 68.3107535986452,
+        "ownership": 66.03,
+        "rentBurden": 53.385970239902825,
+        "seniors": 16.38667845564397,
+        "vacancy": 3.044405662206706
+      },
+      "seed": 48,
+      "weight": 0
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.52227857651842,
+        "employment": 67.73376931596434,
+        "ownership": 65.62374649017248,
+        "rentBurden": 61.53846153846154,
+        "seniors": 16.54441044557153,
+        "vacancy": 3.315881326352532
+      },
+      "opening": {
+        "children": 20.441244579175613,
+        "employment": 68.3107535986452,
+        "ownership": 66.03,
+        "rentBurden": 53.385970239902825,
+        "seniors": 16.38667845564397,
+        "vacancy": 3.044405662206706
+      },
+      "seed": 48,
+      "weight": 50
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.52227857651842,
+        "employment": 67.73376931596434,
+        "ownership": 65.62374649017248,
+        "rentBurden": 61.59879336349925,
+        "seniors": 16.54441044557153,
+        "vacancy": 3.315881326352532
+      },
+      "opening": {
+        "children": 20.441244579175613,
+        "employment": 68.3107535986452,
+        "ownership": 66.03,
+        "rentBurden": 53.385970239902825,
+        "seniors": 16.38667845564397,
+        "vacancy": 3.044405662206706
+      },
+      "seed": 48,
+      "weight": 100
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.745284207872956,
+        "employment": 68.20037105751392,
+        "ownership": 66.00421559771154,
+        "rentBurden": 48.6933509758518,
+        "seniors": 16.350880141158676,
+        "vacancy": 3.3375375958086706
+      },
+      "opening": {
+        "children": 20.625499852675,
+        "employment": 68.58991355995121,
+        "ownership": 66.02,
+        "rentBurden": 52.76259866423801,
+        "seniors": 16.003704171402113,
+        "vacancy": 2.9785582613757633
+      },
+      "seed": 49,
+      "weight": 0
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.745284207872956,
+        "employment": 67.91942751126425,
+        "ownership": 66.02428987252836,
+        "rentBurden": 55.00916310323763,
+        "seniors": 16.350880141158676,
+        "vacancy": 3.3375375958086706
+      },
+      "opening": {
+        "children": 20.625499852675,
+        "employment": 68.58991355995121,
+        "ownership": 66.02,
+        "rentBurden": 52.76259866423801,
+        "seniors": 16.003704171402113,
+        "vacancy": 2.9785582613757633
+      },
+      "seed": 49,
+      "weight": 50
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.745284207872956,
+        "employment": 67.91942751126425,
+        "ownership": 66.02428987252836,
+        "rentBurden": 56.71960904092853,
+        "seniors": 16.350880141158676,
+        "vacancy": 3.3375375958086706
+      },
+      "opening": {
+        "children": 20.625499852675,
+        "employment": 68.58991355995121,
+        "ownership": 66.02,
+        "rentBurden": 52.76259866423801,
+        "seniors": 16.003704171402113,
+        "vacancy": 2.9785582613757633
+      },
+      "seed": 49,
+      "weight": 100
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.745284207872956,
+        "employment": 68.16326530612244,
+        "ownership": 65.81350998695173,
+        "rentBurden": 55.714285714285715,
+        "seniors": 16.350880141158676,
+        "vacancy": 3.3375375958086706
+      },
+      "opening": {
+        "children": 20.625499852675,
+        "employment": 68.58991355995121,
+        "ownership": 66.02,
+        "rentBurden": 52.76259866423801,
+        "seniors": 16.003704171402113,
+        "vacancy": 2.9785582613757633
+      },
+      "seed": 49,
+      "weight": 0
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.745284207872956,
+        "employment": 68.15266366286774,
+        "ownership": 65.82354712436013,
+        "rentBurden": 60.92896174863388,
+        "seniors": 16.350880141158676,
+        "vacancy": 3.3375375958086706
+      },
+      "opening": {
+        "children": 20.625499852675,
+        "employment": 68.58991355995121,
+        "ownership": 66.02,
+        "rentBurden": 52.76259866423801,
+        "seniors": 16.003704171402113,
+        "vacancy": 2.9785582613757633
+      },
+      "seed": 49,
+      "weight": 50
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.745284207872956,
+        "employment": 68.17386694937714,
+        "ownership": 65.82354712436013,
+        "rentBurden": 60.8682452944748,
+        "seniors": 16.350880141158676,
+        "vacancy": 3.3375375958086706
+      },
+      "opening": {
+        "children": 20.625499852675,
+        "employment": 68.58991355995121,
+        "ownership": 66.02,
+        "rentBurden": 52.76259866423801,
+        "seniors": 16.003704171402113,
+        "vacancy": 2.9785582613757633
+      },
+      "seed": 49,
+      "weight": 100
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.781407881441563,
+        "employment": 66.69323979591837,
+        "ownership": 66.01143315615285,
+        "rentBurden": 48.37117472852912,
+        "seniors": 16.432300437857865,
+        "vacancy": 3.297449325962565
+      },
+      "opening": {
+        "children": 20.49949290060852,
+        "employment": 68.32509434965183,
+        "ownership": 66.02,
+        "rentBurden": 52.519732847601695,
+        "seniors": 16.176470588235293,
+        "vacancy": 3.0161962952186983
+      },
+      "seed": 50,
+      "weight": 0
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.781407881441563,
+        "employment": 66.69323979591837,
+        "ownership": 65.99137498746364,
+        "rentBurden": 53.77560379088963,
+        "seniors": 16.432300437857865,
+        "vacancy": 3.297449325962565
+      },
+      "opening": {
+        "children": 20.49949290060852,
+        "employment": 68.32509434965183,
+        "ownership": 66.02,
+        "rentBurden": 52.519732847601695,
+        "seniors": 16.176470588235293,
+        "vacancy": 3.0161962952186983
+      },
+      "seed": 50,
+      "weight": 50
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.781407881441563,
+        "employment": 66.69323979591837,
+        "ownership": 65.99137498746364,
+        "rentBurden": 55.54876184653011,
+        "seniors": 16.432300437857865,
+        "vacancy": 3.297449325962565
+      },
+      "opening": {
+        "children": 20.49949290060852,
+        "employment": 68.32509434965183,
+        "ownership": 66.02,
+        "rentBurden": 52.519732847601695,
+        "seniors": 16.176470588235293,
+        "vacancy": 3.0161962952186983
+      },
+      "seed": 50,
+      "weight": 100
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.781407881441563,
+        "employment": 68.03252551020408,
+        "ownership": 65.80082238491626,
+        "rentBurden": 57.25115359261701,
+        "seniors": 16.432300437857865,
+        "vacancy": 3.297449325962565
+      },
+      "opening": {
+        "children": 20.49949290060852,
+        "employment": 68.32509434965183,
+        "ownership": 66.02,
+        "rentBurden": 52.519732847601695,
+        "seniors": 16.176470588235293,
+        "vacancy": 3.0161962952186983
+      },
+      "seed": 50,
+      "weight": 0
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.781407881441563,
+        "employment": 67.87308673469387,
+        "ownership": 65.81085146926085,
+        "rentBurden": 61.629674673152934,
+        "seniors": 16.432300437857865,
+        "vacancy": 3.297449325962565
+      },
+      "opening": {
+        "children": 20.49949290060852,
+        "employment": 68.32509434965183,
+        "ownership": 66.02,
+        "rentBurden": 52.519732847601695,
+        "seniors": 16.176470588235293,
+        "vacancy": 3.0161962952186983
+      },
+      "seed": 50,
+      "weight": 50
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.781407881441563,
+        "employment": 67.97406462585033,
+        "ownership": 65.82088055360545,
+        "rentBurden": 61.73965936739659,
+        "seniors": 16.432300437857865,
+        "vacancy": 3.297449325962565
+      },
+      "opening": {
+        "children": 20.49949290060852,
+        "employment": 68.32509434965183,
+        "ownership": 66.02,
+        "rentBurden": 52.519732847601695,
+        "seniors": 16.176470588235293,
+        "vacancy": 3.0161962952186983
+      },
+      "seed": 50,
+      "weight": 100
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.54024579505893,
+        "employment": 67.10304054054053,
+        "ownership": 66.06856455493184,
+        "rentBurden": 49.8838367076004,
+        "seniors": 16.50518015183927,
+        "vacancy": 3.013805172078554
+      },
+      "opening": {
+        "children": 20.422772443995285,
+        "employment": 68.37760609588315,
+        "ownership": 66.02,
+        "rentBurden": 53.885853066180935,
+        "seniors": 16.283476503284486,
+        "vacancy": 2.7804783200466643
+      },
+      "seed": 51,
+      "weight": 0
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.54024579505893,
+        "employment": 67.10304054054053,
+        "ownership": 66.05854049719326,
+        "rentBurden": 55.05514705882353,
+        "seniors": 16.50518015183927,
+        "vacancy": 3.013805172078554
+      },
+      "opening": {
+        "children": 20.422772443995285,
+        "employment": 68.37760609588315,
+        "ownership": 66.02,
+        "rentBurden": 53.885853066180935,
+        "seniors": 16.283476503284486,
+        "vacancy": 2.7804783200466643
+      },
+      "seed": 51,
+      "weight": 50
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.54024579505893,
+        "employment": 67.0872043918919,
+        "ownership": 66.06856455493184,
+        "rentBurden": 56.9414649095924,
+        "seniors": 16.50518015183927,
+        "vacancy": 3.013805172078554
+      },
+      "opening": {
+        "children": 20.422772443995285,
+        "employment": 68.37760609588315,
+        "ownership": 66.02,
+        "rentBurden": 53.885853066180935,
+        "seniors": 16.283476503284486,
+        "vacancy": 2.7804783200466643
+      },
+      "seed": 51,
+      "weight": 100
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.54024579505893,
+        "employment": 67.66786317567568,
+        "ownership": 65.76784282277465,
+        "rentBurden": 56.705107084019765,
+        "seniors": 16.50518015183927,
+        "vacancy": 3.013805172078554
+      },
+      "opening": {
+        "children": 20.422772443995285,
+        "employment": 68.37760609588315,
+        "ownership": 66.02,
+        "rentBurden": 53.885853066180935,
+        "seniors": 16.283476503284486,
+        "vacancy": 2.7804783200466643
+      },
+      "seed": 51,
+      "weight": 0
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.54024579505893,
+        "employment": 67.66786317567568,
+        "ownership": 65.76784282277465,
+        "rentBurden": 61.2629022465088,
+        "seniors": 16.50518015183927,
+        "vacancy": 3.013805172078554
+      },
+      "opening": {
+        "children": 20.422772443995285,
+        "employment": 68.37760609588315,
+        "ownership": 66.02,
+        "rentBurden": 53.885853066180935,
+        "seniors": 16.283476503284486,
+        "vacancy": 2.7804783200466643
+      },
+      "seed": 51,
+      "weight": 50
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.54024579505893,
+        "employment": 67.66786317567568,
+        "ownership": 65.75781876503609,
+        "rentBurden": 62.27617602427921,
+        "seniors": 16.50518015183927,
+        "vacancy": 3.013805172078554
+      },
+      "opening": {
+        "children": 20.422772443995285,
+        "employment": 68.37760609588315,
+        "ownership": 66.02,
+        "rentBurden": 53.885853066180935,
+        "seniors": 16.283476503284486,
+        "vacancy": 2.7804783200466643
+      },
+      "seed": 51,
+      "weight": 100
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.50242769685455,
+        "employment": 66.9499176801742,
+        "ownership": 66.13761928679057,
+        "rentBurden": 48.01980198019802,
+        "seniors": 16.609668566603336,
+        "vacancy": 3.583535108958835
+      },
+      "opening": {
+        "children": 20.3659876595385,
+        "employment": 68.45512922570715,
+        "ownership": 66.02,
+        "rentBurden": 54.03764420157863,
+        "seniors": 16.25813540698166,
+        "vacancy": 3.147699757869249
+      },
+      "seed": 52,
+      "weight": 0
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.50242769685455,
+        "employment": 66.9499176801742,
+        "ownership": 66.13761928679057,
+        "rentBurden": 52.43193637197919,
+        "seniors": 16.609668566603336,
+        "vacancy": 3.583535108958835
+      },
+      "opening": {
+        "children": 20.3659876595385,
+        "employment": 68.45512922570715,
+        "ownership": 66.02,
+        "rentBurden": 54.03764420157863,
+        "seniors": 16.25813540698166,
+        "vacancy": 3.147699757869249
+      },
+      "seed": 52,
+      "weight": 50
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.50242769685455,
+        "employment": 66.87556428912848,
+        "ownership": 66.15770969362129,
+        "rentBurden": 54.39240893786348,
+        "seniors": 16.609668566603336,
+        "vacancy": 3.583535108958835
+      },
+      "opening": {
+        "children": 20.3659876595385,
+        "employment": 68.45512922570715,
+        "ownership": 66.02,
+        "rentBurden": 54.03764420157863,
+        "seniors": 16.25813540698166,
+        "vacancy": 3.147699757869249
+      },
+      "seed": 52,
+      "weight": 100
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.50242769685455,
+        "employment": 68.20330341494503,
+        "ownership": 65.81617277749875,
+        "rentBurden": 55.44161429043996,
+        "seniors": 16.609668566603336,
+        "vacancy": 3.583535108958835
+      },
+      "opening": {
+        "children": 20.3659876595385,
+        "employment": 68.45512922570715,
+        "ownership": 66.02,
+        "rentBurden": 54.03764420157863,
+        "seniors": 16.25813540698166,
+        "vacancy": 3.147699757869249
+      },
+      "seed": 52,
+      "weight": 0
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.50242769685455,
+        "employment": 68.20330341494503,
+        "ownership": 65.81617277749875,
+        "rentBurden": 59.83035443804907,
+        "seniors": 16.609668566603336,
+        "vacancy": 3.583535108958835
+      },
+      "opening": {
+        "children": 20.3659876595385,
+        "employment": 68.45512922570715,
+        "ownership": 66.02,
+        "rentBurden": 54.03764420157863,
+        "seniors": 16.25813540698166,
+        "vacancy": 3.147699757869249
+      },
+      "seed": 52,
+      "weight": 50
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.50242769685455,
+        "employment": 68.10770619788624,
+        "ownership": 65.82621798091411,
+        "rentBurden": 60.36363636363637,
+        "seniors": 16.609668566603336,
+        "vacancy": 3.583535108958835
+      },
+      "opening": {
+        "children": 20.3659876595385,
+        "employment": 68.45512922570715,
+        "ownership": 66.02,
+        "rentBurden": 54.03764420157863,
+        "seniors": 16.25813540698166,
+        "vacancy": 3.147699757869249
+      },
+      "seed": 52,
+      "weight": 100
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.413393269755915,
+        "employment": 67.08192567567568,
+        "ownership": 65.86639879457559,
+        "rentBurden": 48.79338842975206,
+        "seniors": 16.489518127967063,
+        "vacancy": 3.5741960480433987
+      },
+      "opening": {
+        "children": 20.389533905434966,
+        "employment": 68.36459709379128,
+        "ownership": 66.03,
+        "rentBurden": 54.70552519732848,
+        "seniors": 16.296483257614,
+        "vacancy": 3.138318481208835
+      },
+      "seed": 53,
+      "weight": 0
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.413393269755915,
+        "employment": 67.08192567567568,
+        "ownership": 65.87644399799096,
+        "rentBurden": 54.844606946983546,
+        "seniors": 16.489518127967063,
+        "vacancy": 3.5741960480433987
+      },
+      "opening": {
+        "children": 20.389533905434966,
+        "employment": 68.36459709379128,
+        "ownership": 66.03,
+        "rentBurden": 54.70552519732848,
+        "seniors": 16.296483257614,
+        "vacancy": 3.138318481208835
+      },
+      "seed": 53,
+      "weight": 50
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.413393269755915,
+        "employment": 67.08192567567568,
+        "ownership": 65.90657960823707,
+        "rentBurden": 55.77920097590729,
+        "seniors": 16.489518127967063,
+        "vacancy": 3.5741960480433987
+      },
+      "opening": {
+        "children": 20.389533905434966,
+        "employment": 68.36459709379128,
+        "ownership": 66.03,
+        "rentBurden": 54.70552519732848,
+        "seniors": 16.296483257614,
+        "vacancy": 3.138318481208835
+      },
+      "seed": 53,
+      "weight": 100
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.413393269755915,
+        "employment": 68.11655405405406,
+        "ownership": 65.67553992968358,
+        "rentBurden": 56.90112806901128,
+        "seniors": 16.489518127967063,
+        "vacancy": 3.5741960480433987
+      },
+      "opening": {
+        "children": 20.389533905434966,
+        "employment": 68.36459709379128,
+        "ownership": 66.03,
+        "rentBurden": 54.70552519732848,
+        "seniors": 16.296483257614,
+        "vacancy": 3.138318481208835
+      },
+      "seed": 53,
+      "weight": 0
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.413393269755915,
+        "employment": 68.11655405405406,
+        "ownership": 65.69563033651431,
+        "rentBurden": 61.66666666666667,
+        "seniors": 16.489518127967063,
+        "vacancy": 3.5741960480433987
+      },
+      "opening": {
+        "children": 20.389533905434966,
+        "employment": 68.36459709379128,
+        "ownership": 66.03,
+        "rentBurden": 54.70552519732848,
+        "seniors": 16.296483257614,
+        "vacancy": 3.138318481208835
+      },
+      "seed": 53,
+      "weight": 50
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.413393269755915,
+        "employment": 68.11655405405406,
+        "ownership": 65.69563033651431,
+        "rentBurden": 62.18181818181818,
+        "seniors": 16.489518127967063,
+        "vacancy": 3.5741960480433987
+      },
+      "opening": {
+        "children": 20.389533905434966,
+        "employment": 68.36459709379128,
+        "ownership": 66.03,
+        "rentBurden": 54.70552519732848,
+        "seniors": 16.296483257614,
+        "vacancy": 3.138318481208835
+      },
+      "seed": 53,
+      "weight": 100
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.43997485857951,
+        "employment": 67.48828145573287,
+        "ownership": 65.99377322486693,
+        "rentBurden": 49.752393529217564,
+        "seniors": 16.647810601298975,
+        "vacancy": 3.405122235157154
+      },
+      "opening": {
+        "children": 20.329024676850764,
+        "employment": 68.30488832701222,
+        "ownership": 66.02,
+        "rentBurden": 54.09836065573771,
+        "seniors": 16.379889205976163,
+        "vacancy": 2.9879705083430297
+      },
+      "seed": 54,
+      "weight": 0
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.43997485857951,
+        "employment": 67.48828145573287,
+        "ownership": 66.00381641056543,
+        "rentBurden": 56.095325389550865,
+        "seniors": 16.647810601298975,
+        "vacancy": 3.405122235157154
+      },
+      "opening": {
+        "children": 20.329024676850764,
+        "employment": 68.30488832701222,
+        "ownership": 66.02,
+        "rentBurden": 54.09836065573771,
+        "seniors": 16.379889205976163,
+        "vacancy": 2.9879705083430297
+      },
+      "seed": 54,
+      "weight": 50
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.43997485857951,
+        "employment": 67.48828145573287,
+        "ownership": 65.97368685346993,
+        "rentBurden": 57.84493284493285,
+        "seniors": 16.647810601298975,
+        "vacancy": 3.405122235157154
+      },
+      "opening": {
+        "children": 20.329024676850764,
+        "employment": 68.30488832701222,
+        "ownership": 66.02,
+        "rentBurden": 54.09836065573771,
+        "seniors": 16.379889205976163,
+        "vacancy": 2.9879705083430297
+      },
+      "seed": 54,
+      "weight": 100
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.43997485857951,
+        "employment": 67.80428714383525,
+        "ownership": 65.70252083961033,
+        "rentBurden": 56.86015831134564,
+        "seniors": 16.647810601298975,
+        "vacancy": 3.405122235157154
+      },
+      "opening": {
+        "children": 20.329024676850764,
+        "employment": 68.30488832701222,
+        "ownership": 66.02,
+        "rentBurden": 54.09836065573771,
+        "seniors": 16.379889205976163,
+        "vacancy": 2.9879705083430297
+      },
+      "seed": 54,
+      "weight": 0
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.43997485857951,
+        "employment": 67.80428714383525,
+        "ownership": 65.71256402530882,
+        "rentBurden": 62.053301029678984,
+        "seniors": 16.647810601298975,
+        "vacancy": 3.405122235157154
+      },
+      "opening": {
+        "children": 20.329024676850764,
+        "employment": 68.30488832701222,
+        "ownership": 66.02,
+        "rentBurden": 54.09836065573771,
+        "seniors": 16.379889205976163,
+        "vacancy": 2.9879705083430297
+      },
+      "seed": 54,
+      "weight": 50
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.43997485857951,
+        "employment": 67.80428714383525,
+        "ownership": 65.71256402530882,
+        "rentBurden": 62.477286493034526,
+        "seniors": 16.647810601298975,
+        "vacancy": 3.405122235157154
+      },
+      "opening": {
+        "children": 20.329024676850764,
+        "employment": 68.30488832701222,
+        "ownership": 66.02,
+        "rentBurden": 54.09836065573771,
+        "seniors": 16.379889205976163,
+        "vacancy": 2.9879705083430297
+      },
+      "seed": 54,
+      "weight": 100
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.487988932209785,
+        "employment": 66.88284298217863,
+        "ownership": 65.90499098015634,
+        "rentBurden": 48.85019710906702,
+        "seniors": 16.94126524965413,
+        "vacancy": 3.2483273538252644
+      },
+      "opening": {
+        "children": 20.361724500525764,
+        "employment": 68.17365585718814,
+        "ownership": 66.02,
+        "rentBurden": 53.339404978749236,
+        "seniors": 16.677181913774973,
+        "vacancy": 3.035004363424809
+      },
+      "seed": 55,
+      "weight": 0
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.487988932209785,
+        "employment": 66.88284298217863,
+        "ownership": 65.91501302866305,
+        "rentBurden": 55.32238442822385,
+        "seniors": 16.94126524965413,
+        "vacancy": 3.2483273538252644
+      },
+      "opening": {
+        "children": 20.361724500525764,
+        "employment": 68.17365585718814,
+        "ownership": 66.02,
+        "rentBurden": 53.339404978749236,
+        "seniors": 16.677181913774973,
+        "vacancy": 3.035004363424809
+      },
+      "seed": 55,
+      "weight": 50
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.487988932209785,
+        "employment": 66.88284298217863,
+        "ownership": 65.91501302866305,
+        "rentBurden": 56.75182481751825,
+        "seniors": 16.94126524965413,
+        "vacancy": 3.2483273538252644
+      },
+      "opening": {
+        "children": 20.361724500525764,
+        "employment": 68.17365585718814,
+        "ownership": 66.02,
+        "rentBurden": 53.339404978749236,
+        "seniors": 16.677181913774973,
+        "vacancy": 3.035004363424809
+      },
+      "seed": 55,
+      "weight": 100
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.487988932209785,
+        "employment": 67.74227565116524,
+        "ownership": 65.69452796151533,
+        "rentBurden": 56.609385327164574,
+        "seniors": 16.94126524965413,
+        "vacancy": 3.2483273538252644
+      },
+      "opening": {
+        "children": 20.361724500525764,
+        "employment": 68.17365585718814,
+        "ownership": 66.02,
+        "rentBurden": 53.339404978749236,
+        "seniors": 16.677181913774973,
+        "vacancy": 3.035004363424809
+      },
+      "seed": 55,
+      "weight": 0
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.487988932209785,
+        "employment": 67.74227565116524,
+        "ownership": 65.71457205852876,
+        "rentBurden": 61.51753325272068,
+        "seniors": 16.94126524965413,
+        "vacancy": 3.2483273538252644
+      },
+      "opening": {
+        "children": 20.361724500525764,
+        "employment": 68.17365585718814,
+        "ownership": 66.02,
+        "rentBurden": 53.339404978749236,
+        "seniors": 16.677181913774973,
+        "vacancy": 3.035004363424809
+      },
+      "seed": 55,
+      "weight": 50
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.487988932209785,
+        "employment": 67.74227565116524,
+        "ownership": 65.71457205852876,
+        "rentBurden": 62.243047158403876,
+        "seniors": 16.94126524965413,
+        "vacancy": 3.2483273538252644
+      },
+      "opening": {
+        "children": 20.361724500525764,
+        "employment": 68.17365585718814,
+        "ownership": 66.02,
+        "rentBurden": 53.339404978749236,
+        "seniors": 16.677181913774973,
+        "vacancy": 3.035004363424809
+      },
+      "seed": 55,
+      "weight": 100
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.37075871324917,
+        "employment": 66.93879700832193,
+        "ownership": 66.0118272025659,
+        "rentBurden": 46.81908548707753,
+        "seniors": 16.80577108585329,
+        "vacancy": 3.2955316467965456
+      },
+      "opening": {
+        "children": 20.422742362482666,
+        "employment": 68.17341711992397,
+        "ownership": 66.03,
+        "rentBurden": 52.61080752884032,
+        "seniors": 16.573517670294574,
+        "vacancy": 3.0725986236308955
+      },
+      "seed": 56,
+      "weight": 0
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.37075871324917,
+        "employment": 66.93879700832193,
+        "ownership": 65.99178109652199,
+        "rentBurden": 52.42009132420091,
+        "seniors": 16.80577108585329,
+        "vacancy": 3.2955316467965456
+      },
+      "opening": {
+        "children": 20.422742362482666,
+        "employment": 68.17341711992397,
+        "ownership": 66.03,
+        "rentBurden": 52.61080752884032,
+        "seniors": 16.573517670294574,
+        "vacancy": 3.0725986236308955
+      },
+      "seed": 56,
+      "weight": 50
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.37075871324917,
+        "employment": 66.93879700832193,
+        "ownership": 65.9717349904781,
+        "rentBurden": 54.18314572558563,
+        "seniors": 16.80577108585329,
+        "vacancy": 3.2955316467965456
+      },
+      "opening": {
+        "children": 20.422742362482666,
+        "employment": 68.17341711992397,
+        "ownership": 66.03,
+        "rentBurden": 52.61080752884032,
+        "seniors": 16.573517670294574,
+        "vacancy": 3.0725986236308955
+      },
+      "seed": 56,
+      "weight": 100
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.37075871324917,
+        "employment": 67.76572211102918,
+        "ownership": 65.791320036083,
+        "rentBurden": 56.324503311258276,
+        "seniors": 16.80577108585329,
+        "vacancy": 3.2955316467965456
+      },
+      "opening": {
+        "children": 20.422742362482666,
+        "employment": 68.17341711992397,
+        "ownership": 66.03,
+        "rentBurden": 52.61080752884032,
+        "seniors": 16.573517670294574,
+        "vacancy": 3.0725986236308955
+      },
+      "seed": 56,
+      "weight": 0
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.37075871324917,
+        "employment": 67.76572211102918,
+        "ownership": 65.791320036083,
+        "rentBurden": 61.149773071104384,
+        "seniors": 16.80577108585329,
+        "vacancy": 3.2955316467965456
+      },
+      "opening": {
+        "children": 20.422742362482666,
+        "employment": 68.17341711992397,
+        "ownership": 66.03,
+        "rentBurden": 52.61080752884032,
+        "seniors": 16.573517670294574,
+        "vacancy": 3.0725986236308955
+      },
+      "seed": 56,
+      "weight": 50
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.37075871324917,
+        "employment": 67.76572211102918,
+        "ownership": 65.791320036083,
+        "rentBurden": 61.36157337367625,
+        "seniors": 16.80577108585329,
+        "vacancy": 3.2955316467965456
+      },
+      "opening": {
+        "children": 20.422742362482666,
+        "employment": 68.17341711992397,
+        "ownership": 66.03,
+        "rentBurden": 52.61080752884032,
+        "seniors": 16.573517670294574,
+        "vacancy": 3.0725986236308955
+      },
+      "seed": 56,
+      "weight": 100
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.6518543407955,
+        "employment": 67.51005716705484,
+        "ownership": 65.6290661595436,
+        "rentBurden": 49.45705824284304,
+        "seniors": 16.699567390482592,
+        "vacancy": 3.178602577769163
+      },
+      "opening": {
+        "children": 20.485277391634018,
+        "employment": 68.18181818181817,
+        "ownership": 66.02,
+        "rentBurden": 54.09836065573771,
+        "seniors": 16.56767344875521,
+        "vacancy": 3.0913848241108655
+      },
+      "seed": 57,
+      "weight": 0
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.6518543407955,
+        "employment": 67.51005716705484,
+        "ownership": 65.6290661595436,
+        "rentBurden": 56.24246079613992,
+        "seniors": 16.699567390482592,
+        "vacancy": 3.178602577769163
+      },
+      "opening": {
+        "children": 20.485277391634018,
+        "employment": 68.18181818181817,
+        "ownership": 66.02,
+        "rentBurden": 54.09836065573771,
+        "seniors": 16.56767344875521,
+        "vacancy": 3.0913848241108655
+      },
+      "seed": 57,
+      "weight": 50
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.6518543407955,
+        "employment": 67.51005716705484,
+        "ownership": 65.63907516765089,
+        "rentBurden": 57.82805429864254,
+        "seniors": 16.699567390482592,
+        "vacancy": 3.178602577769163
+      },
+      "opening": {
+        "children": 20.485277391634018,
+        "employment": 68.18181818181817,
+        "ownership": 66.02,
+        "rentBurden": 54.09836065573771,
+        "seniors": 16.56767344875521,
+        "vacancy": 3.0913848241108655
+      },
+      "seed": 57,
+      "weight": 100
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.6518543407955,
+        "employment": 67.94410332415838,
+        "ownership": 65.47893103793415,
+        "rentBurden": 57.43421052631579,
+        "seniors": 16.699567390482592,
+        "vacancy": 3.178602577769163
+      },
+      "opening": {
+        "children": 20.485277391634018,
+        "employment": 68.18181818181817,
+        "ownership": 66.02,
+        "rentBurden": 54.09836065573771,
+        "seniors": 16.56767344875521,
+        "vacancy": 3.0913848241108655
+      },
+      "seed": 57,
+      "weight": 0
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.6518543407955,
+        "employment": 67.94410332415838,
+        "ownership": 65.49894905414874,
+        "rentBurden": 62.53004807692307,
+        "seniors": 16.699567390482592,
+        "vacancy": 3.178602577769163
+      },
+      "opening": {
+        "children": 20.485277391634018,
+        "employment": 68.18181818181817,
+        "ownership": 66.02,
+        "rentBurden": 54.09836065573771,
+        "seniors": 16.56767344875521,
+        "vacancy": 3.0913848241108655
+      },
+      "seed": 57,
+      "weight": 50
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.6518543407955,
+        "employment": 67.90705060343002,
+        "ownership": 65.49894905414874,
+        "rentBurden": 62.620192307692314,
+        "seniors": 16.699567390482592,
+        "vacancy": 3.178602577769163
+      },
+      "opening": {
+        "children": 20.485277391634018,
+        "employment": 68.18181818181817,
+        "ownership": 66.02,
+        "rentBurden": 54.09836065573771,
+        "seniors": 16.56767344875521,
+        "vacancy": 3.0913848241108655
+      },
+      "seed": 57,
+      "weight": 100
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.46525323910483,
+        "employment": 67.04395197545882,
+        "ownership": 66.02068480771162,
+        "rentBurden": 50.56818181818182,
+        "seniors": 16.557294295810195,
+        "vacancy": 3.4512845370819223
+      },
+      "opening": {
+        "children": 20.506776664702418,
+        "employment": 68.35221857460553,
+        "ownership": 66.03999999999999,
+        "rentBurden": 53.67334547662417,
+        "seniors": 16.301877262395827,
+        "vacancy": 3.0538051381483244
+      },
+      "seed": 58,
+      "weight": 0
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.46525323910483,
+        "employment": 67.04395197545882,
+        "ownership": 65.98052013254343,
+        "rentBurden": 57.05558949297496,
+        "seniors": 16.557294295810195,
+        "vacancy": 3.4512845370819223
+      },
+      "opening": {
+        "children": 20.506776664702418,
+        "employment": 68.35221857460553,
+        "ownership": 66.03999999999999,
+        "rentBurden": 53.67334547662417,
+        "seniors": 16.301877262395827,
+        "vacancy": 3.0538051381483244
+      },
+      "seed": 58,
+      "weight": 50
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.46525323910483,
+        "employment": 67.04395197545882,
+        "ownership": 65.96043779495933,
+        "rentBurden": 57.81440781440782,
+        "seniors": 16.557294295810195,
+        "vacancy": 3.4512845370819223
+      },
+      "opening": {
+        "children": 20.506776664702418,
+        "employment": 68.35221857460553,
+        "ownership": 66.03999999999999,
+        "rentBurden": 53.67334547662417,
+        "seniors": 16.301877262395827,
+        "vacancy": 3.0538051381483244
+      },
+      "seed": 58,
+      "weight": 100
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.46525323910483,
+        "employment": 68.0753160205215,
+        "ownership": 65.69936740636611,
+        "rentBurden": 55.977355977355984,
+        "seniors": 16.557294295810195,
+        "vacancy": 3.4512845370819223
+      },
+      "opening": {
+        "children": 20.506776664702418,
+        "employment": 68.35221857460553,
+        "ownership": 66.03999999999999,
+        "rentBurden": 53.67334547662417,
+        "seniors": 16.301877262395827,
+        "vacancy": 3.0538051381483244
+      },
+      "seed": 58,
+      "weight": 0
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.46525323910483,
+        "employment": 68.0753160205215,
+        "ownership": 65.69936740636611,
+        "rentBurden": 61.87159297395518,
+        "seniors": 16.557294295810195,
+        "vacancy": 3.4512845370819223
+      },
+      "opening": {
+        "children": 20.506776664702418,
+        "employment": 68.35221857460553,
+        "ownership": 66.03999999999999,
+        "rentBurden": 53.67334547662417,
+        "seniors": 16.301877262395827,
+        "vacancy": 3.0538051381483244
+      },
+      "seed": 58,
+      "weight": 50
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.46525323910483,
+        "employment": 68.0753160205215,
+        "ownership": 65.69936740636611,
+        "rentBurden": 62.23500908540278,
+        "seniors": 16.557294295810195,
+        "vacancy": 3.4512845370819223
+      },
+      "opening": {
+        "children": 20.506776664702418,
+        "employment": 68.35221857460553,
+        "ownership": 66.03999999999999,
+        "rentBurden": 53.67334547662417,
+        "seniors": 16.301877262395827,
+        "vacancy": 3.0538051381483244
+      },
+      "seed": 58,
+      "weight": 100
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.604026845637584,
+        "employment": 66.84805579036347,
+        "ownership": 66.11105532684005,
+        "rentBurden": 47.50996015936255,
+        "seniors": 16.514261744966444,
+        "vacancy": 3.6660862836138564
+      },
+      "opening": {
+        "children": 20.506999621642073,
+        "employment": 68.33782854725263,
+        "ownership": 66.03,
+        "rentBurden": 52.110537503795925,
+        "seniors": 16.357674359944507,
+        "vacancy": 3.2694911975236995
+      },
+      "seed": 59,
+      "weight": 0
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.604026845637584,
+        "employment": 66.84805579036347,
+        "ownership": 66.0407671452957,
+        "rentBurden": 53.76146788990825,
+        "seniors": 16.514261744966444,
+        "vacancy": 3.6660862836138564
+      },
+      "opening": {
+        "children": 20.506999621642073,
+        "employment": 68.33782854725263,
+        "ownership": 66.03,
+        "rentBurden": 52.110537503795925,
+        "seniors": 16.357674359944507,
+        "vacancy": 3.2694911975236995
+      },
+      "seed": 59,
+      "weight": 50
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.604026845637584,
+        "employment": 66.84805579036347,
+        "ownership": 66.03072597650367,
+        "rentBurden": 55.97676551513299,
+        "seniors": 16.514261744966444,
+        "vacancy": 3.6660862836138564
+      },
+      "opening": {
+        "children": 20.506999621642073,
+        "employment": 68.33782854725263,
+        "ownership": 66.03,
+        "rentBurden": 52.110537503795925,
+        "seniors": 16.357674359944507,
+        "vacancy": 3.2694911975236995
+      },
+      "seed": 59,
+      "weight": 100
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.604026845637584,
+        "employment": 67.6405325443787,
+        "ownership": 65.76965558791044,
+        "rentBurden": 56.163480553724455,
+        "seniors": 16.514261744966444,
+        "vacancy": 3.6660862836138564
+      },
+      "opening": {
+        "children": 20.506999621642073,
+        "employment": 68.33782854725263,
+        "ownership": 66.03,
+        "rentBurden": 52.110537503795925,
+        "seniors": 16.357674359944507,
+        "vacancy": 3.2694911975236995
+      },
+      "seed": 59,
+      "weight": 0
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.604026845637584,
+        "employment": 67.6405325443787,
+        "ownership": 65.77969675670248,
+        "rentBurden": 60.7825295723385,
+        "seniors": 16.514261744966444,
+        "vacancy": 3.6660862836138564
+      },
+      "opening": {
+        "children": 20.506999621642073,
+        "employment": 68.33782854725263,
+        "ownership": 66.03,
+        "rentBurden": 52.110537503795925,
+        "seniors": 16.357674359944507,
+        "vacancy": 3.2694911975236995
+      },
+      "seed": 59,
+      "weight": 50
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.604026845637584,
+        "employment": 67.6405325443787,
+        "ownership": 65.77969675670248,
+        "rentBurden": 61.085835608128605,
+        "seniors": 16.514261744966444,
+        "vacancy": 3.6660862836138564
+      },
+      "opening": {
+        "children": 20.506999621642073,
+        "employment": 68.33782854725263,
+        "ownership": 66.03,
+        "rentBurden": 52.110537503795925,
+        "seniors": 16.357674359944507,
+        "vacancy": 3.2694911975236995
+      },
+      "seed": 59,
+      "weight": 100
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.496215306980655,
+        "employment": 67.1056807362742,
+        "ownership": 66.11088790678987,
+        "rentBurden": 46.84088653655309,
+        "seniors": 16.67367535744323,
+        "vacancy": 3.601859024012388
+      },
+      "opening": {
+        "children": 20.384550656344665,
+        "employment": 68.26613116313482,
+        "ownership": 66.03999999999999,
+        "rentBurden": 53.7784522003035,
+        "seniors": 16.45489734096264,
+        "vacancy": 3.1758326878388865
+      },
+      "seed": 60,
+      "weight": 0
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.496215306980655,
+        "employment": 67.1056807362742,
+        "ownership": 66.08075532342306,
+        "rentBurden": 52.420343137254896,
+        "seniors": 16.67367535744323,
+        "vacancy": 3.601859024012388
+      },
+      "opening": {
+        "children": 20.384550656344665,
+        "employment": 68.26613116313482,
+        "ownership": 66.03999999999999,
+        "rentBurden": 53.7784522003035,
+        "seniors": 16.45489734096264,
+        "vacancy": 3.1758326878388865
+      },
+      "seed": 60,
+      "weight": 50
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.496215306980655,
+        "employment": 67.09510208399449,
+        "ownership": 66.07071112896745,
+        "rentBurden": 53.629402756508426,
+        "seniors": 16.67367535744323,
+        "vacancy": 3.601859024012388
+      },
+      "opening": {
+        "children": 20.384550656344665,
+        "employment": 68.26613116313482,
+        "ownership": 66.03999999999999,
+        "rentBurden": 53.7784522003035,
+        "seniors": 16.45489734096264,
+        "vacancy": 3.1758326878388865
+      },
+      "seed": 60,
+      "weight": 100
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.496215306980655,
+        "employment": 67.76684650375542,
+        "ownership": 65.85978304539975,
+        "rentBurden": 56.57633840052875,
+        "seniors": 16.67367535744323,
+        "vacancy": 3.601859024012388
+      },
+      "opening": {
+        "children": 20.384550656344665,
+        "employment": 68.26613116313482,
+        "ownership": 66.03999999999999,
+        "rentBurden": 53.7784522003035,
+        "seniors": 16.45489734096264,
+        "vacancy": 3.1758326878388865
+      },
+      "seed": 60,
+      "weight": 0
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.496215306980655,
+        "employment": 67.76684650375542,
+        "ownership": 65.87987143431097,
+        "rentBurden": 61.61339421613394,
+        "seniors": 16.67367535744323,
+        "vacancy": 3.601859024012388
+      },
+      "opening": {
+        "children": 20.384550656344665,
+        "employment": 68.26613116313482,
+        "ownership": 66.03999999999999,
+        "rentBurden": 53.7784522003035,
+        "seniors": 16.45489734096264,
+        "vacancy": 3.1758326878388865
+      },
+      "seed": 60,
+      "weight": 50
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.496215306980655,
+        "employment": 67.76684650375542,
+        "ownership": 65.88991562876657,
+        "rentBurden": 62.088915956151034,
+        "seniors": 16.67367535744323,
+        "vacancy": 3.601859024012388
+      },
+      "opening": {
+        "children": 20.384550656344665,
+        "employment": 68.26613116313482,
+        "ownership": 66.03999999999999,
+        "rentBurden": 53.7784522003035,
+        "seniors": 16.45489734096264,
+        "vacancy": 3.1758326878388865
+      },
+      "seed": 60,
+      "weight": 100
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.487171975055453,
+        "employment": 66.38593536161702,
+        "ownership": 66.02428987252836,
+        "rentBurden": 48.409314529353885,
+        "seniors": 16.699451722261752,
+        "vacancy": 3.281234831569746
+      },
+      "opening": {
+        "children": 20.424603507594195,
+        "employment": 68.38025941157862,
+        "ownership": 66.02,
+        "rentBurden": 51.98786039453718,
+        "seniors": 16.33800453134178,
+        "vacancy": 2.9220464032618243
+      },
+      "seed": 61,
+      "weight": 0
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.487171975055453,
+        "employment": 66.38593536161702,
+        "ownership": 66.04436414734518,
+        "rentBurden": 52.84577723378213,
+        "seniors": 16.699451722261752,
+        "vacancy": 3.281234831569746
+      },
+      "opening": {
+        "children": 20.424603507594195,
+        "employment": 68.38025941157862,
+        "ownership": 66.02,
+        "rentBurden": 51.98786039453718,
+        "seniors": 16.33800453134178,
+        "vacancy": 2.9220464032618243
+      },
+      "seed": 61,
+      "weight": 50
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.487171975055453,
+        "employment": 66.29645225813243,
+        "ownership": 66.04436414734518,
+        "rentBurden": 54.52876376988984,
+        "seniors": 16.699451722261752,
+        "vacancy": 3.281234831569746
+      },
+      "opening": {
+        "children": 20.424603507594195,
+        "employment": 68.38025941157862,
+        "ownership": 66.02,
+        "rentBurden": 51.98786039453718,
+        "seniors": 16.33800453134178,
+        "vacancy": 2.9220464032618243
+      },
+      "seed": 61,
+      "weight": 100
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.487171975055453,
+        "employment": 68.05979576797557,
+        "ownership": 65.77336143731807,
+        "rentBurden": 56.36303847418612,
+        "seniors": 16.699451722261752,
+        "vacancy": 3.281234831569746
+      },
+      "opening": {
+        "children": 20.424603507594195,
+        "employment": 68.38025941157862,
+        "ownership": 66.02,
+        "rentBurden": 51.98786039453718,
+        "seniors": 16.33800453134178,
+        "vacancy": 2.9220464032618243
+      },
+      "seed": 61,
+      "weight": 0
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.487171975055453,
+        "employment": 68.07032319191494,
+        "ownership": 65.77336143731807,
+        "rentBurden": 59.93930197268589,
+        "seniors": 16.699451722261752,
+        "vacancy": 3.281234831569746
+      },
+      "opening": {
+        "children": 20.424603507594195,
+        "employment": 68.38025941157862,
+        "ownership": 66.02,
+        "rentBurden": 51.98786039453718,
+        "seniors": 16.33800453134178,
+        "vacancy": 2.9220464032618243
+      },
+      "seed": 61,
+      "weight": 50
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.487171975055453,
+        "employment": 67.99136751236972,
+        "ownership": 65.7934357121349,
+        "rentBurden": 59.732766474339506,
+        "seniors": 16.699451722261752,
+        "vacancy": 3.281234831569746
+      },
+      "opening": {
+        "children": 20.424603507594195,
+        "employment": 68.38025941157862,
+        "ownership": 66.02,
+        "rentBurden": 51.98786039453718,
+        "seniors": 16.33800453134178,
+        "vacancy": 2.9220464032618243
+      },
+      "seed": 61,
+      "weight": 100
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.718034851984044,
+        "employment": 66.4848260155712,
+        "ownership": 65.86220708992589,
+        "rentBurden": 48.86326194398682,
+        "seniors": 16.661767793407517,
+        "vacancy": 3.292659306604684
+      },
+      "opening": {
+        "children": 20.478633916554507,
+        "employment": 68.24985455122442,
+        "ownership": 66.02,
+        "rentBurden": 52.155434122647236,
+        "seniors": 16.461978465679678,
+        "vacancy": 3.1570792175091955
+      },
+      "seed": 142,
+      "weight": 0
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.718034851984044,
+        "employment": 66.4848260155712,
+        "ownership": 65.85219307029841,
+        "rentBurden": 55.09090909090909,
+        "seniors": 16.661767793407517,
+        "vacancy": 3.292659306604684
+      },
+      "opening": {
+        "children": 20.478633916554507,
+        "employment": 68.24985455122442,
+        "ownership": 66.02,
+        "rentBurden": 52.155434122647236,
+        "seniors": 16.461978465679678,
+        "vacancy": 3.1570792175091955
+      },
+      "seed": 142,
+      "weight": 50
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.718034851984044,
+        "employment": 66.3630104337694,
+        "ownership": 65.85219307029841,
+        "rentBurden": 56.060606060606055,
+        "seniors": 16.661767793407517,
+        "vacancy": 3.292659306604684
+      },
+      "opening": {
+        "children": 20.478633916554507,
+        "employment": 68.24985455122442,
+        "ownership": 66.02,
+        "rentBurden": 52.155434122647236,
+        "seniors": 16.461978465679678,
+        "vacancy": 3.1570792175091955
+      },
+      "seed": 142,
+      "weight": 100
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.718034851984044,
+        "employment": 67.83539007467824,
+        "ownership": 65.62187061886642,
+        "rentBurden": 55.759763702001976,
+        "seniors": 16.661767793407517,
+        "vacancy": 3.292659306604684
+      },
+      "opening": {
+        "children": 20.478633916554507,
+        "employment": 68.24985455122442,
+        "ownership": 66.02,
+        "rentBurden": 52.155434122647236,
+        "seniors": 16.461978465679678,
+        "vacancy": 3.1570792175091955
+      },
+      "seed": 142,
+      "weight": 0
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.718034851984044,
+        "employment": 67.87776071182671,
+        "ownership": 65.63188463849389,
+        "rentBurden": 61.174698795180724,
+        "seniors": 16.661767793407517,
+        "vacancy": 3.292659306604684
+      },
+      "opening": {
+        "children": 20.478633916554507,
+        "employment": 68.24985455122442,
+        "ownership": 66.02,
+        "rentBurden": 52.155434122647236,
+        "seniors": 16.461978465679678,
+        "vacancy": 3.1570792175091955
+      },
+      "seed": 142,
+      "weight": 50
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.718034851984044,
+        "employment": 67.87776071182671,
+        "ownership": 65.64189865812136,
+        "rentBurden": 61.313648689364264,
+        "seniors": 16.661767793407517,
+        "vacancy": 3.292659306604684
+      },
+      "opening": {
+        "children": 20.478633916554507,
+        "employment": 68.24985455122442,
+        "ownership": 66.02,
+        "rentBurden": 52.155434122647236,
+        "seniors": 16.461978465679678,
+        "vacancy": 3.1570792175091955
+      },
+      "seed": 142,
+      "weight": 100
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.48455379972335,
+        "employment": 67.5698471270427,
+        "ownership": 65.98837209302324,
+        "rentBurden": 49.209486166007906,
+        "seniors": 16.80010059940479,
+        "vacancy": 3.3614259420711057
+      },
+      "opening": {
+        "children": 20.342828333753467,
+        "employment": 68.27004219409282,
+        "ownership": 66.03,
+        "rentBurden": 52.8679817905918,
+        "seniors": 16.515418872363664,
+        "vacancy": 3.128935386999898
+      },
+      "seed": 143,
+      "weight": 0
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.48455379972335,
+        "employment": 67.5698471270427,
+        "ownership": 65.97834803528468,
+        "rentBurden": 54.806225205981086,
+        "seniors": 16.80010059940479,
+        "vacancy": 3.3614259420711057
+      },
+      "opening": {
+        "children": 20.342828333753467,
+        "employment": 68.27004219409282,
+        "ownership": 66.03,
+        "rentBurden": 52.8679817905918,
+        "seniors": 16.515418872363664,
+        "vacancy": 3.128935386999898
+      },
+      "seed": 143,
+      "weight": 50
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.48455379972335,
+        "employment": 67.53294675803902,
+        "ownership": 65.98837209302324,
+        "rentBurden": 56.47130647130647,
+        "seniors": 16.80010059940479,
+        "vacancy": 3.3614259420711057
+      },
+      "opening": {
+        "children": 20.342828333753467,
+        "employment": 68.27004219409282,
+        "ownership": 66.03,
+        "rentBurden": 52.8679817905918,
+        "seniors": 16.515418872363664,
+        "vacancy": 3.128935386999898
+      },
+      "seed": 143,
+      "weight": 100
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.48455379972335,
+        "employment": 67.99156562994202,
+        "ownership": 65.77786688051323,
+        "rentBurden": 56.04612850082372,
+        "seniors": 16.80010059940479,
+        "vacancy": 3.3614259420711057
+      },
+      "opening": {
+        "children": 20.342828333753467,
+        "employment": 68.27004219409282,
+        "ownership": 66.03,
+        "rentBurden": 52.8679817905918,
+        "seniors": 16.515418872363664,
+        "vacancy": 3.128935386999898
+      },
+      "seed": 143,
+      "weight": 0
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.48455379972335,
+        "employment": 67.99156562994202,
+        "ownership": 65.77786688051323,
+        "rentBurden": 60.63087655444343,
+        "seniors": 16.80010059940479,
+        "vacancy": 3.3614259420711057
+      },
+      "opening": {
+        "children": 20.342828333753467,
+        "employment": 68.27004219409282,
+        "ownership": 66.03,
+        "rentBurden": 52.8679817905918,
+        "seniors": 16.515418872363664,
+        "vacancy": 3.128935386999898
+      },
+      "seed": 143,
+      "weight": 50
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.48455379972335,
+        "employment": 67.99156562994202,
+        "ownership": 65.77786688051323,
+        "rentBurden": 60.75219896875947,
+        "seniors": 16.80010059940479,
+        "vacancy": 3.3614259420711057
+      },
+      "opening": {
+        "children": 20.342828333753467,
+        "employment": 68.27004219409282,
+        "ownership": 66.03,
+        "rentBurden": 52.8679817905918,
+        "seniors": 16.515418872363664,
+        "vacancy": 3.128935386999898
+      },
+      "seed": 143,
+      "weight": 100
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.468651044965167,
+        "employment": 67.29309338004991,
+        "ownership": 66.09709518544578,
+        "rentBurden": 48.39244282399735,
+        "seniors": 16.45767363310112,
+        "vacancy": 3.641646489104111
+      },
+      "opening": {
+        "children": 20.426107541427122,
+        "employment": 68.5932851678708,
+        "ownership": 66.03,
+        "rentBurden": 53.689644700880656,
+        "seniors": 16.080486980047347,
+        "vacancy": 3.147699757869249
+      },
+      "seed": 144,
+      "weight": 0
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.468651044965167,
+        "employment": 67.29309338004991,
+        "ownership": 66.1272489697457,
+        "rentBurden": 53.84378843788438,
+        "seniors": 16.45767363310112,
+        "vacancy": 3.641646489104111
+      },
+      "opening": {
+        "children": 20.426107541427122,
+        "employment": 68.5932851678708,
+        "ownership": 66.03,
+        "rentBurden": 53.689644700880656,
+        "seniors": 16.080486980047347,
+        "vacancy": 3.147699757869249
+      },
+      "seed": 144,
+      "weight": 50
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.468651044965167,
+        "employment": 67.00642352816266,
+        "ownership": 66.11719770831239,
+        "rentBurden": 55.70242852751307,
+        "seniors": 16.45767363310112,
+        "vacancy": 3.641646489104111
+      },
+      "opening": {
+        "children": 20.426107541427122,
+        "employment": 68.5932851678708,
+        "ownership": 66.03,
+        "rentBurden": 53.689644700880656,
+        "seniors": 16.080486980047347,
+        "vacancy": 3.147699757869249
+      },
+      "seed": 144,
+      "weight": 100
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.468651044965167,
+        "employment": 68.2433508520465,
+        "ownership": 65.84581364961302,
+        "rentBurden": 56.20462046204621,
+        "seniors": 16.45767363310112,
+        "vacancy": 3.641646489104111
+      },
+      "opening": {
+        "children": 20.426107541427122,
+        "employment": 68.5932851678708,
+        "ownership": 66.03,
+        "rentBurden": 53.689644700880656,
+        "seniors": 16.080486980047347,
+        "vacancy": 3.147699757869249
+      },
+      "seed": 144,
+      "weight": 0
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.468651044965167,
+        "employment": 68.11063332802463,
+        "ownership": 65.84581364961302,
+        "rentBurden": 60.49984760743675,
+        "seniors": 16.45767363310112,
+        "vacancy": 3.641646489104111
+      },
+      "opening": {
+        "children": 20.426107541427122,
+        "employment": 68.5932851678708,
+        "ownership": 66.03,
+        "rentBurden": 53.689644700880656,
+        "seniors": 16.080486980047347,
+        "vacancy": 3.147699757869249
+      },
+      "seed": 144,
+      "weight": 50
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.468651044965167,
+        "employment": 68.06816372033764,
+        "ownership": 65.86591617247964,
+        "rentBurden": 60.9942055504727,
+        "seniors": 16.45767363310112,
+        "vacancy": 3.641646489104111
+      },
+      "opening": {
+        "children": 20.426107541427122,
+        "employment": 68.5932851678708,
+        "ownership": 66.03,
+        "rentBurden": 53.689644700880656,
+        "seniors": 16.080486980047347,
+        "vacancy": 3.147699757869249
+      },
+      "seed": 144,
+      "weight": 100
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.67689720412024,
+        "employment": 67.19669263793926,
+        "ownership": 65.81085146926085,
+        "rentBurden": 48.64953886693017,
+        "seniors": 16.640739962161025,
+        "vacancy": 3.353688087622375
+      },
+      "opening": {
+        "children": 20.469954099465195,
+        "employment": 68.38928306682199,
+        "ownership": 66.03,
+        "rentBurden": 53.21797207043109,
+        "seniors": 16.30521750115804,
+        "vacancy": 3.0725986236308955
+      },
+      "seed": 145,
+      "weight": 0
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.67689720412024,
+        "employment": 67.19669263793926,
+        "ownership": 65.86099689098386,
+        "rentBurden": 54.664235794591306,
+        "seniors": 16.640739962161025,
+        "vacancy": 3.353688087622375
+      },
+      "opening": {
+        "children": 20.469954099465195,
+        "employment": 68.38928306682199,
+        "ownership": 66.03,
+        "rentBurden": 53.21797207043109,
+        "seniors": 16.30521750115804,
+        "vacancy": 3.0725986236308955
+      },
+      "seed": 145,
+      "weight": 50
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.67689720412024,
+        "employment": 67.19669263793926,
+        "ownership": 65.85096780663925,
+        "rentBurden": 56.47023086269745,
+        "seniors": 16.640739962161025,
+        "vacancy": 3.353688087622375
+      },
+      "opening": {
+        "children": 20.469954099465195,
+        "employment": 68.38928306682199,
+        "ownership": 66.03,
+        "rentBurden": 53.21797207043109,
+        "seniors": 16.30521750115804,
+        "vacancy": 3.0725986236308955
+      },
+      "seed": 145,
+      "weight": 100
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.67689720412024,
+        "employment": 68.04473419197541,
+        "ownership": 65.63032795105806,
+        "rentBurden": 56.05410755526229,
+        "seniors": 16.640739962161025,
+        "vacancy": 3.353688087622375
+      },
+      "opening": {
+        "children": 20.469954099465195,
+        "employment": 68.38928306682199,
+        "ownership": 66.03,
+        "rentBurden": 53.21797207043109,
+        "seniors": 16.30521750115804,
+        "vacancy": 3.0725986236308955
+      },
+      "seed": 145,
+      "weight": 0
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.67689720412024,
+        "employment": 68.04473419197541,
+        "ownership": 65.63032795105806,
+        "rentBurden": 60.73045578025958,
+        "seniors": 16.640739962161025,
+        "vacancy": 3.353688087622375
+      },
+      "opening": {
+        "children": 20.469954099465195,
+        "employment": 68.38928306682199,
+        "ownership": 66.03,
+        "rentBurden": 53.21797207043109,
+        "seniors": 16.30521750115804,
+        "vacancy": 3.0725986236308955
+      },
+      "seed": 145,
+      "weight": 50
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.67689720412024,
+        "employment": 67.98643133513542,
+        "ownership": 65.63032795105806,
+        "rentBurden": 61.93782070630848,
+        "seniors": 16.640739962161025,
+        "vacancy": 3.353688087622375
+      },
+      "opening": {
+        "children": 20.469954099465195,
+        "employment": 68.38928306682199,
+        "ownership": 66.03,
+        "rentBurden": 53.21797207043109,
+        "seniors": 16.30521750115804,
+        "vacancy": 3.0725986236308955
+      },
+      "seed": 145,
+      "weight": 100
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.695461816957145,
+        "employment": 66.53572566089818,
+        "ownership": 66.08022519352569,
+        "rentBurden": 49.46416610850636,
+        "seniors": 16.78454155089669,
+        "vacancy": 3.614341085271322
+      },
+      "opening": {
+        "children": 20.522025594458757,
+        "employment": 68.24848549261345,
+        "ownership": 66.03,
+        "rentBurden": 53.811114485271794,
+        "seniors": 16.44634033027833,
+        "vacancy": 3.100775193798455
+      },
+      "seed": 146,
+      "weight": 0
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.695461816957145,
+        "employment": 66.53572566089818,
+        "ownership": 66.06011862873228,
+        "rentBurden": 55.59301256512412,
+        "seniors": 16.78454155089669,
+        "vacancy": 3.614341085271322
+      },
+      "opening": {
+        "children": 20.522025594458757,
+        "employment": 68.24848549261345,
+        "ownership": 66.03,
+        "rentBurden": 53.811114485271794,
+        "seniors": 16.44634033027833,
+        "vacancy": 3.100775193798455
+      },
+      "seed": 146,
+      "weight": 50
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.695461816957145,
+        "employment": 66.53572566089818,
+        "ownership": 66.02995878154218,
+        "rentBurden": 57.16472749540723,
+        "seniors": 16.78454155089669,
+        "vacancy": 3.614341085271322
+      },
+      "opening": {
+        "children": 20.522025594458757,
+        "employment": 68.24848549261345,
+        "ownership": 66.03,
+        "rentBurden": 53.811114485271794,
+        "seniors": 16.44634033027833,
+        "vacancy": 3.100775193798455
+      },
+      "seed": 146,
+      "weight": 100
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.695461816957145,
+        "employment": 67.76197048518952,
+        "ownership": 65.89926611038504,
+        "rentBurden": 54.75871313672922,
+        "seniors": 16.78454155089669,
+        "vacancy": 3.614341085271322
+      },
+      "opening": {
+        "children": 20.522025594458757,
+        "employment": 68.24848549261345,
+        "ownership": 66.03,
+        "rentBurden": 53.811114485271794,
+        "seniors": 16.44634033027833,
+        "vacancy": 3.100775193798455
+      },
+      "seed": 146,
+      "weight": 0
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.695461816957145,
+        "employment": 67.76197048518952,
+        "ownership": 65.89926611038504,
+        "rentBurden": 60.30487804878049,
+        "seniors": 16.78454155089669,
+        "vacancy": 3.614341085271322
+      },
+      "opening": {
+        "children": 20.522025594458757,
+        "employment": 68.24848549261345,
+        "ownership": 66.03,
+        "rentBurden": 53.811114485271794,
+        "seniors": 16.44634033027833,
+        "vacancy": 3.100775193798455
+      },
+      "seed": 146,
+      "weight": 50
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.695461816957145,
+        "employment": 67.76197048518952,
+        "ownership": 65.89926611038504,
+        "rentBurden": 61.40243902439024,
+        "seniors": 16.78454155089669,
+        "vacancy": 3.614341085271322
+      },
+      "opening": {
+        "children": 20.522025594458757,
+        "employment": 68.24848549261345,
+        "ownership": 66.03,
+        "rentBurden": 53.811114485271794,
+        "seniors": 16.44634033027833,
+        "vacancy": 3.100775193798455
+      },
+      "seed": 146,
+      "weight": 100
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.708720784116615,
+        "employment": 66.5715795034337,
+        "ownership": 66.12417118746232,
+        "rentBurden": 47.73182121414276,
+        "seniors": 16.695987266482366,
+        "vacancy": 3.4529582929194946
+      },
+      "opening": {
+        "children": 20.513251998317205,
+        "employment": 68.180374722134,
+        "ownership": 66.03,
+        "rentBurden": 53.73406193078324,
+        "seniors": 16.512410601598653,
+        "vacancy": 3.0067895247332665
+      },
+      "seed": 147,
+      "weight": 0
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.708720784116615,
+        "employment": 66.5715795034337,
+        "ownership": 66.07394012457304,
+        "rentBurden": 53.70199692780338,
+        "seniors": 16.695987266482366,
+        "vacancy": 3.4529582929194946
+      },
+      "opening": {
+        "children": 20.513251998317205,
+        "employment": 68.180374722134,
+        "ownership": 66.03,
+        "rentBurden": 53.73406193078324,
+        "seniors": 16.512410601598653,
+        "vacancy": 3.0067895247332665
+      },
+      "seed": 147,
+      "weight": 50
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.708720784116615,
+        "employment": 66.5715795034337,
+        "ownership": 66.08398633715089,
+        "rentBurden": 55.34726490473264,
+        "seniors": 16.695987266482366,
+        "vacancy": 3.4529582929194946
+      },
+      "opening": {
+        "children": 20.513251998317205,
+        "employment": 68.180374722134,
+        "ownership": 66.03,
+        "rentBurden": 53.73406193078324,
+        "seniors": 16.512410601598653,
+        "vacancy": 3.0067895247332665
+      },
+      "seed": 147,
+      "weight": 100
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.708720784116615,
+        "employment": 67.94506075013207,
+        "ownership": 65.85292344786015,
+        "rentBurden": 56.03305785123966,
+        "seniors": 16.695987266482366,
+        "vacancy": 3.4529582929194946
+      },
+      "opening": {
+        "children": 20.513251998317205,
+        "employment": 68.180374722134,
+        "ownership": 66.03,
+        "rentBurden": 53.73406193078324,
+        "seniors": 16.512410601598653,
+        "vacancy": 3.0067895247332665
+      },
+      "seed": 147,
+      "weight": 0
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.708720784116615,
+        "employment": 67.73903856312731,
+        "ownership": 65.85292344786015,
+        "rentBurden": 60.86028065893838,
+        "seniors": 16.695987266482366,
+        "vacancy": 3.4529582929194946
+      },
+      "opening": {
+        "children": 20.513251998317205,
+        "employment": 68.180374722134,
+        "ownership": 66.03,
+        "rentBurden": 53.73406193078324,
+        "seniors": 16.512410601598653,
+        "vacancy": 3.0067895247332665
+      },
+      "seed": 147,
+      "weight": 50
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.708720784116615,
+        "employment": 67.7284733227681,
+        "ownership": 65.85292344786015,
+        "rentBurden": 61.68395363026236,
+        "seniors": 16.695987266482366,
+        "vacancy": 3.4529582929194946
+      },
+      "opening": {
+        "children": 20.513251998317205,
+        "employment": 68.180374722134,
+        "ownership": 66.03,
+        "rentBurden": 53.73406193078324,
+        "seniors": 16.512410601598653,
+        "vacancy": 3.0067895247332665
+      },
+      "seed": 147,
+      "weight": 100
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.755904190612025,
+        "employment": 67.56656608967234,
+        "ownership": 65.9043033403551,
+        "rentBurden": 46.51470102411629,
+        "seniors": 16.43525315659214,
+        "vacancy": 3.298089048404307
+      },
+      "opening": {
+        "children": 20.535976813542238,
+        "employment": 68.32117559995771,
+        "ownership": 66.02,
+        "rentBurden": 52.428658166363086,
+        "seniors": 16.343932456840424,
+        "vacancy": 2.9973809292850873
+      },
+      "seed": 148,
+      "weight": 0
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.755904190612025,
+        "employment": 67.56656608967234,
+        "ownership": 65.88424114755743,
+        "rentBurden": 53.15068493150685,
+        "seniors": 16.43525315659214,
+        "vacancy": 3.298089048404307
+      },
+      "opening": {
+        "children": 20.535976813542238,
+        "employment": 68.32117559995771,
+        "ownership": 66.02,
+        "rentBurden": 52.428658166363086,
+        "seniors": 16.343932456840424,
+        "vacancy": 2.9973809292850873
+      },
+      "seed": 148,
+      "weight": 50
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.755904190612025,
+        "employment": 67.56656608967234,
+        "ownership": 65.85414785836092,
+        "rentBurden": 54.95742092457421,
+        "seniors": 16.43525315659214,
+        "vacancy": 3.298089048404307
+      },
+      "opening": {
+        "children": 20.535976813542238,
+        "employment": 68.32117559995771,
+        "ownership": 66.02,
+        "rentBurden": 52.428658166363086,
+        "seniors": 16.343932456840424,
+        "vacancy": 2.9973809292850873
+      },
+      "seed": 148,
+      "weight": 100
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.755904190612025,
+        "employment": 68.20708273781165,
+        "ownership": 65.66355702678302,
+        "rentBurden": 55.39735099337748,
+        "seniors": 16.43525315659214,
+        "vacancy": 3.298089048404307
+      },
+      "opening": {
+        "children": 20.535976813542238,
+        "employment": 68.32117559995771,
+        "ownership": 66.02,
+        "rentBurden": 52.428658166363086,
+        "seniors": 16.343932456840424,
+        "vacancy": 2.9973809292850873
+      },
+      "seed": 148,
+      "weight": 0
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.755904190612025,
+        "employment": 68.20708273781165,
+        "ownership": 65.66355702678302,
+        "rentBurden": 60.41729664348352,
+        "seniors": 16.43525315659214,
+        "vacancy": 3.298089048404307
+      },
+      "opening": {
+        "children": 20.535976813542238,
+        "employment": 68.32117559995771,
+        "ownership": 66.02,
+        "rentBurden": 52.428658166363086,
+        "seniors": 16.343932456840424,
+        "vacancy": 2.9973809292850873
+      },
+      "seed": 148,
+      "weight": 50
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.755904190612025,
+        "employment": 68.20708273781165,
+        "ownership": 65.66355702678302,
+        "rentBurden": 60.810402177199876,
+        "seniors": 16.43525315659214,
+        "vacancy": 3.298089048404307
+      },
+      "opening": {
+        "children": 20.535976813542238,
+        "employment": 68.32117559995771,
+        "ownership": 66.02,
+        "rentBurden": 52.428658166363086,
+        "seniors": 16.343932456840424,
+        "vacancy": 2.9973809292850873
+      },
+      "seed": 148,
+      "weight": 100
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.598576810380912,
+        "employment": 67.32036480573568,
+        "ownership": 65.84729607705427,
+        "rentBurden": 47.65342960288809,
+        "seniors": 16.546672247802427,
+        "vacancy": 3.317489572218446
+      },
+      "opening": {
+        "children": 20.457790844183116,
+        "employment": 68.23485928507313,
+        "ownership": 66.02,
+        "rentBurden": 53.58227079538555,
+        "seniors": 16.33767324653507,
+        "vacancy": 2.9973809292850873
+      },
+      "seed": 149,
+      "weight": 0
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.598576810380912,
+        "employment": 67.32036480573568,
+        "ownership": 65.85732918631484,
+        "rentBurden": 54.559270516717326,
+        "seniors": 16.546672247802427,
+        "vacancy": 3.317489572218446
+      },
+      "opening": {
+        "children": 20.457790844183116,
+        "employment": 68.23485928507313,
+        "ownership": 66.02,
+        "rentBurden": 53.58227079538555,
+        "seniors": 16.33767324653507,
+        "vacancy": 2.9973809292850873
+      },
+      "seed": 149,
+      "weight": 50
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.598576810380912,
+        "employment": 67.32036480573568,
+        "ownership": 65.8171967492726,
+        "rentBurden": 56.496660595021254,
+        "seniors": 16.546672247802427,
+        "vacancy": 3.317489572218446
+      },
+      "opening": {
+        "children": 20.457790844183116,
+        "employment": 68.23485928507313,
+        "ownership": 66.02,
+        "rentBurden": 53.58227079538555,
+        "seniors": 16.33767324653507,
+        "vacancy": 2.9973809292850873
+      },
+      "seed": 149,
+      "weight": 100
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.598576810380912,
+        "employment": 67.82645368759556,
+        "ownership": 65.65666700110364,
+        "rentBurden": 56.89428759028233,
+        "seniors": 16.546672247802427,
+        "vacancy": 3.317489572218446
+      },
+      "opening": {
+        "children": 20.457790844183116,
+        "employment": 68.23485928507313,
+        "ownership": 66.02,
+        "rentBurden": 53.58227079538555,
+        "seniors": 16.33767324653507,
+        "vacancy": 2.9973809292850873
+      },
+      "seed": 149,
+      "weight": 0
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.598576810380912,
+        "employment": 67.82645368759556,
+        "ownership": 65.65666700110364,
+        "rentBurden": 62.27725762609484,
+        "seniors": 16.546672247802427,
+        "vacancy": 3.317489572218446
+      },
+      "opening": {
+        "children": 20.457790844183116,
+        "employment": 68.23485928507313,
+        "ownership": 66.02,
+        "rentBurden": 53.58227079538555,
+        "seniors": 16.33767324653507,
+        "vacancy": 2.9973809292850873
+      },
+      "seed": 149,
+      "weight": 50
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.598576810380912,
+        "employment": 67.82645368759556,
+        "ownership": 65.64663389184308,
+        "rentBurden": 62.98309178743962,
+        "seniors": 16.546672247802427,
+        "vacancy": 3.317489572218446
+      },
+      "opening": {
+        "children": 20.457790844183116,
+        "employment": 68.23485928507313,
+        "ownership": 66.02,
+        "rentBurden": 53.58227079538555,
+        "seniors": 16.33767324653507,
+        "vacancy": 2.9973809292850873
+      },
+      "seed": 149,
+      "weight": 100
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.53032841823056,
+        "employment": 67.33435243266037,
+        "ownership": 66.16095649552899,
+        "rentBurden": 49.66532797858099,
+        "seniors": 16.567526809651476,
+        "vacancy": 3.500096955594334
+      },
+      "opening": {
+        "children": 20.470489392984668,
+        "employment": 68.36572998098458,
+        "ownership": 66.03,
+        "rentBurden": 53.99089529590289,
+        "seniors": 16.374711195127073,
+        "vacancy": 3.044405662206706
+      },
+      "seed": 150,
+      "weight": 0
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.53032841823056,
+        "employment": 67.33435243266037,
+        "ownership": 66.16095649552899,
+        "rentBurden": 55.463474524248,
+        "seniors": 16.567526809651476,
+        "vacancy": 3.500096955594334
+      },
+      "opening": {
+        "children": 20.470489392984668,
+        "employment": 68.36572998098458,
+        "ownership": 66.03,
+        "rentBurden": 53.99089529590289,
+        "seniors": 16.374711195127073,
+        "vacancy": 3.044405662206706
+      },
+      "seed": 150,
+      "weight": 50
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.53032841823056,
+        "employment": 67.33435243266037,
+        "ownership": 66.13081482969959,
+        "rentBurden": 57.03771849126035,
+        "seniors": 16.567526809651476,
+        "vacancy": 3.500096955594334
+      },
+      "opening": {
+        "children": 20.470489392984668,
+        "employment": 68.36572998098458,
+        "ownership": 66.03,
+        "rentBurden": 53.99089529590289,
+        "seniors": 16.374711195127073,
+        "vacancy": 3.044405662206706
+      },
+      "seed": 150,
+      "weight": 100
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.53032841823056,
+        "employment": 67.63481102735754,
+        "ownership": 65.92987039083692,
+        "rentBurden": 56.2,
+        "seniors": 16.567526809651476,
+        "vacancy": 3.500096955594334
+      },
+      "opening": {
+        "children": 20.470489392984668,
+        "employment": 68.36572998098458,
+        "ownership": 66.03,
+        "rentBurden": 53.99089529590289,
+        "seniors": 16.374711195127073,
+        "vacancy": 3.044405662206706
+      },
+      "seed": 150,
+      "weight": 0
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.53032841823056,
+        "employment": 67.65062463760476,
+        "ownership": 65.92987039083692,
+        "rentBurden": 61.45642900670323,
+        "seniors": 16.567526809651476,
+        "vacancy": 3.500096955594334
+      },
+      "opening": {
+        "children": 20.470489392984668,
+        "employment": 68.36572998098458,
+        "ownership": 66.03,
+        "rentBurden": 53.99089529590289,
+        "seniors": 16.374711195127073,
+        "vacancy": 3.044405662206706
+      },
+      "seed": 150,
+      "weight": 50
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.53032841823056,
+        "employment": 67.63481102735754,
+        "ownership": 65.92987039083692,
+        "rentBurden": 61.669713589274835,
+        "seniors": 16.567526809651476,
+        "vacancy": 3.500096955594334
+      },
+      "opening": {
+        "children": 20.470489392984668,
+        "employment": 68.36572998098458,
+        "ownership": 66.03,
+        "rentBurden": 53.99089529590289,
+        "seniors": 16.374711195127073,
+        "vacancy": 3.044405662206706
+      },
+      "seed": 150,
+      "weight": 100
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.47928444856974,
+        "employment": 66.8081494057725,
+        "ownership": 65.93395563585266,
+        "rentBurden": 51.05897686542848,
+        "seniors": 16.893089190785588,
+        "vacancy": 3.5620946665376074
+      },
+      "opening": {
+        "children": 20.325958452964027,
+        "employment": 67.98622151563329,
+        "ownership": 66.03999999999999,
+        "rentBurden": 54.41578148710167,
+        "seniors": 16.737037662557,
+        "vacancy": 3.2039492788694224
+      },
+      "seed": 151,
+      "weight": 0
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.47928444856974,
+        "employment": 66.8081494057725,
+        "ownership": 65.94399277326106,
+        "rentBurden": 55.1219512195122,
+        "seniors": 16.893089190785588,
+        "vacancy": 3.5620946665376074
+      },
+      "opening": {
+        "children": 20.325958452964027,
+        "employment": 67.98622151563329,
+        "ownership": 66.03999999999999,
+        "rentBurden": 54.41578148710167,
+        "seniors": 16.737037662557,
+        "vacancy": 3.2039492788694224
+      },
+      "seed": 151,
+      "weight": 50
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.47928444856974,
+        "employment": 66.8081494057725,
+        "ownership": 65.93395563585266,
+        "rentBurden": 56.080463273392255,
+        "seniors": 16.893089190785588,
+        "vacancy": 3.5620946665376074
+      },
+      "opening": {
+        "children": 20.325958452964027,
+        "employment": 67.98622151563329,
+        "ownership": 66.03999999999999,
+        "rentBurden": 54.41578148710167,
+        "seniors": 16.737037662557,
+        "vacancy": 3.2039492788694224
+      },
+      "seed": 151,
+      "weight": 100
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.47928444856974,
+        "employment": 67.42359932088286,
+        "ownership": 65.75328716250125,
+        "rentBurden": 58.22701995420346,
+        "seniors": 16.893089190785588,
+        "vacancy": 3.5620946665376074
+      },
+      "opening": {
+        "children": 20.325958452964027,
+        "employment": 67.98622151563329,
+        "ownership": 66.03999999999999,
+        "rentBurden": 54.41578148710167,
+        "seniors": 16.737037662557,
+        "vacancy": 3.2039492788694224
+      },
+      "seed": 151,
+      "weight": 0
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.47928444856974,
+        "employment": 67.42359932088286,
+        "ownership": 65.75328716250125,
+        "rentBurden": 61.80660806304941,
+        "seniors": 16.893089190785588,
+        "vacancy": 3.5620946665376074
+      },
+      "opening": {
+        "children": 20.325958452964027,
+        "employment": 67.98622151563329,
+        "ownership": 66.03999999999999,
+        "rentBurden": 54.41578148710167,
+        "seniors": 16.737037662557,
+        "vacancy": 3.2039492788694224
+      },
+      "seed": 151,
+      "weight": 50
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.47928444856974,
+        "employment": 67.42359932088286,
+        "ownership": 65.75328716250125,
+        "rentBurden": 62.534101242800844,
+        "seniors": 16.893089190785588,
+        "vacancy": 3.5620946665376074
+      },
+      "opening": {
+        "children": 20.325958452964027,
+        "employment": 67.98622151563329,
+        "ownership": 66.03999999999999,
+        "rentBurden": 54.41578148710167,
+        "seniors": 16.737037662557,
+        "vacancy": 3.2039492788694224
+      },
+      "seed": 151,
+      "weight": 100
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.26108126259234,
+        "employment": 67.18429225667211,
+        "ownership": 66.03830341923192,
+        "rentBurden": 47.542065324975255,
+        "seniors": 16.579919408999327,
+        "vacancy": 3.3061857669187567
+      },
+      "opening": {
+        "children": 20.477212473172578,
+        "employment": 68.4817695930571,
+        "ownership": 66.02,
+        "rentBurden": 53.3090467516697,
+        "seniors": 16.23111559988217,
+        "vacancy": 3.044405662206706
+      },
+      "seed": 152,
+      "weight": 0
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.26108126259234,
+        "employment": 67.18429225667211,
+        "ownership": 66.03830341923192,
+        "rentBurden": 53.176542455711676,
+        "seniors": 16.579919408999327,
+        "vacancy": 3.3061857669187567
+      },
+      "opening": {
+        "children": 20.477212473172578,
+        "employment": 68.4817695930571,
+        "ownership": 66.02,
+        "rentBurden": 53.3090467516697,
+        "seniors": 16.23111559988217,
+        "vacancy": 3.044405662206706
+      },
+      "seed": 152,
+      "weight": 50
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.26108126259234,
+        "employment": 67.18429225667211,
+        "ownership": 66.00822219993984,
+        "rentBurden": 55.386023802258165,
+        "seniors": 16.579919408999327,
+        "vacancy": 3.3061857669187567
+      },
+      "opening": {
+        "children": 20.477212473172578,
+        "employment": 68.4817695930571,
+        "ownership": 66.02,
+        "rentBurden": 53.3090467516697,
+        "seniors": 16.23111559988217,
+        "vacancy": 3.044405662206706
+      },
+      "seed": 152,
+      "weight": 100
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.26108126259234,
+        "employment": 68.01073853766384,
+        "ownership": 65.80768073799258,
+        "rentBurden": 56.386499007279944,
+        "seniors": 16.579919408999327,
+        "vacancy": 3.3061857669187567
+      },
+      "opening": {
+        "children": 20.477212473172578,
+        "employment": 68.4817695930571,
+        "ownership": 66.02,
+        "rentBurden": 53.3090467516697,
+        "seniors": 16.23111559988217,
+        "vacancy": 3.044405662206706
+      },
+      "seed": 152,
+      "weight": 0
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.26108126259234,
+        "employment": 68.01073853766384,
+        "ownership": 65.81770781108995,
+        "rentBurden": 61.22572815533981,
+        "seniors": 16.579919408999327,
+        "vacancy": 3.3061857669187567
+      },
+      "opening": {
+        "children": 20.477212473172578,
+        "employment": 68.4817695930571,
+        "ownership": 66.02,
+        "rentBurden": 53.3090467516697,
+        "seniors": 16.23111559988217,
+        "vacancy": 3.044405662206706
+      },
+      "seed": 152,
+      "weight": 50
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.26108126259234,
+        "employment": 68.01073853766384,
+        "ownership": 65.82773488418731,
+        "rentBurden": 61.12291350531108,
+        "seniors": 16.579919408999327,
+        "vacancy": 3.3061857669187567
+      },
+      "opening": {
+        "children": 20.477212473172578,
+        "employment": 68.4817695930571,
+        "ownership": 66.02,
+        "rentBurden": 53.3090467516697,
+        "seniors": 16.23111559988217,
+        "vacancy": 3.044405662206706
+      },
+      "seed": 152,
+      "weight": 100
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.607839027457555,
+        "employment": 66.74058820423465,
+        "ownership": 66.101014158048,
+        "rentBurden": 46.58978583196046,
+        "seniors": 16.90630894990568,
+        "vacancy": 3.413829890408304
+      },
+      "opening": {
+        "children": 20.38235294117647,
+        "employment": 68.01942054989709,
+        "ownership": 66.02,
+        "rentBurden": 53.18761384335154,
+        "seniors": 16.512605042016805,
+        "vacancy": 3.0161962952186983
+      },
+      "seed": 153,
+      "weight": 0
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.607839027457555,
+        "employment": 66.74058820423465,
+        "ownership": 66.0809318204639,
+        "rentBurden": 53.351698806244265,
+        "seniors": 16.90630894990568,
+        "vacancy": 3.413829890408304
+      },
+      "opening": {
+        "children": 20.38235294117647,
+        "employment": 68.01942054989709,
+        "ownership": 66.02,
+        "rentBurden": 53.18761384335154,
+        "seniors": 16.512605042016805,
+        "vacancy": 3.0161962952186983
+      },
+      "seed": 153,
+      "weight": 50
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.607839027457555,
+        "employment": 66.74058820423465,
+        "ownership": 66.0809318204639,
+        "rentBurden": 55.524946434037346,
+        "seniors": 16.90630894990568,
+        "vacancy": 3.413829890408304
+      },
+      "opening": {
+        "children": 20.38235294117647,
+        "employment": 68.01942054989709,
+        "ownership": 66.02,
+        "rentBurden": 53.18761384335154,
+        "seniors": 16.512605042016805,
+        "vacancy": 3.0161962952186983
+      },
+      "seed": 153,
+      "weight": 100
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.607839027457555,
+        "employment": 67.7754897301864,
+        "ownership": 65.93031428858319,
+        "rentBurden": 55.65819861431871,
+        "seniors": 16.90630894990568,
+        "vacancy": 3.413829890408304
+      },
+      "opening": {
+        "children": 20.38235294117647,
+        "employment": 68.01942054989709,
+        "ownership": 66.02,
+        "rentBurden": 53.18761384335154,
+        "seniors": 16.512605042016805,
+        "vacancy": 3.0161962952186983
+      },
+      "seed": 153,
+      "weight": 0
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.607839027457555,
+        "employment": 67.7754897301864,
+        "ownership": 65.93031428858319,
+        "rentBurden": 60.657734470158346,
+        "seniors": 16.90630894990568,
+        "vacancy": 3.413829890408304
+      },
+      "opening": {
+        "children": 20.38235294117647,
+        "employment": 68.01942054989709,
+        "ownership": 66.02,
+        "rentBurden": 53.18761384335154,
+        "seniors": 16.512605042016805,
+        "vacancy": 3.0161962952186983
+      },
+      "seed": 153,
+      "weight": 50
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.607839027457555,
+        "employment": 67.79133005966524,
+        "ownership": 65.9102319509991,
+        "rentBurden": 60.894704808277545,
+        "seniors": 16.90630894990568,
+        "vacancy": 3.413829890408304
+      },
+      "opening": {
+        "children": 20.38235294117647,
+        "employment": 68.01942054989709,
+        "ownership": 66.02,
+        "rentBurden": 53.18761384335154,
+        "seniors": 16.512605042016805,
+        "vacancy": 3.0161962952186983
+      },
+      "seed": 153,
+      "weight": 100
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.67485695052171,
+        "employment": 67.4657897528376,
+        "ownership": 65.92436553315278,
+        "rentBurden": 50.50903119868637,
+        "seniors": 16.534836755301246,
+        "vacancy": 3.4479418886198543
+      },
+      "opening": {
+        "children": 20.479440512301988,
+        "employment": 68.36556291390728,
+        "ownership": 66.03,
+        "rentBurden": 53.46083788706739,
+        "seniors": 16.283282777216044,
+        "vacancy": 3.147699757869249
+      },
+      "seed": 154,
+      "weight": 0
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.67485695052171,
+        "employment": 67.4657897528376,
+        "ownership": 65.86417895475975,
+        "rentBurden": 55.82877959927141,
+        "seniors": 16.534836755301246,
+        "vacancy": 3.4479418886198543
+      },
+      "opening": {
+        "children": 20.479440512301988,
+        "employment": 68.36556291390728,
+        "ownership": 66.03,
+        "rentBurden": 53.46083788706739,
+        "seniors": 16.283282777216044,
+        "vacancy": 3.147699757869249
+      },
+      "seed": 154,
+      "weight": 50
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.67485695052171,
+        "employment": 67.4657897528376,
+        "ownership": 65.88424114755743,
+        "rentBurden": 56.8955042527339,
+        "seniors": 16.534836755301246,
+        "vacancy": 3.4479418886198543
+      },
+      "opening": {
+        "children": 20.479440512301988,
+        "employment": 68.36556291390728,
+        "ownership": 66.03,
+        "rentBurden": 53.46083788706739,
+        "seniors": 16.283282777216044,
+        "vacancy": 3.147699757869249
+      },
+      "seed": 154,
+      "weight": 100
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.67485695052171,
+        "employment": 68.20303383897316,
+        "ownership": 65.73377470157489,
+        "rentBurden": 57.45657161586365,
+        "seniors": 16.534836755301246,
+        "vacancy": 3.4479418886198543
+      },
+      "opening": {
+        "children": 20.479440512301988,
+        "employment": 68.36556291390728,
+        "ownership": 66.03,
+        "rentBurden": 53.46083788706739,
+        "seniors": 16.283282777216044,
+        "vacancy": 3.147699757869249
+      },
+      "seed": 154,
+      "weight": 0
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.67485695052171,
+        "employment": 68.20303383897316,
+        "ownership": 65.73377470157489,
+        "rentBurden": 62.47354097369217,
+        "seniors": 16.534836755301246,
+        "vacancy": 3.4479418886198543
+      },
+      "opening": {
+        "children": 20.479440512301988,
+        "employment": 68.36556291390728,
+        "ownership": 66.03,
+        "rentBurden": 53.46083788706739,
+        "seniors": 16.283282777216044,
+        "vacancy": 3.147699757869249
+      },
+      "seed": 154,
+      "weight": 50
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.67485695052171,
+        "employment": 68.20303383897316,
+        "ownership": 65.73377470157489,
+        "rentBurden": 62.080435439975815,
+        "seniors": 16.534836755301246,
+        "vacancy": 3.4479418886198543
+      },
+      "opening": {
+        "children": 20.479440512301988,
+        "employment": 68.36556291390728,
+        "ownership": 66.03,
+        "rentBurden": 53.46083788706739,
+        "seniors": 16.283282777216044,
+        "vacancy": 3.147699757869249
+      },
+      "seed": 154,
+      "weight": 100
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.63837808402798,
+        "employment": 67.05900981737571,
+        "ownership": 65.99759132878363,
+        "rentBurden": 47.69638713954259,
+        "seniors": 16.860051103757385,
+        "vacancy": 3.39344580182277
+      },
+      "opening": {
+        "children": 20.508730691739423,
+        "employment": 68.0800506917309,
+        "ownership": 66.03,
+        "rentBurden": 52.67152398299939,
+        "seniors": 16.647078576225656,
+        "vacancy": 3.044405662206706
+      },
+      "seed": 155,
+      "weight": 0
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.63837808402798,
+        "employment": 67.03261902248497,
+        "ownership": 65.96748293857888,
+        "rentBurden": 54.092852779474654,
+        "seniors": 16.860051103757385,
+        "vacancy": 3.39344580182277
+      },
+      "opening": {
+        "children": 20.508730691739423,
+        "employment": 68.0800506917309,
+        "ownership": 66.03,
+        "rentBurden": 52.67152398299939,
+        "seniors": 16.647078576225656,
+        "vacancy": 3.044405662206706
+      },
+      "seed": 155,
+      "weight": 50
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.63837808402798,
+        "employment": 67.03261902248497,
+        "ownership": 65.9474106784424,
+        "rentBurden": 57.05128205128205,
+        "seniors": 16.860051103757385,
+        "vacancy": 3.39344580182277
+      },
+      "opening": {
+        "children": 20.508730691739423,
+        "employment": 68.0800506917309,
+        "ownership": 66.03,
+        "rentBurden": 52.67152398299939,
+        "seniors": 16.647078576225656,
+        "vacancy": 3.044405662206706
+      },
+      "seed": 155,
+      "weight": 100
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.63837808402798,
+        "employment": 67.85073366409796,
+        "ownership": 65.77679646728221,
+        "rentBurden": 56.56498673740054,
+        "seniors": 16.860051103757385,
+        "vacancy": 3.39344580182277
+      },
+      "opening": {
+        "children": 20.508730691739423,
+        "employment": 68.0800506917309,
+        "ownership": 66.03,
+        "rentBurden": 52.67152398299939,
+        "seniors": 16.647078576225656,
+        "vacancy": 3.044405662206706
+      },
+      "seed": 155,
+      "weight": 0
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.63837808402798,
+        "employment": 67.85073366409796,
+        "ownership": 65.77679646728221,
+        "rentBurden": 61.79775280898876,
+        "seniors": 16.860051103757385,
+        "vacancy": 3.39344580182277
+      },
+      "opening": {
+        "children": 20.508730691739423,
+        "employment": 68.0800506917309,
+        "ownership": 66.03,
+        "rentBurden": 52.67152398299939,
+        "seniors": 16.647078576225656,
+        "vacancy": 3.044405662206706
+      },
+      "seed": 155,
+      "weight": 50
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.63837808402798,
+        "employment": 67.85073366409796,
+        "ownership": 65.77679646728221,
+        "rentBurden": 61.9192225933799,
+        "seniors": 16.860051103757385,
+        "vacancy": 3.39344580182277
+      },
+      "opening": {
+        "children": 20.508730691739423,
+        "employment": 68.0800506917309,
+        "ownership": 66.03,
+        "rentBurden": 52.67152398299939,
+        "seniors": 16.647078576225656,
+        "vacancy": 3.044405662206706
+      },
+      "seed": 155,
+      "weight": 100
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.63326083319391,
+        "employment": 66.55072463768116,
+        "ownership": 66.05136436597111,
+        "rentBurden": 49.584855529724344,
+        "seniors": 16.764263008198093,
+        "vacancy": 3.242088914773833
+      },
+      "opening": {
+        "children": 20.476210473270903,
+        "employment": 68.06252310292021,
+        "ownership": 66.03,
+        "rentBurden": 53.066180935033394,
+        "seniors": 16.511989249569563,
+        "vacancy": 2.9314696175499866
+      },
+      "seed": 156,
+      "weight": 0
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.63326083319391,
+        "employment": 66.55072463768116,
+        "ownership": 66.06139646869984,
+        "rentBurden": 54.998471415469275,
+        "seniors": 16.764263008198093,
+        "vacancy": 3.242088914773833
+      },
+      "opening": {
+        "children": 20.476210473270903,
+        "employment": 68.06252310292021,
+        "ownership": 66.03,
+        "rentBurden": 53.066180935033394,
+        "seniors": 16.511989249569563,
+        "vacancy": 2.9314696175499866
+      },
+      "seed": 156,
+      "weight": 50
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.63326083319391,
+        "employment": 66.55072463768116,
+        "ownership": 66.07142857142857,
+        "rentBurden": 56.23853211009175,
+        "seniors": 16.764263008198093,
+        "vacancy": 3.242088914773833
+      },
+      "opening": {
+        "children": 20.476210473270903,
+        "employment": 68.06252310292021,
+        "ownership": 66.03,
+        "rentBurden": 53.066180935033394,
+        "seniors": 16.511989249569563,
+        "vacancy": 2.9314696175499866
+      },
+      "seed": 156,
+      "weight": 100
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.63326083319391,
+        "employment": 67.15678524374177,
+        "ownership": 65.90088282504013,
+        "rentBurden": 56.886227544910184,
+        "seniors": 16.764263008198093,
+        "vacancy": 3.242088914773833
+      },
+      "opening": {
+        "children": 20.476210473270903,
+        "employment": 68.06252310292021,
+        "ownership": 66.03,
+        "rentBurden": 53.066180935033394,
+        "seniors": 16.511989249569563,
+        "vacancy": 2.9314696175499866
+      },
+      "seed": 156,
+      "weight": 0
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.63326083319391,
+        "employment": 67.15678524374177,
+        "ownership": 65.91091492776886,
+        "rentBurden": 61.53377967133292,
+        "seniors": 16.764263008198093,
+        "vacancy": 3.242088914773833
+      },
+      "opening": {
+        "children": 20.476210473270903,
+        "employment": 68.06252310292021,
+        "ownership": 66.03,
+        "rentBurden": 53.066180935033394,
+        "seniors": 16.511989249569563,
+        "vacancy": 2.9314696175499866
+      },
+      "seed": 156,
+      "weight": 50
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.63326083319391,
+        "employment": 67.15678524374177,
+        "ownership": 65.91091492776886,
+        "rentBurden": 61.80766889835666,
+        "seniors": 16.764263008198093,
+        "vacancy": 3.242088914773833
+      },
+      "opening": {
+        "children": 20.476210473270903,
+        "employment": 68.06252310292021,
+        "ownership": 66.03,
+        "rentBurden": 53.066180935033394,
+        "seniors": 16.511989249569563,
+        "vacancy": 2.9314696175499866
+      },
+      "seed": 156,
+      "weight": 100
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.76198450910613,
+        "employment": 66.83926873084646,
+        "ownership": 66.01902854281421,
+        "rentBurden": 48.510919920582396,
+        "seniors": 16.977182332007537,
+        "vacancy": 3.255498498207543
+      },
+      "opening": {
+        "children": 20.478835310948416,
+        "employment": 68.06709349701042,
+        "ownership": 66.03,
+        "rentBurden": 52.99119344063165,
+        "seniors": 16.66245897500631,
+        "vacancy": 3.1101637438232688
+      },
+      "seed": 157,
+      "weight": 0
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.76198450910613,
+        "employment": 66.83926873084646,
+        "ownership": 65.99899849774661,
+        "rentBurden": 54.10186032326929,
+        "seniors": 16.977182332007537,
+        "vacancy": 3.255498498207543
+      },
+      "opening": {
+        "children": 20.478835310948416,
+        "employment": 68.06709349701042,
+        "ownership": 66.03,
+        "rentBurden": 52.99119344063165,
+        "seniors": 16.66245897500631,
+        "vacancy": 3.1101637438232688
+      },
+      "seed": 157,
+      "weight": 50
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.76198450910613,
+        "employment": 66.83926873084646,
+        "ownership": 65.97896845267903,
+        "rentBurden": 56.080463273392255,
+        "seniors": 16.977182332007537,
+        "vacancy": 3.255498498207543
+      },
+      "opening": {
+        "children": 20.478835310948416,
+        "employment": 68.06709349701042,
+        "ownership": 66.03,
+        "rentBurden": 52.99119344063165,
+        "seniors": 16.66245897500631,
+        "vacancy": 3.1101637438232688
+      },
+      "seed": 157,
+      "weight": 100
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.76198450910613,
+        "employment": 67.59484307302124,
+        "ownership": 65.7185778668002,
+        "rentBurden": 57.1192599933928,
+        "seniors": 16.977182332007537,
+        "vacancy": 3.255498498207543
+      },
+      "opening": {
+        "children": 20.478835310948416,
+        "employment": 68.06709349701042,
+        "ownership": 66.03,
+        "rentBurden": 52.99119344063165,
+        "seniors": 16.66245897500631,
+        "vacancy": 3.1101637438232688
+      },
+      "seed": 157,
+      "weight": 0
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.76198450910613,
+        "employment": 67.71108527950966,
+        "ownership": 65.70856284426641,
+        "rentBurden": 61.86158960411,
+        "seniors": 16.977182332007537,
+        "vacancy": 3.255498498207543
+      },
+      "opening": {
+        "children": 20.478835310948416,
+        "employment": 68.06709349701042,
+        "ownership": 66.03,
+        "rentBurden": 52.99119344063165,
+        "seniors": 16.66245897500631,
+        "vacancy": 3.1101637438232688
+      },
+      "seed": 157,
+      "weight": 50
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.76198450910613,
+        "employment": 67.71108527950966,
+        "ownership": 65.70856284426641,
+        "rentBurden": 62.28467815049864,
+        "seniors": 16.977182332007537,
+        "vacancy": 3.255498498207543
+      },
+      "opening": {
+        "children": 20.478835310948416,
+        "employment": 68.06709349701042,
+        "ownership": 66.03,
+        "rentBurden": 52.99119344063165,
+        "seniors": 16.66245897500631,
+        "vacancy": 3.1101637438232688
+      },
+      "seed": 157,
+      "weight": 100
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.638190532245858,
+        "employment": 67.15050060920697,
+        "ownership": 65.98072676169444,
+        "rentBurden": 48.75409836065574,
+        "seniors": 16.795594046918357,
+        "vacancy": 3.365990881753811
+      },
+      "opening": {
+        "children": 20.4551201011378,
+        "employment": 68.15003178639543,
+        "ownership": 66.02,
+        "rentBurden": 53.94656952034001,
+        "seniors": 16.649810366624525,
+        "vacancy": 2.9973809292850873
+      },
+      "seed": 158,
+      "weight": 0
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.638190532245858,
+        "employment": 67.15050060920697,
+        "ownership": 65.93053603694037,
+        "rentBurden": 54.02613187481009,
+        "seniors": 16.795594046918357,
+        "vacancy": 3.365990881753811
+      },
+      "opening": {
+        "children": 20.4551201011378,
+        "employment": 68.15003178639543,
+        "ownership": 66.02,
+        "rentBurden": 53.94656952034001,
+        "seniors": 16.649810366624525,
+        "vacancy": 2.9973809292850873
+      },
+      "seed": 158,
+      "weight": 50
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.638190532245858,
+        "employment": 67.15050060920697,
+        "ownership": 65.91045974703876,
+        "rentBurden": 55.238384451867596,
+        "seniors": 16.795594046918357,
+        "vacancy": 3.365990881753811
+      },
+      "opening": {
+        "children": 20.4551201011378,
+        "employment": 68.15003178639543,
+        "ownership": 66.02,
+        "rentBurden": 53.94656952034001,
+        "seniors": 16.649810366624525,
+        "vacancy": 2.9973809292850873
+      },
+      "seed": 158,
+      "weight": 100
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.638190532245858,
+        "employment": 67.91863113842241,
+        "ownership": 65.70969684802247,
+        "rentBurden": 57.025337282000656,
+        "seniors": 16.795594046918357,
+        "vacancy": 3.365990881753811
+      },
+      "opening": {
+        "children": 20.4551201011378,
+        "employment": 68.15003178639543,
+        "ownership": 66.02,
+        "rentBurden": 53.94656952034001,
+        "seniors": 16.649810366624525,
+        "vacancy": 2.9973809292850873
+      },
+      "seed": 158,
+      "weight": 0
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.638190532245858,
+        "employment": 67.91863113842241,
+        "ownership": 65.7197349929733,
+        "rentBurden": 61.41304347826087,
+        "seniors": 16.795594046918357,
+        "vacancy": 3.365990881753811
+      },
+      "opening": {
+        "children": 20.4551201011378,
+        "employment": 68.15003178639543,
+        "ownership": 66.02,
+        "rentBurden": 53.94656952034001,
+        "seniors": 16.649810366624525,
+        "vacancy": 2.9973809292850873
+      },
+      "seed": 158,
+      "weight": 50
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.638190532245858,
+        "employment": 67.8709540710918,
+        "ownership": 65.70969684802247,
+        "rentBurden": 62.02837307576215,
+        "seniors": 16.795594046918357,
+        "vacancy": 3.365990881753811
+      },
+      "opening": {
+        "children": 20.4551201011378,
+        "employment": 68.15003178639543,
+        "ownership": 66.02,
+        "rentBurden": 53.94656952034001,
+        "seniors": 16.649810366624525,
+        "vacancy": 2.9973809292850873
+      },
+      "seed": 158,
+      "weight": 100
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.598104185890445,
+        "employment": 67.08573239659817,
+        "ownership": 66.01648904082043,
+        "rentBurden": 48.0092899800929,
+        "seniors": 16.424796577468335,
+        "vacancy": 3.511835467597979
+      },
+      "opening": {
+        "children": 20.41692987997473,
+        "employment": 68.4341429856591,
+        "ownership": 66.03,
+        "rentBurden": 53.201820940819424,
+        "seniors": 16.100231627711096,
+        "vacancy": 2.9879705083430297
+      },
+      "seed": 159,
+      "weight": 0
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.598104185890445,
+        "employment": 67.08573239659817,
+        "ownership": 65.99638045445406,
+        "rentBurden": 54.147535965717786,
+        "seniors": 16.424796577468335,
+        "vacancy": 3.511835467597979
+      },
+      "opening": {
+        "children": 20.41692987997473,
+        "employment": 68.4341429856591,
+        "ownership": 66.03,
+        "rentBurden": 53.201820940819424,
+        "seniors": 16.100231627711096,
+        "vacancy": 2.9879705083430297
+      },
+      "seed": 159,
+      "weight": 50
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.598104185890445,
+        "employment": 67.08573239659817,
+        "ownership": 65.98632616127085,
+        "rentBurden": 55.81395348837209,
+        "seniors": 16.424796577468335,
+        "vacancy": 3.511835467597979
+      },
+      "opening": {
+        "children": 20.41692987997473,
+        "employment": 68.4341429856591,
+        "ownership": 66.03,
+        "rentBurden": 53.201820940819424,
+        "seniors": 16.100231627711096,
+        "vacancy": 2.9879705083430297
+      },
+      "seed": 159,
+      "weight": 100
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.598104185890445,
+        "employment": 68.11050657651471,
+        "ownership": 65.77518600442389,
+        "rentBurden": 55.50763105507631,
+        "seniors": 16.424796577468335,
+        "vacancy": 3.511835467597979
+      },
+      "opening": {
+        "children": 20.41692987997473,
+        "employment": 68.4341429856591,
+        "ownership": 66.03,
+        "rentBurden": 53.201820940819424,
+        "seniors": 16.100231627711096,
+        "vacancy": 2.9879705083430297
+      },
+      "seed": 159,
+      "weight": 0
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.598104185890445,
+        "employment": 68.11050657651471,
+        "ownership": 65.78524029760707,
+        "rentBurden": 60.42553191489362,
+        "seniors": 16.424796577468335,
+        "vacancy": 3.511835467597979
+      },
+      "opening": {
+        "children": 20.41692987997473,
+        "employment": 68.4341429856591,
+        "ownership": 66.03,
+        "rentBurden": 53.201820940819424,
+        "seniors": 16.100231627711096,
+        "vacancy": 2.9879705083430297
+      },
+      "seed": 159,
+      "weight": 50
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.598104185890445,
+        "employment": 68.11050657651471,
+        "ownership": 65.79529459079026,
+        "rentBurden": 60.68713894800851,
+        "seniors": 16.424796577468335,
+        "vacancy": 3.511835467597979
+      },
+      "opening": {
+        "children": 20.41692987997473,
+        "employment": 68.4341429856591,
+        "ownership": 66.03,
+        "rentBurden": 53.201820940819424,
+        "seniors": 16.100231627711096,
+        "vacancy": 2.9879705083430297
+      },
+      "seed": 159,
+      "weight": 100
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.49300802082896,
+        "employment": 67.36386203982464,
+        "ownership": 65.91456077015644,
+        "rentBurden": 47.95244385733157,
+        "seniors": 16.637970856254984,
+        "vacancy": 3.231441048034933
+      },
+      "opening": {
+        "children": 20.322634992839696,
+        "employment": 68.34064597980652,
+        "ownership": 66.03,
+        "rentBurden": 52.748253871849386,
+        "seniors": 16.338134950720242,
+        "vacancy": 2.959728287239205
+      },
+      "seed": 160,
+      "weight": 0
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.49300802082896,
+        "employment": 67.36386203982464,
+        "ownership": 65.85439229843561,
+        "rentBurden": 53.668188736681884,
+        "seniors": 16.637970856254984,
+        "vacancy": 3.231441048034933
+      },
+      "opening": {
+        "children": 20.322634992839696,
+        "employment": 68.34064597980652,
+        "ownership": 66.03,
+        "rentBurden": 52.748253871849386,
+        "seniors": 16.338134950720242,
+        "vacancy": 2.959728287239205
+      },
+      "seed": 160,
+      "weight": 50
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.49300802082896,
+        "employment": 67.36386203982464,
+        "ownership": 65.85439229843561,
+        "rentBurden": 55.03805175038051,
+        "seniors": 16.637970856254984,
+        "vacancy": 3.231441048034933
+      },
+      "opening": {
+        "children": 20.322634992839696,
+        "employment": 68.34064597980652,
+        "ownership": 66.03,
+        "rentBurden": 52.748253871849386,
+        "seniors": 16.338134950720242,
+        "vacancy": 2.959728287239205
+      },
+      "seed": 160,
+      "weight": 100
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.49300802082896,
+        "employment": 68.10331167802251,
+        "ownership": 65.6538307260329,
+        "rentBurden": 56.27463863337714,
+        "seniors": 16.637970856254984,
+        "vacancy": 3.231441048034933
+      },
+      "opening": {
+        "children": 20.322634992839696,
+        "employment": 68.34064597980652,
+        "ownership": 66.03,
+        "rentBurden": 52.748253871849386,
+        "seniors": 16.338134950720242,
+        "vacancy": 2.959728287239205
+      },
+      "seed": 160,
+      "weight": 0
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.49300802082896,
+        "employment": 68.10331167802251,
+        "ownership": 65.6538307260329,
+        "rentBurden": 60.823493793521045,
+        "seniors": 16.637970856254984,
+        "vacancy": 3.231441048034933
+      },
+      "opening": {
+        "children": 20.322634992839696,
+        "employment": 68.34064597980652,
+        "ownership": 66.03,
+        "rentBurden": 52.748253871849386,
+        "seniors": 16.338134950720242,
+        "vacancy": 2.959728287239205
+      },
+      "seed": 160,
+      "weight": 50
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.49300802082896,
+        "employment": 68.08746632863254,
+        "ownership": 65.6538307260329,
+        "rentBurden": 60.672116257947316,
+        "seniors": 16.637970856254984,
+        "vacancy": 3.231441048034933
+      },
+      "opening": {
+        "children": 20.322634992839696,
+        "employment": 68.34064597980652,
+        "ownership": 66.03,
+        "rentBurden": 52.748253871849386,
+        "seniors": 16.338134950720242,
+        "vacancy": 2.959728287239205
+      },
+      "seed": 160,
+      "weight": 100
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.363590455750536,
+        "employment": 66.50813781441556,
+        "ownership": 65.9090909090909,
+        "rentBurden": 48.997699638514625,
+        "seniors": 16.719269452510204,
+        "vacancy": 3.094983991462108
+      },
+      "opening": {
+        "children": 20.323491007118488,
+        "employment": 68.1698033410869,
+        "ownership": 66.03,
+        "rentBurden": 53.47496206373293,
+        "seniors": 16.57470199233394,
+        "vacancy": 2.9785582613757633
+      },
+      "seed": 161,
+      "weight": 0
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.363590455750536,
+        "employment": 66.50813781441556,
+        "ownership": 65.87905486583901,
+        "rentBurden": 55.29269032453746,
+        "seniors": 16.719269452510204,
+        "vacancy": 3.094983991462108
+      },
+      "opening": {
+        "children": 20.323491007118488,
+        "employment": 68.1698033410869,
+        "ownership": 66.03,
+        "rentBurden": 53.47496206373293,
+        "seniors": 16.57470199233394,
+        "vacancy": 2.9785582613757633
+      },
+      "seed": 161,
+      "weight": 50
+    },
+    {
+      "case": "reference",
+      "closing": {
+        "children": 20.363590455750536,
+        "employment": 66.50813781441556,
+        "ownership": 65.86904285142171,
+        "rentBurden": 56.82231655548817,
+        "seniors": 16.719269452510204,
+        "vacancy": 3.094983991462108
+      },
+      "opening": {
+        "children": 20.323491007118488,
+        "employment": 68.1698033410869,
+        "ownership": 66.03,
+        "rentBurden": 53.47496206373293,
+        "seniors": 16.57470199233394,
+        "vacancy": 2.9785582613757633
+      },
+      "seed": 161,
+      "weight": 100
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.363590455750536,
+        "employment": 67.97717184527585,
+        "ownership": 65.66880256307569,
+        "rentBurden": 56.460582270199545,
+        "seniors": 16.719269452510204,
+        "vacancy": 3.094983991462108
+      },
+      "opening": {
+        "children": 20.323491007118488,
+        "employment": 68.1698033410869,
+        "ownership": 66.03,
+        "rentBurden": 53.47496206373293,
+        "seniors": 16.57470199233394,
+        "vacancy": 2.9785582613757633
+      },
+      "seed": 161,
+      "weight": 0
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.363590455750536,
+        "employment": 67.97717184527585,
+        "ownership": 65.66880256307569,
+        "rentBurden": 61.12115732368897,
+        "seniors": 16.719269452510204,
+        "vacancy": 3.094983991462108
+      },
+      "opening": {
+        "children": 20.323491007118488,
+        "employment": 68.1698033410869,
+        "ownership": 66.03,
+        "rentBurden": 53.47496206373293,
+        "seniors": 16.57470199233394,
+        "vacancy": 2.9785582613757633
+      },
+      "seed": 161,
+      "weight": 50
+    },
+    {
+      "case": "combined",
+      "closing": {
+        "children": 20.363590455750536,
+        "employment": 67.83449587824984,
+        "ownership": 65.66880256307569,
+        "rentBurden": 62.29656419529837,
+        "seniors": 16.719269452510204,
+        "vacancy": 3.094983991462108
+      },
+      "opening": {
+        "children": 20.323491007118488,
+        "employment": 68.1698033410869,
+        "ownership": 66.03,
+        "rentBurden": 53.47496206373293,
+        "seniors": 16.57470199233394,
+        "vacancy": 2.9785582613757633
+      },
+      "seed": 161,
+      "weight": 100
+    }
+  ],
+  "model": "a20f597d0a2878ed252eaa73b0e0ae167cabffe22918a9a0634a55b69402f2e3"
+}
