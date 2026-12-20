@@ -291,6 +291,7 @@ class Families:
         grant += extra
         tax += np.minimum(levy,np.minimum(h.gross-tax,h.cash+h.gross-tax-self.plants.spending))
         h.assessed = tax
+        self.grants = grant
         h.cash += h.gross-tax+grant-self.plants.spending
         self.budget += int((tax-grant).sum())
         returns = h.fund*(rng.get(h.key,"investment return",2401)-850)//10000
@@ -336,6 +337,8 @@ class Families:
         events.update(reorganize(b,h,rng,rules))
         takes,transfer = b.sales(h,rng,rules)
         events.update(transfer)
+        self.purchase = np.where(takes,b.price[h.unit],0)
+        self.borrowed = np.where(takes,h.loan,0)
         for k in np.flatnonzero(takes)[:3]:
             self.moves.append(dict(year=year,home=int(k+1),unit=int(h.unit[k]+1),loan=int(h.loan[k])))
         events.update(b.expand(h,rng,rules))

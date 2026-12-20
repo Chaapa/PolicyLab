@@ -141,7 +141,7 @@
 .socTerm button{font-size:12px;min-height:28px;padding:4px 8px}
 .socTerm [aria-pressed=true]{color:white;background:#163653}
 @media(max-width:980px){.socRoster{grid-template-columns:1fr;gap:8px}.socMember{padding:14px}}
-#socResults,#socSeats{scroll-margin-top:82px}
+#socResults,#socSeats,#repReport{scroll-margin-top:82px}
 .socMode,.socClauseEnd,.socCalendar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .socMode{margin:0 0 12px}
 .socMode button{min-height:31px;font-size:13px}
@@ -168,3 +168,28 @@
 
 
 
+
+/* Matched series and historical comparisons */
+.socBody .repNav,.socBody .repButtons{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.socBody .repNav{display:inline-flex;margin:0 0 16px;max-width:100%;padding:5px;border-radius:12px;background:#e4edf3;gap:4px}
+.socBody .repNav button{border:none;background:none;box-shadow:none;color:#37546c;font-size:14px;padding:8px 14px;border-radius:9px}
+.socBody .repNav button[aria-pressed=true]{color:#fff;background:#115f62;box-shadow:0 1px 3px #173a4a22}
+.socBody .repButtons button[aria-pressed=true]{background:#e2f5ee;color:#006655;border-color:#95c7ba}
+.socBody #repPane select,.socBody #repPane input{max-width:100%;min-width:0}
+.socBody #repPane .socSettings input,.socBody #repPane .socSettings select,.socBody .repEditor>label>select{width:100%}
+.socBody .repEditor>label{display:grid;gap:5px;max-width:100%;font-size:13px;margin:12px 0}
+.socBody .repButtons input{width:96px}
+.repSaved{margin:12px 0;padding:14px 16px;overflow-wrap:anywhere;border-radius:10px;background:#f1f7fa;border-left:3px solid #38868d}
+.repSaved .socKey{margin:4px 0 9px}
+.repSaved h3{margin:0}
+.repScore{display:inline-block;font-size:12px;padding:4px 9px;border-radius:6px;white-space:nowrap}
+.repScore.gain{background:#daf1e7;color:#125b4b}
+.repScore.loss{background:#fff0d9;color:#87500a}
+.repJob progress{width:100%;accent-color:#117b77;height:13px;margin:10px 0}
+#repPane .scroll{max-height:440px;overflow:auto}
+#repPane th{position:sticky;top:0;background:#f3f6fa;z-index:1}
+#repPane .socLine{margin-top:5px}
+#repPane .socK>b{font-size:clamp(17px,1.56vw,24px);overflow-wrap:anywhere}
+#repPane .socK{min-width:0}
+#repPane .spread{flex-wrap:wrap;gap:9px}
+@media(max-width:680px){.socBody .repNav{display:flex}.socBody .repNav button{flex:auto;font-size:13px;padding:8px}.repSaved{padding:10px}.socBody #repPane .socSettings{grid-template-columns:1fr}}

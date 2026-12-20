@@ -1,0 +1,111 @@
+// Exercise offline research pages. --live <port> also checks the local series endpoints.
+const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path')
+const assert=require('node:assert/strict')
+const port=process.argv[2]==='--live'?Number(process.argv[3]):0
+const base='http://127.0.0.1:'+port
+const nodes=new Map()
+function element(k){
+  if(!nodes.has(k))nodes.set(k,{innerHTML:'',classList:{add(){},remove(){},toggle(){}},showModal(){this.open=true},close(){this.open=false}})
+  return nodes.get(k)
+}
+const context=vm.createContext({document:{querySelector:element,body:element('body')},
+  fetch:(u,o)=>fetch(base+u,o),location:{hash:'#society'},scrollTo(){},clearInterval(){},clearTimeout(){},
+  setTimeout:port?setTimeout:()=>{},performance})
+const run=s=>vm.runInContext(s,context)
+const check=(selector,pattern)=>{
+  const html=element(selector).innerHTML
+  assert.ok(pattern.test(html),selector+' missing '+String(pattern)+' · '+html.slice(0,180))
+  assert.doesNotMatch(html,/undefined|NaN|Infinity|role="alert"/)
+}
+const sleep=n=>new Promise(r=>setTimeout(r,n))
+async function until(s){
+  for(let i=0;i<800;i++){
+    if(run(s))return
+    if(run('repState.message||repState.task?.error'))throw Error(run('repState.message||repState.task.error'))
+    await sleep(120)
+  }
+  throw Error('Timed out waiting for '+s)
+}
+async function main(){
+  const source=port?await(await fetch(base)).text():fs.readFileSync(path.join(__dirname,'../runs/colorado/society.html'),'utf8')
+  await run(source.slice(source.indexOf('<script>')+8,source.lastIndexOf('</script>')))
+  if(port)await until('socState&&!socState.loading')
+  check('#stage',/Серия прогонов/)
+  assert.equal(run('socState.error'),'')
+  await run("repEnter('history')")
+  for(const period of ['fit','control','diagnostic']){
+    for(const k of run('Object.keys(repHistoryNames)')){
+      run("repHistorical('split','"+period+"');repHistorical('historical','"+k+"')")
+      check('#repPane',/Средняя абсолютная ошибка/)
+      check('#repPane',/Исходные доли/)
+    }
+  }
+  run("let saved;saveText=(n,t)=>saved=t;repExport('history')")
+  assert.equal(run("saved.split('\\n').length"),55)
+  await run("repEnter('many')")
+  run('repExample()')
+  check('#repPane',/Семья №136/)
+  check('#repPane',/Где меняется знак/)
+  assert.equal(run('repState.result.rows.length'),8)
+  check('#repPane',/В ветке с голосованием/)
+  const chartFor=values=>run(`repChart([{panels:{[repState.pair]:${JSON.stringify(values)}.map(v=>({delta:{[repState.metric]:v}}))}}])`)
+  for(const sample of [[-1,100],[-100,1],[-1,1],[0,0],[0,1],[-1,0]]){
+    const labels=[...chartFor(sample).matchAll(/<text x="(\d+)" y="([\d.]+)" text-anchor="end">/g)]
+    assert.equal(labels.length,new Set([0,...sample]).size)
+    for(const [i,a] of labels.entries())for(const b of labels.slice(i+1))
+      assert.ok(a[1]!==b[1]||Math.abs(Number(a[2])-Number(b[2]))>=17,'Overlapping chart labels')
+  }
+  for(const pair of run('Object.keys(repPairNames(repState.result.spec))')){
+    run("repReportField('pair','"+pair+"')")
+    for(const filter of ['approved','applied','all']){
+      run("repReportField('filter','"+filter+"');repReportField('year',0)")
+      check('#repReport',/Результаты к 2026 году/)
+      run("repReportField('year',10)")
+      check('#repReport',/Результаты к 2036 году/)
+    }
+  }
+  for(const k of run('Object.keys(repMetrics)')){
+    run("repReportField('metric','"+k+"')")
+    check('#repReport',/Где меняется знак/)
+  }
+  const stat=JSON.parse(run("JSON.stringify(repStats([-7,null,3,5,0]))"))
+  assert.equal(stat.median,1.5)
+  assert.equal(stat.mean,.25)
+  assert.deepEqual([stat.up,stat.down,stat.same,stat.missing],[2,1,1,1])
+  run("repExport('csv')")
+  assert.equal(run("saved.split('\\n').length"),1057)
+  assert.match(run('saved'),/matched_tenants/)
+  assert.match(run('saved'),/42,BA.law,2036/)
+  run("repExport('spec')")
+  assert.equal(JSON.parse(run('saved')).plans[1].draft.law.clauses[0].phase,5)
+  await run("repEnter('one')")
+  assert.equal(element('#socResults').hidden,false)
+  if(!port)return
+  await run("repEnter('many')")
+  run("socState.years=3;repState.size=500;repState.count=3;repState.seed=71;socState.text=socExamples[0][1].replace('100','10');repPin('laws');socState.text=socExamples[1][1]")
+  await run("repAction('start')")
+  if(run('repState.message'))throw Error(run('repState.message'))
+  await run("repAction('pause')")
+  await until("repState.task?.status==='paused'")
+  await run("repAction('resume')")
+  await until("repState.task?.status==='complete'&&repState.result?.rows.length===3")
+  assert.equal(run('repState.result.spec.plans.length'),2)
+  await run("repSelectDetail(71,12)")
+  assert.equal(run('repState.detail.focus'),12)
+  run("repExport('detail')")
+  assert.equal(run("saved.split('\\n').length"),9)
+  run("repExport('spec')")
+  const spec=run('saved'),id=run('repState.result.id')
+  context.file={size:spec.length,text:async()=>spec}
+  await run('repImport(file)')
+  assert.equal(run('repState.result.id'),id)
+  assert.equal(run('repState.task.status'),'complete')
+  run("repPin('assumptions');socState.conditions.divorce=90")
+  assert.equal(run('repOptions().plans[0].conditions.divorce'),15)
+  assert.equal(run('repOptions().plans[1].conditions.divorce'),90)
+  await run("repAction('start')")
+  await until("repState.task?.status==='complete'&&repState.result?.spec.mode==='assumptions'&&repState.result?.rows.length===3")
+  check('#repPane',/Разводы на 1 000 пар/)
+  assert.equal(run('repState.message'),'')
+}
+main().then(()=>console.log('Series, filters, historical checks and exports OK'+(port?' · live pause, resume, replay and family OK':''))).catch(e=>{console.error(e.stack.slice(0,900));process.exitCode=1})

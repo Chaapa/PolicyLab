@@ -1,11 +1,13 @@
 # PolicyLab
 
-## PolicyLab 0.22 • Society & law in Colorado
+## PolicyLab 0.23 • Society & law in Colorado
 
-[Открыть симуляцию](http://127.0.0.1:8518/#society) · [Интерактивный пример](runs/colorado/society.html) · [Руководство на русском](docs/society-ru.md) · [20 парных экспериментов](runs/society/seeds.csv) · [160 проверок первого года](runs/society/conditions.csv) · [200 траекторий на 20 лет](runs/society/behavior.csv) · [24 траектории на 50 лет](runs/society/families.csv) · [Распределение жилья](runs/society/concentration.csv) · [Как подключать территории](docs/regions-ru.md)
+[Открыть симуляцию](http://127.0.0.1:8518/#society) · [Интерактивный пример](runs/colorado/society.html) · [Руководство на русском](docs/society-ru.md) · [Серии А/Б и контрольные годы](docs/series-ru.md) · [20 парных экспериментов](runs/society/seeds.csv) · [160 проверок первого года](runs/society/conditions.csv) · [200 траекторий на 20 лет](runs/society/behavior.csv) · [24 траектории на 50 лет](runs/society/families.csv) · [Распределение жилья](runs/society/concentration.csv) · [Как подключать территории](docs/regions-ru.md)
 
 Run **Start-PolicyLab.cmd** on Windows with 64-bit Python 3.12. Select Colorado and open **Society & law**. Use **Рассчитать** to compare the same starting economy without the proposal, with debate alone, with scheduled implementation, and with a vote. The saved example works offline. Colorado remains the only runnable jurisdiction. The catalog supports country, state and city entries. The district layout and legislative seats are defined in [the regional configuration](data/regions/US/CO/region.json).
 
+* Open **Серия прогонов** to run a custom proposal on 1–100 populations, compare two versions or change assumptions for a fixed bill. Pause and resume locally, export a reusable plan and inspect one household's payments. [Example comparison](runs/society/repeats.csv) · [Report and method](docs/series-ru.md)
+* Open **Проверка по истории** for [six indicators](runs/society/validation.csv) from 11 Colorado ACS samples. On three held-out transitions at least one simple baseline outperformed the raw model on each measure. These are retrospective checks of one-year changes.
 * Open **Последствия** to separate the effects of debate, implementation and legislative timing. Compare four paths from one economy. The no-proposal path keeps elections and the parliamentary agenda running. Export the differences by year and metric.
 * Open **Семьи** to follow a household through separation, child support, guardianship, inheritance and migration. Annual totals cover every household. A separate event CSV contains up to 20 examples of each kind per year and path. Use **Условия** to change the starting number of housing companies, the concentration of their portfolios, divorce and migration rates and child support.
 * Open **Проверки** for [40 matched stress scenarios](runs/society/stress.csv) and annual account and roll-call checks. Compare separate companies with the [common control rule](bills/society-control.json). Enable subsidiary registration in **Условия** for a funded reorganisation scenario.

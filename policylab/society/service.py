@@ -42,7 +42,7 @@ def comparisons(paths):
     return result
 
 
-def calculate(run,proposal,*,years,follow,branch,channels,details=True,conditions=INITIAL):
+def calculate(run,proposal,*,years,follow,branch,channels,details=True,conditions=INITIAL,observe=None):
     population = Families(run,branch,follow,conditions)
     start,end = proposal.get("start",2027),proposal.get("end")
     clauses = (proposal.get("law") or from_text(proposal))["clauses"]
@@ -88,6 +88,8 @@ def calculate(run,proposal,*,years,follow,branch,channels,details=True,condition
             row["campaign"] = sum(politics["funding"])
             row["lobby"] = politics["totalLobby"]
             row["politics"] = politics
+            if observe is not None:
+                observe(path,households,row)
         paths[path] = dict(rows=households.history,audit=review(households.history,run.layout),
                            subjectLeft=bool(households.p.emigrated[households.subject]),
                            inheritances=households.receipts[:70],

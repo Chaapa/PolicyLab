@@ -1,0 +1,585 @@
+[
+  {
+    "sources": {
+      "h": {
+        "records": 24580,
+        "sha256": "8fd9ba29fad33352f53f2c41691f065ff8295511d4f0347fc340d1e1bb3b3283",
+        "url": "https://www2.census.gov/programs-surveys/acs/data/pums/2013/1-Year/csv_hco.zip"
+      },
+      "p": {
+        "records": 52107,
+        "sha256": "503b12f5bb1d7260311ef8e0b6635fb36667a1972745e42904c31667cc69d0f5",
+        "url": "https://www2.census.gov/programs-surveys/acs/data/pums/2013/1-Year/csv_pco.zip"
+      }
+    },
+    "values": {
+      "children": {
+        "denominator": 5150967,
+        "numerator": 1237801,
+        "sample": 50000,
+        "share": 24.03045874687219
+      },
+      "employment": {
+        "denominator": 3891460,
+        "numerator": 2559838,
+        "sample": 38481,
+        "share": 65.7809151321098
+      },
+      "ownership": {
+        "denominator": 2002794,
+        "numerator": 1297578,
+        "sample": 20739,
+        "share": 64.78839061830622
+      },
+      "rentBurden": {
+        "denominator": 666307,
+        "numerator": 279692,
+        "sample": 5658,
+        "share": 41.97644629277495
+      },
+      "seniors": {
+        "denominator": 5150967,
+        "numerator": 628534,
+        "sample": 50000,
+        "share": 12.202252509091982
+      },
+      "vacancy": {
+        "denominator": 2247291,
+        "numerator": 244497,
+        "sample": 22473,
+        "share": 10.879632410755883
+      }
+    },
+    "year": 2013
+  },
+  {
+    "sources": {
+      "h": {
+        "records": 24869,
+        "sha256": "232fbf2d15233d5c2638d6928535ab0602be1fdf7738863b25e4c8a467a7547d",
+        "url": "https://www2.census.gov/programs-surveys/acs/data/pums/2014/1-Year/csv_hco.zip"
+      },
+      "p": {
+        "records": 52929,
+        "sha256": "5249bf19298cc3eca4c28d0faaa9f4d739b68cdfe758a600d2249055efccd5bf",
+        "url": "https://www2.census.gov/programs-surveys/acs/data/pums/2014/1-Year/csv_pco.zip"
+      }
+    },
+    "values": {
+      "children": {
+        "denominator": 5238386,
+        "numerator": 1244967,
+        "sample": 50822,
+        "share": 23.766232576217178
+      },
+      "employment": {
+        "denominator": 3972863,
+        "numerator": 2650222,
+        "sample": 39012,
+        "share": 66.70811452597283
+      },
+      "ownership": {
+        "denominator": 2039591,
+        "numerator": 1306411,
+        "sample": 20985,
+        "share": 64.05259681965649
+      },
+      "rentBurden": {
+        "denominator": 695197,
+        "numerator": 285396,
+        "sample": 5802,
+        "share": 41.05253618758424
+      },
+      "seniors": {
+        "denominator": 5238386,
+        "numerator": 665060,
+        "sample": 50822,
+        "share": 12.695895262395707
+      },
+      "vacancy": {
+        "denominator": 2276280,
+        "numerator": 236689,
+        "sample": 22762,
+        "share": 10.3980617498726
+      }
+    },
+    "year": 2014
+  },
+  {
+    "sources": {
+      "h": {
+        "records": 25189,
+        "sha256": "ebcd7182c893734de54b1d6c0e3552f8d1ab1fc7a8687c5ba6a35f64c05fec33",
+        "url": "https://www2.census.gov/programs-surveys/acs/data/pums/2015/1-Year/csv_hco.zip"
+      },
+      "p": {
+        "records": 53570,
+        "sha256": "07cd8ce0664c8764b033c4c0a1b858964c19a1b18be622f0ea427d4fec96e8a8",
+        "url": "https://www2.census.gov/programs-surveys/acs/data/pums/2015/1-Year/csv_pco.zip"
+      }
+    },
+    "values": {
+      "children": {
+        "denominator": 5340828,
+        "numerator": 1254647,
+        "sample": 51474,
+        "share": 23.49161965148475
+      },
+      "employment": {
+        "denominator": 4062178,
+        "numerator": 2714898,
+        "sample": 39791,
+        "share": 66.83355579199139
+      },
+      "ownership": {
+        "denominator": 2074739,
+        "numerator": 1325719,
+        "sample": 21320,
+        "share": 63.898109593544056
+      },
+      "rentBurden": {
+        "denominator": 710842,
+        "numerator": 300331,
+        "sample": 5912,
+        "share": 42.25003587295067
+      },
+      "seniors": {
+        "denominator": 5340828,
+        "numerator": 692608,
+        "sample": 51474,
+        "share": 12.96817647001551
+      },
+      "vacancy": {
+        "denominator": 2309122,
+        "numerator": 234383,
+        "sample": 23093,
+        "share": 10.150308212385486
+      }
+    },
+    "year": 2015
+  },
+  {
+    "sources": {
+      "h": {
+        "records": 25585,
+        "sha256": "86f8ef09db19823391ef0ebc43737f690fb4b655a52022062e854ae3434ba794",
+        "url": "https://www2.census.gov/programs-surveys/acs/data/pums/2016/1-Year/csv_hco.zip"
+      },
+      "p": {
+        "records": 54571,
+        "sha256": "2324053108f96689c301883062e709765f37e56b6c1b652b84dfa331597e7232",
+        "url": "https://www2.census.gov/programs-surveys/acs/data/pums/2016/1-Year/csv_pco.zip"
+      }
+    },
+    "values": {
+      "children": {
+        "denominator": 5422420,
+        "numerator": 1257349,
+        "sample": 52378,
+        "share": 23.187967733963802
+      },
+      "employment": {
+        "denominator": 4142239,
+        "numerator": 2775392,
+        "sample": 40665,
+        "share": 67.00221788264753
+      },
+      "ownership": {
+        "denominator": 2108996,
+        "numerator": 1368958,
+        "sample": 21673,
+        "share": 64.910412347866
+      },
+      "rentBurden": {
+        "denominator": 704596,
+        "numerator": 311051,
+        "sample": 5852,
+        "share": 44.146007073557044
+      },
+      "seniors": {
+        "denominator": 5422420,
+        "numerator": 727828,
+        "sample": 52378,
+        "share": 13.42256778338823
+      },
+      "vacancy": {
+        "denominator": 2339140,
+        "numerator": 230144,
+        "sample": 23392,
+        "share": 9.838829655343417
+      }
+    },
+    "year": 2016
+  },
+  {
+    "sources": {
+      "h": {
+        "records": 26116,
+        "sha256": "2c86b1c74864c247dde3f2968d2049ee044565f38ad0bf8f0cd9c508bccc720f",
+        "url": "https://www2.census.gov/programs-surveys/acs/data/pums/2017/1-Year/csv_hco.zip"
+      },
+      "p": {
+        "records": 55600,
+        "sha256": "0f046163e729bd27f579c0e2acebb97b704c59587dff8e991f55aee9cc1dab05",
+        "url": "https://www2.census.gov/programs-surveys/acs/data/pums/2017/1-Year/csv_pco.zip"
+      }
+    },
+    "values": {
+      "children": {
+        "denominator": 5487865,
+        "numerator": 1255939,
+        "sample": 53338,
+        "share": 22.885748829462823
+      },
+      "employment": {
+        "denominator": 4209612,
+        "numerator": 2857291,
+        "sample": 41422,
+        "share": 67.87540039319538
+      },
+      "ownership": {
+        "denominator": 2139204,
+        "numerator": 1400052,
+        "sample": 22016,
+        "share": 65.44733461605345
+      },
+      "rentBurden": {
+        "denominator": 702733,
+        "numerator": 302308,
+        "sample": 5946,
+        "share": 43.018899069774726
+      },
+      "seniors": {
+        "denominator": 5487865,
+        "numerator": 759587,
+        "sample": 53338,
+        "share": 13.841211472949864
+      },
+      "vacancy": {
+        "denominator": 2385495,
+        "numerator": 246291,
+        "sample": 23854,
+        "share": 10.324523840963826
+      }
+    },
+    "year": 2017
+  },
+  {
+    "sources": {
+      "h": {
+        "records": 26443,
+        "sha256": "013f03303a9a6c3fb1a1adab41c55fb6aabb6c124631e293a5d2e9f20fe9b863",
+        "url": "https://www2.census.gov/programs-surveys/acs/data/pums/2018/1-Year/csv_hco.zip"
+      },
+      "p": {
+        "records": 55928,
+        "sha256": "56460f4141cab2e168b21b7ab620c12b085edd30174ba5355af25c961e74a5b1",
+        "url": "https://www2.census.gov/programs-surveys/acs/data/pums/2018/1-Year/csv_pco.zip"
+      }
+    },
+    "values": {
+      "children": {
+        "denominator": 5574416,
+        "numerator": 1262812,
+        "sample": 53726,
+        "share": 22.653709375116605
+      },
+      "employment": {
+        "denominator": 4289971,
+        "numerator": 2915924,
+        "sample": 41939,
+        "share": 67.9707158859582
+      },
+      "ownership": {
+        "denominator": 2176758,
+        "numerator": 1420373,
+        "sample": 22348,
+        "share": 65.25176432106831
+      },
+      "rentBurden": {
+        "denominator": 719996,
+        "numerator": 316138,
+        "sample": 5950,
+        "share": 43.90829949055273
+      },
+      "seniors": {
+        "denominator": 5574416,
+        "numerator": 794094,
+        "sample": 53726,
+        "share": 14.245330811335215
+      },
+      "vacancy": {
+        "denominator": 2424128,
+        "numerator": 247370,
+        "sample": 24241,
+        "share": 10.20449415212398
+      }
+    },
+    "year": 2018
+  },
+  {
+    "sources": {
+      "h": {
+        "records": 26753,
+        "sha256": "cf8dc6a4cb84b357025cddd119bc972bffbca2b1eb31bd0df7fd0ed458853c7f",
+        "url": "https://www2.census.gov/programs-surveys/acs/data/pums/2019/1-Year/csv_hco.zip"
+      },
+      "p": {
+        "records": 57142,
+        "sha256": "c77019c2c9393838aea04d6fe187255f960405cdb0528c9730973ae69ee3afca",
+        "url": "https://www2.census.gov/programs-surveys/acs/data/pums/2019/1-Year/csv_pco.zip"
+      }
+    },
+    "values": {
+      "children": {
+        "denominator": 5639595,
+        "numerator": 1250988,
+        "sample": 55031,
+        "share": 22.182231170855353
+      },
+      "employment": {
+        "denominator": 4363571,
+        "numerator": 2981432,
+        "sample": 43489,
+        "share": 68.32550679248716
+      },
+      "ownership": {
+        "denominator": 2235119,
+        "numerator": 1478635,
+        "sample": 22978,
+        "share": 66.1546432203386
+      },
+      "rentBurden": {
+        "denominator": 724387,
+        "numerator": 302217,
+        "sample": 5922,
+        "share": 41.72037874782402
+      },
+      "seniors": {
+        "denominator": 5639595,
+        "numerator": 830423,
+        "sample": 55031,
+        "share": 14.724869427680535
+      },
+      "vacancy": {
+        "denominator": 2464109,
+        "numerator": 228990,
+        "sample": 24642,
+        "share": 9.293014229484166
+      }
+    },
+    "year": 2019
+  },
+  {
+    "sources": {
+      "h": {
+        "records": 27623,
+        "sha256": "b5034ed133ff9769cf18661ab93164bfc045843cb53f46f87897d2c1b22a5550",
+        "url": "https://www2.census.gov/programs-surveys/acs/data/pums/2021/1-Year/csv_hco.zip"
+      },
+      "p": {
+        "records": 58131,
+        "sha256": "aa7ed91e680562afe271f7b3f975d76c3f1c42c3cedb21b97a7699d4abf3e302",
+        "url": "https://www2.census.gov/programs-surveys/acs/data/pums/2021/1-Year/csv_pco.zip"
+      }
+    },
+    "values": {
+      "children": {
+        "denominator": 5699351,
+        "numerator": 1238740,
+        "sample": 55917,
+        "share": 21.734755413379524
+      },
+      "employment": {
+        "denominator": 4429549,
+        "numerator": 2943517,
+        "sample": 44625,
+        "share": 66.45184419452184
+      },
+      "ownership": {
+        "denominator": 2313036,
+        "numerator": 1550956,
+        "sample": 23617,
+        "share": 67.05282580988796
+      },
+      "rentBurden": {
+        "denominator": 721895,
+        "numerator": 315650,
+        "sample": 5923,
+        "share": 43.72519549241926
+      },
+      "seniors": {
+        "denominator": 5699351,
+        "numerator": 866010,
+        "sample": 55917,
+        "share": 15.194887979350632
+      },
+      "vacancy": {
+        "denominator": 2540783,
+        "numerator": 227747,
+        "sample": 25409,
+        "share": 8.963654117647986
+      }
+    },
+    "year": 2021
+  },
+  {
+    "sources": {
+      "h": {
+        "records": 28708,
+        "sha256": "8861b9de072baa5b3e1d32eb302d992bacb8044b7ab2bd623bff59f2a0569796",
+        "url": "https://www2.census.gov/programs-surveys/acs/data/pums/2022/1-Year/csv_hco.zip"
+      },
+      "p": {
+        "records": 59841,
+        "sha256": "3c0ceeb6e240451152b785b77f295c0d6024b284df5b7cee33fd22ee50d81f40",
+        "url": "https://www2.census.gov/programs-surveys/acs/data/pums/2022/1-Year/csv_pco.zip"
+      }
+    },
+    "values": {
+      "children": {
+        "denominator": 5718342,
+        "numerator": 1207812,
+        "sample": 57051,
+        "share": 21.12171674936546
+      },
+      "employment": {
+        "denominator": 4478642,
+        "numerator": 3072386,
+        "sample": 45484,
+        "share": 68.60083927226155
+      },
+      "ownership": {
+        "denominator": 2384579,
+        "numerator": 1588367,
+        "sample": 24263,
+        "share": 66.60995504866897
+      },
+      "rentBurden": {
+        "denominator": 760773,
+        "numerator": 333116,
+        "sample": 6100,
+        "share": 43.786517134546045
+      },
+      "seniors": {
+        "denominator": 5718342,
+        "numerator": 895456,
+        "sample": 57051,
+        "share": 15.6593642003224
+      },
+      "vacancy": {
+        "denominator": 2590205,
+        "numerator": 205626,
+        "sample": 25918,
+        "share": 7.938599454483333
+      }
+    },
+    "year": 2022
+  },
+  {
+    "sources": {
+      "h": {
+        "records": 29639,
+        "sha256": "ba31d3c012494e11a5fea8431787aa53c7ec1f475aee3b102c15f14e22620163",
+        "url": "https://www2.census.gov/programs-surveys/acs/data/pums/2023/1-Year/csv_hco.zip"
+      },
+      "p": {
+        "records": 60896,
+        "sha256": "76ae451cdef80b4c7de35d409136910fc2319790eee79fe8e6600febee696858",
+        "url": "https://www2.census.gov/programs-surveys/acs/data/pums/2023/1-Year/csv_pco.zip"
+      }
+    },
+    "values": {
+      "children": {
+        "denominator": 5752541,
+        "numerator": 1209398,
+        "sample": 57645,
+        "share": 21.0237180404277
+      },
+      "employment": {
+        "denominator": 4511118,
+        "numerator": 3087573,
+        "sample": 46488,
+        "share": 68.44363193336996
+      },
+      "ownership": {
+        "denominator": 2428263,
+        "numerator": 1592949,
+        "sample": 24786,
+        "share": 65.60034889136803
+      },
+      "rentBurden": {
+        "denominator": 796007,
+        "numerator": 354715,
+        "sample": 6232,
+        "share": 44.5617940545749
+      },
+      "seniors": {
+        "denominator": 5752541,
+        "numerator": 921576,
+        "sample": 57645,
+        "share": 16.02032910326063
+      },
+      "vacancy": {
+        "denominator": 2638093,
+        "numerator": 209830,
+        "sample": 26388,
+        "share": 7.953851513195327
+      }
+    },
+    "year": 2023
+  },
+  {
+    "sources": {
+      "h": {
+        "records": 30303,
+        "sha256": "f6a433765c4f3bf91d5e16e189f98bd9a17f282bfdf8129bcaa9119a32639045",
+        "url": "https://www2.census.gov/programs-surveys/acs/data/pums/2024/1-Year/csv_hco.zip"
+      },
+      "p": {
+        "records": 62827,
+        "sha256": "1993da2baad5777d6b2bdfd05220b0845046fffc5d1fc4cc0b809aae471d6ce7",
+        "url": "https://www2.census.gov/programs-surveys/acs/data/pums/2024/1-Year/csv_pco.zip"
+      }
+    },
+    "values": {
+      "children": {
+        "denominator": 5828363,
+        "numerator": 1206298,
+        "sample": 59289,
+        "share": 20.69702933739714
+      },
+      "employment": {
+        "denominator": 4592300,
+        "numerator": 3130408,
+        "sample": 47775,
+        "share": 68.16645254012151
+      },
+      "ownership": {
+        "denominator": 2479888,
+        "numerator": 1637415,
+        "sample": 25377,
+        "share": 66.02778028685167
+      },
+      "rentBurden": {
+        "denominator": 801409,
+        "numerator": 354338,
+        "sample": 6314,
+        "share": 44.214377427755366
+      },
+      "seniors": {
+        "denominator": 5828363,
+        "numerator": 954915,
+        "sample": 59289,
+        "share": 16.383931474412282
+      },
+      "vacancy": {
+        "denominator": 2662111,
+        "numerator": 182223,
+        "sample": 26765,
+        "share": 6.845056423267099
+      }
+    },
+    "year": 2024
+  }
+]

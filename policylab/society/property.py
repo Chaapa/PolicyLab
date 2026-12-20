@@ -399,6 +399,7 @@ class Properties:
         h.cash -= paid
         h.stress = (h.arrears>0) | (principal<amort)
         share = np.minimum(rent,paid)
+        self.rent_paid, self.principal_paid = share, principal
         corp = h.live & (title>=0)
         net = totals(title[corp],share[corp],self.n)*58//100
         self.balance += net

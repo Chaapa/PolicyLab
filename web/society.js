@@ -208,7 +208,7 @@ function socLawFields(s){
  }).join('')}</div>
  <div class="socClauseEnd"><button onclick="socChangeList(0,'add')">+ Добавить норму</button>
  <button onclick="socDraft('example')">Пример с выплатами и контролем</button>
- <button onclick="socRun(true)">Проверить</button><button class="primary" onclick="socRun()">${icon('play',15)} Рассчитать</button></div>`
+ <button onclick="socRun(true)">Проверить</button><button class="primary" onclick="socRunOne()">${icon('play',15)} ${socMode()==='many'?'Один расчёт':'Рассчитать'}</button></div>`
 }
 function socClauseNotes(c,cat){
  const when=c.when
@@ -278,6 +278,11 @@ function socChanged(){
  $('#socResults').innerHTML='<p class="socWait">Условия изменены. Проверьте проект или запустите расчёт.</p>'
  if($('#socExport'))$('#socExport').disabled=true
 }
+const socMode=()=>typeof repNav==='function'?repState.view:'one'
+function socRunOne(){
+ if(typeof repNav==='function')repState.view='one'
+ return socRun()
+}
 async function socRun(preview=false,parliament=false,convert=false,stress=false){
  const s=socInit()
  if(s.loading||fixed)return
@@ -323,7 +328,7 @@ function socView(){
  <button class="link" onclick="document.getElementById('socLoadLaw').click()">Загрузить JSON</button>
  <input hidden type="file" id="socLoadLaw" accept=".json,application/json" onchange="socImport(this.files[0])"></div>
  ${s.editor==='form'?socLawFields(s):`<div class="socCompose"><textarea id="socInput" rows="2" maxlength="2000" aria-label="Текст проекта" oninput="socState.text=this.value;socChanged()">${esc(s.text)}</textarea>
- <button onclick="socRun(true)">Проверить</button><button class="primary" onclick="socRun()">${icon('play',15)} Рассчитать</button></div>
+ <button onclick="socRun(true)">Проверить</button><button class="primary" onclick="socRunOne()">${icon('play',15)} ${socMode()==='many'?'Один расчёт':'Рассчитать'}</button></div>
  <div class="socExamples"><span>Примеры</span>${socExamples.map(([name,t],i)=>`<button aria-pressed="${s.text===t}" onclick="socChoose(${i})">${name}</button>`).join('')}</div>`}
  <details ${s.open?'open':''} ontoggle="if(socState)socState.open=this.open"><summary>Условия · ${s.years} ${socYears(s.years)} · Семья №${s.follow} · Каналы влияния ${Object.values(s.channels).filter(Boolean).length} из 4</summary>
  <div class="socSettings"><label>Лет после 2026<input aria-label="Срок в годах" type="number" min="1" max="50" value="${s.years}" onchange="socState.years=Number(this.value);socChanged()"></label>
@@ -331,10 +336,12 @@ function socView(){
  <label>Баланс на декабрь<select onchange="socState.branch=Number(this.value);socChanged()">${options(hasLaw()?{0:'Исходные правила',1:'После поправок 2026'}:{0:'Исходные правила'},s.branch)}</select></label></div>
  <div class="wrap">${Object.entries(socChannels).map(([k,label])=>`<label><input type="checkbox" ${s.channels[k]?'checked':''} onchange="socState.channels['${k}']=this.checked;socChanged()"> ${label}</label>`).join('')}</div>${socParameters(s)}</details>
  </fieldset></section>`
- $('#stage').innerHTML=`<div class="socBody" lang="ru"><div class="spread socHeading"><div><div class="eyebrow">${esc(s.out?.scope?.name||'Colorado')} · PolicyLab 0.22</div><h1>Общество и законы</h1></div>
+ $('#stage').innerHTML=`<div class="socBody" lang="ru"><div class="spread socHeading"><div><div class="eyebrow">${esc(s.out?.scope?.name||'Colorado')} · PolicyLab ${typeof repNav==='function'?'0.23':'· Перезапустите сервер для новых функций'}</div><h1>Общество и законы</h1></div>
  <div class="socCaption"><b>${socNum(run.config.households)} семей · seed ${run.config.seed}</b><small>${saved} · 2026–${last}</small></div></div>
- ${editor}<div id="socResults" aria-live="polite"></div></div>`
+ ${typeof repNav==='function'?repNav():''}${socMode()==='history'||(fixed&&socMode()==='many')?'':editor}
+ <div id="repPane"></div><div id="socResults" aria-live="polite"></div></div>`
  socRender()
+ if(typeof repPaint==='function')repPaint()
 }
 function socTab(tab){
  const s=socState
@@ -348,7 +355,8 @@ function socYear(index){
 function socRender(){
  const s=socState,o=s.out
  const root=$('#socResults')
- if($('#socExport'))$('#socExport').disabled=!o||s.dirty
+ root.hidden=socMode()==='history'||(socMode()==='many'&&!s.error&&(!o||!!o.paths||s.dirty))
+ if($('#socExport'))$('#socExport').disabled=!o||s.dirty||socMode()!=='one'
  if(s.loading){root.innerHTML=`<div class="socWait"><span></span> Проверяем проект и готовим сравнение…</div>`;return}
  if(s.error){root.innerHTML=`<div role="alert" class="note warn">${esc(s.error)}</div>`;return}
  if(!o||s.dirty){root.innerHTML='<div class="socWait">Изменения ожидают расчёта.</div>';return}
@@ -364,7 +372,7 @@ function socRender(){
 }
 function socLegal(p,preview){
  return `<section class="card"><div class="spread"><h2>${p.ready?'Как будет исполнен проект':'Расчёт недоступен'}</h2>
- ${preview&&p.ready?'<button class="primary" onclick="socRun()">Рассчитать последствия →</button>':''}</div>
+ ${preview&&p.ready?'<button class="primary" onclick="socRunOne()">Рассчитать последствия →</button>':''}</div>
  ${p.gaps.length?`<div class="note warn"><b>Проект целиком остановлен.</b>${p.gaps.map(g=>`<p>«${esc(g.clause)}» — ${esc(g.reason)}</p>`).join('')}${p.needs.length?`<p>Близкие механизмы · ${p.needs.map(esc).join(', ')}</p>`:''}</div>`:''}
  ${p.monthly?.length?`<p>В годовой модели этого механизма нет. Близкие правила в <button class="link" onclick="socMonthly()">редакторе 2026 года</button> · ${p.monthly.map(esc).join(", ")}.</p>`:""}${p.terms.map((t,i)=>`<div class="socRule"><h3>${esc(t.label)} · ${socNum(t.value/((['rent_growth','income','inherit','wage','business','sharing'].includes(t.key))?100:1),2)} ${esc(t.unit)}</h3><p>${esc(t.mechanism)}</p>${p.structured?`<small>${socClauseNotes(p.law.clauses[i],socState.catalog)}</small>`:''}</div>`).join('')}
  ${p.ready?`<p><b>${p.package?'Пакет мер':'Предложение'}</b> · с ${p.start} года${p.end?' по '+p.end+' включительно':''}. При более позднем одобрении — с января следующего года.</p>

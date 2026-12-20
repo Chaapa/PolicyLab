@@ -12,7 +12,7 @@ from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile
 
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "PolicyLab-0.22-Windows.zip"
+OUT = ROOT / "PolicyLab-0.23-Windows.zip"
 CO = Path("data/regions/US/CO")
 SOURCES = {
     "policylab": {".py", ".csv", ".css"},
@@ -56,12 +56,12 @@ def contents():
                  "population/cells.csv", "population/acs.json", "population/person-model.json",
                  "population/evidence.json", "population/gender.json", "population/csv_hco.zip",
                  "population/history/2022-housing.zip", "population/history/2023-housing.zip",
-                 "population/history/rent-check.json"):
+                 "population/history/rent-check.json", "population/history/acs-panel.json"):
         yield ROOT / CO / name
-    for folder, names in (("demo", DEMO), ("diagnostics", "draws.csv monte_carlo.csv settings.json"),
+    for folder, names in (("demo", DEMO), ("diagnostics", "draws.csv monte_carlo.csv settings.json rent_burden_023.csv"),
                           ("colorado", RUN + " " + REPORTS), ("sharing", RUN),
                           ("economy", ECONOMIC), ("cycles", ECONOMIC),
-                          ("society", "comparison.json seeds.csv conditions.csv behavior.csv stress.json stress.csv families.json families.csv concentration.csv"),
+                          ("society", "comparison.json seeds.csv conditions.csv behavior.csv stress.json stress.csv families.json families.csv concentration.csv repeats.json repeats.csv validation.json validation.csv"),
                           ("scale", "panels.json estimates.json panels.csv training.csv "
                                     "validation-panels.json validation-estimates.json validation-panels.csv"),
                           ("agents", RUN + " baseline_personal.parquet bill_personal.parquet personal_draws.csv")):
@@ -106,6 +106,12 @@ def verify_society():
     from tools.society_study import LONG, VARIANTS
     from tools.society_stress import verify as verify_stress
     from tools.society_families import verify as verify_families
+    from tools.society_history import verify as verify_history
+    from tools.society_repeats import verify as verify_repeats
+    from tools.society_rent import verify as verify_rent
+    verify_history(ROOT/"runs"/"society")
+    verify_rent()
+    verify_repeats(ROOT/"runs"/"society")
     verify_families(ROOT/"runs"/"society")
     verify_stress(ROOT/"runs"/"society")
     root = ROOT / "runs" / "society"
@@ -200,7 +206,7 @@ def smoke(archive, target):
         [sys.executable, "reproduce.py", "--state", "--quick"],
         [python, "-m", "policylab.state.library"],
         [python, "-m", "pytest", "-q"],
-        *[["node", "tests/" + name + ".cjs"] for name in ("views", "geography", "decisions", "council")],
+        *[["node", "tests/" + name + ".cjs"] for name in ("views", "geography", "decisions", "council", "series")],
     ]
     for command in commands:
         subprocess.run(command, cwd=root, check=True)
