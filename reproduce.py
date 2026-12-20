@@ -5,15 +5,41 @@ import os
 import socket
 import subprocess
 import sys
+import tempfile
+from urllib.request import urlopen
 import venv
 
 ROOT = Path(__file__).resolve().parent
 
 
+def prepare_statutes(online):
+    """Fetch only the missing edition. Never replace local evidence on a mismatch."""
+    from policylab.state.library import ARCHIVE, DATA, EDITION_SHA, ORIGIN, digest
+    target = DATA / ARCHIVE
+    if target.exists():
+        if digest(target) != EDITION_SHA:
+            raise ValueError(f"Unexpected edition at {target}. Review the file before proceeding.")
+        return
+    if not online:
+        raise FileNotFoundError(f"Missing {target}. Use --online once to fetch the pinned edition.")
+    print(f"Downloading {ORIGIN + ARCHIVE}", flush=True)
+    DATA.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=DATA) as folder:
+        staged = Path(folder) / ARCHIVE
+        with urlopen(ORIGIN + ARCHIVE, timeout=90) as response, staged.open("wb") as stream:
+            while block := response.read(1024 * 1024):
+                if stream.tell() + len(block) > 64 * 1024 * 1024:
+                    raise ValueError("Unexpected archive size")
+                stream.write(block)
+        if digest(staged) != EDITION_SHA:
+            raise ValueError("The Colorado archive failed its SHA-256 check. No file was installed.")
+        staged.rename(target)
+
+
 def main():
     parser = argparse.ArgumentParser(description="Reproduce the PolicyLab state or credit experiment")
     parser.add_argument("--env", type=Path, default=ROOT / ".venv")
-    parser.add_argument("--online", action="store_true", help="Allow installing dependencies from PyPI")
+    parser.add_argument("--online", action="store_true", help="Allow PyPI and the pinned Colorado archive")
     parser.add_argument("--app", action="store_true", help="Serve the verified local run")
     parser.add_argument("--port", type=int)
     parser.add_argument("--state", action="store_true", help="Run the Colorado economy")
@@ -44,6 +70,8 @@ def main():
         invoke("-m", "pip", "install", "--disable-pip-version-check", "--only-binary=:all:",
                *source, "-r", requirements)
 
+    if options.state:
+        invoke("-c", f"from reproduce import prepare_statutes; prepare_statutes({options.online})")
     if not options.quick:
         if options.state:
             invoke("-m", "policylab.state.history")
@@ -79,6 +107,8 @@ def main():
             invoke("-m", "tools.society_work")
             invoke("-m", "tools.society_crisis")
             invoke("-m", "tools.society_wallets")
+            invoke("-m", "tools.society_life")
+            invoke("-m", "tools.society_recovery")
             invoke("-m", "policylab.state.server", "--report")
         else:
             invoke("-m", "policylab", "demo", "--households", "10000", "--seed", "42", "--out", "runs/demo")

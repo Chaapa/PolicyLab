@@ -41,7 +41,8 @@ stress_months.csv stress_seeds.csv stress_effects.json"""
 
 
 def contents():
-    for name in ("README.md", "reproduce.py", "app.py", "Start-PolicyLab.cmd", "Start-Credit-Demo.cmd",
+    for name in ("README.md", "EXPERIMENTS.md", "LICENSE", "THIRD_PARTY.md",
+                 "reproduce.py", "app.py", "Start-PolicyLab.cmd", "Start-Credit-Demo.cmd",
                  "requirements.txt", "requirements-win312.lock", ".gitignore", ".streamlit/config.toml"):
         yield ROOT / name
     for folder, suffixes in SOURCES.items():
