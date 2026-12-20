@@ -15,11 +15,14 @@ class Experiment:
     start: int = 4
     job_supply: int = 100
     rental_supply: int = 105
+    units_per_owner: int = 12
+    upkeep: int = 42
 
     def __post_init__(self):
         if not (100 <= self.households <= 50_000 and 0 <= self.seed < 2**63
                 and 1 <= self.start <= 12 and 65 <= self.job_supply <= 145
-                and 100 <= self.rental_supply <= 155):
+                and 100 <= self.rental_supply <= 155 and 2 <= self.units_per_owner <= 100
+                and 0 <= self.upkeep <= 150):
             raise ValueError("Invalid population, start month, seed or supply settings")
 
 
@@ -129,7 +132,7 @@ def landlords(h, rng, cfg):
     for r in range(3):
         tenants = np.flatnonzero((h.tenure == 3) & (h.region == r))
         order = tenants[np.argsort(h.rent[tenants], kind="stable")]
-        blocks = np.array_split(order, max(1, len(order)//12))
+        blocks = np.array_split(order, max(1, len(order)//cfg.units_per_owner))
         added = int(np.ceil(len(order)*(cfg.rental_supply-100)/100))
         for i, block in enumerate(blocks):
             h.landlord[block] = len(count)
@@ -141,7 +144,7 @@ def landlords(h, rng, cfg):
                            ask=np.array(asks), place=rng.get(ids, "location", 100),
                            desired_deposit=100+rng.get(ids, "asking deposit", 3)*50,
                            growth=250+rng.get(ids, "asking increase", 750),
-                           expenses=np.array(asks)*np.array(count)*42//100,
+                           expenses=np.array(asks)*np.array(count)*cfg.upkeep//100,
                            escrow=total_by(h.landlord, h.deposit, len(ids)))
 
 

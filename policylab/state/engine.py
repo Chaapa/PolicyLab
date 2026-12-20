@@ -151,7 +151,9 @@ def assemble(rows):
     return Panel(*(pd.concat(x, ignore_index=True) for x in (a, b, c)), pd.DataFrame(d))
 
 
-def simulate(cfg=Experiment(), policy=BASE, verify=True, progress=None):
+def simulate(cfg=Experiment(), policy=BASE, verify=True, progress=None, *, baseline_only=False):
+    if baseline_only and policy != BASE:
+        raise ValueError("A baseline cannot contain a proposed change")
     if verify:
         check_edition()
     common = create(cfg)
@@ -167,7 +169,7 @@ def simulate(cfg=Experiment(), policy=BASE, verify=True, progress=None):
         history.append(settle(common, cfg, BASE, month))
         tick("Shared history", month, history[-1])
     branches = []
-    for rule in (BASE, policy):
+    for rule in ((BASE,) if baseline_only else (BASE, policy)):
         agents = deepcopy(common)
         enter(agents, rule.entry, cfg.seed)
         if rule.business != BASE.business:
@@ -179,4 +181,4 @@ def simulate(cfg=Experiment(), policy=BASE, verify=True, progress=None):
             events.append(settle(agents, cfg, rule, month))
             tick("Baseline" if not branches else "Proposed bill", month, events[-1])
         branches.append(assemble(events))
-    return Run(cfg, policy, people, *branches, population)
+    return Run(cfg, policy, people, branches[0], branches[-1], population)

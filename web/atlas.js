@@ -29,7 +29,7 @@ function showAtlas(next='us'){
  </div>
  <section class="regionCard"><div class="mountains"><svg aria-hidden="true" viewBox="0 0 345 112" preserveAspectRatio="xMidYMax slice"><circle cx="241" cy="50" r="31" fill="#f3b877"/><path d="M0 82L58 29L124 77L177 14L219 52L254 67L296 33L345 66V114H0" fill="#719b99"/><path d="M126 75L177 14L220 53L189 42L179 49L166 36Z M34 51L58 29L90 52L64 43L57 49L52 42Z" fill="#f4f4e3"/><path d="M0 55L65 86L120 55L160 82L214 58L275 84L345 51V114H0" fill="#396869"/><path d="M0 74L72 92L166 81L232 100L295 75L345 82V114H0" fill="#204853"/></svg></div>
  <div class="regionBody"><div class="spread"><div class="eyebrow">United States</div><span class="readyDot">Ready</span></div>
- <h2>Colorado</h2><p>Explore the economy, population and institutions of one state. Test a new law on the same people.</p>
+ <h2>Colorado</h2><p>Start with the current economy. See who earns, who owns assets and who makes decisions. Then test a law on the same residents.</p>
  <div class="regionRows"><div>Legal edition<b>2026</b></div><div>Statutory titles<b>46 + Constitution</b></div><div>Survey data<b>ACS 2024</b></div></div>
  <button class="primary" onclick="${us?'enterColorado()':"showAtlas('us')"}">${us?'Open Colorado':'Explore United States'} <span>→</span></button></div></section></div>
  <div class="mapFoot"><span>One region enabled · Select a highlighted area to explore</span><span>Local data &nbsp; / &nbsp; Synthetic residents</span></div></div>`
@@ -45,8 +45,10 @@ function chooseMap(i){
  else toast('Only Colorado is available in this edition.')
 }
 function renderNavigation(){
- const nav=[5,6,1,7,3,4,...(fixed?[]:[8])]
- $('#nav').innerHTML=nav.map(i=>`<button class="${(page===0?6:page===2?7:page)===i?'current':''}" onclick="go(${i})">${tabs[i]}</button>`).join('')
+ const nav=[5,6,9,1,7,3,4,...(fixed?[]:[10])]
+ const labels={5:'Overview',6:'Groups',9:'Ownership',1:'Trends',7:'Power',3:'Laws',4:'Journal',10:'Ask'}
+ const active={0:6,2:7,11:6,12:1}[page]??page
+ $('#nav').innerHTML=nav.map(i=>`<button class="${active===i?'current':''}" onclick="go(${i})">${labels[i]}</button>`).join('')
 }
 async function enterColorado(){
  document.body.classList.remove('mapView')
@@ -54,31 +56,26 @@ async function enterColorado(){
  try{
  if(!data){
  data=initialData||await request('start?region=US-CO')
- run=data.result;menu=data.menu||null
+ run=data.result;menu=data.menu||null;scopeData=data.window
+ baselineView=!hasLaw()
  config={...run.config};draft={...run.policy};preset=packageName(draft)
+ if(!fixed)config.start=4
+ }else if(!fixed){
+ intervalType='total';trendKey='payroll';trendStyle='monthly';accountTab='income'
+ visitBase();return
  }
- rail();go(5)
- }catch(e){$('#stage').innerHTML=`<div class="card"><h2>Unable to start Colorado</h2><p>${esc(e.message)}</p><button onclick="showAtlas()">Return to map</button></div>`}
+ go(5)
+ }catch(e){$('#stage').innerHTML=`<div class="card"><h2>Unable to start the engine</h2><p>${esc(e.message)}</p><button onclick="showAtlas()">Return to map</button></div>`}
 }
-function estimated(){
- return Math.max(.3,(data.rate||4)*(.12+.88*config.households/10000)*((25-config.start)/21)*(1+draft.entry/500))
+function estimated(onlyBase=false){
+ return Math.max(.3,(data.rate||4)*(.12+.88*config.households/10000)*(onlyBase?12/21:((25-config.start)/21)*(1+draft.entry/500)))
 }
-function setupEstimate(){
- const line=document.createElement('div')
- line.className='eta'
- $('#submit').before(line)
- function update(){
- const s=estimated()
- line.textContent='Estimate · '+(Number.isFinite(s)?s.toFixed(1)+' seconds':'check settings')
- }
- update()
- $('#rail').onchange=update
-}
-function startProgress(){
- const box=$('#progressDialog'),start=performance.now(),forecast=estimated()
+
+function startProgress(onlyBase=false){
+ const box=$('#progressDialog'),start=performance.now(),forecast=estimated(onlyBase)
  box.innerHTML=`<div class="eyebrow">US / Colorado · Live run</div><h2 id="phase">Generating residents</h2>
- <div class="queueTrack"><div id="fill"></div></div><div class="spread"><small id="phaseSteps">Preparing paired scenarios</small><b id="etaLive"></b></div>
- <div id="matches" class="liveTotals"></div><small>Matched event draws · Baseline and proposed law</small>`
+ <div class="queueTrack"><div id="fill"></div></div><div class="spread"><small id="phaseSteps">${onlyBase?'Preparing the baseline':'Preparing paired scenarios'}</small><b id="etaLive"></b></div>
+ <div id="matches" class="liveTotals"></div><small>${onlyBase?'Current rules · One population':'Matched event draws · Baseline and proposed law'}</small>`
  box.showModal()
  let done=false,waiting=false
  const pull=async()=>{

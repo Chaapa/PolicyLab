@@ -15,11 +15,11 @@ def gini(value):
     return float((2*np.arange(1,n+1)-n-1) @ ordered / (n*ordered.sum()))
 
 
-def economic(panel, start, people, size, outcome):
-    ledger = panel.ledger[panel.ledger.month >= start]
+def economic(panel, start, people, size, outcome, end=12):
+    ledger = panel.ledger[panel.ledger.month.between(start, end)]
     flow = ledger.sum()
-    events = panel.households[panel.households.month >= start]
-    firms = panel.firms[panel.firms.month >= start]
+    events = panel.households[panel.households.month.between(start, end)]
+    firms = panel.firms[panel.firms.month.between(start, end)]
     payment = int((events.wage * events.leave).sum())
     gross = int(flow.exports + flow.consumption)
     value_added = gross - int(flow.inputs)

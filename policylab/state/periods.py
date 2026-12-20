@@ -1,0 +1,190 @@
+"""Time-window analysis of matched agents. Money is in cents, including per-person shares."""
+import numpy as np
+import pandas as pd
+
+from .demography import LEVELS
+from .inputs import TIERS
+from .welfare import economic, gini
+
+DIMENSIONS = ["income","tenure","liquidity","family","labor","district"]
+
+
+def concentration(series, prefix):
+    """Distribution of a single asset, ignoring negative balances in the denominator."""
+    ranked = series.clip(lower=0).sort_values(ascending=False,kind="stable")
+    total = int(ranked.sum())
+    n = len(ranked)
+
+    def share(fraction):
+        k=max(1,int(np.ceil(n*fraction)))
+        return 100*float(ranked.iloc[:k].sum()/total) if total else None
+
+    leaders = [dict(id=prefix+str(int(i)+(prefix!="H")), value=int(v),
+                    share=100*int(v)/total) for i,v in ranked.head(5).items() if v>0]
+    return dict(n=n, total=total, top1=share(.01), top10=share(.10), top50=share(.5),
+                gini=gini(ranked), leaders=leaders, deficit=int(-series.clip(upper=0).sum()))
+
+
+def within(frame, lo, hi):
+    return frame[frame.month.between(lo,hi)]
+
+
+def ownership(panel, lo, hi):
+    h = panel.households
+    f = panel.firms
+    l = panel.landlords
+    end = h[h.month==hi].set_index("id")
+    firms = f[f.month==hi].set_index("id")
+    owners = l[l.month==hi].set_index("id")
+    observed = within(f,lo,hi).groupby("id").revenue.sum()
+    assets = dict(cash=concentration(end.cash, "H"),
+                  capital=concentration(firms.capital, "F"),
+                  units=concentration(owners.units,"L"),
+                  sales=concentration(observed,"F"))
+    # Net proceeds retained by each owner. Rent deposits are tenant assets.
+    owners_ytd = l[l.month<=hi].groupby("id").profit.sum()
+    accounts = {
+        "residents": int(end.cash.sum()), "business": int(firms.capital.clip(lower=0).sum()),
+        "owners": int(owners_ytd.clip(lower=0).sum()),
+        "state": max(0,int(panel.ledger.loc[panel.ledger.month<=hi,"treasury"].sum())),
+        "fund": max(0,int(panel.ledger.loc[panel.ledger.month<=hi,"leave_fund"].sum())),
+        "escrow": int(end.escrow.sum())}
+    total = sum(accounts.values())
+    pools = {key:dict(amount=value,share=100*value/total if total else None) for key,value in accounts.items()}
+    deficits = (int(-owners_ytd.clip(upper=0).sum()) + assets["capital"]["deficit"]
+                - min(0,int(panel.ledger.loc[panel.ledger.month<=hi,"treasury"].sum())))
+    return dict(assets=assets, pools=pools, deficits=deficits, total=total,
+                occupied=int(owners.occupied.sum()), debt=int(end.debt.sum()),
+                open=int((~firms.closed).sum()), large_capital=int(firms.loc[~firms.small,'capital'].clip(lower=0).sum()))
+
+
+def budgets(panel,lo,hi):
+    h=within(panel.households,lo,hi)
+    totals=h.groupby("id")[["margin","wages","disposable","tax","sales_tax","emp_fee","benefits","rent","fee",
+                             "outside_home","employed","missed","shopping","unmet","ordinary","shock","other_income"]].sum()
+    last=h[h.month==hi].set_index("id").reindex(totals.index)
+    totals["funds"]=last.equity
+    totals["debt"]=last.debt
+    totals["ever_short"]=totals.missed > 0
+    totals["taxes"]=totals.tax+totals.emp_fee+totals.sales_tax
+    totals["housing"]=totals.rent+totals.fee+totals.outside_home
+    totals["needs"]=totals.ordinary+totals.shock+totals.shopping+totals.unmet
+    if not (totals.margin==totals.wages+totals.other_income+totals.benefits-totals.taxes-totals.housing-totals.needs).all():
+        raise ArithmeticError("Window budget failed")
+    return totals
+
+
+def describe(a,b):
+    if not len(a):
+        return None
+    diff=b-a
+    # Compare nearest sub-cent to avoid rounding artifacts in exact $100 splits.
+    threshold=np.round(diff,6)
+    return dict(n=len(a),a=float(a.sum()),b=float(b.sum()),meanA=float(a.mean()),
+                meanB=float(b.mean()),medianA=float(np.median(a)),medianB=float(np.median(b)),
+                medianChange=float(np.median(diff)),aboveA=int((a>0).sum()),aboveB=int((b>0).sum()),
+                belowA=int((a<0).sum()),belowB=int((b<0).sum()),
+                won=int((diff>0).sum()),lost=int((diff<0).sum()),
+                gains=float(diff[diff>0].sum()),losses=float(-diff[diff<0].sum()),
+                largeWin=int((threshold>=10000).sum()),largeLoss=int((threshold<=-10000).sum()))
+
+
+def cohorts(run,lo,hi,a,b):
+    pop=run.residents
+    homes=pop.home.to_numpy()-1
+    sizes=run.people["size"].to_numpy()[homes]
+    workers=pop.focal.to_numpy()
+    months=hi-lo+1
+    active=max(0,hi-max(lo,run.cfg.start)+1)
+    direct=active*100*(run.policy.dividend+run.policy.child*pop.child.to_numpy(dtype=int)
+                       +run.policy.senior*pop.senior.to_numpy(dtype=int))
+    if int(direct.sum())!=int(b.benefits.sum()):
+        raise ArithmeticError("Window transfers do not match cash flows")
+    metrics={name:(a[name].to_numpy()[homes]/sizes,b[name].to_numpy()[homes]/sizes)
+             for name in ("margin","disposable","funds","taxes","housing","needs")}
+    # Reconstruct a shared budget for explanations, including people who have no earnings.
+    shared={name:(a[name].to_numpy()[homes]/sizes,b[name].to_numpy()[homes]/sizes)
+            for name in ("wages","other_income","benefits","taxes","housing","needs")}
+    metrics["benefits"]=(np.zeros(len(pop)),direct)
+    metrics["wages"]=(a.wages.to_numpy()[homes],b.wages.to_numpy()[homes])
+    jobs_a,jobs_b=a.employed.to_numpy()[homes],b.employed.to_numpy()[homes]
+    short_a,short_b=a.missed.to_numpy()[homes],b.missed.to_numpy()[homes]
+
+    def group(label,ix):
+        focal=ix[workers[ix]]
+        out={}
+        for name,(u,v) in metrics.items():
+            subset=focal if name=="wages" else ix
+            out[name]=describe(u[subset],v[subset])
+        budget={k:[float(u[ix].sum()),float(v[ix].sum())] for k,(u,v) in shared.items()}
+        return dict(label=str(label),n=len(ix), workers=len(focal),stats=out,budget=budget,
+                    shortA=int((short_a[ix]>0).sum()),shortB=int((short_b[ix]>0).sum()),
+                    jobsA=100*float(jobs_a[focal].mean())/months if len(focal) else None,
+                    jobsB=100*float(jobs_b[focal].mean())/months if len(focal) else None)
+
+    groups={}
+    for key in [*DIMENSIONS,*LEVELS]:
+        values=pop[key] if key in LEVELS else pd.Series(run.people[key].to_numpy()[homes])
+        by_label=values.groupby(values,observed=True).indices
+        order=TIERS if key=="income" else by_label
+        groups[key]=[group(label,by_label[label]) for label in order if label in by_label]
+    return group("All residents",np.arange(len(pop))),groups
+
+
+def actor_groups(run,lo,hi):
+    rows=[]
+    for group in ("Small companies","Larger companies","Rental owners"):
+        def earnings(panel):
+            if group=="Rental owners":
+                f=within(panel.landlords,lo,hi)
+            else:
+                f=within(panel.firms,lo,hi)
+                f=f[(~f.entrant)&(f.small==(group=="Small companies"))]
+            return f.groupby("id").profit.sum()
+        a,b=earnings(run.base),earnings(run.law)
+        if not a.index.equals(b.index):
+            raise ArithmeticError("Missing incumbent")
+        if len(a):
+            rows.append(dict(group=group,**describe(a.to_numpy(),b.to_numpy())))
+    return rows
+
+
+def monthly_outcomes(run):
+    """Count residents once per month. A multi-month selection needs its own aggregation."""
+    sizes = run.people.set_index("id")["size"]
+    outcomes = []
+    a, b = run.base.households, run.law.households
+    for month in range(1, 13):
+        before = a.loc[a.month == month].set_index("id").margin.reindex(sizes.index)
+        after = b.loc[b.month == month].set_index("id").margin.reindex(sizes.index)
+        difference = after - before
+        threshold = 10000 * sizes
+        outcomes.append(dict(month=month, aboveA=int(sizes[before > 0].sum()),
+                             aboveB=int(sizes[after > 0].sum()),
+                             won=int(sizes[difference > 0].sum()), lost=int(sizes[difference < 0].sum()),
+                             largeWin=int(sizes[difference >= threshold].sum()),
+                             largeLoss=int(sizes[difference <= -threshold].sum()),
+                             medianChange=float(np.median(np.repeat((difference/sizes).to_numpy(), sizes))),
+                             meanA=float(before.sum()/sizes.sum()), meanB=float(after.sum()/sizes.sum())))
+    return outcomes
+
+
+def summary_window(run, lo, hi):
+    if not 1<=lo<=hi<=12:
+        raise ValueError("Select an inclusive interval between January and December")
+    a=budgets(run.base,lo,hi)
+    b=a if run.base is run.law else budgets(run.law,lo,hi)
+    if not a.index.equals(b.index) or not np.array_equal(a.index,run.people.id):
+        raise ArithmeticError("Unpaired IDs")
+    population,groups=cohorts(run,lo,hi,a,b)
+    sizes=run.people["size"].to_numpy()
+    econ_a=economic(run.base,lo,run.residents,sizes,a,hi)
+    econ_b=econ_a if run.base is run.law else economic(run.law,lo,run.residents,sizes,b,hi)
+    left=ownership(run.base,lo,hi)
+    right=left if run.base is run.law else ownership(run.law,lo,hi)
+    components={k:[int(a[k].sum()),int(b[k].sum())] for k in
+                ("wages","other_income","benefits","taxes","housing","needs","margin")}
+    district_counts = run.people[run.people.tenure=="Renter"].groupby("district").size().to_dict()
+    return dict(lo=lo,hi=hi,all=population,groups=groups,actors=actor_groups(run,lo,hi),
+                renters={k:int(district_counts.get(k,0)) for k in ("North","Central","South")},
+                holdings=[left,right],components=components,economy=[econ_a,econ_b])

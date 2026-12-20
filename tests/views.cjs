@@ -1,0 +1,57 @@
+// Exercise rendered offline views using saved reports with no live server or third-party modules.
+const assert = require('node:assert/strict')
+const fs = require('node:fs')
+const vm = require('node:vm')
+const path = require('node:path')
+
+async function inspect(name) {
+  const report = fs.readFileSync(path.join(__dirname, '../runs/colorado', name + '.html'), 'utf8')
+  const script = report.slice(report.indexOf('<script>') + 8, report.lastIndexOf('</script>'))
+  const nodes = new Map()
+  function element(selector) {
+    if (!nodes.has(selector)) nodes.set(selector, {
+      innerHTML: '', classList: { add() {}, remove() {}, toggle() {} },
+      showModal() { this.open = true }, close() { this.open = false }
+    })
+    return nodes.get(selector)
+  }
+  const context = vm.createContext({document: { querySelector: element, body: element('body') },
+    scrollTo() {}, clearInterval() {}, clearTimeout() {}, setTimeout() {} })
+  const run = text => vm.runInContext(text, context)
+  const stage = () => element('#stage').innerHTML
+  const verify = expression => {
+    run(expression)
+    for (const id of ['#stage', '#rail', '#voteArea', '#ranking', '#modal', '#case']) {
+      const bad = /NaN|undefined|[+-]?Infinity|Unable to start/.exec(element(id).innerHTML)
+      assert.ok(!bad, name + ' · ' + expression + ' · ' + id + ' · ' + (bad || [''])[0])
+    }
+  }
+  await run(script)
+  assert.equal(run('comparing()'), name === 'report')
+  assert.match(stage(), name === 'overview' ? /Colorado under current rules/ : /Who gains from the decision/)
+  verify('showRules()')
+  for (const key of ['owners','sample','budget','cash','power']) verify("explain('" + key + "')")
+  for (const key of ['income','ledger','market','state','welfare']) verify("accountTab='" + key + "';go(5)")
+  for (const page of [6, 9, 1, 7, 3, 4, 2]) verify('go(' + page + ')')
+  for (const key of run('Object.keys(cuts)')) verify("chooser='" + key + "';go(6);groupBudget(0)")
+  for (const key of run('Object.keys(metricLabel)')) verify("indicator='" + key + "';go(6)")
+  for (const key of run('Object.keys(dimensions)')) verify("openEvidence('" + key + "')")
+  for (const key of run('Object.keys(assetNames)')) verify("assetKey='" + key + "';go(9)")
+  for (const key of run('Object.keys(timelineLabels)')) verify("trendKey='" + key + "';go(1)")
+  for (const k of run('Object.keys(data.windows)')) {
+    verify("scopeData=data.windows['" + k + "'];go(5)")
+    assert.match(stage(), /Where the money goes/)
+  }
+  if (name === 'report') {
+    verify('go(0);go(12);go(5);materialOnly=true;draw()')
+    await run('setWindow(1,3)')
+    assert.equal(run('scopeData.all.stats.margin.won + scopeData.all.stats.margin.lost'), 0)
+    verify('baselineView=true;go(5)')
+    assert.doesNotMatch(stage(), /Residents better off/)
+  }
+  console.log(name + ' · all saved intervals and views checked')
+}
+inspect('overview').then(() => inspect('report')).catch(e => {
+  console.error(e.message.slice(0, 350))
+  process.exitCode = 1
+})

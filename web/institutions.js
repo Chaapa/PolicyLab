@@ -1,7 +1,7 @@
 let civic={route:'ordinary',committee:true,house:38,senate:21,governor:'sign',overrideH:40,overrideS:22,yes:53,court:false}
 let decisionRecord=null
 function powerLinks(){
- return `<div class="topSwitch"><button class="${page===7?'selected':''}" onclick="go(7)">Government & votes</button><button class="${page===2?'selected':''}" onclick="go(2)">Policy contest</button></div>`
+ return `<div class="topSwitch"><button class="${page===7?'selected':''}" onclick="go(7)">Government & votes</button><button class="${page===2?'selected':''}" onclick="go(2)">Rank policy options</button></div>`
 }
 function decision(p,tax){
  const ballot=p.route!=='ordinary'||tax
@@ -75,7 +75,14 @@ function updateDecision(){
  const slider=(k,title,max)=>`<label class="voteInput"><span>${title}</span><input aria-label="${title}" type="range" min="0" max="${max}" value="${civic[k]}" oninput="this.nextElementSibling.textContent=this.value" onchange="voteChange('${k}',Number(this.value))"><b>${civic[k]}</b></label>`
  const routeOptions=tax?{referral:'Referred tax measure',initiative:'Citizen initiative'}:{ordinary:'Ordinary bill',referral:'Legislative referral',initiative:'Citizen initiative'}
  const list=Object.entries(changes(draft)),influence=leverage(civic,tax)
- $('#voteArea').innerHTML=`<div class="card"><div class="spread"><h2>Simulate the decision</h2>${badge(packageName(draft))}</div>
+ if(!list.length){
+ $('#voteArea').innerHTML=`<section class="card"><h2>Which decisions can change the outcome?</h2>
+ <p>For an ordinary bill, committees release the text before both chambers vote. The governor may sign or veto it. Legislators can override a veto. A referred measure goes directly to voters after the chambers approve it.</p>
+ <div class="wrap space">${fixed?'':`<button class="primary" onclick="go(8)">Design a change to test →</button>`}<button onclick="go(2)">Rank policy options</button></div>
+ <p>An economic ranking reflects your priorities. Voting rules determine whether a draft passes.</p></section>`
+ return
+ }
+ $('#voteArea').innerHTML=`<div class="card"><div class="spread"><h2>Simulate the decision · ${months[config.start-1]} 2026</h2>${badge(packageName(draft))}</div>
  <p>${list.map(([k,x])=>data.rules[k].label+' · '+valueLabel(k,x)).join(' &nbsp; / &nbsp; ')||'The draft retains existing rules.'}</p>
  ${tax?'<div class="note warn">This draft increases a modeled tax rate. Voter approval applies under the TABOR scenario. The governor does not act on a referred bill.</div>':''}
  <div class="voteLayout"><div class="voteInputs">
@@ -89,13 +96,13 @@ function updateDecision(){
  <h2 class="${v.pass?'up':'down'}">${v.pass?'In force':'Blocked'} · ${v.decider}</h2>
  <p>${v.pass?'The proposed policy applies in the selected month.':'The original rules remain in force for both branches.'}</p></div></div>
  <div class="note"><b>Who can change this outcome alone?</b><br>${pivots.join(' · ')||'No single change in voting thresholds reverses this outcome.'}<br><small>Flip one vote result, committee decision or veto at a time. Hold all other assumptions, including court action, fixed.</small></div>
- ${fixed?'':`<button class="primary space" onclick="runVote()">Run the decision outcome →</button><p class="small">The regular simulation button tests your proposal assuming it takes effect.</p>`}
+ ${fixed?'':`<button class="primary space" onclick="runVote()">Run the decision outcome →</button><p class="small">Run comparison in the designer assumes the draft takes effect.</p>`}
  </div><section class="card"><div class="spread"><h2>How often can one institution flip passage?</h2>${badge('Hypothetical')}</div>
  ${table(['Institution','Decisive cases','Other configurations','Switch rate'],influence.map(o=>`<tr><td>${o.key}</td><td>${o.swings}</td><td>${o.total}</td><td>${pct(o.share)}<div class="tinyBar"><i style="width:${o.share}%;background:var(--gain)"></i></div></td></tr>`).join(''))}
  <p>Each row changes one institution from full opposition to full support across equally weighted combinations of other choices for this procedure. Ordinary chambers can reject, pass or support an override. Other choices are binary. Court review is excluded. These rates overlap, need not sum to 100% and do not estimate real political power.</p></section>`
 }
 async function runVote(){
- if(busy||fixed)return
+ if(busy||fixed||!Object.keys(changes(draft)).length)return
  const v=decision(civic,taxReferral()),proposal={...draft}
  const before=data.serial
  if(!v.pass){draft={...data.base};preset='No change';rail(true)}
@@ -103,11 +110,11 @@ async function runVote(){
  if(data.serial!==before){
  decisionRecord={serial:data.serial,proposal,v}
  if(!v.pass){draft=proposal;preset=packageName(draft);rail(true)}
- economy()
+ overview()
  }else{draft=proposal;preset=packageName(draft);rail(true)}
 }
 function decisionBanner(){
- if(!decisionRecord||decisionRecord.serial!==data.serial)return ''
+ if((hasLaw()&&!comparing())||!decisionRecord||decisionRecord.serial!==data.serial)return ''
  const {proposal,v}=decisionRecord
  return `<div class="note space"><b>${packageName(proposal)} · ${v.pass?'In force':'Blocked'} by ${v.decider}</b> · ${v.pass?'This run includes the proposed changes.':'The economy keeps the baseline rules. Your original proposal remains in the designer.'}</div>`
 }

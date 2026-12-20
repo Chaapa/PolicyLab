@@ -1,19 +1,21 @@
 # PolicyLab
 
-## PolicyLab 0.3 • Colorado simulation atlas
+## PolicyLab 0.4 • Colorado simulation atlas
 
 Double-click **Start-PolicyLab.cmd** on Windows with 64-bit Python 3.12. The launcher creates a local environment from bundled wheels when needed and opens [PolicyLab](http://127.0.0.1:8518/). It uses another available loopback port if this port is busy. The first launch builds a search index from the bundled Colorado archive. Keep the terminal open while using the app. Stop it with Ctrl+C.
 
-[Read the offline report](runs/colorado/report.html) · [Compare packages](runs/colorado/menu.csv) · [See the model, assumptions and sources](docs/state-model.md)
+[Open the baseline offline](runs/colorado/overview.html) · [Open a worked comparison](runs/colorado/report.html) · [Compare packages](runs/colorado/menu.csv) · [See the model, assumptions and sources](docs/state-model.md)
 
 1. Select the highlighted **Colorado** area on the map. The world view leads to the US map. Only Colorado is available. The [regional catalog](data/regions/US/CO/region.json) separates [laws](data/regions/US/CO/laws) from [population data](data/regions/US/CO/population).
-2. **Economy** shows simulated production, compensation, business and property income, government funds and inequality. Open **People** for demographic comparisons and direct cash transfers. **Survey evidence** shows observed differences and uncertainty. **Households** retains the earlier detailed budget analysis.
-3. Use **Ask & draft** to ask about the last completed run, or enter a bill such as “Every resident $100, corporate tax 6%”. Review the changes, then run them as a new bill, merge them with a draft or send them through the voting scenario. English and Russian are supported for defined terms. [The guide](docs/atlas.md) lists limits.
-4. In **Power**, change the committee decision, chamber votes and governor's action. Test the veto override or the ballot route. **Run the decision outcome** enforces the simulated outcome. **Run simulation** always assumes the draft takes effect. **Policy contest** compares nine packages plus the status quo under hypothetical priority weights. Custom bills join the menu when the population, timing and supply settings match.
-5. In **Law library**, search for `38-12-904`, open the section and choose **Edit this parameter**. Change the income screen to 150. Use **Reset** before editing to isolate one change. **Save bill** and **Load bill** use [small JSON files](bills/worker-tenant.json) containing changes only.
-6. **Markets** replays competition month by month. **Agent journal** traces a home, its residents, payments and the recipients of preferred offers. Select a recipient ID to follow the other side.
+2. Start with **Overview** under **Current rules**. The first run has no proposed bill. Choose a month, quarter, year or custom range. Switch between totals and monthly averages. See how many residents cover their expenses, compare income bands and inspect earnings, market activity, living standards, government accounts and the cash ledger. **See baseline rules** links the ten modeled channels to their sources.
+3. **Groups** ranks residents across twelve dimensions. Pick a measure and rank by mean, median or total. Select a group for the components of its shared budget. **Survey evidence** presents the observed population separately. **Ownership** shows concentration and the largest simulated holders. **Trends** lets you open a month from the chart or inspect monthly counts.
+4. Choose **Design a change**. Use **Adjust a rule** for 16 numeric or on/off controls, **Explore scenarios** for 14 starting points or **Write a bill** for a text proposal. In English or Russian, try “Minimum wage $20, child benefit $200”. Review each value and the start month. **Save bill** and **Open bill** use [small JSON files](bills/worker-tenant.json) containing changes only. Only **Run comparison** starts the direct comparison, assuming approval.
+5. The comparison highlights gains and losses for the same people and calendar months. Check **Count only changes ≥ $100** to separate large changes. Compare the mean with the median and inspect the six budget components. Switch back to **Baseline** at the same dates. **Ask** uses the displayed period. The [guide](docs/atlas.md) explains the local reader's scope.
+6. In **Power**, change committee decisions, chamber votes and executive action or test a ballot. **Run the decision outcome** respects the simulated vote. **Rank policy options** scores nine reference proposals plus unchanged rules under your own priorities. A completed custom proposal joins the ranking when the starting conditions and timing match.
+7. In **Laws**, search for `38-12-904`, inspect the section and choose **Edit in bill**. **Journal** traces one household and the results of its applications. **Model settings** changes the starting population, job supply, rental supply, owner portfolio size, rental costs or random seed. Rebuilding the current economy clears the comparison.
 
-The offline report opens on the economy and includes example journals and interactive comparisons. The local server supports new simulations, all journals and full-text search. Each server keeps its latest result in memory. Reloading clears questions and unsaved edits. Restarting the server opens the reference results.
+The two offline HTML reports include saved month, quarter, half-year and year-to-date views. Launch the local app for custom periods, all journals, full-text search and new simulations. The server keeps an isolated opening baseline and the latest active experiment in memory. Reloading returns to the map and clears questions and unsaved edits. Another tab running an experiment can replace the active comparison.
+
 
 ### Rebuild or extend an experiment
 

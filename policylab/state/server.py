@@ -16,6 +16,7 @@ from .regions import ACTIVE, select
 from .policy import BASE, PACKAGES, RULES, WAGE_SOURCE, check_edition
 from .runner import DEFAULT, flat_tables, resident_tables
 from .drafts import parse_bill, local_model, OLLAMA
+from .periods import summary_window
 
 WEB = ROOT / "web"
 
@@ -48,16 +49,29 @@ def html(boot=None):
     payload = json.dumps(boot, ensure_ascii=False, allow_nan=False).replace("<", "\\u003c")
     def combine(*files):
         return "\n".join((WEB/f).read_text(encoding="utf-8") for f in files)
-    return (template.replace("/*THEME*/", combine("style.css","atlas.css"))
+    return (template.replace("/*THEME*/", combine("style.css","atlas.css","explore.css"))
             .replace("/*GEO*/null", combine("map.json").replace("<", "\\u003c"))
             .replace("/*DATA*/null", payload)
-            .replace("/*APP*/", combine("lab.js","institutions.js","economy.js","surveys.js","assistant.js","atlas.js")))
+            .replace("/*APP*/", combine("lab.js","institutions.js","economy.js","surveys.js","assistant.js",
+                                       "explore.js","designer.js","atlas.js")))
+
+
+def make_report(paired, destination):
+    summary = summarize(paired)
+    intervals = [(1,12),(1,6),(7,12),(paired.cfg.start,12)]
+    intervals += [(m,m+2) for m in (1,4,7,10)]+[(m,m) for m in range(1,13)]
+    intervals += [(1,m) for m in range(1,13)]
+    views = {f"{a}-{b}":summary_window(paired,a,b) for a,b in dict.fromkeys(intervals)}
+    boot = dict(**schema(), **extras(summary), result=summary, windows=views, serial=0,
+                window=views[f"{paired.cfg.start}-12"],
+                examples={k:trace(paired,v) for k,v in summary["examples"].items()})
+    destination.write_text(html(boot),encoding="utf-8")
 
 
 def report():
     summary = load(DEFAULT/"summary.json")
-    boot = dict(**schema(), **extras(summary), result=summary, examples=load(DEFAULT/"examples.json"))
-    (DEFAULT/"report.html").write_text(html(boot), encoding="utf-8")
+    make_report(simulate(Experiment(**summary["config"]),BASE.amend(summary["policy"])),DEFAULT/"report.html")
+    make_report(simulate(Experiment(start=1),baseline_only=True),DEFAULT/"overview.html")
 
 
 class Service:
@@ -67,6 +81,9 @@ class Service:
         self.current = None
         self.serial = 0
         self.result = None
+        self.baseline = None
+        self.initial = None
+        self.windows = {}
         self.progress = dict(phase="Ready", step=0)
         path = DEFAULT / "performance.json"
         self.rate = max(0.1,load(path)["seconds"] if path.exists() else 4.0)
@@ -84,7 +101,8 @@ class Service:
         policy = BASE.amend(payload.get("changes", {}))
         with self.lock:
             start = time.perf_counter()
-            step, steps = 0, 25-cfg.start
+            baseline_only = policy == BASE
+            step, steps = 0, 12 if baseline_only else 25-cfg.start
             factor = (.12+.88*cfg.households/10000)*(steps/21)*(1+policy.entry/500)
             self.progress = dict(phase="Generating residents",step=0,steps=steps)
             def tick(phase, month, ledger):
@@ -92,14 +110,16 @@ class Service:
                 step+=1
                 self.progress = dict(phase=phase,month=month,step=step,steps=steps,**ledger)
             try:
-                paired = simulate(cfg, policy, progress=tick)
+                paired = simulate(cfg, policy, progress=tick, baseline_only=baseline_only)
                 self.progress = dict(self.progress,phase="Balancing accounts")
                 result = summarize(paired)
+                window = summary_window(paired,cfg.start,12)
                 self.serial += 1
                 self.current, self.result = paired, result
+                self.windows = {(self.serial,cfg.start,12):window}
                 seconds = time.perf_counter()-start
                 self.rate = .35*self.rate + .65*seconds/factor
-                return dict(result=self.result, serial=self.serial, elapsed=round(seconds,2),
+                return dict(result=self.result, window=window, serial=self.serial, elapsed=round(seconds,2),
                             rate=self.rate, **extras(self.result))
             finally:
                 self.progress = dict(phase="Ready",step=0)
@@ -113,29 +133,35 @@ class Service:
             return self.progress
         if route == "/api/start":
             with self.lock:
-                path = DEFAULT/"summary.json"
-                if self.result is None and path.exists():
-                    saved = load(path)
-                    if "gender" in saved.get("society",{}):
-                        self.result = saved
-                if self.result is None:
-                    self.execute(dict(changes=PACKAGES["Workers and tenants"]))
-                return dict(**self.schema, result=self.result,serial=self.serial,rate=self.rate,**extras(self.result))
+                if self.initial is None:
+                    self.baseline = simulate(Experiment(start=1), baseline_only=True)
+                    result = summarize(self.baseline)
+                    self.initial = dict(result=result, serial=0, window=summary_window(self.baseline,1,12))
+                return dict(**self.schema, **self.initial,rate=self.rate,**extras(self.initial["result"]))
         if route == "/api/search":
             return search(arg("q")[:160], arg("book"), 45)
         if route == "/api/law":
             return read_block(int(arg("id")))
         with self.lock:
-            if self.result is None or int(arg("run", "-1")) != self.serial:
+            serial = int(arg("run","-1"))
+            active = self.baseline if serial==0 else self.current
+            result = self.initial["result"] if serial==0 and self.initial else self.result
+            if active is None or serial not in (0,self.serial):
                 raise ValueError("Run this scenario again before inspecting its records.")
+            if route == "/api/window":
+                lo,hi=int(arg("from","1")),int(arg("to","12"))
+                key=(serial,lo,hi)
+                if key not in self.windows:
+                    if len(self.windows)>=12:
+                        self.windows.pop(next(iter(self.windows)))
+                    self.windows[key]=summary_window(active,lo,hi)
+                return self.windows[key]
             if route == "/api/household":
-                if self.current is None:
-                    self.current=simulate(Experiment(**self.result["config"]), BASE.amend(self.result["policy"]))
-                return trace(self.current, int(arg("id")))
+                return trace(active, int(arg("id")))
             if route == "/api/ledger":
-                return flat_tables(self.result).to_csv(index=False)
+                return flat_tables(result).to_csv(index=False)
             if route == "/api/residents":
-                return resident_tables(self.result).to_csv(index=False)
+                return resident_tables(result).to_csv(index=False)
         raise ValueError("Unknown request")
 
 

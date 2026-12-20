@@ -6,6 +6,7 @@ import pandas as pd
 from .inputs import TIERS
 from .policy import BASE
 from .welfare import incidence
+from .periods import monthly_outcomes
 
 GROUPS = ["income", "tenure", "labor", "family", "liquidity", "district"]
 OUTCOMES = {"margin": 1, "disposable": 1, "equity": 1, "employed": 1, "missed": -1, "temp": -1,
@@ -132,6 +133,7 @@ def summarize(run):
                 firms_start=int(len(run.base.firms[run.base.firms.month == 1])),
                 landlords=int(run.base.landlords.id.nunique()),
                 baseline_totals=sector(run.base, cfg.start), policy_totals=sector(run.law, cfg.start),
+                monthly_outcomes=monthly_outcomes(run),
                 timelines=[p.ledger.to_dict("records") for p in (run.base, run.law)],
                 max_error=max(int(p.ledger[["residual", "household_error"]].abs().max().max())
                               for p in (run.base, run.law)))

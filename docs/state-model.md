@@ -52,6 +52,12 @@ The rules cover selected transactions. Real tax bases, individual eligibility, f
 
 The response coefficients in [agents](../policylab/state/agents.py), [matching](../policylab/state/markets.py), [housing](../policylab/state/housing.py) and [settlement](../policylab/state/engine.py) are explicit assumptions. The statutory corpus supplies selected constraints. It cannot identify behavioral responses or causal effects.
 
+## Rental ownership assumptions
+
+[Portfolio creation](../policylab/state/agents.py) ranks renters by starting rent in each of three synthetic districts. Divide each district's renter count by the target units per operator, round down with a minimum of one operator, then distribute renters evenly between those portfolios. Extra units are distributed across operators. The default 3,328 renters yield 276 modeled rental owners and 3,497 rental units at 105 units per 100 renters and a target of 12 renters per portfolio. The count is a simulation choice. Owners are separate accounting agents with no assigned household identity.
+
+Monthly upkeep equals initial mean asking rent times managed units times the operating cost share, rounded down to cents. Empty units still incur costs. Owner profits include collected rent and fees, less upkeep. Refundable deposits are excluded. Financing, property appreciation and other ownership taxes are outside this calculation. Vary `--units-per-owner` (2–100) and `--upkeep` (0–150 percent, default 42) or use **Model settings** to test sensitivity. These settings apply to both branches.
+
 ## Interpreting advantage and change
 
 **Budget margin** equals take-home income including modeled allowances, less housing billed, new fees, ordinary and emergency obligations and a basic basket. Unpurchased baskets use the lowest available quoted cost or a fallback. This prevents a household that cannot afford necessities from appearing better off merely because it spends less. Deposits remain household assets. Closing net funds equal liquid cash plus escrow less unpaid obligations.

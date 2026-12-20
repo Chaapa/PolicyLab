@@ -123,12 +123,15 @@ def main(args=None):
     cli.add_argument("--start", type=int, default=4)
     cli.add_argument("--job-supply", type=int, default=100)
     cli.add_argument("--rental-supply", type=int, default=105)
+    cli.add_argument("--units-per-owner", type=int, default=12)
+    cli.add_argument("--upkeep", type=int, default=42)
     cli.add_argument("--out", type=Path, default=DEFAULT)
     cli.add_argument("--menu", action="store_true")
     cli.add_argument("--seeds", type=int, default=1)
     args = cli.parse_args(args)
     select(args.region)
-    cfg = Experiment(args.households, args.seed, args.start, args.job_supply, args.rental_supply)
+    cfg = Experiment(args.households, args.seed, args.start, args.job_supply, args.rental_supply,
+                     args.units_per_owner, args.upkeep)
     changes = json.loads(args.bill.read_text(encoding="utf-8-sig")) if args.bill else PACKAGES[args.package]
     policy = BASE.amend(changes)
     save(cfg, policy, args.out)
