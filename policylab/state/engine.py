@@ -22,22 +22,28 @@ def books(world, rng, rule, work, jobs, capacity, bid, goods_data, sales, price,
     staff = jobs.filled
     payroll = total_by(h.job, work["wages"], n)
     contribution = total_by(h.job, work["firm_fee"], n)
-    # External buyers pay for productive hours. Retail customers spend a
-    # smaller share locally, so payroll, shop choice and future openings interact.
-    productivity = (f.base_wage[h.job] * 103 + h.skill * 6) // 100
-    if world.agents is not None:
-        productivity += payment(productivity, work["task_output_bp"])
-    external = total_by(h.job, work["hours"] * productivity, n)
-    external = payment(external, 9400 + rng.get(f.id, "export shock", 1201))
     revenue = total_by(goods_data["shop"], goods_data["shopping"], n)
-    variable = sales.filled * 15_000
+    industrial = {}
+    if world.industry is not None:
+        industrial = world.industry.clear(f,sales,rng)
+        external = industrial["foreign"]
+        variable = industrial["input_local"] + industrial["imported"]
+        trading = industrial["wholesale"] - industrial["interest"]
+    else:
+        productivity = (f.base_wage[h.job] * 103 + h.skill * 6) // 100
+        if world.agents is not None:
+            productivity += payment(productivity, work["task_output_bp"])
+        external = total_by(h.job, work["hours"] * productivity, n)
+        external = payment(external, 9400 + rng.get(f.id, "export shock", 1201))
+        variable = sales.filled * 15_000
+        trading = external
     overhead = (~f.closed) * f.staff * 22_000
     subsidy = (f.staff < 10) * staff * rule.hiring * 100
     if rules and "company" in rules:
         bonus = amount(rules, "company", dict(staff=f.staff, jobs=staff, payroll=payroll/100,
                        sales=revenue/100, capital=f.capital/100, entrant=f.entrant, month=month))
         subsidy += (~f.closed) * bonus
-    gross = external + revenue + subsidy - variable - overhead - payroll - contribution
+    gross = trading + revenue + subsidy - variable - overhead - payroll - contribution
     f.profit_ytd += gross
     tax_due = payment(np.maximum(f.profit_ytd, 0), rule.business)
     tax = tax_due - f.tax_ytd
@@ -53,7 +59,8 @@ def books(world, rng, rule, work, jobs, capacity, bid, goods_data, sales, price,
     profit = before_sharing - sharing
     f.capital += profit
     f.feedback = np.clip(gross // f.staff, -140000, 32_000)
-    closing = (f.capital <= 0) & ~f.closed
+    closing = (world.industry.finance(f,industrial,profit,rng) if world.industry is not None
+               else (f.capital <= 0) & ~f.closed)
     was_open = ~f.closed
     f.closed |= closing
     return dict(id=f.id, original_staff=f.staff, small=f.staff < 10, entrant=f.entrant,
@@ -62,7 +69,8 @@ def books(world, rng, rule, work, jobs, capacity, bid, goods_data, sales, price,
                 payroll=payroll, contribution=contribution, subsidy=subsidy,
                 price=price, transactions=sales.filled, customer_bids=sales.applicants,
                 revenue=revenue, exports=external, inputs=variable, fixed=overhead,
-                taxable_profit=gross, corporate_tax=tax, shared=sharing, profit=profit, capital=f.capital.copy())
+                taxable_profit=gross, corporate_tax=tax, shared=sharing, profit=profit, capital=f.capital.copy(),
+                **industrial)
 
 
 def settle(world, cfg, rule, month, rules=None, *, year=2026):
@@ -100,9 +108,15 @@ def settle(world, cfg, rule, month, rules=None, *, year=2026):
     cash = start_cash + net
     housing, owners, cash = settle_housing(world, rng, rule, cash, gross, cfg.lease_model)
     shock = (rng.get(h.id, "surprise", 100) < 11) * (12000 + rng.get(h.id, "bill", 63000))
-    new_bills = h.essentials + shock + housing["outside_home"]
+    ordinary = h.essentials
+    if world.industry is not None:
+        world.industry.produce(f,h,work)
+        ordinary, paid = world.industry.consumption(h,cash,net,housing,shock)
+        extra.update(bundle_paid=world.industry.paid_bundles, optional_spend=world.industry.extra_spend)
+    new_bills = ordinary + shock + housing["outside_home"]
     due = new_bills + h.bills
-    paid = np.minimum(cash, due)
+    if world.industry is None:
+        paid = np.minimum(cash, due)
     h.bills = due - paid
     cash -= paid
     shopping, sales, price = goods(world, rng, cash, rule, jobs.filled, bid, cfg.shop_model, plan)
@@ -139,19 +153,26 @@ def settle(world, cfg, rule, month, rules=None, *, year=2026):
                    + owners["upkeep"].sum() - firms["exports"].sum() - h.other.sum())
     household_change = int((h.cash - start_cash).sum())
     firms_change = int(firms["profit"].sum() - firms["distribution"].sum())
+    macro = {}
+    if world.industry is not None:
+        state -= int(firms["procurement"].sum()) + world.industry.public_interest
+        macro = world.industry.accounts(firms, state)
+        firms_change = int((firms["capital"]-firms["opening_cash"]).sum())
+        external += (macro["investment"] + macro["public_interest"] - macro["collateral"]
+                     - macro["intermediate"] - macro["local_sales"])
     owner_change = int(owners["profit"].sum() - owners["distribution"].sum())
     escrow_change = int(owners["escrow_delta"].sum())
     sector = (household_change + firms_change + owner_change + escrow_change + state
-              + leave_fund + external)
+              + leave_fund + external + macro.get("bank",0))
     if sector:
         raise ArithmeticError(f"Unmatched sector cash flows of {sector} cents")
     events = pd.DataFrame(dict(id=h.id, month=month, **work, **housing, **shopping, **extra,
         opening=start_cash, other_income=h.other, child_payment=child_payment, tax=income_tax,
         disposable=net, dividend=dividend, senior_payment=senior_payment, benefits=benefits,
-        shock=shock, ordinary=h.essentials, bills_paid=paid, other_due=h.bills,
+        shock=shock, ordinary=ordinary, bills_paid=paid, other_due=h.bills,
         cash=h.cash, debt=debt, missed=missed, **allocation, **vars(plan),
         margin=margin, equity=h.cash+h.deposit-debt))
-    ledger = dict(month=month, **agent_counts, households=household_change, companies=firms_change,
+    ledger = dict(month=month, **agent_counts, **macro, households=household_change, companies=firms_change,
                   company_profit=int(firms["profit"].sum()), rental_profit=int(owners["profit"].sum()),
                   owner_pay=int(allocation["owner_pay"].sum()),
                   profit_pay=int(work["profit_pay"].sum()),

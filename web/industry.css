@@ -1,0 +1,60 @@
+.economyPage{font-variant-numeric:tabular-nums}
+.economyPage .pageTitle h1,.economyPage h2{margin:0}
+.economyPage h2{font-size:19px;letter-spacing:-.4px}
+.economyPage p,.economyPage summary{font-size:13px;line-height:1.55}
+.economyPage p{color:var(--muted);margin:8px 0}
+.economyPage .spread,.economyPage .wrap{flex-wrap:wrap}
+.economyPage .wrap:empty{display:none}
+.economyPage select{max-width:100%;min-width:0}
+.economyPage summary{padding:10px 0;color:#155568;font-weight:600;cursor:pointer}
+.economyPage details{border-top:1px solid var(--line);margin-top:12px}
+.econStress>.wrap{margin-top:12px}
+.econStress .wrap button[aria-pressed=true],.econMonths button[aria-pressed=true]{color:white;background:#087a69;border-color:#087a69}
+.econKpis,.econBooks,.econInputs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:17px 0}
+.econKpis button{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:7px;white-space:normal;text-align:left;border-radius:13px;padding:14px 16px;font-weight:500;box-shadow:var(--shadow);background:white}
+.econKpis button.picked{background:#e8f7f2;border-color:#75bbad}
+.econKpis button.picked b{color:#006556}
+.econKpis b{font-size:clamp(20px,2vw,27px);letter-spacing:-.8px;font-weight:650}
+.econKpis span,.econKpis small,.econLegend,.econFocus small,.econKeys,.econParts,.econLine{font-size:12px;color:#516779}
+.econKpis span{font-weight:600}
+.econLegend,.econKeys,.econParts,.econFocus,.econLine{display:flex;gap:7px 17px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.econLegend b,.econFocus b{color:#087a69}
+.econLegend small{font-size:12px;margin-left:auto}
+.economyChart svg{display:block;width:100%;margin:12px 0 0}
+.econMonths{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));margin:0 .7% 0 7.8%;gap:3px}
+.econMonths button{padding:6px 0;border:1px solid transparent;box-shadow:none;background:transparent;font-size:12px;min-width:0}
+.econMonths button:hover{border-color:#087a69}
+.econFocus{background:#f3f7fa;border-radius:9px;padding:11px 15px;font-size:13px}
+.econFocus b{font-size:18px}
+.econSector{margin:18px 0;font-size:14px}
+.econSector .spread span{font-size:12px;color:var(--muted)}
+.econKeys i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
+.lotBar{display:flex;height:14px;overflow:hidden;border-radius:4px;background:#edf2f4;margin-top:7px}
+.lot0{background:#193c5a}.lot1{background:#487ab1}.lot2{background:#79baca}.lot3{background:#b89052}.lot4{background:#128773}.lot5{background:#c9d5dc}.lot6{background:#c45747}
+.econParts b,.econLine b,.econBooks h3{color:#17364a;font-weight:600}
+.econParts{margin-top:8px;gap:4px 14px}
+.econBooks,.econInputs{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 30px}
+.econBooks h3{margin:3px 0;font-size:14px}
+.econLine{justify-content:space-between;gap:3px 10px;margin-top:7px}
+.econLine:last-child{padding-top:7px;border-top:1px solid var(--line)}
+.econInputs label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:550;min-width:0}
+.econInputs small{font-weight:400;color:var(--muted)}
+@media(max-width:980px){
+ .econKpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .econKpis button{padding:12px}
+ .econBooks{gap:16px}
+}
+@media(max-width:680px){
+ .econMonths{grid-template-columns:repeat(6,minmax(0,1fr));margin:0}
+ .econBooks,.econInputs{grid-template-columns:1fr}
+ .econKpis{gap:8px}
+ .econKpis b{font-size:19px}
+ .econKpis span,.econKpis small{font-size:11px}
+ .econLegend{gap:5px 9px}
+ .econLegend small{margin-left:0}
+ .economyPage .wrap{max-width:100%}
+ .economyChart select{width:100%}
+ .economyChart svg text{font-size:17px}
+ .economyPage .tabs button{padding:6px 8px;font-size:11px}
+}
+.econEvidence small{display:block;color:var(--muted);font-size:12px;margin-top:3px}

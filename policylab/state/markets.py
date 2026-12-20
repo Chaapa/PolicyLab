@@ -105,6 +105,8 @@ def workforce(world, cfg, rule, rng, seats, plan=None):
     value = f.base_wage * 169 + 27_000 + demand * 8 + f.feedback
     reduction = np.clip((cost - value) * 9500 // np.maximum(cost, 1), 0, 9000)
     fraction = np.clip(9850 + demand - reduction + f.feedback // 70, 0, 11_500)
+    if world.industry is not None:
+        fraction = payment(fraction,world.industry.begin(f,cfg,rng))
     capacity = (seats * fraction + 5000) // 10000
     capacity = np.minimum(capacity, f.max_jobs)
     capacity = np.where(f.closed, 0, capacity)
@@ -166,6 +168,9 @@ def goods(world, rng, funds, rule, staff, bid, model=0, plan=None):
     ids = h.id
     price = np.maximum(15_000, f.price + (bid - f.base_wage) * 6)
     capacity = (staff * 28 + 5) // 10
+    if world.industry is not None:
+        capacity = np.minimum(capacity,f.stock//3)
+        price = np.maximum(15_000,price+2*(world.industry.quote[f.sector]-10_000))
     offers = options(h.region, f.region, ids, rng, "shops", 8 if world.agents is not None else 6)
     if world.agents is not None:
         offers[~world.agents.scout, 6:] = -1

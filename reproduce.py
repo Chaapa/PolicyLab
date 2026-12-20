@@ -56,6 +56,12 @@ def main():
             invoke("-m", "tools.repeat_agents")
             invoke("-m", "tools.scale_study")
             invoke("-m", "tools.scale_study","--validation")
+            invoke("-m", "policylab", "state", "--agent-model", "1", "--behavior-model", "1",
+                   "--training-years", "5", "--habit-strength", "75", "--balanced", "1",
+                   "--economy-model", "1", "--years", "5", "--seeds", "10", "--out", "runs/economy")
+            invoke("-m", "tools.scale_study", "--economy")
+            invoke("-m", "tools.scale_study", "--economy", "--validation")
+            invoke("-m", "tools.economy_study")
             invoke("-m", "policylab.state.server", "--report")
         else:
             invoke("-m", "policylab", "demo", "--households", "10000", "--seed", "42", "--out", "runs/demo")

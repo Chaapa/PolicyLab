@@ -24,12 +24,13 @@ from .history import FILE as HISTORY
 from .horizon import Horizon
 from .talents import SETTINGS
 from .precision import OPENING, LEVELS, Study, evaluate, relevant
+from .production import ECONOMY, EXPERIMENTS, compare_economy, settings
 
 WEB = ROOT / "web"
 
 
-def saved_panels():
-    path = DEFAULT.parent / "scale" / "panels.json"
+def saved_panels(economy=0):
+    path = DEFAULT.parent / ("economy" if economy else "scale") / "panels.json"
     return load(path) if path.is_file() else None
 
 
@@ -49,15 +50,22 @@ def schema():
 
 
 def extras(summary):
-    out = {"validation": None}
-    path = DEFAULT.parent / "scale" / "validation-panels.json"
+    out = {"validation": None, "stress": None}
+    stress = DEFAULT.parent / "economy/stress_effects.json"
+    if summary["config"]["economy_model"] and stress.is_file():
+        study = load(stress)
+        # A bill's start month is immaterial to a current-law preview.
+        if (study.get("config")==dict(summary["config"],start=1)
+                and study.get("scenarios")==EXPERIMENTS):
+            out["stress"] = study
+    path = DEFAULT.parent / ("economy" if summary["config"]["economy_model"] else "scale") / "validation-panels.json"
     if path.exists() and summary["config"]["seed"] == 42 and summary["config"]["households"]==10000:
         rows = relevant(load(path),Experiment(**summary["config"]),BASE.amend(summary["policy"]),summary.get("program",""))
         if rows:
             out["validation"] = {str(c):evaluate(rows,15000,c) for c in LEVELS}
     if (DEFAULT / "menu.json").exists():
         out["menu"] = load(DEFAULT / "menu.json")
-    for folder in (DEFAULT, DEFAULT.parent / "sharing", DEFAULT.parent / "agents"):
+    for folder in (DEFAULT, DEFAULT.parent / "sharing", DEFAULT.parent / "agents", DEFAULT.parent / "economy"):
         path = folder / "uncertainty.json"
         if path.exists():
             data = load(path)
@@ -77,13 +85,13 @@ def html(boot=None):
 
     def combine(*files):
         return "\n".join((WEB/f).read_text(encoding="utf-8") for f in files)
-    return (template.replace("/*THEME*/", combine("style.css","atlas.css","explore.css","workbench.css","reports.css","fonts/inter.css","interface.css","benefits.css","agents.css","scale.css"))
+    return (template.replace("/*THEME*/", combine("style.css","atlas.css","explore.css","workbench.css","reports.css","fonts/inter.css","interface.css","benefits.css","agents.css","scale.css","industry.css"))
             .replace("/*GEO*/null", combine("map.json").replace("<", "\\u003c"))
             .replace("/*DATA*/null", payload)
             .replace("/*MODELS*/null", json.dumps(models).replace("<", "\\u003c"))
             .replace("/*APP*/", combine("lab.js","institutions.js","economy.js","surveys.js","assistant.js",
                                        "explore.js","designer.js","geography.js","workbench.js","council.js","session.js",
-                                       "reports.js","cohorts.js","models.js","interface.js","benefits.js","audit.js","horizon.js","agents.js","scale.js","atlas.js")))
+                                       "reports.js","cohorts.js","models.js","interface.js","benefits.js","audit.js","horizon.js","agents.js","scale.js","industry.js","atlas.js")))
 
 
 def make_report(paired, destination, *, authority_copy=None, start_view=None):
@@ -93,10 +101,13 @@ def make_report(paired, destination, *, authority_copy=None, start_view=None):
     intervals += [(1,m) for m in range(1,13)]
     views = {f"{a}-{b}":summary_window(paired,a,b) for a,b in dict.fromkeys(intervals)}
     boot = dict(**schema(), **extras(summary), result=summary, windows=views, serial=0,
-                sampling=Study(paired, saved_panels()).initial(),
+                sampling=Study(paired, saved_panels(paired.cfg.economy_model)).initial(),
                 horizon=Horizon(paired).through(5),
                 window=views[f"{paired.cfg.start}-12"],
                 examples={k:trace(paired,v) for k,v in summary["examples"].items()})
+    if start_view=="economy":
+        boot["shocks"] = {name:compare_economy(paired,{**settings(paired.cfg),**overrides})
+                          for name,overrides in EXPERIMENTS.items()}
     destination.write_text(html(dict(boot, startView=start_view)),encoding="utf-8")
     if authority_copy is not None:
         authority_copy.write_text(html(dict(boot, startView="authority")), encoding="utf-8")
@@ -113,6 +124,8 @@ def report():
                          BASE.amend(PACKAGES["Workers and tenants"])), DEFAULT/"agents.html", start_view="agents")
     make_report(simulate(Experiment(**OPENING), BASE.amend(PACKAGES["Workers and tenants"])),
                 DEFAULT/"scale.html", start_view="scale")
+    make_report(simulate(Experiment(**ECONOMY), BASE.amend(PACKAGES["Workers and tenants"])),
+                DEFAULT/"economy.html", start_view="economy")
 
 
 class Service:
@@ -127,7 +140,7 @@ class Service:
         self.windows = {}
         self.horizons = {}
         self.studies = {}
-        self.saved = saved_panels()
+        self.saved = [saved_panels(k) for k in (0,1)]
         self.progress = dict(phase="Ready", step=0)
         path = DEFAULT / "performance.json"
         self.rate = max(0.1,load(path)["seconds"] if path.exists() else 4.0)
@@ -164,7 +177,7 @@ class Service:
                 self.current, self.result = paired, result
                 self.horizons = {k:v for k,v in self.horizons.items() if k==0}
                 self.studies = {k:v for k,v in self.studies.items() if k==0}
-                self.studies[self.serial] = Study(paired,self.saved)
+                self.studies[self.serial] = Study(paired,self.saved[cfg.economy_model])
                 self.windows = {(self.serial,cfg.start,12):window}
                 seconds = time.perf_counter()-start
                 self.rate = .35*self.rate + .65*seconds/factor
@@ -172,6 +185,17 @@ class Service:
                             rate=self.rate, sampling=self.studies[self.serial].initial(), **extras(self.result))
             finally:
                 self.progress = dict(phase="Ready",step=0)
+
+    def shock(self,payload):
+        if (not isinstance(payload,dict) or set(payload)!={"run","controls"}
+                or type(payload["run"]) is not int):
+            raise ValueError("Choose an economy and a full set of controls.")
+        with self.lock:
+            serial = payload["run"]
+            active = self.baseline if serial==0 else self.current
+            if active is None or serial not in (0,self.serial):
+                raise ValueError("That economy is no longer active.")
+            return compare_economy(active,payload["controls"])
 
     def precision(self,payload):
         if (not isinstance(payload,dict) or set(payload)!={"run","sizes","repeats","step"}
@@ -219,9 +243,9 @@ class Service:
         if route == "/api/start":
             with self.lock:
                 if self.initial is None:
-                    self.baseline = simulate(Experiment(start=1, **OPENING), baseline_only=True)
+                    self.baseline = simulate(Experiment(start=1, **ECONOMY), baseline_only=True)
                     result = summarize(self.baseline)
-                    self.studies[0] = Study(self.baseline,self.saved)
+                    self.studies[0] = Study(self.baseline,self.saved[1])
                     self.initial = dict(result=result, serial=0, window=summary_window(self.baseline,1,12),
                                         sampling=self.studies[0].initial())
                 return dict(**self.schema, **self.initial,rate=self.rate,**extras(self.initial["result"]))
@@ -288,7 +312,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_data(dict(error=str(exc)), status=400)
 
     def do_POST(self):
-        if self.path not in ("/api/run","/api/draft","/api/prepare","/api/advice","/api/cohort","/api/horizon","/api/precision") or not self.valid_host():
+        if self.path not in ("/api/run","/api/draft","/api/prepare","/api/advice","/api/cohort","/api/horizon","/api/precision","/api/shock") or not self.valid_host():
             return self.send_error(403)
         if self.headers.get("Origin") not in (None, "http://" + self.headers["Host"]):
             return self.send_error(403)
@@ -297,6 +321,8 @@ class Handler(BaseHTTPRequestHandler):
             if not 0 < size < 48_000 or self.headers.get_content_type() != "application/json":
                 raise ValueError("Use a small JSON bill.")
             payload=json.loads(self.rfile.read(size))
+            if self.path=="/api/shock":
+                return self.send_data(self.server.lab.shock(payload))
             if self.path=="/api/precision":
                 return self.send_data(self.server.lab.precision(payload))
             if self.path=="/api/horizon":

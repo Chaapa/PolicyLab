@@ -18,6 +18,7 @@ from .library import ROOT, digest, write_json
 from .regions import ACTIVE, select
 from .policy import BASE, PACKAGES, RULES
 from .talents import SETTINGS
+from .industry import CONTROLS
 
 DEFAULT = ROOT / "runs" / "colorado"
 
@@ -149,7 +150,7 @@ def main(args=None):
     cli.add_argument("--behavior-model", type=int, choices=(0,1), default=0)
     cli.add_argument("--ownership-model", type=int, choices=(0,1,2), default=0)
     cli.add_argument("--payout", type=int, default=0)
-    for key, (low, high) in SETTINGS.items():
+    for key, (low, high) in (SETTINGS | CONTROLS).items():
         cli.add_argument("--"+key.replace("_","-"), type=int, default=getattr(Experiment,key),
                          metavar=f"{low}..{high}")
     cli.add_argument("--program", type=Path, help="Monthly formula file. Uses baseline unless paired with --bill.")
@@ -167,7 +168,7 @@ def main(args=None):
     cfg = Experiment(args.households, args.seed, args.start, args.job_supply, args.rental_supply,
                      args.units_per_owner, args.upkeep, args.hiring_model,args.shop_model,args.lease_model,
                      args.behavior_model, args.ownership_model, args.payout,
-                     **{key: getattr(args,key) for key in SETTINGS})
+                     **{key: getattr(args,key) for key in (SETTINGS | CONTROLS)})
     policy = BASE.amend(changes)
     save(cfg, policy, args.out, program, args.years)
     if args.menu:

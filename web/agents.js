@@ -210,7 +210,7 @@ function agentChecks(p,r){
   const taskMessage=r.job<0?'No job':!r.active?'No hours worked':(r.stretch?'Stretch':'Standard')+' · output '+(r.output_bp>0?'+':'')+(r.output_bp/100)+'%'
   const missing=!r.active?'No active job':!r.completed?'Task missed':!r.tenured?'Fewer than two prior months here':!r.surviving?'Employer closed':r.level>=run.agents.max_level?'At top level':'No review this month'
   checks+=oddsCheck('Work task',r.active,r.task_bp,r.task_roll,r.completed,taskMessage,
-   modifierLine(c.task_chance,factors.task_chance)+' This affects production for external customers.')
+   modifierLine(c.task_chance,factors.task_chance)+' This affects the employer’s productive output.')
   checks+=oddsCheck('Employer review',r.eligible,c.review_access*100,r.review_roll,r.review,r.review?`${r.slots} promotion slot${r.slots===1?'':'s'}`:missing,'Each surviving employer gets one shared monthly draw. A completed task, two prior months at the same employer and room to advance are required.')
   checks+=oddsCheck('Promotion check',r.review,r.promotion_bp,r.promotion_roll,r.passed,!r.review?'No review':r.passed?'Qualified for a slot':'Did not qualify',
    modifierLine(c.promotion_chance,factors.promotion_chance))

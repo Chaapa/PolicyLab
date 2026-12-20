@@ -27,7 +27,40 @@ async function inspect(name) {
     }
   }
   await run(script)
-  assert.equal(run('comparing()'), ['report','benefits','agents','scale'].includes(name))
+  assert.equal(run('comparing()'), ['report','benefits','agents','scale','economy'].includes(name))
+  if(name==='economy'){
+    assert.match(stage(),/Test a shock/)
+    assert.match(stage(),/Company books/)
+    for (const label of run('Object.keys(run.industry.presets)')){
+      await run('testEconomy('+JSON.stringify(label)+')')
+      assert.equal(run('economyState().label'),label)
+      assert.equal(run('industryMonth'),8)
+      assert.equal(run('industryShock.gained+industryShock.lost+industryShock.same'),10000)
+      assert.equal(run('industryShock.ledger.every(x=>x.residual===0)'),true)
+      assert.match(stage(),/20 paired runs · 95% CI/)
+      assert.equal(stage().includes('vs export slump alone'),['Public orders','Tight credit'].includes(label))
+      verify('selectIndustryMonth(1)')
+      verify('selectIndustryMonth(12)')
+    }
+    for(const k of run('Object.keys(macroFields)'))verify("industryField='"+k+"';industryView()")
+    verify("let result;saveText=(n,t)=>result=t;exportEconomy()")
+    assert.equal(run('result').trim().split(/\r?\n/).length,25)
+    assert.match(run('result'),/bank_equity/)
+    verify("exportFactory()")
+    assert.match(run('result'),/opening_stock/)
+    verify("selectIndustryMode('proposal')")
+    assert.match(stage(),/With proposal/)
+    verify("selectIndustryMode('current')")
+    assert.doesNotMatch(stage(),/Household budgets/)
+    verify("selectIndustryMode('shock')")
+    assert.match(stage(),/Household budgets/)
+    verify("go(5);showAccounts('ledger')")
+    verify("go(19)")
+    verify("go(21)")
+    assert.equal(run("scaleInfo().draws"),20)
+    console.log("economy · markets, credit, shocks, companies, household budgets and CSV checked")
+    return
+  }
   if(name==='scale'){
     assert.match(stage(),/Scale & precision/)
     assert.match(stage(),/Policy effects and significance/)
@@ -273,7 +306,7 @@ async function inspect(name) {
   }
   console.log(name + ' · all saved intervals and views checked')
 }
-inspect('overview').then(() => inspect('report')).then(() => inspect('authority')).then(()=>inspect('benefits')).then(()=>inspect('agents')).then(()=>inspect('scale')).catch(e => {
+inspect('overview').then(() => inspect('report')).then(() => inspect('authority')).then(()=>inspect('benefits')).then(()=>inspect('agents')).then(()=>inspect('scale')).then(()=>inspect('economy')).catch(e => {
   console.error(e.message.slice(0, 350))
   process.exitCode = 1
 })

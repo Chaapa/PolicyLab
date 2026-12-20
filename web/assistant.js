@@ -24,6 +24,11 @@ function answerQuestion(q){
  const ru=/[а-яё]/i.test(q),t=(en,r)=>ru?r:en
  const compare=comparing(),s=scopeData.all.stats.margin,h=scopeData.holdings[branch()]
  const signed=v=>(v>0?'+':'')+money(v,2)
+ if(/промышлен|производств|продукци|склад|запас[ыаов]|industr|supply chain|inventor|manufactur|что произв|output|кредит|loan|за[её]м|банк[аиу]?\b/.test(q)){
+  if(!run.industry)return t('Open Economy to enable production and company finance.','Откройте Economy, чтобы включить производство и финансирование компаний.')
+  const side=branch()
+  return t('Lots made ','Произведено партий ')+fmt(flow('produced',side))+t('. Closing stock ','. На складе к концу периода ')+fmt(atEnd('stock',side))+t('. Company loans outstanding ','. Остаток кредитов компаний ')+money(atEnd('loans',side),2)+t('. Equipment purchases ','. Вложения в оборудование ')+money(flow('investment',side),2)+t('. See Economy for orders and credit.','. Заказы и кредиты можно проверить в Economy.')
+ }
  if(/карьер|повышени[еяй].*(служб|должн)|получил[аи]? повышени[ея]([?!.]|$)|promot|career/.test(q)){
   if(!run.agents)return t('Open Agents and enable personal skill checks to simulate promotions.','Откройте Agents и включите индивидуальные навыки для расчёта повышений.')
   const a=run.agents.paths[branch()],test=a.checks.promotion

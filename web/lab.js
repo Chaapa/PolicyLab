@@ -135,6 +135,7 @@ function draw(){
  if(page===19)pathView()
  if(page===20)agentsView()
  if(page===21)scaleView()
+ if(page===22)industryView()
 }
 function segmentChart(){
  const measures={jobs:'Jobs filled',short:'Households short',homeless_temp:'Temporary housing',closed:'Firms closed',rent_late:'Rent overdue',openings:'Job slots'}
@@ -236,7 +237,7 @@ function markets(){
  const [a,b]=run.timelines.map(t=>t[month-1])
  const x=run.baseline_totals,y=run.policy_totals
  const rows=(obj,left,right,currency)=>table(['Measure','Base','Bill','Change'],Object.entries(obj).map(([k,t])=>`<tr><td>${t}</td><td>${nfmt(left[k],currency)}</td><td>${nfmt(right[k],currency)}</td><td>${delta(right[k]-left[k],currency,['short','closed','rent_late','homeless_temp','outbid','basket_missed'].includes(k)?-1:1)}</td></tr>`).join(''))
- const absSector=Object.entries({households:'Household cash',companies:'Firm cash',landlords:'Owner cash',deposits:'Escrow movement',treasury:'Treasury',leave_fund:'Leave fund',external:'External sector',residual:'Unmatched flow'})
+ const absSector=Object.entries({households:'Household cash',companies:'Firm cash',landlords:'Owner cash',deposits:'Escrow movement',treasury:'Treasury',leave_fund:'Leave fund',...(run.industry?{bank:'Credit fund'}:{}),external:'External sector',residual:'Unmatched flow'})
  $('#stage').innerHTML=head('Markets in motion',`${fmt(run.labor_pool)} active job seekers · ${run.firms_start} initial employers · ${run.landlords} rental owners · ${y.entrants} new firms in bill`)+`
  <div class="card"><div class="row"><button class="primary" onclick="play()">${timer===null?'▶ Play':'Ⅱ Pause'}</button>
  <input aria-label="Simulation month" type="range" min="1" max="12" value="${month}" oninput="$('#monthLabel').textContent=months[Number(this.value)-1]" onchange="stop();month=Number(this.value);markets()">

@@ -22,10 +22,13 @@ def economic(panel, start, people, size, outcome, end=12):
     events = panel.households[panel.households.month.between(start, end)]
     firms = panel.firms[panel.firms.month.between(start, end)]
     payment = int((events.wage * events.leave).sum())
-    gross = int(flow.exports + flow.consumption)
+    gross = int(flow.exports + flow.consumption + flow.get("local_sales",0) +
+                flow.get("intermediate",0) + flow.get("procurement",0))
     value_added = gross - int(flow.inputs)
     accounts = {k:int(flow[k]) for k in ("households","companies","landlords","deposits",
                                          "treasury","leave_fund","external")}
+    if "bank" in flow:
+        accounts["bank"]=int(flow.bank)
     assert sum(accounts.values()) == 0
     income = (outcome.disposable.to_numpy()/size)[people.home.to_numpy()-1]
     cash = np.sort(income)
@@ -36,7 +39,7 @@ def economic(panel, start, people, size, outcome, end=12):
                 nominal_pay=float(flow.payroll/max(1,flow.jobs)),
                 employed=int((outcome.employed>0).sum()),
                 receipts=int(flow.income_tax+flow.sales_tax+flow.corporate_tax),
-                public_spending=int(flow.benefits+flow.credits),
+                public_spending=int(flow.benefits+flow.credits+flow.get("procurement",0)+flow.get("public_interest",0)),
                 wages_pct=100*int(flow.payroll)/value_added if value_added>0 else None,
                 basket=float(flow.consumption/max(1,flow.purchases)),
                 average_rent=float(events.rent.sum()/max(1,(events.rent>0).sum())),

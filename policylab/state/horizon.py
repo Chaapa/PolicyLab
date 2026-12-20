@@ -25,9 +25,13 @@ def opening(panel, n):
                        panel.firms.loc[panel.firms.month==12,"capital"].clip(lower=0).sum(),
                        ledger.treasury.sum(),ledger.closed.iat[-1],short,ledger.jobs.iat[-1],
                        ledger.profit_pay.sum(),max(ledger.residual.abs().max(),ledger.household_error.max()))
-    for key in ("lessons", "promotions", "reviews"):
+    for key in ("lessons", "promotions", "reviews", "produced", "investment", "defaulted",
+                "value_added","trade_balance","interest","procurement"):
         if key in ledger:
             totals[key] = int(ledger[key].sum())
+    for key in ("stock","loans","public_debt","bank_equity","machines"):
+        if key in ledger:
+            totals[key] = int(ledger[key].iat[-1])
     return margin,totals
 
 
@@ -40,6 +44,9 @@ def advance(world, cfg, rule, program, year):
     short=np.zeros(cfg.households,dtype=bool)
     treasury=payments=error=0
     activity = dict(lessons=0, promotions=0, reviews=0) if cfg.agent_model else {}
+    if world.industry is not None:
+        activity.update(produced=0,investment=0,defaulted=0,value_added=0,trade_balance=0,
+                        interest=0,procurement=0)
     for m in range(1,13):
         h,f,_,led=settle(world,cfg,rule,m,program,year=year)
         margin+=h.margin.to_numpy()
@@ -51,6 +58,9 @@ def advance(world, cfg, rule, program, year):
         error=max(error,abs(led["residual"]),led["household_error"])
     totals = year_totals(margin,h,f.capital.clip(lower=0).sum(),treasury,
                          led["closed"],short,led["jobs"],payments,error)
+    if world.industry is not None:
+        for key in ("stock","loans","public_debt","bank_equity","machines"):
+            totals[key]=led[key]
     return margin, dict(**totals, **activity)
 
 

@@ -10,6 +10,7 @@ from .markets import Random, total_by
 from .behavior import Memory
 from .ownership import Register, register
 from .talents import PersonalAgents, SETTINGS
+from .industry import Industry, CONTROLS
 
 
 @dataclass(frozen=True)
@@ -38,12 +39,23 @@ class Experiment:
     training_years: int = 0
     habit_strength: int = 75
     balanced: int = 0
+    economy_model: int = 0
+    export_demand: int = 100
+    import_cost: int = 100
+    public_orders: int = 55
+    credit_supply: int = 100
+    loan_rate: int = 8
+    reinvest: int = 20
+    shock_start: int = 4
+    shock_end: int = 8
 
     def __post_init__(self):
-        for key, (low, high) in SETTINGS.items():
+        for key, (low, high) in (SETTINGS | CONTROLS).items():
             value = getattr(self, key)
             if type(value) is not int or not low <= value <= high:
                 raise ValueError(f"{key} must be an integer from {low} to {high}")
+        if self.shock_start > self.shock_end:
+            raise ValueError("The first economic shock month must precede or equal the last.")
         if not (100 <= self.households <= 50_000 and 0 <= self.seed < 2**63
                 and 1 <= self.start <= 12 and 65 <= self.job_supply <= 145
                 and 100 <= self.rental_supply <= 155 and 2 <= self.units_per_owner <= 100
@@ -63,6 +75,7 @@ class World:
     register: Register
     memory: Memory
     agents: PersonalAgents | None = None
+    industry: Industry | None = None
 
 
 def population(cfg):
@@ -159,6 +172,8 @@ def enter(world, share, seed):
     f.capital[n:] = f.staff[n:] * 105_000
     for v in (f.raise_bid, f.feedback, f.profit_ytd, f.tax_ytd):
         v[n:] = 0
+    if world.industry is not None:
+        world.industry.initialize(f,n)
 
 
 def landlords(h, rng, cfg):
@@ -191,7 +206,8 @@ def create(cfg):
     book = register(h, f, l, rng, cfg.ownership_model)
     memory = Memory.initial(h.id, rng)
     h.caution = memory.caution
-    return World(h, f, l, len(f.id), book, memory)
+    return World(h, f, l, len(f.id), book, memory,
+                 industry=Industry(h,f) if cfg.economy_model else None)
 
 
 def profiles(h):

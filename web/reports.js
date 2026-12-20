@@ -185,7 +185,7 @@ function compositePanel(key,staticView=false){
 function fiscalRows(side){
  const amount=k=>flow(k,side)
  const taxes=amount('income_tax')+amount('corporate_tax')+amount('sales_tax')
- return [taxes,-amount('benefits'),-amount('credits'),amount('treasury')]
+ return [taxes,-amount('benefits'),-amount('credits')-(run.industry?amount('procurement')+amount('public_interest'):0),amount('treasury')]
 }
 function exactRow(label,a,b){
  return `<tr><td>${label}</td><td>${money(a,2)}</td>${comparing()?`<td>${money(b,2)}</td><td>${formatIndex('net',b-a,true)}</td>`:''}</tr>`
@@ -217,7 +217,7 @@ function reportAccounts(){
 }
 function fiscalExplanation(){
  const a=fiscalRows(0),b=fiscalRows(1),active=branch()?b:a
- const names=['Tax receipts','Resident payments','Employer credits & grants','Net state balance']
+ const names=['Tax receipts','Resident payments',run.industry?'Credits, grants, orders & interest':'Employer credits & grants','Net state balance']
  const residual=active[0]+active[1]+active[2]-active[3]
  return `<section class="card balanceSheet"><div class="spread"><h2>How the state balance adds up</h2>${badge(windowName())}</div>
  <p>The treasury collects personal, corporate and retail sales tax. Resident payments and business grants reduce its balance.</p>
