@@ -193,3 +193,23 @@
 #repPane .socK{min-width:0}
 #repPane .spread{flex-wrap:wrap;gap:9px}
 @media(max-width:680px){.socBody .repNav{display:flex}.socBody .repNav button{flex:auto;font-size:13px;padding:8px}.repSaved{padding:10px}.socBody #repPane .socSettings{grid-template-columns:1fr}}
+
+/* Property register */
+.socBody .titleMode.card{background:#edf7f6;border:1px solid #c9e6e2;padding:15px 20px}
+.socBody .titleMode p{max-width:65ch;margin-bottom:0}
+.titleMode .spread,.titleFirm .spread,.titleLedger .spread,#titleUnit .spread{flex-wrap:wrap;gap:12px}
+.titleLookup,.titleLookup label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.titleLookup input{width:98px}
+#titleUnit{scroll-margin-top:82px}
+.titleLots{display:flex;gap:5px 16px;flex-wrap:wrap;max-height:210px;overflow:auto;padding:12px 0}
+.titleFlow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;overflow:hidden;border-radius:10px;margin:17px 0}
+.titleFlow div{display:grid;align-content:space-between;background:#f2f6fa;font-size:13px;color:#425870;padding:14px 15px}
+.titleFlow strong{font-size:23px;margin-top:3px;color:#193452}
+.titleFlow div:last-child{background:#0b6865;color:#d9f9ee}
+.titleFlow div:last-child strong{color:white}
+.socBody #titleUnit .socK>b{font-size:clamp(16px,1.58vw,23px);overflow-wrap:anywhere}
+.socBody #socResults select{max-width:100%}
+.socBody #socResults .spread{flex-wrap:wrap;gap:8px}
+.socBody #titleUnit .scroll{max-height:370px}
+.socBody #titleUnit th{position:sticky;top:0;background:#f3f6fa}
+@media(max-width:680px){.titleFlow{grid-template-columns:repeat(2,minmax(0,1fr))}.titleFlow div{padding:10px}}

@@ -5,6 +5,10 @@ const repMetrics={...Object.fromEntries(Object.entries(repGroups).map(([k,v])=>[
  employees:'Занятые',domesticJobs:'Рабочие места в компаниях',plantsOpen:'Предприятия',corporate:'Жильё у компаний',
  debt:'Ипотечный долг, $',publicDebt:'Долг бюджета, $',rentMean:'Средняя аренда, $',aid:'Выплаты, $',tax:'Подоходный налог, $',
  divorces:'Разводы',supportPaid:'Алименты, $',careCost:'Опека, $',crimes:'Нарушения',defaults:'Взыскания жилья',built:'Построено за год',
+ investorDebt:'Долг жилищных компаний, $',investorIssued:'Кредиты под залог, $',investorLoss:'Потери фонда компаний, $',
+ investorSeized:'Взыскано у компаний',newSold:'Продано новостроек',housingGain:'Переоценка жилья, $',
+ biggest:'Максимум у компании',groupLargest:'Максимум у группы',visibleExcess:'Превышение по данным реестра',
+ groupExcess:'Фактическое превышение по группам',linksFound:'Обнаружено связей',servicing:'Расширение управления, $',
  purchases:'Выкупы жилья за год',median:'Медиана капитала, $',gini:'Индекс Джини'}
 const repModes={single:'Один закон',laws:'Два закона',assumptions:'Разные условия'}
 const repFilters={all:'Все повторы',approved:'Одобрены к выбранному году',applied:'Применены к выбранному году'}

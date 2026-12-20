@@ -191,10 +191,22 @@ def test_supported_opening_models_and_company_schedules(mode):
 def test_follow_is_observation_only(settled):
     first=experiment(settled,dict(text=EXAMPLE,years=3,follow=1))
     other=experiment(settled,dict(text=EXAMPLE,years=3,follow=1200))
+    def population(rows,follow):
+        # Both selected families keep their original accounts in this example.
+        start,end=rows[:2]
+        focus=end["incomeBridge"]["focus"]
+        assert focus["id"]==start["profile"]["household"]==end["profile"]["household"]==follow
+        assert focus["prior"]==start["profile"]["income"]
+        assert focus["gross"]==end["profile"]["income"]
+        for row in rows:
+            values={j:v for j,v in row.items() if j not in ("profile","cases")}
+            if "incomeBridge" in values:
+                # The selected family's report varies. Every group total must match.
+                values["incomeBridge"]={j:v for j,v in values["incomeBridge"].items() if j!="focus"}
+            yield values
+
     for k,path in first["paths"].items():
-        for a,b in zip(path["rows"],other["paths"][k]["rows"]):
-            assert {j:v for j,v in a.items() if j not in ("profile","cases")}=={
-                j:v for j,v in b.items() if j not in ("profile","cases")}
+        assert list(population(path["rows"],1))==list(population(other["paths"][k]["rows"],1200))
 
 
 def test_debt_service_after_a_deficit_and_loss_of_credit(settled):

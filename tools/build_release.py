@@ -12,7 +12,7 @@ from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile
 
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "PolicyLab-0.23-Windows.zip"
+OUT = ROOT / "PolicyLab-0.24-Windows.zip"
 CO = Path("data/regions/US/CO")
 SOURCES = {
     "policylab": {".py", ".csv", ".css"},
@@ -58,10 +58,10 @@ def contents():
                  "population/history/2022-housing.zip", "population/history/2023-housing.zip",
                  "population/history/rent-check.json", "population/history/acs-panel.json"):
         yield ROOT / CO / name
-    for folder, names in (("demo", DEMO), ("diagnostics", "draws.csv monte_carlo.csv settings.json rent_burden_023.csv"),
+    for folder, names in (("demo", DEMO), ("diagnostics", "draws.csv monte_carlo.csv settings.json rent_burden_023.csv income_bridge_024.csv"),
                           ("colorado", RUN + " " + REPORTS), ("sharing", RUN),
                           ("economy", ECONOMIC), ("cycles", ECONOMIC),
-                          ("society", "comparison.json seeds.csv conditions.csv behavior.csv stress.json stress.csv families.json families.csv concentration.csv repeats.json repeats.csv validation.json validation.csv"),
+                          ("society", "property.json property.csv income.csv comparison.json seeds.csv conditions.csv behavior.csv stress.json stress.csv families.json families.csv concentration.csv repeats.json repeats.csv validation.json validation.csv"),
                           ("scale", "panels.json estimates.json panels.csv training.csv "
                                     "validation-panels.json validation-estimates.json validation-panels.csv"),
                           ("agents", RUN + " baseline_personal.parquet bill_personal.parquet personal_draws.csv")):
@@ -109,6 +109,10 @@ def verify_society():
     from tools.society_history import verify as verify_history
     from tools.society_repeats import verify as verify_repeats
     from tools.society_rent import verify as verify_rent
+    from tools.society_property import verify as verify_property
+    from tools.society_income import verify as verify_income
+    verify_property(ROOT/"runs"/"society")
+    verify_income()
     verify_history(ROOT/"runs"/"society")
     verify_rent()
     verify_repeats(ROOT/"runs"/"society")
@@ -119,6 +123,7 @@ def verify_society():
     rows = study["rows"]
     if (study["model"]!=model_id() or study["conditions"]!=asdict(INITIAL)
             or study["model"] not in (root.parent/"colorado"/"society.html").read_text(encoding="utf-8")
+            or '"propertyStudy":' not in (root.parent/"colorado"/"society.html").read_text(encoding="utf-8")
             or study["rules"]!={"cap":100} or study["years"]!=20 or study["config"]["households"]!=10000
             or study["count"]!=len(rows) or [r["seed"] for r in rows]!=list(range(42,62))
             or study["adopted"]!=sum(r["introduced"] for r in rows)

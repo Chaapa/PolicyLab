@@ -18,8 +18,37 @@ def groups(controller):
     return np.unique(distinct,return_inverse=True)[1].reshape(-1)
 
 
+def declared(b):
+    # A missing link is not evidence that two opaque entities are related.
+    return np.where(b.disclosed,b.controller,-1)
+
+
 def portfolio(b,consolidate):
-    return groups(b.controller) if consolidate else np.arange(b.n)
+    return control_groups(b,True) if consolidate else np.arange(b.n)
+
+
+def control_groups(b,public=False):
+    """Retain a documented controlling parent even when its family has left."""
+    if not np.any(b.parent>=0):
+        return groups(b.controller)
+    root=chain(b,public)
+    family=b.controller[root]
+    if public:
+        family=np.where(b.disclosed[root],family,-1)
+    return np.unique(np.where(family>=0,family,-1-root),return_inverse=True)[1].reshape(-1)
+
+
+def chain(b,public=False):
+    """Families hold all ordinary stock. An affiliate is controlled via its parent."""
+    root=np.arange(b.n)
+    for i in np.flatnonzero(b.parent>=0):
+        j=b.parent[i]
+        if (j>=i or b.votes[i]<=50 or b.votes[i]>100 or not 0<b.share[i]<=100
+                or b.controller[i]!=b.controller[j]):
+            raise ArithmeticError("Inconsistent corporate ownership")
+        if not public or b.disclosed[i]:
+            root[i]=root[j]
+    return root
 
 
 def exposure(b,cap,consolidate):
@@ -56,6 +85,9 @@ def reorganize(b,h,rng,rules):
     overhead = 3600
     opening = int(b.balance.sum())
     prior = b.n
+    # A check at the start of this year's session can expose an existing affiliation.
+    found=~b.disclosed & (rng.get(np.arange(b.n),"registry match",100)<rules.get("crosscheck",cfg.crosscheck))
+    b.disclosed |= found
     parents = []
     moved = 0
     if cfg.affiliate and cap and not rules.get("consolidated"):
@@ -86,6 +118,13 @@ def reorganize(b,h,rng,rules):
     if parents:
         n = len(parents)
         b.controller = np.r_[b.controller,b.controller[parents]]
+        # Family owners retain the remaining common stock and votes directly.
+        b.parent=np.r_[b.parent,parents]
+        b.share=np.r_[b.share,np.full(n,75)]
+        b.votes=np.r_[b.votes,np.full(n,51)]
+        visible=rng.get(prior+np.arange(n),"filing visible",100)>=cfg.opaque
+        b.disclosed=np.r_[b.disclosed,visible]
+        b.capacity=np.r_[b.capacity,np.full(n,40)]
         b.balance = np.r_[b.balance,np.full(n,overhead,dtype=np.int64)]
         for key in ("start","proceeds","acquired","admin_due"):
             setattr(b,key,np.r_[getattr(b,key),np.zeros(n,dtype=np.int64)])
@@ -100,5 +139,6 @@ def reorganize(b,h,rng,rules):
     cost = int(admin.sum())+len(parents)*fee
     if int(b.balance.sum())+cost!=opening:
         raise ArithmeticError("Unfunded corporate reorganisation")
-    return dict(newAffiliates=len(parents),reassigned=moved,registrationCost=len(parents)*fee,
+    return dict(linksFound=int(found.sum()),linksHidden=int((~b.disclosed).sum()),
+                newAffiliates=len(parents),reassigned=moved,registrationCost=len(parents)*fee,
                 managementCost=int(admin.sum()),managementDue=int(b.admin_due.sum()),structureCost=cost)

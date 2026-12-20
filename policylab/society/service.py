@@ -52,6 +52,9 @@ def calculate(run,proposal,*,years,follow,branch,channels,details=True,condition
     # Start with an unaltered December journal, including in the adoption scenario.
     for path in PATHS:
         households, assembly = deepcopy(population),deepcopy(authority)
+        if details:
+            from .titles import Titles
+            households.units.journal=Titles(households.units,households.h)
         effective = start if path=="law" else None
         cap_clause = first_applied = None
         for year in range(2026,2027+years):
@@ -94,6 +97,8 @@ def calculate(run,proposal,*,years,follow,branch,channels,details=True,condition
                            subjectLeft=bool(households.p.emigrated[households.subject]),
                            inheritances=households.receipts[:70],
             purchases=households.moves[:60],effective=effective,firstApplied=first_applied)
+        if details:
+            paths[path]["titles"]=households.units.journal.report()
     first = paths["base"]["rows"][0]
     threshold = proposal["rules"].get("cap")
     approved = next((r["year"] for r in paths["voted"]["rows"]
@@ -134,6 +139,11 @@ def experiment(run,payload):
             or not all(type(v) is bool for v in channels.values())):
         raise ValueError("Проверьте горизонт от 1 до 50 лет, семью, исходную ветку и каналы влияния.")
     result = calculate(run,proposal,years=years,follow=follow,branch=branch,channels=channels,conditions=conditions)
+    market_study = SAVED/"property.json"
+    if market_study.is_file():
+        checked=json.loads(market_study.read_text(encoding="utf-8"))
+        if checked.get("model")==result["scope"]["model"]:
+            result["propertyStudy"]=checked
     source = SAVED/"comparison.json"
     if (not proposal.get("structured") and source.is_file() and run.cfg==Experiment(start=1,**MONETARY) and not branch and run.layout==ACTIVE.layout
             and conditions==INITIAL and proposal["start"]==2027 and proposal["end"] is None

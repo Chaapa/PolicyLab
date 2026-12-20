@@ -19,7 +19,9 @@ from .settings import Conditions, model_id
 COHORTS = ("tenants", "ownerFamilies", "lowIncome", "businessFamilies")
 TOTALS = ("budget", "owners", "stressed", "population", "employees", "domesticJobs", "plantsOpen",
           "corporate", "debt", "publicDebt", "rentMean", "aid", "tax", "divorces", "supportPaid",
-          "careCost", "crimes", "defaults", "built", "purchases", "median", "gini")
+          "careCost", "crimes", "defaults", "built", "purchases", "median", "gini",
+          "investorDebt","investorIssued","investorLoss","investorSeized","newSold","housingGain",
+          "biggest","groupLargest","visibleExcess","groupExcess","linksFound","servicing")
 MODES = {"single":1, "laws":2, "assumptions":2}
 
 

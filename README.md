@@ -1,11 +1,13 @@
 # PolicyLab
 
-## PolicyLab 0.23 • Society & law in Colorado
+## PolicyLab 0.24 • Society & law in Colorado
 
 [Открыть симуляцию](http://127.0.0.1:8518/#society) · [Интерактивный пример](runs/colorado/society.html) · [Руководство на русском](docs/society-ru.md) · [Серии А/Б и контрольные годы](docs/series-ru.md) · [20 парных экспериментов](runs/society/seeds.csv) · [160 проверок первого года](runs/society/conditions.csv) · [200 траекторий на 20 лет](runs/society/behavior.csv) · [24 траектории на 50 лет](runs/society/families.csv) · [Распределение жилья](runs/society/concentration.csv) · [Как подключать территории](docs/regions-ru.md)
 
 Run **Start-PolicyLab.cmd** on Windows with 64-bit Python 3.12. Select Colorado and open **Society & law**. Use **Рассчитать** to compare the same starting economy without the proposal, with debate alone, with scheduled implementation, and with a vote. The saved example works offline. Colorado remains the only runnable jurisdiction. The catalog supports country, state and city entries. The district layout and legislative seats are defined in [the regional configuration](data/regions/US/CO/region.json).
 
+* Open **История жилья** to reconstruct a company's portfolio, trace any dwelling back to its first recorded owner and export settlements, closing prices and secured balances. **Запустить торги с залогом** switches to priced offers and optional secured borrowing. The original cash-only market remains the reference. [Property guide](docs/property-ru.md) · [120 scenarios](runs/society/property.csv)
+* Open **Доходы семей** to compare the 2026 payroll and remaining income with 2027 earnings and pensions. [Matched income groups](runs/society/income.csv) · [Rent burden accounting](runs/diagnostics/income_bridge_024.csv)
 * Open **Серия прогонов** to run a custom proposal on 1–100 populations, compare two versions or change assumptions for a fixed bill. Pause and resume locally, export a reusable plan and inspect one household's payments. [Example comparison](runs/society/repeats.csv) · [Report and method](docs/series-ru.md)
 * Open **Проверка по истории** for [six indicators](runs/society/validation.csv) from 11 Colorado ACS samples. On three held-out transitions at least one simple baseline outperformed the raw model on each measure. These are retrospective checks of one-year changes.
 * Open **Последствия** to separate the effects of debate, implementation and legislative timing. Compare four paths from one economy. The no-proposal path keeps elections and the parliamentary agenda running. Export the differences by year and metric.
@@ -19,7 +21,7 @@ Run **Start-PolicyLab.cmd** on Windows with 64-bit Python 3.12. Select Colorado 
 * In **Предприятия и банки**, follow production, jobs, payments, loans and defaults through the 12 monthly settlements inside each year. The standard experiment carries firms, stocks, equipment and three banks forward from December 2026. A separate CSV covers all months in the four paths.
 * **Преступность и власть** follows theft, underpaid taxes, diversion of public money and corporate bribes. The accounts record losses, investigations, restitution, fines and removal from office. Party reputations and voting respond to events.
 * **Рынок жилья** tracks titles, mortgages, defaults, vacancies and construction. A mandated sale needs a funded buyer. New construction consumes land, stocked materials and local work time. There is no fixed ceiling on household portfolios.
-* **Условия** sets 33 parameters for the four paths. The proposal editor accepts 18 kinds of rules, explicit packages, dates and income tests on benefits. Unsupported clauses block the full proposal. Run 1–50 years after 2026.
+* **Условия** sets 37 parameters for the four paths. The proposal editor accepts 18 kinds of rules, explicit packages, dates and income tests on benefits. Unsupported clauses block the full proposal. Run 1–50 years after 2026.
 * **20 прогонов** shows paired estimates, eight sets of first-year assumptions and ten long-term comparisons. Choices and household settlement are annual. Some earnings, financing and trade come from outside the state. Behavioural parameters are experimental. On two historical changes in Colorado owner occupancy, the model and carrying forward the previous share both gave a mean absolute error of 0.72 percentage points. These checks do not establish predictive accuracy.
 
 ## PolicyLab 0.14 • Colorado policy simulation

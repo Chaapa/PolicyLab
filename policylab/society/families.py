@@ -13,6 +13,7 @@ from .integrity import Integrity
 from .choices import Decisions, initialize
 from .enterprises import Enterprises
 from .accounts import reconcile
+from . import income
 
 from .kinship import (extend, link_partners, start_relations, guardians, care_and_support,
                       cross_border, severed_pairs, divide, distribute)
@@ -73,6 +74,7 @@ class Families:
             generation=(~adult).astype(int),woman=(frame.sex.cat.codes.to_numpy()==1))
         self.primary_jobs = int(p.work.sum())
         opening_employment(p,frame.focal.to_numpy(),rng)
+        self.opening_income = income.opening(self,panel,frame.focal.to_numpy())
         self.economy = Economy(run,branch,panel,p)
         self.budget = self.economy.initial_public
         self.oversight = Integrity(p,rng,self.layout)
@@ -199,6 +201,7 @@ class Families:
         separated = np.isin(p.home,old[:len(leaving)])
         p.home[split] = new
         b.place(h,new,local)
+        b.record(h,"division")
         self.roster()
         singles = np.flatnonzero(p.alive & (p.age>=20) & (p.age<71) & (h.adults[p.home]==1) & ~separated & (p.spouse<0)
                     & (rng.get(p.id,"pairing",10000)<np.where(p.age<45,940,280)))
@@ -305,6 +308,7 @@ class Families:
         before = self.assets()
         pool, credit, opening_firms = b.pool, b.credit, int(b.balance.sum())
         construction = b.development
+        fund,secured=b.facility,int(b.lien.sum())
         loan = int(h.loan.sum())
         pop = int(p.alive.sum())
 
@@ -312,10 +316,13 @@ class Families:
         p.age[p.alive] += 1
         local = [int(np.median(b.rent[b.zone==z])) if (b.zone==z).any() else 1300 for z in range(self.layout.size)]
         events = self.deaths(rng,rules)
+        b.record(h,"estate")
         estate_loans = loan-int(h.loan.sum())
         events.update(cross_border(self,rng))
+        b.record(h,"exit")
         self.plants.sites(self,local)
         events.update(self.form(rng,local))
+        b.record(h,"merge")
         events.update(self.plants.construction(self,rng))
         retired = loan-int(h.loan.sum())
         events["births"] = self.births(rng)
@@ -332,17 +339,28 @@ class Families:
         h.cash[reunited] += h.security[reunited]
         h.security[reunited] = 0
         events["reunited"] = int(reunited.sum())
+        b.record(h,"reunion")
         events.update(self.oversight.settle(self,rng,rules,events["tax"]))
         b.credit += retired
         events.update(reorganize(b,h,rng,rules))
+        b.record(h,"affiliate")
         takes,transfer = b.sales(h,rng,rules)
         events.update(transfer)
         self.purchase = np.where(takes,b.price[h.unit],0)
         self.borrowed = np.where(takes,h.loan,0)
         for k in np.flatnonzero(takes)[:3]:
             self.moves.append(dict(year=year,home=int(k+1),unit=int(h.unit[k]+1),loan=int(h.loan[k])))
+        opening_value=int(b.price.sum())-events["constructionCost"]
         events.update(b.expand(h,rng,rules))
+        b.record(h,"market")
         events.update(b.settle(h,rng,rules))
+        events["housingGain"]=int(b.price.sum())-opening_value-events["constructionCost"]
+        if events["investorSeized"]:
+            events["excess"]=events["visibleExcess"] if events["consolidated"] else events["directExcess"]
+        if year==2027:
+            events["incomeBridge"]=income.bridge(self,self.opening_income)
+        if b.journal:
+            b.journal.close(b,h,year,events)
         self.economy.close(events["paid"]+events["marketSpend"],int(h.live.sum()))
         self.budget += events["complianceFines"]
         total = self.assets()-before
@@ -355,10 +373,18 @@ class Families:
         loan_error = loan+events["issued"]-retired-events["amortized"]-int(h.loan.sum())
         budget_error = (self.budget+events["careCost"]-self.history[-1]["budget"]-events["tax"]+events["aid"]
                         -events["inheritTax"]-events["unclaimed"]-events["justiceNet"]-events["complianceFines"]-events["industrialNet"])
+        debt_retired=events["saleDebt"]+events["seizedDebt"]
+        recovered=events["saleRecovery"]+events["seizedRecovery"]
+        payments=events["investorPrincipal"]+events["investorInterest"]+recovered
+        events["investorLoss"]=debt_retired-recovered
+        if (b.facility!=fund-events["investorIssued"]+payments or
+            events["investorDebt"]!=secured+events["investorIssued"]-events["investorPrincipal"]-debt_retired):
+            raise ArithmeticError("Unmatched corporate credit flows")
         firm_error = (int(b.balance.sum()) - opening_firms - events["proceeds"] + events["acquisitionCost"]
+                      -events["investorIssued"]+payments+events["servicing"]-events["seizedPrice"]
                       -events["netRent"] + events["dividends"] + events["complianceFines"]+events["bribeCash"]+events["firmVacancy"]+events["structureCost"])
         lender_error = (b.credit + int(h.loan.sum()) + events["bankLoss"] - credit - loan)
-        building_error = b.development - construction + events["constructionCost"] + events["coopVacancy"] - events["retainedRent"]
+        building_error = b.development - construction - events["newProceeds"] - events["builderSales"] + events["constructionCost"] + events["coopVacancy"] - events["retainedRent"]
         if building_error or pool-b.pool!=events["cooperativeCost"]:
             raise ArithmeticError(f"Unmatched cooperative funds in {year}")
         if budget_error or firm_error or lender_error:
@@ -371,7 +397,7 @@ class Families:
             or int(h.live.sum())+events["estates"]+events["families"]-events["departures"]+events["exitHomes"]-events["enterHomes"]!=self.history[-1]["homes"]):
             raise ArithmeticError(f"Unmatched family flows for {year}: {total-change}, {loan_error}")
         events.update(error=total-change, mortgageError=loan_error, retired=retired, estateLoans=estate_loans)
-        events.update(reconcile(self,events,total,opening_firms,credit,pool,construction))
+        events.update(reconcile(self,events,total,opening_firms,credit,pool,construction,fund))
         events.update(guardians(self))
         self.decisions.close(self,year)
         self.history.append(self.observe(year,events))
@@ -411,9 +437,18 @@ class Families:
                 opened=int(self.plants.started[focus]) if year>2026 else 0,
                 stake=int(self.plants.invested[focus]) if year>2026 else 0)
         portfolios = b.portfolios()
+        liens=b.encumbered()
+        vacant=np.ones(len(b.owner),bool)
+        vacant[h.unit[h.live]]=False
+        empty=count(b.owner[vacant & (b.owner>=0)],b.n)
         firms = [dict(name=name,units=int(portfolios[i]),initial=int(b.start[i]),controller=int(b.controller[i]+1),
+                      disclosed=bool(b.disclosed[i]),parent=int(b.parent[i]+1),share=int(b.share[i]),votes=int(b.votes[i]),
+                      cash=int(b.balance[i]),debt=int(liens[i]),adminDue=int(b.admin_due[i]),vacant=int(empty[i]),
+                      capacity=int(b.capacity[i]),service=int(b.service_cost[i]),
                       value=int(v),proceeds=int(b.proceeds[i]),acquired=int(b.acquired[i])) for i,(name,v) in enumerate(zip(
                           b.names,b.company_values()))]
+        if year==2026:
+            events.update(investorDebt=0,facility=b.facility)
         return dict(year=year,couples=int((p.alive & (p.spouse>=0)).sum()//2),
              firstGenerationArrivals=int((p.alive & (p.arrived>0)).sum()),
              population=int(p.alive.sum()),homes=n,children=int(h.kids.sum()),

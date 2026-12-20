@@ -48,10 +48,10 @@ async function inspect(name) {
     assert.match(social(),/Выбор депутатов/)
     assert.equal(run('socState.out.scope.conditions.discipline'),run('socInitial().discipline'))
     assert.equal(run('socInitial().agenda'),0)
-    assert.equal(run('Object.keys(socInitial()).length'),33)
+    assert.equal(run('Object.keys(socInitial()).length'),37)
     assert.equal(run('Object.entries(socInitial()).every(([k,v])=>socState.out.scope.conditions[k]===v)'),true)
     const inputs=run('socParameters(socState)')
-    for(const k of ['companies','concentration','divorce','maintenance','arrivals','exits']){
+    for(const k of ['companies','concentration','divorce','maintenance','arrivals','exits','leverage','opaque','investorFund']){
       assert.equal(inputs.split("socState.conditions['"+k+"']").length,2)
     }
     for (const track of ['base','voted','law']){
@@ -110,6 +110,26 @@ async function inspect(name) {
     assert.equal(run('exported').split('\n').length,85)
     for (const key of ['mortgageError','buildingError','crimeError','corruption','deferred']) assert.ok(run('exported').includes(key))
     for(const k of ['careCost','leftState','arrived','supportClosed','sharedEstates'])assert.ok(run('exported').split('\n')[0].split(',').includes(k))
+    verify("socState.track='law';socTab('titles');socYear(20)")
+    assert.match(social(),/Портфели сверены/)
+    assert.match(social(),/Как срок продажи влияет на выкуп жилья/)
+    for(const track of ['law','base','absent','voted']){
+      for(const i of [0,1,7,20])assert.ok(run("titleData(socState.out.paths."+track+","+i+").ok"))
+    }
+    verify("titlePick('titleFirm',0);titlePick('titleKind','tenant');titleShow(1)")
+    assert.match(social(),/Объект №1/)
+    verify("titleExport('unit',1)")
+    assert.ok(run("exported.split('\\n').slice(1).every(line=>line.split(',')[2]==='1')"))
+    assert.equal(run("exported.split('\\n').filter(line=>/,(opening|closing),/.test(line)).length"),21)
+    verify("titleExport('company',0)")
+    assert.equal(run("exported.split('\\n').filter(line=>line.includes(',opening,')).length"),run("socState.out.paths.law.rows[0].firms[0].units"))
+    verify('titleExport()')
+    assert.equal(run("exported.split('\\n').length"),1+run("Object.values(socState.out.paths).flatMap(p=>p.titles.years.flatMap(y=>y.moves)).length"))
+    verify("socTab('handoff');titlePick('incomeGroup','stable')")
+    assert.match(social(),/Основной работник/)
+    assert.match(social(),/20 выборок/)
+    verify("incomeExport()")
+    assert.equal(run("exported.split('\\n').length"),17)
     verify('socFamilyFile()')
     const events=run('exported').split('\r\n').map(row=>row.split(','))
     assert.equal(events.length,1+run('Object.values(socState.out.paths).flatMap(p=>p.rows.flatMap(r=>Object.keys(socFamilyCases).flatMap(k=>r[k]||[]))).length'))

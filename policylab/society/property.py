@@ -5,7 +5,8 @@ All amounts after the handoff from the monthly engine are whole 2026 USD.
 
 import numpy as np
 
-from .ownership import count, totals, portfolio, exposure, groups, penalties
+from .ownership import count, totals, portfolio, exposure, control_groups, penalties, chain
+from . import exchange
 
 SELF, COOP, PRIVATE, FREE = -2, -1, -3, -4
 COMPANIES = ("Пик", "Кедр", "Меридиан", "Каньон", "Атлас", "Меза", "Кварц", "Река")
@@ -79,7 +80,27 @@ class Properties:
         self.original_firms = self.n
         self.admin_due = np.zeros(self.n,dtype=np.int64)
         self.start = self.portfolios()
-        self.total_built = 0
+        self.original_units=len(self.owner)
+        self.total_built = self.total_new = 0
+        self.journal = None
+        self.parent = np.full(self.n,-1,dtype=int)
+        self.share = np.zeros(self.n,dtype=int)
+        self.votes = np.zeros(self.n,dtype=int)
+        self.disclosed = np.ones(self.n,bool)
+        self.capacity = np.maximum(40,self.start)
+        self.service_cost = np.zeros(self.n,dtype=np.int64)
+        self.facility = n*conditions.investorFund if conditions.auction else 0
+        self.lien = np.zeros(len(self.owner),dtype=np.int64)
+        self.instalment = self.lien.copy()
+        self.missed = self.lien.copy()
+
+    def record(self,h,phase):
+        if self.journal:
+            self.journal.capture(self,h,phase)
+
+    def encumbered(self):
+        pledged=self.lien>0
+        return totals(self.owner[pledged],self.lien[pledged],self.n)
 
     def interests(self, h):
         owned = self.investor >= 0
@@ -111,7 +132,7 @@ class Properties:
 
     def company_values(self):
         ids = self.owner >= 0
-        return self.balance + totals(self.owner[ids], self.price[ids], self.n) - self.admin_due
+        return self.balance + totals(self.owner[ids], self.price[ids], self.n) - self.admin_due - self.encumbered()
 
     def release(self,h,idx):
         """Sell an owner-occupied unit to the outside pool and release security."""
@@ -189,6 +210,9 @@ class Properties:
         self.rent[h.unit[new]] = self.ask[h.unit[new]]
         h.live[new] = True
         self.total_built += self.total_new
+        if self.total_new:
+            for field in ("lien","instalment","missed"):
+                setattr(self,field,np.pad(getattr(self,field),(0,self.total_new)))
 
     def migrate(self,h,rng,regional):
         tenants = h.live & (self.title(h)!=SELF) & (self.title(h)!=FREE)
@@ -291,8 +315,20 @@ class Properties:
         earned = totals(self.owner[sold],paid[sold],self.n)
         self.balance += earned
         self.proceeds += earned
+        # The builder retains sales of its own new dwellings, including tenant purchases.
+        builder=buy[(buy>=self.original_units)&(self.owner[buy]==COOP)] if cfg.auction else []
+        builder_sales=int(paid[builder].sum())
+        self.development+=builder_sales
+        retired,recovered=exchange.discharge(self,np.flatnonzero(sold),paid[sold])
+        if self.journal:
+            for j in np.flatnonzero(takes):
+                u=h.unit[j]
+                self.journal.contract(u,"tenant",paid[u],h.loan[j],forced=bool(forced[u]))
+            for u in np.flatnonzero(coop):
+                self.journal.contract(u,"buyout",paid[u],forced=True)
         self.owner[coop] = COOP
         self.owner[buy] = SELF
+        self.record(h,"sales")
         after = self.portfolios()
         pending = exposure(self,cap,rules.get("consolidated",False))
         if int((before-after).sum())!=int(sold.sum()):
@@ -300,7 +336,7 @@ class Properties:
         cash_in = int(paid[coop].sum())
         if int(earned.sum())+int(paid[~corporate].sum()) != int(down.sum())+new_loan+cash_in:
             raise ArithmeticError("Unfunded property transfer")
-        return takes, dict(forced=int(forced.sum()), buyouts=int(forced[buy].sum()), coop=int(coop.sum()),
+        return takes, dict(builderSales=builder_sales,saleDebt=retired,saleRecovery=recovered,forced=int(forced.sum()), buyouts=int(forced[buy].sum()), coop=int(coop.sum()),
                            cooperativeCost=cash_in, purchases=int(takes.sum()), issued=new_loan,
                            down=int(down.sum()), sellers=int(paid.sum()), proceeds=int(earned.sum()),
                            unsold=int(residual.sum()-coop.sum()),excess=pending,creditDenied=refused,
@@ -308,6 +344,8 @@ class Properties:
 
     def expand(self,h,rng,rules):
         """Bid for listed titles, constrained by cash, expected yield and law."""
+        if self.conditions.auction:
+            return exchange.auction(self,h,rng,rules)
         listings = np.flatnonzero((self.owner==PRIVATE) & (rng.get(self.ids,"offer to chains",100)<12))
         stock = self.portfolios()
         cap = rules.get("cap")
@@ -325,7 +363,7 @@ class Properties:
         investors = candidates[h.investor[candidates]] if hasattr(h,"investor") else np.array([],dtype=int)
         priority = rng.get(listings,"portfolio bids",2**32)
         order = np.argsort(rng.get(listings,"portfolio listings",2**32))
-        private_cost = private_sale = private_count = 0
+        private_cost = private_sale = private_count = offers = 0
         demand = np.zeros(len(self.owner),bool)
         for j in order:
             unit = listings[j]
@@ -343,6 +381,9 @@ class Properties:
             count_bids = len(commercial)+len(retail)
             if not count_bids:
                 continue
+            offers+=count_bids
+            if self.journal:
+                self.journal.contract(unit,"listed",price,bids=count_bids,reserve=price)
             demand[unit] = count_bids > 1
             index = priority[j] % count_bids
             if index < len(commercial):
@@ -371,7 +412,8 @@ class Properties:
             raise ArithmeticError("Unmatched corporate purchases")
         return dict(acquired=int(acquired.sum()),acquisitionCost=start-int(self.balance.sum()),
                     privateCost=private_cost, privateProceeds=private_sale, investorPurchases=private_count,
-                    contested=int(demand.sum()))
+                    contested=int(demand.sum()),newSold=0,newProceeds=0,offers=offers,
+                    investorIssued=0,premium=0,listed=len(listings))
 
     def settle(self,h,rng,rules):
         """Clear housing and ordinary bills, then invest discretionary cash."""
@@ -435,6 +477,7 @@ class Properties:
         h.stress |= h.arrears>0
         coop_cost = min(self.development,int(costs[vacant & (self.owner==COOP)].sum()))
         self.development -= coop_cost
+        business=exchange.service(self,h)
         # A lender repossesses after two consecutive principal shortfalls.
         # The family keeps occupancy as a tenant. The recovered asset is sold
         # outside at a discount. No second collection from the household.
@@ -446,9 +489,13 @@ class Properties:
         residual = np.maximum(0,self.price[occupied[failed]]*85//100-h.loan[failed])
         h.cash[failed] += residual
         self.credit += int(principal.sum()+repaid.sum())
+        if self.journal:
+            for u in occupied[failed]:
+                self.journal.contract(u,"foreclosure",self.price[u]*85//100)
         self.owner[occupied[failed]] = PRIVATE
         h.loan[failed] = h.term[failed] = h.late[failed] = 0
         self.rent[occupied[failed]] = self.ask[occupied[failed]]
+        self.record(h,"foreclosure")
         # Vacancies exert downward pressure on market offers. The ceiling applies
         # only to existing leases. A new lease starts at the independent ask.
         occupied_units = np.zeros(len(self.owner),bool)
@@ -474,10 +521,11 @@ class Properties:
             owed,penalty = penalties(self,cap,consolidated)
             self.balance -= penalty
             charge = int(penalty.sum())
-        grouped = totals(groups(self.controller),self.portfolios(),self.n)
+        grouped = totals(control_groups(self),self.portfolios(),self.n)
         direct = exposure(self,cap,False)
-        combined = exposure(self,cap,True)
-        return dict(groupLargest=int(grouped.max()),directExcess=direct,groupExcess=combined,
+        visible = exposure(self,cap,True)
+        combined = int(np.maximum(0,grouped-cap).sum()) if cap is not None else 0
+        return dict(**business,visibleExcess=visible,groupLargest=int(grouped.max()),directExcess=direct,groupExcess=combined,
                     hiddenBySplit=combined-direct,consolidated=consolidated,capValue=cap,
                     complianceDue=owed,unpaidCompliance=owed-charge,netRent=int(net.sum()), amortized=int(principal.sum()), privateRent=int(personal.sum()),
                     retainedRent=retained, coopVacancy=coop_cost, firmVacancy=int(commercial_cost.sum()),
@@ -488,6 +536,10 @@ class Properties:
                     stressed=int((h.live & h.stress).sum()), paid=int(paid.sum()))
 
     def check(self,h,cap,excess=0,consolidated=False):
+        chain(self)
+        if (self.facility<0 or (self.lien<0).any() or np.any((self.lien>0)&(self.owner<0))
+                or np.any((self.instalment<=0)&(self.lien>0))):
+            raise ArithmeticError("Invalid corporate collateral")
         units = h.unit[h.live]
         if (len(units)!=len(np.unique(units)) or np.any(h.region[h.live]!=self.zone[units])
                 or np.any((h.loan>0)&((self.title(h)!=SELF)|~h.live))
