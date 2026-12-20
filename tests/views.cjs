@@ -48,7 +48,11 @@ async function inspect(name) {
     assert.match(social(),/Выбор депутатов/)
     assert.equal(run('socState.out.scope.conditions.discipline'),run('socInitial().discipline'))
     assert.equal(run('socInitial().agenda'),0)
-    assert.equal(run('Object.keys(socInitial()).length'),61)
+    assert.equal(run('Object.keys(socInitial()).length'),64)
+    assert.equal(run('Object.keys(socState.out.scope.conditions).length'),64)
+    for (const key of ['purchaseMode','caseYears','spendingPriority']) {
+      assert.equal(run('socInitial().'+key),0)
+    }
     assert.equal(run('Object.entries(socInitial()).every(([k,v])=>socState.out.scope.conditions[k]===v)'),true)
     const inputs=run('socParameters(socState)')
     for(const k of ['companies','concentration','divorce','maintenance','arrivals','exits','leverage','opaque','investorFund','publicLimit','shockYear','shockYears','shockDepth','rollover','resolution','safetyFund','planning','accountLimit','panic','insuredLimit','insurancePool','depositYears','timeHours','studyHours','careHours','nurseryHours','nannyHours','nurseryRate','nannyRate','reopenYears','courseScale']){
