@@ -266,8 +266,46 @@ def income_balances(r):
     return True
 
 
+def outlook(r):
+    if not r.get("outlook"):
+        return True
+    people = r["forecastPeople"]
+    expected,actual = r["forecastHours"],r["observedHours"]
+    if (r["outlook"] not in (1,2) or not r["timeBudget"]
+            or not 0<=r["choseWork"]<=r["reconsidered"]<=r["courseAtRisk"]<=people<=sum(r["strategies"])
+            or not 0<=expected<=r["timeBudget"] or not 0<=actual<=r["workHours"]-r.get("careStaffHours",0)
+            or not abs(expected-actual)<=r["forecastError"]<=expected+actual
+            or not 0<=r["careMoved"]<=r["careUsed"] or r["careMoved"]%12
+            or not 0<=r["careAdjusted"]<=min(sum(r["strategies"]),2*r["careMoved"]//12)
+            or bool(r["careMoved"])!=bool(r["careAdjusted"])
+            or (r["outlook"]==1 and r["careMoved"])
+            or (not people and (actual or expected or r["careMoved"]))
+            or (r["year"]==2027 and people)):
+        return False
+    case = r["outlookCase"]
+    if bool(case)!=bool(r["courseAtRisk"] or r["careMoved"]):
+        return False
+    decision = (r.get("profile") or {}).get("decision")
+    if decision and (not decision.get("outlook") or decision["outlook"]["chosen"]!=decision["plan"]):
+        return False
+    for x in (case,decision and decision["outlook"]):
+        if not x:
+            continue
+        if (not 0<=x["observations"]<=r["year"]-2027
+                or not 0<=x["lost"]<=min(x["available"],x["forecast"])
+                or not 0<=x["cost"]<=x["pay"]
+                or x["cost"]!=(x["lost"]*x["pay"]+x["forecast"]//2)//max(1,x["forecast"])
+                or (not x["eligible"] and x["lost"])
+                or (not x["observations"] and (x["forecast"] or x["pay"] or x["eligible"]))
+                or x["penalty"]!=round(12*x["cost"]/(1200+x["cost"]),2)
+                or abs(x["careChange"])>r["careMoved"]
+                or (x["without"]!=x["chosen"] and (x["without"]!=1 or not x["cost"]))):
+            return False
+    return True
+
+
 def life(previous,r):
-    if not services(r) or not income_balances(r):
+    if not services(r) or not income_balances(r) or not outlook(r):
         return False
     if r["timeBudget"]:
         fields = ("workHours","siteHours","awayHours","freeHours","studyUsed","careUsed")

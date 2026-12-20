@@ -40,7 +40,10 @@ TOTALS = ("budget", "owners", "stressed", "population", "employees", "domesticJo
           "income","payroll","pensions","continuedOther","outsidePay")
 CARE = ("careStaff","careStaffHours","carePayroll","careInputs","careSurplus","careBudget","careAuthorized",
         "carePublic","careUnused","careDiscount","careExpansion","careAdded","careHelped","careShortHomes","careNoRequest")
-TOTALS += CARE
+OUTLOOK = ("forecastPeople","forecastHours","observedHours","forecastError","courseAtRisk",
+           "reconsidered","choseWork","careAdjusted","careMoved")
+OPTIONAL = frozenset(CARE+OUTLOOK)
+TOTALS += CARE+OUTLOOK+("trainees",)
 MODES = {"single":1, "laws":2, "assumptions":2}
 
 
@@ -161,7 +164,7 @@ def capture(f,row,focus):
     n=f.original
     money=f.wealth()[:n].copy()
     return dict(wallet=money,live=f.h.live[:n].copy(),
-                values={key:row.get(key,0 if key in CARE and row["year"]>2026 else None) for key in TOTALS},
+                values={key:row.get(key,0 if key in OPTIONAL and row["year"]>2026 else None) for key in TOTALS},
                 detail=household(f,focus-1,row["year"],money) if focus else None)
 
 

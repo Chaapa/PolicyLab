@@ -4,6 +4,7 @@ import numpy as np
 from .property import totals
 from . import planning, goals, childcare, care_market
 from .calendar import Calendar
+from .outlook import Outlook
 
 CAREER, TRAIN, SAVE, RENTAL, FOUND, CIVIC = range(6)
 PLANS = ("Работа", "Обучение", "Сбережения", "Арендный бизнес", "Своё дело", "Политика")
@@ -108,14 +109,20 @@ class Decisions:
                 self.strategy[:,SAVE] += 12*(top==goals.BUFFER+1)
                 blocked = (h.schoolBudget[home]<1200)|(p.age[idx]>=65)|(p.craft[idx]>=100)
                 scores[blocked,TRAIN] = ordinary[blocked,TRAIN] = -np.inf
-        self.scores = ordinary+self.strategy
+        self.outlook = None
+        self.time_cost = 0
+        if cfg.outlook and family.calendar:
+            self.outlook = Outlook(family,idx,ordinary+self.strategy,TRAIN)
+            self.time_cost = np.zeros_like(ordinary)
+            self.time_cost[:,TRAIN] = -self.outlook.penalty
+        self.scores = ordinary+self.strategy+self.time_cost
         selected = self.scores.argmax(axis=1)
-        plan_choices = int((ordinary.argmax(axis=1)!=selected).sum())
+        plan_choices = int(((ordinary+self.time_cost).argmax(axis=1)!=selected).sum())
         p.plan[:] = -1
         p.plan[idx] = selected
         self.changes = int(((self.previous[idx]>=0)&(self.previous[idx]!=selected)).sum())
-        self.influenced = int(((scores+self.strategy).argmax(axis=1)!=selected).sum())
-        self.copied = int(((scores+self.past+self.strategy).argmax(axis=1)!=selected).sum())
+        self.influenced = int(((scores+self.strategy+self.time_cost).argmax(axis=1)!=selected).sum())
+        self.copied = int(((scores+self.past+self.strategy+self.time_cost).argmax(axis=1)!=selected).sum())
         # Save a year's essential expenses before spending. Several adults
         # may draw from one account, so tuition is cleared in a joint queue.
         study = idx[selected==TRAIN]
@@ -211,4 +218,5 @@ class Decisions:
                     years=int(self.years[row]),wage=int(p.wage[i]),employed=bool(p.work[i]),
                     contact=None if peer<0 else int(p.id[peer]),training=bool(self.trained[i]),
                     reward=int(p.experience[i]),scores=points(self.scores),base=points(self.prior),
-                    memory=points(self.past),social=points(self.social),strategy=points(self.strategy))
+                    memory=points(self.past),social=points(self.social),strategy=points(self.strategy),
+                    **(dict(timeCost=points(self.time_cost),outlook=self.outlook.record(row)) if self.outlook else {}))

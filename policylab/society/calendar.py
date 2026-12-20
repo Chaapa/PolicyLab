@@ -42,7 +42,7 @@ class Calendar:
         self.free[j] -= self.study
         return True
 
-    def assign(self,f):
+    def split(self,f,expected=None):
         # Split care in proportion to each adult's uncommitted hours. Cumulative
         # rounding puts exactly the family's required hours on individual diaries.
         p = f.p
@@ -55,23 +55,37 @@ class Calendar:
             before = after-available
             rate,divisor = needed[homes],np.maximum(1,capacity[homes])
             return after*rate//divisor-before*rate//divisor,needed
-        self.care = np.zeros_like(p.id)
+        care = np.zeros_like(p.id)
         needed = self.need-self.purchased
+        reserved = np.zeros_like(self.free)
         if hasattr(p,"outsideJob") and f.conditions.incomeCycle>=3:
             # The household knows last year's jobs, not the result of this year's hiring.
             local = getattr(p,"schedule",150)
             shifts = np.where(p.employer>=0,local,scheduled_hours(p,f.conditions.incomeLink))
-            spare = np.maximum(0,self.free-p.work*shifts)
-            self.care[order],covered = allocate(spare[order],needed)
+            reserved = p.work*shifts
+        if expected is not None:
+            reserved = np.where(expected.seen,(expected.hours+6)//12,reserved)
+        if reserved.any():
+            spare = np.maximum(0,self.free-reserved)
+            care[order],covered = allocate(spare[order],needed)
             needed = needed-covered
-        extra,covered = allocate(self.free[order]-self.care[order],needed)
-        self.care[order] += extra
-        self.short = needed-covered
+        extra,covered = allocate(self.free[order]-care[order],needed)
+        care[order] += extra
+        return care,needed-covered
+
+    def assign(self,f):
+        baseline,self.short = self.split(f)
+        self.care = baseline
+        if f.conditions.outlook==2:
+            self.care,short = self.split(f,f.decisions.outlook)
+            if not np.array_equal(short,self.short):
+                raise ArithmeticError("A change of caregiver changed household coverage")
+            f.decisions.outlook.transfer = self.care-baseline
         self.free -= self.care
-        target = np.minimum(self.need-self.purchased,totals(homes,(self.free+self.care)[order],len(needed)))
-        if not np.array_equal(totals(homes,self.care[order],len(needed)),target) or np.any(self.free<0):
+        target = np.minimum(self.need-self.purchased,totals(self.home,self.free+self.care,len(self.need)))
+        if not np.array_equal(totals(self.home,self.care,len(self.need)),target) or np.any(self.free<0):
             raise ArithmeticError("Unassigned care hours")
-        p.timeLeft = self.free
+        f.p.timeLeft = self.free
 
     def outside(self,plant):
         self.external = plant.external>0

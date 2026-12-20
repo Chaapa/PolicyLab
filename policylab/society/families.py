@@ -462,6 +462,8 @@ class Families:
             self.decisions.complete(p)
             self.calendar.gain[self.decisions.course[0]] = self.decisions.gain
             events.update(self.calendar.close(self,events))
+            if self.decisions.outlook:
+                events.update(self.decisions.outlook.close(self))
         else:
             events.update(nurseryUsed=0,nannyUsed=0,careBuyers=0,careWaiting=0,timeBudget=0,workStudents=0,timeRefused=0,careUsed=0,timeShort=0,
                           studyUsed=0,workHours=0,freeHours=0)
