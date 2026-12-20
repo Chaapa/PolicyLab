@@ -11,6 +11,7 @@ from ..state.policy import BASE
 from ..state.programs import compile_rules
 from ..state.regions import ACTIVE
 from .bills import analyze
+from .court import FIELDS as COURT
 from .law import compile_law, from_text
 from .property import SELF, FREE
 from .service import DEFAULTS, PAIRS, PATHS, calculate
@@ -42,8 +43,8 @@ CARE = ("careStaff","careStaffHours","carePayroll","careInputs","careSurplus","c
         "carePublic","careUnused","careDiscount","careExpansion","careAdded","careHelped","careShortHomes","careNoRequest")
 OUTLOOK = ("forecastPeople","forecastHours","observedHours","forecastError","courseAtRisk",
            "reconsidered","choseWork","careAdjusted","careMoved")
-OPTIONAL = frozenset(CARE+OUTLOOK)
-TOTALS += CARE+OUTLOOK+("trainees",)
+OPTIONAL = frozenset(CARE+OUTLOOK+COURT)
+TOTALS += CARE+OUTLOOK+COURT+("trainees",)
 MODES = {"single":1, "laws":2, "assumptions":2}
 
 

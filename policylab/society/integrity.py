@@ -6,7 +6,7 @@ All amounts are whole dollars. An event never creates household or public money.
 import numpy as np
 
 from .shadow import Shadow
-from . import docket
+from . import court, docket
 
 
 class Integrity:
@@ -20,6 +20,7 @@ class Integrity:
         p.bribed = np.zeros(len(p.id),bool)
         self.last = []
         self.waiting = []
+        self.trials,self.appeals = [],[]
         p.risk = rng.get(p.id, "risk appetite", 1001)
         for key in ("record", "barred", "illegal", "penalty", "hiddenEmployer", "agreements"):
             setattr(p, key, np.zeros_like(p.id))
@@ -148,7 +149,9 @@ class Integrity:
         screened = (evasion|kickback) & (rng.get(ids,"record match",100)<check)
         extra = screened & ~leads
         leads |= screened
-        capacity = appropriation // unit_cost
+        bench = court.Hearings(self,family,rng.year,appropriation) if cfg.courtMode else None
+        hearing_cost = bench.spent if bench else 0
+        capacity = (appropriation-hearing_cost) // unit_cost
         old, self.waiting, expired, unavailable = docket.schedule(
             self.waiting, p, rng.year, cfg.caseYears, capacity)
         ranked = np.flatnonzero(leads)
@@ -157,19 +160,20 @@ class Integrity:
             ranked = ranked[rank]
         queue = ranked[:capacity-len(old)]
         deferred = ranked[len(queue):]
+        def report(j):
+            victim = int(victims[j]) if theft[j] else -1
+            return docket.Report(rng.year,int(offenders[j]),int(ids[j]),int(amount[j]),victim,
+                                 int(h.key[victim]) if victim>=0 else -1,int(parties[j]),
+                                 int(partner[j]),int(p.id[partner[j]]) if teamed[j] else -1,
+                                 int(partner_share[j]),int(sponsor[j]) if kickback[j] else -1)
         if cfg.caseYears:
-            for j in deferred:
-                victim = int(victims[j]) if theft[j] else -1
-                self.waiting.append(docket.Report(
-                    rng.year, int(offenders[j]), int(ids[j]), int(amount[j]), victim,
-                    int(h.key[victim]) if victim >= 0 else -1, int(parties[j]),
-                    int(partner[j]), int(p.id[partner[j]]) if teamed[j] else -1,
-                    int(partner_share[j]), int(sponsor[j]) if kickback[j] else -1))
+            self.waiting.extend(report(j) for j in deferred)
         else:
             expired += len(deferred)
-        spent = (len(queue)+len(old)) * unit_cost
+        spent = (len(queue)+len(old)) * unit_cost + hearing_cost
         proved = np.zeros(n, bool)
-        proved[queue] = rng.get(ids[queue], "finding", 100) < 84
+        if not bench:
+            proved[queue] = rng.get(ids[queue], "finding", 100) < 84
         # Same-year restitution is secured from the proceeds. Fines are limited
         # by remaining cash. Multiple offenders in one family share that balance.
         returned = amount * proved
@@ -201,9 +205,15 @@ class Integrity:
         self.seats[slots[removed]] = -1
         p.barred[banned] = rng.year + ban
         self.scandals = self.scandals * .58 + np.bincount(parties[removed], minlength=3)
-        late = docket.resolve(old, family, self, rng, fine, ban, debar)
+        if bench:
+            late = bench.finish(self,family,rng,old+[report(j) for j in queue],len(old),fine,ban,debar)
+        else:
+            late = docket.resolve(old, family, self, rng, fine, ban, debar)
         # Hidden events are unavailable to observers estimating the risk of a finding.
-        self.perceived = .70*self.perceived + .30*(int(proved.sum())+late["lateConvicted"])/max(1,int(leads.sum())+len(old))
+        visible = int(leads.sum())+len(old)
+        if bench:
+            visible = max(visible,late["finalCases"])
+        self.perceived = .70*self.perceived + .30*(int(proved.sum())+late["lateConvicted"])/max(1,visible)
         p.bribed[:] = False
         p.bribed[offenders[bribe & ~proved]] = True
         owed = int(returned[public|evasion].sum())
@@ -239,7 +249,7 @@ class Integrity:
                           office=int(slots[j]+1) if public[j] else None, party=int(parties[j]),
                           sponsor=b.names[sponsor[j]] if bribe[j] else None,
                           amount=int(amount[j]), returned=int(returned[j]), fine=int(penalty[j]),
-                          status=("proved" if proved[j] else "dismissed" if checked[j] else
+                          status=("trial" if bench and checked[j] else "proved" if proved[j] else "dismissed" if checked[j] else
                                   "unfunded" if leads[j] else "hidden"))
         self.last = [case(j) for j in order[:12]]
         # Store all political exchanges and a bounded sample of payroll cases.
@@ -252,7 +262,7 @@ class Integrity:
                     kickbacks=int(kickback.sum()),kickbackCash=int(amount[kickback].sum()),
                     kickbackBack=int(returned[kickback].sum()),repeatDeals=int(linked.repeated.sum()),
                     extraSignals=int(extra.sum()),linkedProved=int(proved[teamed].sum()),
-                    newBans=int(proved[kickback].sum()) if debar else 0,
+                    newBans=late["courtBans"] if bench else int(proved[kickback].sum()) if debar else 0,
                     linkedFines=int(penalty[teamed].sum()),crosscheck=check,debar=debar,
                     crimes=n, civilianCases=int((~public).sum()), corruption=int(public.sum()),
                     casesReported=int(leads.sum()), investigated=len(queue), convicted=int(proved.sum()),

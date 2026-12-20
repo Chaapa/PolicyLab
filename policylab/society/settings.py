@@ -82,6 +82,11 @@ class Conditions:
     careBudget: int = 100  # annual appropriation per opening household
     outlook: int = 0  # 1 prices the time lost to training, 2 also reserves expected shifts during care
     recentWeight: int = 50  # percent of last year's observation in the next forecast
+    courtMode: int = 0  # immediate findings, trial, trial with a stay pending appeal
+    courtShare: int = 55  # maximum share of available enforcement funds used for hearings
+    courtYears: int = 2  # annual opportunities for each judicial stage
+    appealRate: int = 40  # share of first judgments challenged by the losing side
+    wrongSuspect: int = 10  # mistaken identification in single-actor civilian cases
 
     def __post_init__(self):
         for key, value in asdict(self).items():
@@ -114,7 +119,8 @@ LIMITS = dict(cooperative=(0, 1000000), mortgages=(0, 1000000), offer=(0, 100),
               nurseryRate=(1,100),nannyRate=(1,100),courseScale=(0,1),
               purchaseMode=(0,2),spendingPriority=(0,2),caseYears=(0,5),incomeLink=(0,100),incomeCycle=(0,3),
               careMode=(0,4),careWage=(1,100),careOverhead=(1,50),careBudget=(0,10000),
-              outlook=(0,2),recentWeight=(1,100))
+              outlook=(0,2),recentWeight=(1,100),courtMode=(0,2),courtShare=(0,100),
+              courtYears=(1,5),appealRate=(0,100),wrongSuspect=(0,100))
 INITIAL = Conditions()
 
 # One combined experiment. No shock, bailout, ownership cap or amendment is imposed.

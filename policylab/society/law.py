@@ -171,6 +171,8 @@ def condition_result(cond,prior):
         amount,total = prior["owners"],prior["homes"]
     elif metric=="vacancy":
         amount,total = prior["units"]-prior["homes"],prior["units"]
+    elif metric=="convicted" and prior.get("courtMode"):
+        amount,total = prior["finalConvicted"],1
     else:
         amount,total = prior.get(metric),1
     if not total or amount is None:

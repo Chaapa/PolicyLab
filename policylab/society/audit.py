@@ -350,15 +350,62 @@ def appropriations(r):
             and (not priority or r["auditAvailable"] == min(reserve,r["tax"]-r["evasionLoss"])))
 
 
+def court_balances(previous,r):
+    """Reconstruct both queues, finality, appeals and payments from the annual record."""
+    if not r.get("courtMode"):
+        return r["lateConvicted"]<=r["lateInvestigated"] and not r.get("courtCost")
+    from .court import FIELDS
+    heard,reviewed = r["trialHeard"],r["appealHeard"]
+    first,final = r["firstConvicted"],r["finalConvicted"]
+    if (r["courtMode"] not in (1,2) or any(r[k]<0 for k in FIELDS)
+            or r["convicted"] or r["fines"] or r["restored"]
+            or not r["courtCost"]==r["trialCost"]+r["appealCost"]<=r["courtLimit"]<=r["auditAvailable"]
+            or r["trialCost"]!=1000*heard or r["appealCost"]!=1500*reviewed
+            or not r["mistakenFiled"]<=r["courtFiled"]==r["investigated"]+r["lateInvestigated"]
+            or previous.get("trialPending",0)!=heard+r["trialExpired"]+r["trialUnavailable"]+r["trialPending"]-r["courtFiled"]
+            or r["trialPending"]<r["courtFiled"]
+            or previous.get("appealPending",0)!=reviewed+r["appealExpired"]+r["appealUnavailable"]+r["appealPending"]-r["appealFiled"]
+            or r["appealPending"]<r["appealFiled"] or r["appealFiled"]>heard
+            or (r["courtMode"]==1 and (r["appealPending"] or reviewed))
+            or not r["wrongFirst"]<=first<=heard or not r["wrongFirst"]<=r["firstErrors"]<=heard
+            or not r["defenceAppeals"]<=min(first,r["appealFiled"])
+            or r["appealFiled"]-r["defenceAppeals"]>heard-first
+            or not r["reversed"]==r["corrected"]+r["introduced"]<=reviewed
+            or not r["wrongCleared"]<=r["corrected"]<=r["appealErrorsBefore"]<=reviewed
+            or not r["appealErrorsAfter"]==r["appealErrorsBefore"]-r["corrected"]+r["introduced"]<=reviewed
+            or r["introduced"]>reviewed-r["appealErrorsBefore"]
+            or r["finalCases"]!=heard-r["appealFiled"]+reviewed
+            or not r["wrongFinal"]<=final==r["lateConvicted"]<=r["finalCases"]
+            or not first-r["defenceAppeals"]<=final<=first-r["defenceAppeals"]+reviewed
+            or r["falseAcquittals"]>r["finalCases"]-final
+            or r["delayYears"]<r["finalCases"]+reviewed
+            or r["lateRestored"]>r["restitutionDue"] or not r["wrongFines"]<=r["lateFines"]<=r["fineDue"]
+            or r["restitutionDue"]+r["fineDue"]!=r["uncollected"]+r["lateRestored"]+r["lateFines"]
+            or (not final and (r["fineDue"] or r["restitutionDue"]))
+            or (not r["wrongFinal"] and r["wrongFines"])
+            or r["removed"]!=r["lateRemoved"] or r["removed"]>final-r["wrongFinal"]
+            or r["courtBans"]!=r["newBans"] or r["courtBans"]>final-r["wrongFinal"]):
+        return False
+    for x in r["courtCases"]:
+        if (not x["year"]<=x["filed"]<x["trial"]<=r["year"]
+                or x["mistaken"]!=(x["actor"]!=x["person"])
+                or x["appeal"]!=(r["year"] if x["trial"]<r["year"] else None)
+                or x["status"]!=("appealed" if x["proved"] is None else "convicted" if x["proved"] else "acquitted")
+                or (not x["proved"] and (x["returned"] or x["fine"]))
+                or (x["mistaken"] and x["returned"]) or not 0<=x["returned"]<=x["amount"]):
+            return False
+    return True
+
+
 def docket_balances(previous,r):
     opening = previous.get("pendingCases",0)
     checked = r["investigated"]+r["lateInvestigated"]
-    return (0<=r["lateConvicted"]<=r["lateInvestigated"]<=opening
+    return (court_balances(previous,r) and 0<=r["lateInvestigated"]<=opening and r["lateConvicted"]>=0
             and 0<=r["latePublicRestored"]<=r["lateRestored"] and r["lateFines"]>=0
             and min(r["pendingCases"],r["expiredCases"],r["unavailableCases"])>=0
             and (r["oldestCase"] is None)==(r["pendingCases"]==0)
             and opening+r["casesReported"]==checked+r["pendingCases"]+r["expiredCases"]+r["unavailableCases"]
-            and r["auditCost"]==1500*checked
+            and r["auditCost"]==1500*checked+r.get("courtCost",0)
             and r["justiceNet"]==r["publicRestored"]+r["fines"]+r["latePublicRestored"]+r["lateFines"]
                 -r["publicLoss"]-r["auditCost"])
 
@@ -486,8 +533,10 @@ def check_year(previous,r,layout):
 def warnings(previous, r):
     """Observable stress signals, independent of hard accounting failures."""
     signals = []
-    if r["casesReported"]+previous.get("pendingCases",0)>r["unavailableCases"] and not r["auditCost"]:
+    if r["casesReported"]+previous.get("pendingCases",0)>r["unavailableCases"] and not (r["investigated"]+r["lateInvestigated"]):
         signals.append("noInvestigations")
+    if r.get("trialExpired") or r.get("appealExpired"):
+        signals.append("courtExpired")
     if r["expiredCases"]:
         signals.append("casesExpired")
     if r["aidDenied"]:
