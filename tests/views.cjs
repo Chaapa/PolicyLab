@@ -41,6 +41,18 @@ async function inspect(name) {
         assert.doesNotMatch(social(),/NaN|undefined|[+-]?Infinity/)
       }
     }
+    verify("socTab('debate');socYear(2)")
+    assert.match(social(),/Кто изменил голос/)
+    assert.match(social(),/Почему изменилась вероятность/)
+    assert.equal(run("socState.out.debate[0].year"),2028)
+    verify("socState.debateKind='history';socRender()")
+    assert.match(social(),/Если внести впервые/)
+    verify("socState.debatePositions=true;socRender()")
+    assert.match(social(),/Изменения расчётных позиций/)
+    const switched=run("socState.out.debate[0].repeat.changes.find(debateCast).person")
+    verify("debateMember("+switched+",2028)")
+    assert.match(social(),new RegExp("Житель №"+switched))
+    assert.equal(run("socState.division"),'yes')
     verify("socTab('election');socYear(0);socTab('parliament')")
     assert.equal(run("socState.track"),'voted')
     assert.match(social(),/Поимённые позиции/)

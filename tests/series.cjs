@@ -331,5 +331,59 @@ async function main(){
   run("repReportField('metric','corrected')")
   check('#repReport',/Исправлено ошибок/)
   assert.ok(run("repState.result.rows.every(r=>r.panels['BA.absent'][1].delta.finalCases===0)"))
+  await run("repEnter('one')")
+  run('courtPreset(true)')
+  check('#stage',/Общий эксперимент 0\.35/)
+  assert.equal(run('socState.text'),bill)
+  assert.equal(run('socState.years'),6)
+  assert.equal(run('socState.conditions.courtMode'),2)
+  await run('socRunOne()')
+  assert.equal(run('socState.error'),'')
+  assert.equal(run('socState.tab'),'debate')
+  assert.equal(run('socState.track'),'voted')
+  check('#socResults',/После отказа/)
+  const hearings=JSON.parse(run("JSON.stringify(socState.out.debate)"))
+  if(hearings.length){
+    assert.equal(run('socState.index'),2)
+    for(const d of hearings){
+      run("socYear("+(d.year-2026)+")")
+      for(const k of ['repeat','history']){
+        run("socState.debateKind='"+k+"';socState.debatePositions=false;socRender()")
+        check('#socResults',/Изменения голосов поимённо/)
+        if(d[k].changed)check('#socResults',/Новая вероятность, прежнее число/)
+        run("socState.debatePositions=true;socRender()")
+        check('#socResults',/Изменения расчётных позиций/)
+      }
+    }
+    run('debateFile()')
+    const [names,...votes]=run('saved').split(/\r?\n/).map(x=>x.split(','))
+    assert.equal(votes.length,hearings.reduce((n,d)=>n+d.repeat.changedPositions+d.history.changedPositions,0))
+    assert.ok(votes.every(v=>v.length===names.length))
+    assert.equal(votes.filter(v=>v[names.indexOf('bothVoted')]==='true').length,
+                 hearings.reduce((n,d)=>n+d.repeat.changed+d.history.changed,0))
+    assert.doesNotMatch(run('saved'),/NaN|undefined|Infinity/)
+  }else check('#socResults',/Нет пары голосований/)
+  for(const key of ['agenda','discipline']){
+    await run("debateCompare('"+key+"')")
+    const [before,after]=JSON.parse(run("JSON.stringify(repOptions().plans)"))
+    assert.deepEqual(Object.keys(before.conditions).filter(k=>before.conditions[k]!==after.conditions[k]),[key])
+    assert.equal(before.conditions[key],0)
+    assert.deepEqual(before.draft,after.draft)
+    if(key==='agenda')await run("repEnter('one')")
+  }
+  await run("repAction('start')")
+  await until("repState.task?.status==='complete'&&repState.result?.spec.plans[0]?.conditions.discipline===0")
+  assert.equal(run('repState.pair'),'BA.voted')
+  check('#repReport',/После отказа · по 2032 год/)
+  run("repReportField('year',1)")
+  check('#repReport',/нет повторных голосований/)
+  run("repReportField('year',6)")
+  const total=run("repDebateRows(repState.result.rows,2032).length")
+  if(total){
+    run('repDebateFile()')
+    assert.match(run('saved'),/history_changed/)
+    assert.equal(run("saved.split('\\n').length"),total+1)
+    assert.doesNotMatch(run('saved'),/NaN|undefined|Infinity/)
+  }
 }
 main().then(()=>console.log('Series, filters, historical checks and exports OK'+(port?' · live pause, resume, replay and family OK':''))).catch(e=>{console.error(e.stack.slice(0,900));process.exitCode=1})

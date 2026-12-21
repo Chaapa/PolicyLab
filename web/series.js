@@ -107,6 +107,8 @@ function repEditor(){
  const x=repState,locked=x.busy||repWorking()||socState.loading
  const num=(key,title,a,b)=>`<label>${title}<input type="number" step="1" min="${a}" max="${b}" value="${x[key]??''}" onchange="repState.${key}=this.value===''?null:Number(this.value)"></label>`
  const a=x.pinned?.conditions,b=socState.conditions
+ const debateInfo=x.mode==='assumptions'&&a?(a.discipline!==b.discipline?`<p>Партийная дисциплина · А — ${a.discipline}%, Б — ${b.discipline}%</p>`:'')+
+  (a.agenda!==b.agenda?`<p>Исполнение инициатив депутатов · А — ${a.agenda?'вкл.':'выкл.'}, Б — ${b.agenda?'вкл.':'выкл.'}</p>`:''):''
  const courtInfo=x.mode==='assumptions'&&a&&a.courtMode!==b.courtMode?
   `<p>Правосудие · А — ${courtModes[a.courtMode]}, Б — ${courtModes[b.courtMode]}</p>`:''
  const outlookInfo=x.mode==='assumptions'&&a&&(a.outlook!==b.outlook||a.recentWeight!==b.recentWeight)?
@@ -117,7 +119,7 @@ function repEditor(){
  <div class="socSettings">${num('count','Повторов',1,100)}${num('seed','Первое начальное число',0,Number.MAX_SAFE_INTEGER-100)}${num('size','Семей в каждой выборке',100,15000)}</div>
  <p>Для каждого повтора начальное число увеличивается на один. Горизонт, ветка 2026 года и номер семьи берутся из «Условий». Все четыре траектории начинаются с одной и той же выборки.</p>
  <div class="repButtons">${x.pinned?`<button onclick="repPin('single')">Убрать вариант А</button>`:`<button onclick="repPin('laws')">Зафиксировать закон А</button><button onclick="repPin('assumptions')">Зафиксировать условия А</button>`}</div>
- ${x.pinned?`<div class="repSaved"><b>А · ${esc(repName(x.pinned.draft))}</b><p>${info}</p>${courtInfo}${outlookInfo}${x.mode==='assumptions'&&x.pinned.conditions.careMode!==socState.conditions.careMode?`<p>Уход за детьми · А — ${careModes[x.pinned.conditions.careMode]}, Б — ${careModes[socState.conditions.careMode]}</p>`:''}</div>`:'<small>Без варианта А в серию попадёт текущий закон из редактора.</small>'}
+ ${x.pinned?`<div class="repSaved"><b>А · ${esc(repName(x.pinned.draft))}</b><p>${info}</p>${courtInfo}${debateInfo}${outlookInfo}${x.mode==='assumptions'&&x.pinned.conditions.careMode!==socState.conditions.careMode?`<p>Уход за детьми · А — ${careModes[x.pinned.conditions.careMode]}, Б — ${careModes[socState.conditions.careMode]}</p>`:''}</div>`:'<small>Без варианта А в серию попадёт текущий закон из редактора.</small>'}
  <div class="repButtons"><button class="primary" ${locked?'disabled':''} onclick="repAction('start')">${x.pinned?'Сравнить А и Б':'Запустить серию'}</button>
  <button ${locked?'disabled':''} onclick="document.getElementById('repFile').click()">Повторить из плана JSON</button>
  <input type="file" id="repFile" hidden accept=".json,application/json" onchange="repImport(this.files[0])"></div>
@@ -203,7 +205,9 @@ function repSetResult(out){
  }
  if(out.spec.mode==='assumptions'){
   const [a,b]=out.spec.plans.map(p=>p.conditions)
-  if(courtKeys.some(k=>a[k]!==b[k])){
+  if(a.discipline!==b.discipline||a.agenda!==b.agenda){
+   x.pair='BA.voted';x.metric='owners'
+  }else if(courtKeys.some(k=>a[k]!==b[k])){
    x.pair='BA.absent'
    x.metric=a.courtMode&&b.courtMode?'finalCases':'auditCost'
    x.year=Math.min(3,out.spec.years)
@@ -286,6 +290,32 @@ function repChart(rows){
  ${[...new Set([0,Math.floor(stats.length/2),stats.length-1])].map(i=>`<text x="${x(i)}" y="190" text-anchor="middle">${2026+i}</text>`).join('')}</svg>
  <small>Линия показывает среднее, вертикальные отрезки — от минимума до максимума. Для всех лет на графике взяты повторы, отобранные на ${2026+year} год.</small>`
 }
+function repDebateRows(rows,year){
+ return rows.flatMap(r=>Object.entries(r.debate||{}).flatMap(([plan,events])=>
+  events.filter(d=>d.year<=year).map(event=>({seed:r.seed,plan,event}))))
+}
+function repDebateFile(){
+ const x=repState
+ debateTotals(repDebateRows(repSubset(x.result.rows,x.pair,x.year,x.filter),2026+x.year))
+}
+function repDebate(rows,year,spec){
+ if(!rows.length||!rows[0].debate)return ''
+ const records=repDebateRows(rows,year)
+ const byPlan=spec.plans.map((_,j)=>{
+  const plan=j?'B':'A'
+  const rounds=records.filter(r=>r.plan===plan).map(r=>r.event)
+  const sum=f=>rounds.reduce((n,d)=>n+f(d),0)
+  return socRow([j?'Б':'А',rounds.filter(d=>d.previous===2026).length+' из '+rows.length,rounds.length,
+   sum(d=>d.repeat.changed)+' из '+sum(d=>d.repeat.matched),sum(d=>d.repeat.draw),
+   sum(d=>d.history.changed)+' из '+sum(d=>d.history.matched),sum(d=>+(d.passed!==d.freshPassed))])
+ }).join('')
+ return `<section class="card"><div class="spread"><h2>После отказа · по ${year} год</h2>
+ ${records.length?'<button onclick="repDebateFile()">Голосования · CSV</button>':''}</div>
+ ${records.length?table(['План','Выборки с повторным голосованием','Повторные голосования','Сменили голос / участвовали оба раза','Только случайное число','Другой голос при первом внесении / сопоставимы','Изменился исход'],byPlan):
+ '<p>В выбранных повторах к этому году нет повторных голосований.</p>'}
+ <small>Здесь учитывается ветка с голосованием в каждой выбранной выборке. Суммируем пары голосований до указанного года. Один человек может встретиться в нескольких парах. В последних двух столбцах сравниваем с первым внесением в тот же год. Планы могут различаться по числу ранних отказов.</small>
+ ${records.some(r=>!r.event.sameTerms)?'<p class="note warn">В некоторых парах обсуждаемые параметры изменились по расписанию.</p>':''}</section>`
+}
 function repReport(){
  const x=repState,o=x.result
  if(!o?.rows.length)return fixed?'<section class="card">Загружаем пример…</section>':''
@@ -322,6 +352,7 @@ function repReport(){
  }).join('')}</div>
  <div class="socGrid">${socLine('Баланс казны, $',repChange('budget',stat('budget').mean))}${socLine('Занятые в компаниях',repChange('domesticJobs',stat('domesticJobs').mean))}</div>
  <small>Группы определены в декабре 2026 года и могут пересекаться. В каждой паре сравниваем капитал тех же исходных семей, сохранивших отдельный бюджет в обеих ветках. Затем усредняем результаты повторов с равным весом. Группа низкого дохода получает меньше $35 000 в исходном году.</small></section>
+ ${repDebate(subset,year,spec)}
  <section class="card"><div class="spread"><h2>Где меняется знак</h2><select aria-label="Показатель серии" onchange="repReportField('metric',this.value)">${options(repMetrics,metric)}</select></div>
  <div class="socStats">${socCard('Среднее',repChange(metric,s.mean),'Медиана · '+repChange(metric,s.median))}${socCard(direction?'Улучшения / ухудшения':'Рост / снижение',direction<0?s.down+' / '+s.up:s.up+' / '+s.down,'Без изменений · '+s.same)}${socCard('Нет данных',socNum(s.missing),'Из '+subset.length+' повторов')}${socCard('Оба знака',s.n?(s.up&&s.down?'Да':'Нет'):'—','Проверяем выбранный год')}</div>
  ${repChart(subset)}

@@ -15,7 +15,7 @@ const socExamples=[
  ['Пакет мер','Пакет: запретить компаниям владеть более 100 квартирами за 3 года. Установить выявление нарушений 85%.']
 ]
 const socChannels={campaign:'Финансирование агитации',lobby:'Лоббирование',union:'Работа профсоюза',media:'Влияние СМИ'}
-const socViews={...(typeof foundationView==='function'?{foundation:'Бюджет и надзор'}:{}),...(typeof recoveryView==='function'?{recovery:'Сады, курсы и банки'}:{}),...(typeof lifeView==='function'?{life:'Время и капитал'}:{}),...(typeof walletView==='function'?{wallets:'Вклады и цели'}:{}),...(typeof crisisView==='function'?{crisis:'Кризис и планы'}:{}),...(typeof workView==='function'?{work:'Работа и кредит'}:{}),...(typeof titleView==='function'?{titles:'История жилья',handoff:'Доходы семей'}:{}),execution:'Исполнение',audit:'Проверки',choice:'Решения агентов',production:'Предприятия и банки',election:'Выборы',parliament:'Парламент',power:'Влияние',shadow:'Теневая экономика',justice:'Преступность и власть',market:'Рынок жилья',effects:'Последствия',families:'Семьи',legal:'Правовая карта',study:'20 прогонов'}
+const socViews={...(typeof foundationView==='function'?{foundation:'Бюджет и надзор'}:{}),...(typeof recoveryView==='function'?{recovery:'Сады, курсы и банки'}:{}),...(typeof lifeView==='function'?{life:'Время и капитал'}:{}),...(typeof walletView==='function'?{wallets:'Вклады и цели'}:{}),...(typeof crisisView==='function'?{crisis:'Кризис и планы'}:{}),...(typeof workView==='function'?{work:'Работа и кредит'}:{}),...(typeof titleView==='function'?{titles:'История жилья',handoff:'Доходы семей'}:{}),execution:'Исполнение',audit:'Проверки',choice:'Решения агентов',production:'Предприятия и банки',election:'Выборы',parliament:'Парламент',debate:'После отказа',power:'Влияние',shadow:'Теневая экономика',justice:'Преступность и власть',market:'Рынок жилья',effects:'Последствия',families:'Семьи',legal:'Правовая карта',study:'20 прогонов'}
 const socBranches={absent:'Без инициативы',base:'Только обсуждение',voted:'С голосованием',law:'Без голосования'}
 const socPairs={discussion:'Обсуждение',implementation:'Исполнение',process:'Весь процесс',voteVsSchedule:'Голосование и сроки'}
 const socDistrict=(o,i)=>esc(o.scope.layout.districts[i].local)
@@ -107,6 +107,7 @@ function socParameters(s){
  const inputs=Object.entries(socAssumptions)
  return `<h3>Начальные условия</h3><div class="socExamples">${Object.entries({...socPresets,...socLongPresets}).map(([k,[name]])=>`<button onclick="socPreset('${k}')">${name}</button>`).join('')}</div>
  <p>Выбор сценария заменяет значения ниже для всех четырёх траекторий. Нажмите «Рассчитать». Для проверки отдельной реформы оставьте здесь исходные значения и измените текст закона.</p>
+ ${debateSettings()}
  ${courtSettings(s,item)}
  ${outlookSettings(s,item)}
  ${typeof careSettings==='function'?careSettings(s,item):''}
@@ -381,7 +382,10 @@ async function socRun(preview=false,parliament=false,convert=false,stress=false,
   if(out.paths&&!parliament&&!stress&&!inspect){
    s.planMetric='learnedChoices'
    s.crimeMetric='illegalNet'
-   if(s.conditions.courtMode){
+   s.debateKind='repeat';s.debatePositions=false;s.debatePerson=null
+   if(s.debateSettings===s.conditions){
+    s.tab='debate';s.track='voted';s.index=(out.debate[0]?.year||2026)-2026
+   }else if(s.conditions.courtMode){
     s.tab='justice';s.track='absent';s.index=Math.min(s.conditions.courtMode===2?3:2,s.years);s.crimeMetric='finalCases'
    }else if(s.conditions.outlook&&s.conditions.timeHours){
     s.tab='choice';s.track='absent';s.index=Math.min(2,s.years);s.planMetric='reconsidered'
@@ -418,7 +422,7 @@ function socView(){
  <label>Баланс на декабрь<select onchange="socState.branch=Number(this.value);socChanged()">${options(hasLaw()?{0:'Исходные правила',1:'После поправок 2026'}:{0:'Исходные правила'},s.branch)}</select></label></div>
  <div class="wrap">${Object.entries(socChannels).map(([k,label])=>`<label><input type="checkbox" ${s.channels[k]?'checked':''} onchange="socState.channels['${k}']=this.checked;socChanged()"> ${label}</label>`).join('')}</div>${socParameters(s)}</details>
  </fieldset></section>`
- $('#stage').innerHTML=`<div class="socBody" lang="ru"><div class="spread socHeading"><div><div class="eyebrow">${esc(s.out?.scope?.name||'Colorado')} · PolicyLab ${typeof repNav==='function'?(typeof foundationView==='function'?'0.34':typeof recoveryView==='function'?'0.29':typeof lifeView==='function'?'0.28':typeof walletView==='function'?'0.27':typeof crisisView==='function'?'0.26':typeof workView==='function'?'0.25':typeof titleView==='function'?'0.24':'0.23'):'· Перезапустите сервер для новых функций'}</div><h1>Общество и законы</h1></div>
+ $('#stage').innerHTML=`<div class="socBody" lang="ru"><div class="spread socHeading"><div><div class="eyebrow">${esc(s.out?.scope?.name||'Colorado')} · PolicyLab ${typeof repNav==='function'?(typeof foundationView==='function'?'0.35':typeof recoveryView==='function'?'0.29':typeof lifeView==='function'?'0.28':typeof walletView==='function'?'0.27':typeof crisisView==='function'?'0.26':typeof workView==='function'?'0.25':typeof titleView==='function'?'0.24':'0.23'):'· Перезапустите сервер для новых функций'}</div><h1>Общество и законы</h1></div>
  <div class="socCaption"><b>${socNum(run.config.households)} семей · seed ${run.config.seed}</b><small>${saved} · 2026–${last}</small></div></div>
  ${typeof repNav==='function'?repNav():''}${socMode()==='history'||(fixed&&socMode()==='many')?'':editor}
  <div id="repPane"></div><div id="socResults" aria-live="polite"></div></div>`
@@ -430,6 +434,11 @@ function socTab(tab){
  if(['work','crisis','wallets','life','recovery','foundation'].includes(tab)&&!s.index)s.index=1
  if(tab==='titles'&&!s.index)s.index=s.years
  if(['execution','audit','effects','families','shadow','justice','market','production','choice'].includes(tab)&&!s.index)s.index=tab==='families'?s.years:1
+ if(tab==='debate'){
+  s.track='voted'
+  const rounds=s.out.debate||[]
+  if(!rounds.some(r=>r.year===s.index+2026))s.index=(rounds[0]?.year||2026)-2026
+ }
  if(tab==='parliament'&&['election','power'].includes(s.tab)){s.track='voted';s.division='yes';s.member=null}
  s.tab=tab;socRender()
 }
@@ -451,8 +460,8 @@ function socRender(){
  <input type="range" min="0" max="${last}" step="1" value="${i}" aria-label="Год сравнения" oninput="this.parentElement.firstElementChild.textContent=2026+Number(this.value)" onchange="socYear(this.value)">
  <button aria-label="Следующий год" onclick="socYear(${i+1})" ${i===last?'disabled':''}>›</button>
  <select aria-label="Выбрать год" onchange="socYear(this.value)">${Array.from({length:last+1},(_,x)=>`<option value="${x}" ${i===x?'selected':''}>${2026+x}${o.paths.voted.rows[x].politics.vote?' · решение по проекту':''}</option>`).join('')}</select></div>`
- const views={...(typeof foundationView==='function'?{foundation:foundationView}:{}),...(typeof recoveryView==='function'?{recovery:recoveryView}:{}),...(typeof lifeView==='function'?{life:lifeView}:{}),...(typeof walletView==='function'?{wallets:walletView}:{}),...(typeof crisisView==='function'?{crisis:crisisView}:{}),...(typeof workView==='function'?{work:workView}:{}),...(typeof titleView==='function'?{titles:titleView,handoff:incomeView}:{}),execution:socSchedule,audit:socAudit,choice:socDecisions,production:socIndustry,election:socElection,parliament:socParliament,power:socPower,shadow:socShadow,justice:socJustice,market:socMarket,effects:socEffects,families:socFamilies,study:socStudy,legal:()=>socLegal(o.proposal,false)}
- root.innerHTML=`<div class="socTabs">${tabs}</div>${['study','legal','handoff'].includes(s.tab)||s.tab==='recovery'&&recoveryCurrent(o)===3?'':line}${views[s.tab](o,i)}<p class="socFoot">Синтетическое население и вымышленные участники · <button class="link" onclick="socHelp()">Допущения и ограничения</button></p>`
+ const views={...(typeof foundationView==='function'?{foundation:foundationView}:{}),...(typeof recoveryView==='function'?{recovery:recoveryView}:{}),...(typeof lifeView==='function'?{life:lifeView}:{}),...(typeof walletView==='function'?{wallets:walletView}:{}),...(typeof crisisView==='function'?{crisis:crisisView}:{}),...(typeof workView==='function'?{work:workView}:{}),...(typeof titleView==='function'?{titles:titleView,handoff:incomeView}:{}),execution:socSchedule,audit:socAudit,choice:socDecisions,production:socIndustry,election:socElection,parliament:socParliament,debate:socDebate,power:socPower,shadow:socShadow,justice:socJustice,market:socMarket,effects:socEffects,families:socFamilies,study:socStudy,legal:()=>socLegal(o.proposal,false)}
+ root.innerHTML=`<div class="socTabs">${tabs}</div>${['study','legal','handoff','debate'].includes(s.tab)||s.tab==='recovery'&&recoveryCurrent(o)===3?'':line}${views[s.tab](o,i)}<p class="socFoot">Синтетическое население и вымышленные участники · <button class="link" onclick="socHelp()">Допущения и ограничения</button></p>`
 }
 function socLegal(p,preview){
  return `<section class="card"><div class="spread"><h2>${p.ready?'Как будет исполнен проект':'Расчёт недоступен'}</h2>
@@ -555,6 +564,118 @@ function socLegislate(){
  s.conditions.agenda=s.conditions.agenda?0:1
  return socRun(false,true)
 }
+const debateEffects={districtEffect:'Мнение округа',personalEffect:'Личное мнение',partyEffect:'Партия и коалиция',
+ lobbyEffect:'Лоббизм',illicitEffect:'Скрытая выплата',clipping:'Границы 0–100%'}
+const debateReasons={
+ score:['Только оценка','При прежнем случайном числе изменение вероятности уже меняет голос. Замены одного числа недостаточно.'],
+ draw:['Только случайное число','При прежней вероятности новое случайное число уже меняет голос. Одного изменения оценки недостаточно.'],
+ either:['Достаточно любого','И новая вероятность со старым числом, и новое число со старой вероятностью меняют голос.'],
+ joint:['Нужны оба','По отдельности ни изменение вероятности, ни новое число не меняют голос. Вместе они дают другой результат.']
+}
+const debateVote=v=>v==null?'Нет голоса':v?'За':'Против'
+const debateCast=m=>m.old_cast&&m.new_cast
+const debateOutcome=(passed,stage)=>passed?'Принят':'Отказ · '+esc(stage)
+function debateSettings(){
+ if(typeof foundationView!=='function')return ''
+ return `<div class="spread"><h3>Повторное голосование</h3><button type="button" onclick="courtPreset(true)">Общий эксперимент 0.35</button></div>
+ <small>Шесть лет в условиях 0.34. Проект сохраняется. В разделе «После отказа» видно, кто сменил голос и что изменилось бы при первом внесении в том же году. Для примера выберите «Лимит жилья».</small>`
+}
+function debateMember(person,year){
+ const s=socState
+ s.track='voted';s.division='yes';s.member=person;s.index=year-2026
+ socTab('parliament')
+}
+async function debateCompare(key){
+ if(fixed||repState.busy||repWorking()||socState.loading||socState.dirty)return
+ repPin('assumptions')
+ const a=repState.pinned.conditions
+ a[key]=a[key]?0:key==='agenda'?1:65
+ await repEnter('many')
+}
+function debateFile(){
+ const o=socState.out
+ const fields=['person','reason','freshVote',...Object.keys(debateEffects),
+  ...['old_','new_'].flatMap(t=>['seat','party','district','committee','cast','yes','chance','draw'].map(k=>t+k))]
+ const rows=[['seed','previous','year','comparison','sameTerms','bothVoted',...fields]]
+ for(const d of o.debate)for(const kind of ['repeat','history']){
+  for(const m of d[kind].changes)rows.push([o.scope.seed,kind==='repeat'?d.previous:d.year,d.year,kind,d.sameTerms,debateCast(m),...fields.map(k=>m[k]??'')])
+ }
+ saveText('PolicyLab-035-members.csv',rows.map(r=>r.join(',')).join('\r\n'))
+}
+function debateTotals(records){
+ const fields=['previous','year','sameTerms','passed','freshPassed','tested','different']
+ const keys=Object.keys(records[0].event.repeat).filter(k=>k!=='changes')
+ const rows=[['seed','plan',...fields,...['repeat','history'].flatMap(t=>keys.map(k=>t+'_'+k))]]
+ for(const {seed,plan,event:d} of records)rows.push([seed,plan,...fields.map(k=>d[k]),...['repeat','history'].flatMap(t=>keys.map(k=>d[t][k]))])
+ saveText('PolicyLab-035-votes.csv',rows.map(r=>r.join(',')).join('\r\n'))
+}
+function debatePerson(o,d,m,history){
+ const value=k=>socNum(100*m[k],4)+'%'
+ const name=history?'Первое внесение':d.previous
+ const state=t=>debateVote(m[t+'yes'])+(m[t+'cast']?'':' · позиция')
+ const office=t=>socSeatName(o,{seat:m[t+'seat'],district:m[t+'district']})+' · '+m[t+'seat']
+ const rows=Object.entries(debateEffects).filter(([k])=>k!=='clipping'||m[k])
+ const max=Math.max(.01,...rows.map(([k])=>Math.abs(m[k])))
+ const trail=t=>socRow([t==='old_'?name:d.year,office(t),socParty(o,m[t+'party']),socDistrict(o,m[t+'district']),value(t+'chance'),value(t+'draw'),state(t)])
+ return `<div class="socMember"><div class="spread"><h3>Житель №${m.person}</h3>
+ <button class="link" onclick="debateMember(${m.person},${d.year})">Показать в парламенте →</button></div>
+ ${table(['Вариант','Место','Партия','Округ','Вероятность «за»','Случайное число','Итог'],trail('old_')+trail('new_'))}
+ <div class="socGrid"><div><h3>${debateReasons[m.reason][0]}</h3><p>${debateReasons[m.reason][1]}</p>
+ ${socLine('Новая вероятность, прежнее число',debateVote(m.old_draw<m.new_chance))}
+ ${socLine('Прежняя вероятность, новое число',debateVote(m.new_draw<m.old_chance))}
+ ${history?'':socLine('Первое внесение в '+d.year+' году',debateVote(m.freshVote))}
+ <small>Значение ниже вероятности даёт «за». При равенстве получается «против». Проверяем до округления.</small></div>
+ <div><h3>Почему изменилась вероятность</h3>
+ <div class="debateBars">${rows.map(([k,label])=>`<div><span>${label}</span><div><i class="${m[k]<0?'down':'up'}" style="width:${50*Math.abs(m[k])/max}%"></i></div><b>${socDiff(m[k],3)}</b></div>`).join('')}</div>
+ ${socLine('Итого, п. п.',socDiff((m.new_chance-m.old_chance)*100,3))}
+ <small>Вклад в оценку дан в процентных пунктах. Один фактор может усилить другой или компенсировать его.</small></div></div></div>`
+}
+function socDebate(o,i){
+ const s=socState,rounds=o.debate||[],votes=o.paths.voted.rows.map(r=>r.politics).filter(v=>v.formal)
+ const heading='<div class="spread socSub"><h2>После отказа</h2>'+socGoto('election',i,'Ход голосования')+'</div>'
+ const c=o.scope.conditions
+ const actions=fixed||s.dirty?'':`<div class="socExamples">
+ <button onclick="debateCompare('discipline')">Сравнить ${c.discipline?'без партийной дисциплины':'с дисциплиной 65%'}</button>
+ <button onclick="debateCompare('agenda')">Сравнить ${c.agenda?'без исполнения инициатив депутатов':'с исполнением инициатив депутатов'}</button></div>`
+ if(!rounds.length){
+  const reason=!votes.length?'Голосования по проекту не было.':votes[0].passed?'Проект приняли при первом голосовании в '+votes[0].year+' году.':
+   'Проект отклонили в '+votes[0].year+' году. До конца расчёта или истечения срока проекта повторного голосования не было.'
+  return heading+`<section class="card"><h3>Нет пары голосований</h3><p>${reason}</p>${actions}</section>`
+ }
+ const d=rounds.find(r=>r.year===i+2026)||rounds[0]
+ const history=s.debateKind==='history',r=history?d.history:d.repeat
+ const positions=!!s.debatePositions
+ const members=r.changes.filter(m=>debateCast(m)!==positions)
+ const pick=members.find(m=>m.person===s.debatePerson)||members.find(m=>m.freshVote!=null&&m.freshVote!==m.new_yes)||members[0]
+ const stage=history?debateOutcome(d.freshPassed,d.freshStop):'Отказ · '+esc(d.previousStop)
+ const before=history?'Первое внесение в '+d.year:d.previous
+ return heading+`<section class="card">
+ <div class="spread"><h2>Кто изменил голос</h2><div class="socExamples">
+ <button onclick="debateFile()">Поимённо · CSV</button>
+ <button onclick="debateTotals(socState.out.debate.map(event=>({seed:socState.out.scope.seed,plan:'voted',event})))">Все повторы · CSV</button></div></div>
+ <div class="socTerm">${rounds.map(x=>`<button aria-pressed="${d===x}" onclick="socYear(${x.year-2026})">${x.previous} → ${x.year} · ${x.passed?'принят':'отказ'}</button>`).join('')}</div>
+ <div class="socMode"><button aria-pressed="${!history}" onclick="socState.debateKind='repeat';socRender()">Между голосованиями</button>
+ <button aria-pressed="${history}" onclick="socState.debateKind='history';socRender()">Если внести впервые в ${d.year} году</button></div>
+ <p>${history?'Слева расчёт для ветки, где проект до этого года не появлялся. Справа повторное голосование. Проект, дата и случайное число для каждого человека совпадают. История выборов, состав парламента и условия жизни могут отличаться.':'Сравниваем два последовательных голосования в ветке «С голосованием». За это время могли измениться условия жизни, состав парламента и случайные числа.'}</p>
+ ${!history&&!d.sameTerms?'<p class="note warn">Между голосованиями изменились обсуждаемые параметры проекта по расписанию. Сравнение включает это изменение.</p>':''}
+ <div class="socGrid">${socLine(before,stage)}${socLine((history?'Повторное внесение · ':'')+d.year,debateOutcome(d.passed,d.stop))}</div>
+ <div class="socStats">${socCard('Голосовали оба раза',r.matched,'Сопоставлены по номеру жителя')}
+ ${socCard('Сменили голос',r.changed,'На «за» · '+r.toYes+' / на «против» · '+r.toNo)}
+ ${socCard('Добавилось голосующих',r.entered,'Из них новых в парламенте · '+r.newMembers)}
+ ${socCard('Перестали голосовать',r.exited,'Покинули парламент · '+r.formerMembers)}</div>
+ ${socLine('Голосов «за» среди участников',r.previousYes+' → '+r.yes)}
+ ${socLine('За счёт смены голоса / состава голосующих',socDiff(r.toYes-r.toNo)+' / '+socDiff(r.enteredYes-r.exitedYes))}
+ <small>Член комитета учитывается один раз. В подсчёт входят депутаты и сенаторы только на достигнутых этапах. Состав голосующих меняется также из-за этапа отказа. Для принятия проекта нужен отдельный результат каждой стадии.</small>
+ ${!history?`<p>Из ${r.changed} сменивших голос на первом внесении в ${d.year} году могли бы проголосовать ${d.tested}. У ${d.different} из них голос отличался бы от повторного. Для остальных, кто не участвовал в контрольном голосовании, сравнение недоступно.</p>`:''}
+ ${actions}</section>
+ <section class="card"><h2>${positions?'Изменения расчётных позиций':'Изменения голосов поимённо'}</h2>
+ <div class="socTerm"><button aria-pressed="${!positions}" onclick="socState.debatePositions=false;socRender()">Голосовали оба раза · ${r.changed}</button>
+ <button aria-pressed="${positions}" onclick="socState.debatePositions=true;socRender()">Хотя бы один этап не достигнут · ${r.changedPositions-r.changed}</button></div>
+ ${positions?'<p>Это расчётные позиции одних и тех же людей. В итог смены голосов они не включены.</p>':`<div class="socKey">${Object.entries(debateReasons).map(([k,[label]])=>`<span>${label} · <b>${r[k]}</b></span>`).join('')}</div>`}
+ ${pick?`<label>Выбрать участника <select aria-label="Участник повторного голосования" onchange="socState.debatePerson=Number(this.value);socRender()">${members.map(m=>`<option value="${m.person}" ${m===pick?'selected':''}>№${m.person} · ${debateVote(m.old_yes)} → ${debateVote(m.new_yes)} · ${debateReasons[m.reason][0]}</option>`).join('')}</select></label>
+ ${debatePerson(o,d,pick,history)}`:`<p>${positions?'Других изменений позиции нет.':r.matched?'У сопоставимых участников голос не менялся.':'Нет участников, голосовавших в обоих вариантах.'}</p>`}
+ </section>`
+}
 function socParliament(o,i){
  const s=socState,rows=o.paths[s.track].rows,v=rows[i].politics,a=v.initiative,enabled=o.scope.conditions.agenda
  const voters=v.roster,chairs=v.house.reduce((x,y)=>x+y,0),senators=v.senate.reduce((x,y)=>x+y,0)
@@ -593,6 +714,7 @@ function socParliament(o,i){
  <small>При расчёте для этого жителя выпало ${socNum(m.draw,2)} из 100. Значение ниже вероятности даёт позицию «за».</small>`}
  <div class="socTerm">${rows.map((r,j)=>r.politics.roster.some(x=>x.person===m.person)?`<button aria-label="Житель №${m.person} в ${r.year} году" aria-pressed="${j===i}" onclick="socState.member=${m.person};socYear(${j})">${r.year}</button>`:'').join('')}</div></div>`
  return `<div class="spread socSub"><h2>Парламент · ${v.year}</h2>${socTrack()}</div>
+ ${o.debate?.length?socGoto('debate',i,'Кто сменил голос после отказа'):''}
  <section class="socGrid">
  <div class="card socVote"><div class="spread"><span class="eyebrow">${enabled?'Решение по инициативе':'Пробное голосование'}</span>${a?`<span class="socSignal ${a.passed?'good':''}">${status(a)}</span>`:''}</div>
  ${a?`<h2>${renewal?'Продление · ':''}${socMeasure(o,a.key)}</h2><p>${focus} · ${o.parties[a.party]} · ${socDistrict(o,a.district)}</p>
@@ -917,10 +1039,11 @@ const courtMetrics={
  falseAcquittals:'Оправданы виновные',wrongFines:'Взыскано с невиновных, $',delayYears:'Сумма сроков до решения, лет',
  restitutionDue:'Назначено к возврату, $',fineDue:'Назначено штрафов, $',uncollected:'Не взыскано, $',courtBans:'Запреты на контракты по суду'
 }
-function courtPreset(){
+function courtPreset(afterRejection=false){
  const s=socInit()
  if(s.loading||fixed)return
  s.conditions={...socInitial(),...foundationPreset,incomeLink:100,careMode:4,outlook:2,courtMode:2}
+ s.debateSettings=afterRejection?s.conditions:null
  s.years=6;s.open=true;s.dirty=true;s.error=''
  socView()
 }
