@@ -131,6 +131,7 @@ def main():
             invoke("-m", "tools.society_justice")
             invoke("-m", "tools.society_debate")
             invoke("-m", "tools.society_relief")
+            invoke("-m", "tools.society_applications")
             invoke("-m", "policylab.state.server", "--report")
         else:
             invoke("-m", "policylab", "demo", "--households", "10000", "--seed", "42", "--out", "runs/demo")

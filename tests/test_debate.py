@@ -18,7 +18,7 @@ from policylab.society.settings import INITIAL
 from tools import society_debate as study
 from tools.society_families import opening
 
-PUBLISHED = Path(__file__).resolve().parents[1]/"docs/review-0.36/debate"
+PUBLISHED = Path(__file__).resolve().parents[1]/"docs/review-0.37/debate"
 CHANNELS = DEFAULTS["channels"]
 
 

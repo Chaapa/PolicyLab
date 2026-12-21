@@ -19,7 +19,7 @@ from policylab.society.series import replicate,validate
 from policylab.society.service import experiment
 from tools import society_relief as study
 
-PUBLISHED = Path(__file__).parents[1]/"docs/review-0.36"
+PUBLISHED = Path(__file__).parents[1]/"docs/review-0.37/relief"
 TEXT = "Компенсировать аренду сверх 30% дохода семьи до $300 в месяц."
 
 

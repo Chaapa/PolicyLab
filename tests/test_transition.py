@@ -25,7 +25,7 @@ from tools.society_transition import verify, read, check_pairs, stability
 from tools.transition_panel import groups
 from tools.transition_rent import attribute, verify as verify_rent
 
-PUBLISHED = Path(__file__).resolve().parents[1]/"docs/review-0.36/income"
+PUBLISHED = Path(__file__).resolve().parents[1]/"docs/review-0.37/income"
 
 
 @pytest.mark.parametrize("bad",[-1,101,True,50.0,"100"])

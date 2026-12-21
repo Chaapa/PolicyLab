@@ -12,7 +12,7 @@ from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile
 
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "PolicyLab-0.36-Windows.zip"
+OUT = ROOT / "PolicyLab-0.37-Windows.zip"
 CO = Path("data/regions/US/CO")
 SOURCES = {
     "policylab": {".py", ".csv", ".css"},
@@ -124,8 +124,10 @@ def verify_society():
     from tools.society_justice import verify as verify_justice
     from tools.society_debate import verify as verify_debate
     from tools.society_relief import verify as verify_relief
-    published = ROOT/"docs"/"review-0.36"
-    verify_relief(published)
+    from tools.society_applications import verify as verify_applications
+    published = ROOT/"docs"/"review-0.37"
+    verify_applications(published)
+    verify_relief(published/"relief")
     verify_debate(published/"debate")
     verify_justice(published/"justice")
     verify_outlook(published/"outlook")
