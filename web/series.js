@@ -8,6 +8,11 @@ const repMetrics={...courtMetrics,...outlookMetrics,trainees:'Оплатили �
  debt:'Ипотечный долг, $',publicDebt:'Долг бюджета, $',rentMean:'Средняя аренда, $',aid:'Выплаты, $',tax:'Подоходный налог, $',
  rentClaim:'Компенсация аренды начислена, $',rentAid:'Компенсация аренды выплачена, $',rentDenied:'Сокращение компенсации бюджетом, $',
  rentEligible:'Семьи с начислением за аренду',rentFunded:'Получили компенсацию аренды',rentCovered:'Покрыто всё превышение, семей',
+ rentQualified:'Подходят по условиям аренды',rentPotential:'По формуле до подачи заявления, $',rentApplicants:'Поступило заявлений',
+ rentUnfiled:'Подходят, но не подали',rentReviewed:'Рассмотрено заявлений',rentRefused:'Отказов по заявлениям',
+ rentWaiting:'Очередь на конец года',rentDeparted:'Закрыто при выбытии семей',rentCancelled:'Закрыто при отмене приёма',
+ rentLate:'Решений по заявкам прошлых лет',rentIncomeChanged:'До решения изменился доход',rentUnitChanged:'До решения сменили жильё',
+ rentIncomplete:'Отказов из-за неполных документов',
  divorces:'Разводы',supportPaid:'Алименты, $',careCost:'Опека, $',crimes:'Нарушения',defaults:'Взыскания жилья',built:'Построено за год',
  investorDebt:'Долг жилищных компаний, $',investorIssued:'Кредиты под залог, $',investorLoss:'Потери фонда компаний, $',
  investorSeized:'Взыскано у компаний',newSold:'Продано новостроек',housingGain:'Переоценка жилья, $',
@@ -60,7 +65,7 @@ const repWorking=()=>['running','pausing'].includes(repState.task?.status)
 const repHere=()=>page===23&&repState.view!=='one'&&$('#repPane')
 function repRentTerms(c){
  if(c.key!=='rent_aid')return ''
- return ' $/мес. сверх '+(c.burden??30)+'%'+(c.below?' · доход ниже $'+c.below:'')+(c.taper!=null?' · снижение с $'+c.taper:'')
+ return ' $/мес. сверх '+(c.burden??30)+'%'+(c.below?' · доход ниже $'+c.below:'')+(c.taper!=null?' · снижение с $'+c.taper:'')+' · '+rentProcedure(c)
 }
 const repName=d=>'text' in d?(d.text||'Текст не задан'):d.law.clauses.map(c=>`${socState.catalog?.instruments?.[c.key]?.label||c.key} ${c.value}${repRentTerms(c)}${c.phase?' · '+c.phase+' '+socYears(c.phase):''}${c.start?' с '+c.start:''}${c.end?' до '+c.end:''}`).join(' + ')
 async function repEnter(view){
@@ -456,8 +461,9 @@ function repExport(kind){
  if(kind==='detail'){
   const d=x.detail
   for(const yr of d.years)for(const side of ['left','right']){
-    const {balance,...values}=yr[side]||{}
+    const {balance,rentApplication,...values}=yr[side]||{}
     const row={seed:d.seed,household:d.focus,year:yr.year,path:d[side],live:yr[side]!=null,...values}
+    for(const [k,v] of Object.entries(rentApplication||{}))row['application_'+k]=v
     if(balance){
      row.opening=balance.opening
      row.change=balance.change

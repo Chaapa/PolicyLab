@@ -132,6 +132,7 @@ function lifeMoney(o,r,rows){
  </section>
  ${b?lifeBridge(b):'<section class="card">У выбранной семьи в этом году нет отдельного бюджета. Ниже показаны доступные годы.</section>'}
  ${pick==='focus'&&lifeTarget(r)?.rentAid?`<section class="card"><div class="spread"><h3>Компенсация аренды в составе выплат</h3>${socGoto('execution',s.index,'К расчёту компенсации')}</div>
+ ${rentApplication(lifeTarget(r).rentAid)}
  ${socLine('Начислено',socCash(lifeTarget(r).rentAid.claim))}
  ${socLine('Выплачено семье',socCash(lifeTarget(r).rentAid.paid))}
  <small>Эта сумма уже входит в строку «Выплаты штата».</small></section>`:''}
@@ -249,6 +250,7 @@ function lifeExport(mode){
    }else{
     const row={...head,household:b?.household,active:b?.active,opening:b?.opening,change:b?.change,closing:b?.closing}
     if(t?.rentAid)Object.assign(row,{rentContract:t.rentAid.annual,rentGap:t.rentAid.gap,rentClaim:t.rentAid.claim,rentAid:t.rentAid.paid})
+    for(const [k,v] of Object.entries(t?.rentAid?.application||{}))row['application_'+k]=v
     for(const field of ['start','end','flows'])for(const [k,v] of Object.entries(b?.[field]||{}))row[field+'_'+k]=v
     rows.push(row)
    }

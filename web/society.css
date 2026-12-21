@@ -139,7 +139,9 @@
 .rentBar{display:flex;height:14px;border-radius:4px;overflow:hidden;margin:12px 0}
 .rentBar span:first-child{background-color:#087e71}
 .rentBar span:nth-child(2){background:#bc6227}
-.rentBar span:nth-child(3){background:#9eafbf}
+.rentBar span:nth-child(3){background:#7162ab}
+.rentBar span:last-child{background:#9eafbf}
+.rentBar:has(span:nth-child(4))+.socLine+.socLine+.socLine strong{color:#655498}
 .rentBar+.socLine strong{color:#087267}
 .rentBar+.socLine+.socLine strong{color:#984413}
 .rentSplit .socLine{flex-wrap:wrap;gap:4px 14px}
