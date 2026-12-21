@@ -66,6 +66,11 @@ CATALOG = {
         ("Арендаторы", "Арендодатели", "Корпорации"),
         (("38-12-702","Периодичность пересмотра платы"),
          ("38-12-301","Разграничение местных и штатных мер"))),
+    "rent_aid": Instrument("Компенсация аренды", "housing", "$/мес. на семью", 1, 3000, 0,
+        "Выплатить семье из бюджета часть годовой аренды сверх заданной доли дохода до налогов. "
+        "Предел равен 12 месячным лимитам. Договор проверяется до сделок с жильём. При нехватке средств выплату сокращают.",
+        ("Арендаторы","Бюджет штата","Налогоплательщики"),
+        (("38-12-502","Проверить понятия найма жилья"),("26-2-104","Сопоставить с программами социальной помощи"))),
     "wage": Instrument("Минимальная ставка", "work", "$/ч", 0, 5000, BASE.wage,
         "Применить к оплате работающих в годовом расчёте при 1 800 часах. Более дорогой найм снижает вероятность занятости.",
         ("Работники", "Работодатели", "Профсоюз"), (("Art. XVIII §15","Проверить конституционный минимум и индексацию"),)),
@@ -114,6 +119,9 @@ TO = r"(?: до| на уровне| в размере| at| of| to| =)? "
 USD = r"\$? ?#(?: ?(?:доллар(?:ов|а)?|usd|\$|dollars?))?"
 MONTH = r"(?: (?:в месяц|ежемесячно|per month|monthly|a month)|/мес|/month)?"
 PAY = r"(?:(?:ввести |установить )?(?:выплату |пособие )?|выплачивать |платить |pay |give )"
+RENT_AID = re.compile(
+    r"(?:компенсировать аренду сверх|cover rent above) (\d+) ?% "
+    r"(?:дохода семьи до|of household income up to) \$?(\d+) (?:в месяц|per month)")
 PATTERNS = {
     "crosscheck": (RATE+r"(?:сверку доходов и закупок|cross-check rate)"+TO+r"# ?%",),
     "debar": (r"(?:отстранить подрядчиков от госзакупок на|exclude contractors from procurement for) # (?:лет|года?|years?)",),
@@ -293,7 +301,19 @@ def analyze(text):
         phase = re.fullmatch(r"(.+?) (?:за|over) (\d+) (?:лет|года?|years?)",clause)
         core = (qualifier or phase)[1] if qualifier or phase else clause
         group = re.fullmatch(r"(.+?) (?:с учетом общего контроля|under common control)",core)
-        key, value = recognize(group[1] if group else core)
+        relief = RENT_AID.fullmatch(core)
+        if relief:
+            share,value = map(int,relief.groups())
+            error = value_error("rent_aid",value)
+            if share>100:
+                key,value = None,"Доля дохода семьи должна быть от 0 до 100%."
+            elif error:
+                key,value = None,error
+            else:
+                key = "rent_aid"
+                modifiers["rent_aid_target"] = {"burden":share}
+        else:
+            key, value = recognize(group[1] if group else core)
         if group:
             if key!="cap":
                 key, value = None, "Общий контроль применяется к лимиту жилья на компании."
@@ -301,7 +321,7 @@ def analyze(text):
                 modifiers["consolidated"] = True
         if qualifier:
             limit = int(qualifier[2])
-            if key not in ("child","senior","dividend") or not 1<=limit<=1000000:
+            if key not in ("child","senior","dividend","rent_aid") or not 1<=limit<=1000000:
                 key, value = None, "Месячный порог применяется к выплатам и должен быть от $1 до $1 000 000."
             else:
                 modifiers[key+"_below"] = limit

@@ -15,6 +15,7 @@ from .court import FIELDS as COURT
 from .debate import summary as debate_summary
 from .law import compile_law, from_text
 from .property import SELF, FREE
+from .rent_aid import TOTALS as RENT_AID
 from .service import DEFAULTS, PAIRS, PATHS, calculate
 from .settings import Conditions, model_id
 
@@ -44,8 +45,8 @@ CARE = ("careStaff","careStaffHours","carePayroll","careInputs","careSurplus","c
         "carePublic","careUnused","careDiscount","careExpansion","careAdded","careHelped","careShortHomes","careNoRequest")
 OUTLOOK = ("forecastPeople","forecastHours","observedHours","forecastError","courseAtRisk",
            "reconsidered","choseWork","careAdjusted","careMoved")
-OPTIONAL = frozenset(CARE+OUTLOOK+COURT)
-TOTALS += CARE+OUTLOOK+COURT+("trainees",)
+OPTIONAL = frozenset(CARE+OUTLOOK+COURT+RENT_AID)
+TOTALS += CARE+OUTLOOK+COURT+RENT_AID+("trainees",)
 MODES = {"single":1, "laws":2, "assumptions":2}
 
 
@@ -159,6 +160,7 @@ def household(f,index,year,wealth):
         record.update(tax=int(h.assessed[index]),aid=int(f.grants[index]),purchase=int(f.purchase[index]),
                       borrowed=int(f.borrowed[index]),rent=int(b.rent_paid[index]),
                       principal=int(b.principal_paid[index]),balance=f.book.record(index))
+        record["rentAid"] = int(f.rent_paid_aid[index]) if f.rent_paid_aid is not None else 0
     return record
 
 

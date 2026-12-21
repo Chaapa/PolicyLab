@@ -17,6 +17,7 @@ from .families import Families
 from .choices import PLANS
 from .settings import Conditions, INITIAL, model_id
 from .politics import CHANNELS, PARTIES, Politics
+from .rent_aid import TOTALS as RENT_AID
 from .ownership import exposure
 
 DEFAULT_YEARS = 20
@@ -48,6 +49,7 @@ def calculate(run,proposal,*,years,follow,branch,channels,details=True,condition
     population.inspect = inspect
     start,end = proposal.get("start",2027),proposal.get("end")
     clauses = (proposal.get("law") or from_text(proposal))["clauses"]
+    has_rent_aid = any(c["key"]=="rent_aid" for c in clauses)
     authority = Politics()
     passed = None
     paths = {}
@@ -78,6 +80,8 @@ def calculate(run,proposal,*,years,follow,branch,channels,details=True,condition
                         cap_clause = clause
                 households.year(year,{**laws,**applied})
             row = households.history[-1]
+            if has_rent_aid and year>2026 and "rent_aid" not in applied:
+                row.update(dict.fromkeys(RENT_AID,0))
             row["active"] = active
             vote = ((path=="voted" and effective is None) or (path=="law" and year==2026))
             vote = vote and (year-2026)%2==0 and (end is None or year<end)

@@ -45,7 +45,7 @@ def allocation(priority, requested, ceiling, taxes, target):
 
 
 def transfers(family,tax,parts,benefits,rng,audit=None):
-    """Scale this year's appropriations together before any recipient spends them."""
+    """Replace claims in parts with funded amounts before recipients spend them."""
     cfg = family.conditions
     requested = sum(int(a.sum()) for a in parts.values())
     taxes = int(tax.sum())
@@ -59,7 +59,7 @@ def transfers(family,tax,parts,benefits,rng,audit=None):
         claims = np.stack(list(parts.values()))
         order = np.concatenate([rng.get(family.h.key,"appropriation "+name,2**40) for name in parts])
         awards = apportion(authorized,claims.ravel(),order).reshape(claims.shape)
-        parts = dict(zip(parts,awards,strict=True))
+        parts.update(zip(parts,awards,strict=True))
     grant = np.zeros_like(tax)
     for name,value in parts.items():
         grant += value

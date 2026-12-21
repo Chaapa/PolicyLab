@@ -13,7 +13,7 @@ from .integrity import Integrity
 from .choices import Decisions, initialize
 from .enterprises import Enterprises
 from .accounts import reconcile
-from . import income, funding, planning, wallets, goals
+from . import income, funding, planning, wallets, goals, rent_aid
 from .ledger import YearBook
 from .audit import warnings
 
@@ -89,6 +89,7 @@ class Families:
         self.industrial = int(np.maximum(0,self.plants.f.capital+self.plants.f.machines-self.plants.f.loan).sum()//100)
         self.wallets = wallets.Wallets(self) if conditions.accountLimit else None
         self.calendar = self.book = self.inspect = None
+        self.rent_assessment = self.rent_paid_aid = None
         self.trace_home = follow-1
         self.subject = int(head[follow-1])
 
@@ -306,10 +307,20 @@ class Families:
             paid = count_target*rate
             benefits[key] = dict(people=int(count_target[rate>0].sum()),homes=int((paid>0).sum()),amount=int(paid.sum()))
             parts[key] = paid
+        self.rent_assessment = self.rent_paid_aid = None
+        if "rent_aid" in rules:
+            self.rent_assessment = rent_aid.assess(self,rules)
+            claim = self.rent_assessment.claim
+            parts["rent_aid"] = claim
+            benefits["rent_aid"] = dict(people=int((h.kids+h.adults)[claim>0].sum()),
+                                        homes=int((claim>0).sum()),amount=int(claim.sum()))
         extra,levy = self.economy.formulas(h,p,self.units,seniors,wages)
         parts["program"] = extra
         tax += np.minimum(levy,np.minimum(h.gross-tax,h.cash+h.gross-tax-self.plants.spending))
         grant,authorization = funding.transfers(self,tax,parts,benefits,rng,rules.get("audit"))
+        if self.rent_assessment is not None:
+            self.rent_paid_aid = parts["rent_aid"]
+            authorization.update(self.rent_assessment.settle(self.rent_paid_aid))
         h.assessed = tax
         self.grants = grant
         h.cash += h.gross-tax+grant-self.plants.spending
@@ -474,6 +485,8 @@ class Families:
             i = self.inspect-1
             events["inspected"] = self.book.record(i)
             if events["inspected"] and h.live[i]:
+                if self.rent_assessment is not None:
+                    events["inspected"]["rentAid"] = self.rent_assessment.record(i,self.rent_paid_aid)
                 if self.calendar:
                     events["inspected"]["calendar"] = self.calendar.profile(self,i)
                 if self.wallets:
@@ -526,6 +539,8 @@ class Families:
                 profile["accounts"] = self.wallets.profile(focus)
             if self.book:
                 profile["balance"] = self.book.record(focus)
+            if self.rent_assessment is not None:
+                profile["rentAid"] = self.rent_assessment.record(focus,self.rent_paid_aid)
             if self.calendar:
                 profile["calendar"] = self.calendar.profile(self,focus)
         portfolios = b.portfolios()

@@ -441,6 +441,33 @@ def credit(previous,r):
                     and b["coupon"]*100==b["priorNotes"]*4 and 0<=b["recovery"]<=b["losses"] for b in banks))
 
 
+def rent_aid_balances(r):
+    b = r["benefits"].get("rent_aid")
+    a = r.get("rentAssessment")
+    if b is None:
+        return a is None and not any(r.get(k,0) for k in (
+            "rentClaim","rentAid","rentDenied","rentEligible","rentFunded","rentCovered"))
+    if not a:
+        return False
+    records = [a["example"],*(item.get("rentAid") for item in (r.get("profile"),r.get("inspected")) if item)]
+    for item in records:
+        if item is None:
+            continue
+        due = max(0,item["annual"]-(item["gross"]*a["share"]+99)//100)
+        if not (item["share"]==a["share"] and (item["tenant"] or not item["annual"])
+                and 0<=item["ceiling"]<=a["maximum"] and item["gap"]==due
+                and 0<=item["paid"]<=item["claim"]==min(due,item["ceiling"])):
+            return False
+    return (0<=a["share"]<=100 and 0<a["maximum"]<=36000
+            and bool(a["example"])==bool(r["rentEligible"])
+            and 0<=r["rentCovered"]<=r["rentFunded"]==b["fundedHomes"]<=r["rentEligible"]==b["homes"]
+            <=a["burdened"]<=a["tenants"]<=r["homes"] and b["homes"]<=b["people"]<=r["population"]
+            and r["rentFunded"]<=r["rentAid"]==b["amount"]<=r["aid"]
+            and 0<=r["rentDenied"]<=r["aidDenied"]
+            and r["rentClaim"]==b["requested"]==r["rentAid"]+r["rentDenied"]<=a["gap"]
+            and r["rentEligible"]<=r["rentClaim"]<=a["maximum"]*r["rentEligible"])
+
+
 def check_year(previous,r,layout):
     firms = r["firms"]
     portfolios = Counter()
@@ -512,6 +539,7 @@ def check_year(previous,r,layout):
                and len(set(m["seat"] for m in roster))==len(roster)
                and all(1<=m["seat"]<=layout.house+layout.senate+1 for m in roster)),
         execution=(r["active"]==any(e["state"]=="active" for e in recorded["execution"])
+                   and rent_aid_balances(r)
                    and sum(b["amount"] for b in r["benefits"].values())<=r["aid"]),
     )
     for v,key in ((recorded,"yes"),(recorded["initiative"],"initiative")):

@@ -6,7 +6,8 @@ from ..state.library import LANDING
 from .bills import CATALOG, description, factor, referendum, sources, value_error
 from .property import FREE, SELF
 
-BENEFITS = ("child","senior","dividend")
+BENEFITS = ("child","senior","dividend","rent_aid")
+DEFAULT_BURDEN = 30
 METRICS = {
     "stress": ("Семьи с недоплатой","%"),
     "vacancy": ("Свободное жильё","%"),
@@ -49,6 +50,10 @@ def validate(row,layout):
     allowed = {"key","value","start","end","when"}
     if key in BENEFITS:
         allowed.update(("below","taper","district","tenure"))
+    if key=="rent_aid":
+        allowed.remove("tenure")
+        allowed.add("burden")
+        integer(row.get("burden",DEFAULT_BURDEN),0,100,"Доля дохода семьи в процентах")
     if key=="cap":
         allowed.update(("phase","basis"))
     if set(row)-allowed:
@@ -97,6 +102,8 @@ def settings(c):
     if "below" in c:
         rules[key+"_below"] = c["below"]
     target = {k:c[k] for k in ("district","tenure","taper") if k in c}
+    if key=="rent_aid":
+        target["burden"] = c.get("burden",DEFAULT_BURDEN)
     if target:
         rules[key+"_target"] = target
     return rules
@@ -155,6 +162,8 @@ def from_text(proposal):
             c["end"] = proposal["end"]
         if k+"_below" in proposal["rules"]:
             c["below"] = proposal["rules"][k+"_below"]
+        if k=="rent_aid":
+            c["burden"] = proposal["rules"]["rent_aid_target"]["burden"]
         if k=="cap" and proposal["rules"].get("consolidated"):
             c["basis"] = "controller"
         if k=="cap" and "phase" in proposal["rules"]:
@@ -209,7 +218,7 @@ def resolve(clauses,year,effective,prior):
 
 
 def awards(family,rules,key):
-    """Whole dollars per person and year, before applying the recipient count."""
+    """Whole dollars per year, per recipient or per family for the rent ceiling."""
     h = family.h
     result = np.full(len(h.live),rules[key]*12,dtype=np.int64)
     target = rules.get(key+"_target",{})

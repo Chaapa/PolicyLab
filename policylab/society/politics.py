@@ -11,6 +11,7 @@ from .assembly import PARTIES, Slates, seats
 from .agenda import nominate
 from .debate import ballot
 from .law import awards
+from .rent_aid import assess
 from .ownership import portfolio, declared, totals
 
 CHANNELS = ("campaign","lobby","media","union")
@@ -100,6 +101,12 @@ def stakes(family,terms,idx):
             size = max(.1,1-v/(len(idx)*30+1))
             scale += (.09-.2*(h.business[home]>0))*size
             actor += np.array([.52,-.4,-1,-1,.27,-.67])*size
+        elif k=="rent_aid":
+            # Use current contracts and income, never the future appropriation.
+            weight = np.minimum(1,assess(family,terms).claim[home]/3600)
+            size = min(1,v/300)
+            scale += .41*weight-.10*size
+            actor += np.array([.78,.73,-.35,-.65,-.27,.14])*size
         elif k in ("child","senior","dividend"):
             size = min(1,v/300)
             eligible = {"child":h.kids[home]>0,"senior":p.age[idx]>=65,"dividend":np.ones(len(idx),bool)}[k]
@@ -168,7 +175,7 @@ class Politics:
         if "rent_growth" in rules:
             exposed = (b.rent[h.unit[home]]*12 > h.gross[home]*.30) & renter
             base += .09*exposed*(rules["rent_growth"]<330)
-        if active and any(k in (rules if applied is None else applied) for k in ("child","senior","dividend","income","wage")):
+        if active and any(k in (rules if applied is None else applied) for k in ("child","senior","dividend","rent_aid","income","wage")):
             base += np.where(h.stress[home],-.09,.02)*np.minimum(1,np.abs(delta)*5)
         scandals = family.oversight.scandals.copy()
         inertia = .17+.36*p.habit[idx]/100
