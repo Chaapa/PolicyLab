@@ -12,6 +12,7 @@ from ..state.programs import compile_rules
 from ..state.regions import ACTIVE
 from .bills import analyze
 from .court import FIELDS as COURT
+from .debate import summary as debate_summary
 from .law import compile_law, from_text
 from .property import SELF, FREE
 from .service import DEFAULTS, PAIRS, PATHS, calculate
@@ -205,6 +206,7 @@ def replicate(spec,seed,progress=None,*,detail=None,focus=None):
     snapshots={}
     masks=None
     dates={}
+    debate={}
     checks=0
     for letter,plan in zip("AB",spec["plans"]):
         def observe(path,f,row):
@@ -219,6 +221,7 @@ def replicate(spec,seed,progress=None,*,detail=None,focus=None):
                          branch=branch,channels=plan["channels"],details=False,
                          conditions=Conditions(**plan["conditions"]),observe=observe)
         voted=result["paths"]["voted"]
+        debate[letter]=debate_summary(result["debate"])
         dates[letter]=dict(approved=result["approved"],effective=result["effective"],
                            applied=voted["firstApplied"],votes=[r["year"] for r in voted["rows"] if r["politics"]["formal"]])
         checks+=sum(p["audit"]["total"] for p in result["paths"].values())
@@ -233,4 +236,4 @@ def replicate(spec,seed,progress=None,*,detail=None,focus=None):
     for name,(left,right) in pairs.items():
         panels[name]=[difference(a,b,masks) for a,b in zip(snapshots[left],snapshots[right],strict=True)]
     return dict(seed=seed,groups={k:int(m.sum()) for k,m in masks.items()},dates=dates,checks=checks,
-                panels=panels)
+                panels=panels,debate=debate)

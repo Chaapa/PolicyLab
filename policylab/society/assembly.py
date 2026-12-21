@@ -6,6 +6,8 @@ from .choices import CIVIC
 from .property import count
 
 PARTIES = ("Солидарность","Соседи","Свободный рынок")
+DISTRICT_WEIGHT = .49
+PERSONAL_WEIGHT = .39
 
 
 def seats(votes, places):
@@ -137,7 +139,7 @@ class Delegation:
         personal = opinion[self.row]
         party = line*discipline/100
         payment = self.bribed*illicit
-        probability = np.clip(.50+.49*(mandate-.5)+.39*(personal-.5)+party+pressure+payment,0.,1.)
+        probability = np.clip(.50+DISTRICT_WEIGHT*(mandate-.5)+PERSONAL_WEIGHT*(personal-.5)+party+pressure+payment,0.,1.)
         if sponsor is not None:
             probability[self.ids==sponsor] = 1.
         draw = rng.get(self.ids,"roll call "+key,10000)/10000

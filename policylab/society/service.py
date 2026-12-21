@@ -11,6 +11,7 @@ from ..state.policy import BASE
 from .bills import EXAMPLE, CATALOG, analyze
 from .agenda import AMENDMENTS
 from .audit import review
+from .debate import report as debate_report
 from .law import catalog, compile_law, discussed, from_text, resolve
 from .families import Families
 from .choices import PLANS
@@ -50,8 +51,10 @@ def calculate(run,proposal,*,years,follow,branch,channels,details=True,condition
     authority = Politics()
     passed = None
     paths = {}
+    ballots,fresh = [],{}
     # Start with an unaltered December journal, including in the adoption scenario.
     for path in PATHS:
+        retries = {v["year"] for v in ballots[1:]} if path=="absent" else set()
         households, assembly = deepcopy(population),deepcopy(authority)
         if details:
             from .titles import Titles
@@ -79,11 +82,18 @@ def calculate(run,proposal,*,years,follow,branch,channels,details=True,condition
             vote = ((path=="voted" and effective is None) or (path=="law" and year==2026))
             vote = vote and (year-2026)%2==0 and (end is None or year<end)
             # Voters see the schedule under discussion, campaigns obey only law in force.
-            debate = None if path=="absent" else proposal
+            retry = year in retries
+            debate = proposal if path!="absent" or retry else None
             if debate and proposal.get("structured"):
                 debate = dict(proposal,rules=discussed(clauses,year))
+            if retry:
+                # Introduce the same measure for the first time on this date, then
+                # let the actual no-proposal world continue without learning it.
+                fresh[year] = assembly.session(households,debate,year,channels,preview=True)
+                debate = None
+            formal = vote and path=="voted"
             politics = assembly.session(households,debate,year,channels,active,details and vote,
-                                        formal=vote and path=="voted",applied=applied)
+                                        formal=formal,applied=applied,observe_vote=ballots.append if formal else None)
             if path=="voted" and vote and politics["passed"]:
                 effective = passed = min(max(c.get("start",2027),year+1) for c in clauses
                                          if c.get("end",2077)>year)
@@ -104,7 +114,8 @@ def calculate(run,proposal,*,years,follow,branch,channels,details=True,condition
     threshold = proposal["rules"].get("cap")
     approved = next((r["year"] for r in paths["voted"]["rows"]
                      if r["politics"]["formal"] and r["politics"]["passed"]),None)
-    return dict(proposal=proposal,paths=paths,comparisons=comparisons(paths),introduced=2026,approved=approved,
+    return dict(proposal=proposal,paths=paths,comparisons=comparisons(paths),debate=debate_report(ballots,fresh),
+                introduced=2026,approved=approved,
                 catalog=catalog(run.layout),effective=passed,parties=PARTIES,plans=PLANS,
                 amendments={k:dict(value=v,label=CATALOG[k].label,unit=CATALOG[k].unit) for k,v in AMENDMENTS.items()},
                 scope=dict(region=ACTIVE.code,name=ACTIVE.name,layout=asdict(run.layout),seed=run.cfg.seed,homes=run.cfg.households,people=first["population"],follow=follow,

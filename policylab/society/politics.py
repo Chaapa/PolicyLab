@@ -9,6 +9,7 @@ from .property import SELF, FREE, count
 from .choices import CIVIC
 from .assembly import PARTIES, Slates, seats
 from .agenda import nominate
+from .debate import ballot
 from .law import awards
 from .ownership import portfolio, declared, totals
 
@@ -139,7 +140,10 @@ class Politics:
         prior = self.positions.get(key,np.zeros(len(PARTIES)))
         self.positions[key] = .68*prior+.32*target
 
-    def session(self,family,proposal,year,channels,active=False,details=True,formal=False,applied=None):
+    def session(self,family,proposal,year,channels,active=False,details=True,formal=False,applied=None,
+                *,observe_vote=None,preview=False):
+        if (preview or observe_vote is not None) and proposal is None:
+            raise ValueError("A roll call requires a proposal")
         p,h,b = family.p,family.h,family.units
         idx = np.flatnonzero(p.alive & (p.age>=18))
         ids,home = p.id[idx],p.home[idx]
@@ -272,6 +276,12 @@ class Politics:
             return out,opinion,cohorts,district_house,chamber,division,eligible
 
         result,opinion,cohorts,district_house,chamber,division,eligible = evaluate()
+        if preview or observe_vote is not None:
+            snapshot = ballot(result,chamber,division,float(influence.sum()),rules)
+            if preview:
+                # Read only. No learning, agenda, mandate, office or opinion is committed.
+                return snapshot
+            observe_vote(snapshot)
         parties = []
         if details and present:
             for i,name in enumerate(ACTORS):
