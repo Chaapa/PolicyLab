@@ -21,7 +21,7 @@ from tools import society_justice as study
 from tools.society_families import opening
 from tools.society_recovery import BILL
 
-PUBLISHED = Path(__file__).resolve().parents[1]/"docs/review-0.34"
+PUBLISHED = Path(__file__).resolve().parents[1]/"docs/review-0.35/justice"
 
 
 @pytest.mark.parametrize("name,value",[("courtMode",3),("courtMode",True),("courtShare",101),

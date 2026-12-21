@@ -21,7 +21,7 @@ from tools import society_care as study
 from tools.society_families import opening
 from tools.society_recovery import BILL
 
-PUBLISHED = Path(__file__).resolve().parents[1]/"docs/review-0.34/care"
+PUBLISHED = Path(__file__).resolve().parents[1]/"docs/review-0.35/care"
 
 
 @pytest.mark.parametrize("name,bad",[("careMode",-1),("careMode",5),("careMode",True),
