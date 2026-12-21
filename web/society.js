@@ -256,7 +256,7 @@ function socLawFields(s){
   ${number('start','С года',2027,2076,1,c.start??2027)}${number('end','По год включительно',2027,2076,1,c.end,'Без срока')}</div>
   ${m.benefit?`<div class="socClauseRow">${field('district','Район',{'':'Весь штат',...cat.districts})}${c.key==='rent_aid'?number('burden','Доля дохода, %',0,100,1,c.burden??30):field('tenure','Жильё',{'':'Любое',tenant:'В аренде',owner:'Собственное'})}${number('below','Доход ниже, $/мес.',1,1000000,1,c.below,'Без порога')}${number('taper','Снижать с, $/мес.',0,999999,1,c.taper,'Без снижения')}</div>
   <small>${c.key==='rent_aid'?'Лимит задаётся на семью арендаторов. Доля дохода определяет часть аренды, которую семья оплачивает сама. При снижении уменьшается лимит компенсации.':'При плавном снижении выплата уменьшается по прямой от полной суммы до нуля у порога дохода семьи.'}</small>`:''}
-  ${c.key==='rent_aid'?`<div class="socClauseRow">${field('procedure','Порядок выплат',{auto:'Автоматически',file:'По заявлению'},c.applications?'file':'auto')}
+  ${c.key==='rent_aid'?`<div class="socClauseRow rentProcedure">${field('procedure','Порядок выплат',{auto:'Автоматически',file:'По заявлению'},c.applications?'file':'auto')}
   ${c.applications?`${number('application.takeup','Подают заявление, %',0,100,1,c.applications.takeup)}
   ${number('application.documents','Полный комплект, %',0,100,1,c.applications.documents)}
   ${number('application.delay','Ожидание, лет',0,10,1,c.applications.delay)}
@@ -364,7 +364,7 @@ function rentBreakdown(r){
  const parts=[
   ['Выплачено',r.rentAid],
   ['Сокращено бюджетом',r.rentDenied],
-  ...(r.rentOffice?[['Без решения или с неполными документами',r.rentPotential-r.rentClaim]]:[]),
+  ...(r.rentOffice?[['Без заявки, в очереди или с неполными документами',r.rentPotential-r.rentClaim]]:[]),
   ['Сверх лимита или вне условий',gap-(r.rentPotential??r.rentClaim)]
  ]
  const selected=socState.lifeUseID?r.inspected?.rentAid:r.profile?.rentAid
@@ -397,6 +397,19 @@ function rentBreakdown(r){
  ${rentOffice(r)}
  <div class="socGrid">${examples.map(family).join('')}</div>`
 }
+function rentTimeline(rows){
+ if(!rows.some(r=>r.rentOffice))return ''
+ const history=rows.slice(1).map((r,i)=>{
+  if(!r.rentOffice&&!r.rentCancelled)return ''
+  const ready=r.rentOffice?r.rentOffice.ready-r.rentReviewed:0
+  return socRow([`<button class="link" onclick="socYear(${i+1})">${r.year}</button>`,
+   ...[rows[i].rentWaiting||0,r.rentApplicants,r.rentDeparted,r.rentCancelled,r.rentReviewed,
+       r.rentRefused,r.rentWaiting,ready].map(n=>socNum(n))])
+ }).join('')
+ return `<details class="rentHistory"><summary>Движение очереди по годам</summary>
+ ${table(['Год','На начало','Заявок','Выбыло','Отменено','Решений','Из них отказов','На конец','Из них пора проверить'],history)}
+ <small>К очереди на начало года прибавляем новые заявки. Вычитаем выбытия, отмены и все решения, включая отказы. Остаток переходит в следующий год.</small></details>`
+}
 function rentPanel(o,i){
  const s=socState,r=o.paths[s.track].rows[i]
  const compare=Object.entries(socBranches).map(([k,label])=>{
@@ -408,11 +421,12 @@ function rentPanel(o,i){
  <button onclick="rentCompare('ceiling')">Сравнить ${socCash(article.value)} и ${socCash(ceiling)}</button>
  <button onclick="rentCompare('targeting')">Сравнить ${article.below?'без отбора':'с отбором'} по доходу</button>
  <button onclick="rentCompare('procedure')">Сравнить ${article.applications?'с автоматической выплатой':'с подачей заявления'}</button></div>
- <small>В серии А — текущий проект, Б — изменённая копия в конструкторе. ${article.below?'При отмене отбора убираем оба порога дохода.':'При отборе лимит снижается с дохода $2 500 до нуля при $4 500 в месяц.'}</small>`
+ <small>В серии А — текущий проект, Б — изменённая копия в конструкторе. ${article.applications?'Автоматическая выплата убирает очередь.':'Для заявлений по умолчанию доступно 150 проверок на 1 000 семей в год.'} ${article.below?'При отмене отбора убираем оба порога дохода.':'При отборе лимит снижается с дохода $2 500 до нуля при $4 500 в месяц.'}</small>`
  return `<section class="card"><div class="spread"><h2>Компенсация аренды · ${r.year}</h2>
  <button onclick="rentFile()">Все ветки · CSV</button></div>
  ${r.rentCancelled?`<p>Закрыто заявок при остановке программы или переходе на автоматические выплаты · ${socNum(r.rentCancelled)}</p>`:''}
  ${r.rentAssessment?rentBreakdown(r):'<p>В выбранной ветке за этот год компенсация не начисляется. Срок и статус нормы указаны в календаре.</p>'}
+ ${rentTimeline(o.paths[s.track].rows)}
  ${table(['Ветка','Норма','Получили, семей','Выплачено, $','С недоплатой','Бюджет, $'],compare)}
  <small>Недоплата учитывает все обязательные расходы семьи. Получение компенсации не гарантирует, что семья закроет все счета.</small>
  ${actions}</section>`

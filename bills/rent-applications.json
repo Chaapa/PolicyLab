@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "clauses": [
+    {
+      "key": "rent_aid",
+      "value": 300,
+      "burden": 30,
+      "start": 2027,
+      "applications": {
+        "takeup": 80,
+        "delay": 1,
+        "capacity": 80,
+        "documents": 95
+      }
+    }
+  ]
+}

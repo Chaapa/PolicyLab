@@ -167,6 +167,10 @@
 .socMode .link:last-of-type{margin-left:auto}
 .socClause{background:#f4f8fc;border-radius:10px;padding:12px 16px;margin:12px 0}
 .socClauseRow{display:grid;grid-template-columns:1.75fr 1fr 1fr 1fr;gap:12px;margin:8px 0}
+.socClauseRow.rentProcedure{grid-template-columns:repeat(auto-fit,minmax(min(158px,100%),1fr));align-items:end}
+.rentHistory{margin:18px 0}
+.rentHistory summary{cursor:pointer;font-weight:650;padding:10px 0}
+.rentHistory summary:hover{color:#087267}
 .socClauseRow label{display:grid;gap:4px;min-width:0;font-size:13px}
 .socClauseRow select,.socClauseRow input{width:100%;min-width:0;height:38px}
 .socClauseEnd{margin:10px 0}

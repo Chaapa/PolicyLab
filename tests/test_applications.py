@@ -116,6 +116,28 @@ def test_documents_are_frozen_at_filing_and_no_entitlement_accrues():
     assert r["rentRefused"]==0 and result.claim.sum()==10800
 
 
+def test_delay_change_does_not_move_old_deadline_or_block_ready_applicants():
+    f,a,rng = office(2)
+    a.claim[1] = 0
+    _,queue,_ = process(f,a,dict(FULL,delay=2,capacity=0),rng,{})
+    a.claim[1] = 3600
+    rng.year += 1
+    result,queue,r = process(f,a,FULL,rng,queue)
+    assert result.claim.tolist()==[0,3600]
+    assert r["rentWaiting"]==1 and queue[0].ready==2029
+    rng.year += 1
+    _,queue,r = process(f,a,dict(FULL,capacity=0),rng,queue)
+    assert r["rentApplicants"]==1 and r["rentOffice"]["ready"]==2
+    assert r["rentWaiting"]==2 and r["rentOffice"]["oldest"]==2
+    automatic,queue,r = process(f,a,None,rng,queue)
+    assert not queue and r["rentCancelled"]==2 and automatic is a
+
+
+def test_shipped_example_matches_the_research_plan():
+    path = Path(__file__).parents[1]/"bills/rent-applications.json"
+    assert json.loads(path.read_text(encoding="utf-8"))==study.bill("queue")
+
+
 def test_automatic_and_same_year_full_participation_agree(world):
     def run(policy):
         doc = study.bill("auto")

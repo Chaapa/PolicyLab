@@ -463,6 +463,7 @@ async function main(){
   await run('socRunOne()')
   assert.equal(run('socState.error'),'')
   check('#socResults',/Заявления за 2027 год/)
+  check('#socResults',/Движение очереди по годам/)
   const firstYear=run("socState.out.paths.law.rows[1]")
   assert.ok(firstYear.rentWaiting>0&&firstYear.rentAid===0)
   run('socYear(2);rentFile()')
