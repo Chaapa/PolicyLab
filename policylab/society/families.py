@@ -13,7 +13,7 @@ from .integrity import Integrity
 from .choices import Decisions, initialize
 from .enterprises import Enterprises
 from .accounts import reconcile
-from . import income, funding, planning, wallets, goals, rent_aid
+from . import income, funding, planning, wallets, goals, rent_aid, applications
 from .ledger import YearBook
 from .audit import warnings
 
@@ -90,6 +90,7 @@ class Families:
         self.wallets = wallets.Wallets(self) if conditions.accountLimit else None
         self.calendar = self.book = self.inspect = None
         self.rent_assessment = self.rent_paid_aid = None
+        self.rent_queue = {}
         self.trace_home = follow-1
         self.subject = int(head[follow-1])
 
@@ -310,6 +311,12 @@ class Families:
         self.rent_assessment = self.rent_paid_aid = None
         if "rent_aid" in rules:
             self.rent_assessment = rent_aid.assess(self,rules)
+        policy = rules.get("rent_aid_target",{}).get("applications")
+        applications_log = {}
+        if self.rent_queue or policy is not None:
+            self.rent_assessment,self.rent_queue,applications_log = applications.process(
+                self,self.rent_assessment,policy,rng,self.rent_queue)
+        if self.rent_assessment is not None:
             claim = self.rent_assessment.claim
             parts["rent_aid"] = claim
             benefits["rent_aid"] = dict(people=int((h.kids+h.adults)[claim>0].sum()),
@@ -321,6 +328,9 @@ class Families:
         if self.rent_assessment is not None:
             self.rent_paid_aid = parts["rent_aid"]
             authorization.update(self.rent_assessment.settle(self.rent_paid_aid))
+            if policy is None:
+                applications_log.update(rentQualified=authorization["rentEligible"],rentPotential=authorization["rentClaim"])
+        authorization.update(applications_log)
         h.assessed = tax
         self.grants = grant
         h.cash += h.gross-tax+grant-self.plants.spending

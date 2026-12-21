@@ -441,6 +441,36 @@ def credit(previous,r):
                     and b["coupon"]*100==b["priorNotes"]*4 and 0<=b["recovery"]<=b["losses"] for b in banks))
 
 
+def application_balances(previous,r):
+    opening = previous.get("rentWaiting",0)
+    office = r.get("rentOffice")
+    if not office:
+        return (r.get("rentCancelled",0)==opening
+                and r.get("rentQualified",0)==r.get("rentEligible",0)
+                and r.get("rentPotential",0)==r.get("rentClaim",0)
+                and not any(r.get(k,0) for k in ("rentWaiting","rentReviewed","rentApplicants",
+                    "rentRefused","rentUnfiled","rentDeparted","rentIncomplete","rentLate",
+                    "rentIncomeChanged","rentUnitChanged")))
+    late = r["rentLate"]
+    reviewed = r["rentReviewed"]
+    waiting = r["rentWaiting"]
+    return (0<=r["rentDeparted"]<=opening==office["opening"] and r["rentCancelled"]==0
+            and opening+r["rentApplicants"]==reviewed+waiting+r["rentDeparted"]
+            and 0<=r["rentApplicants"]<=r["rentQualified"]<=r["rentAssessment"]["burdened"]
+            and 0<=reviewed==min(office["capacity"],office["ready"])<=office["ready"]<=reviewed+waiting
+            and reviewed==r["rentEligible"]+r["rentRefused"]
+            and r["rentRefused"]==office["contract"]+office["burden"]+office["target"]+r["rentIncomplete"]
+            and min(office["contract"],office["burden"],office["target"],r["rentIncomplete"],
+                    office["waitingAmount"],office["unfiledAmount"],office["incompleteAmount"])>=0
+            and max(r["rentIncomeChanged"],r["rentUnitChanged"],office["revised"])<=late<=reviewed
+            and min(r["rentIncomeChanged"],r["rentUnitChanged"],office["revised"],late)>=0
+            and office["revised"]<=r["rentEligible"] and late<=office["waitYears"]
+            and 0<=r["rentUnfiled"]<=office["unfiledAmount"] and r["rentIncomplete"]<=office["incompleteAmount"]
+            and 0<=r["rentQualified"]-r["rentEligible"]-r["rentUnfiled"]-r["rentIncomplete"]<=waiting
+            and r["rentPotential"]==r["rentClaim"]+office["waitingAmount"]+office["unfiledAmount"]
+                +office["incompleteAmount"]<=r["rentAssessment"]["gap"])
+
+
 def rent_aid_balances(r):
     b = r["benefits"].get("rent_aid")
     a = r.get("rentAssessment")
@@ -454,9 +484,15 @@ def rent_aid_balances(r):
         if item is None:
             continue
         due = max(0,item["annual"]-(item["gross"]*a["share"]+99)//100)
+        p = item.get("application")
+        potential = min(due,item["ceiling"])
+        if bool(p)!=bool(r.get("rentOffice")):
+            return False
+        if p and (p["potential"]!=potential or (p["status"]=="approved")!=(item["claim"]>0)):
+            return False
         if not (item["share"]==a["share"] and (item["tenant"] or not item["annual"])
                 and 0<=item["ceiling"]<=a["maximum"] and item["gap"]==due
-                and 0<=item["paid"]<=item["claim"]==min(due,item["ceiling"])):
+                and 0<=item["paid"]<=item["claim"]==(potential if not p or p["status"]=="approved" else 0)):
             return False
     return (0<=a["share"]<=100 and 0<a["maximum"]<=36000
             and bool(a["example"])==bool(r["rentEligible"])
@@ -539,7 +575,7 @@ def check_year(previous,r,layout):
                and len(set(m["seat"] for m in roster))==len(roster)
                and all(1<=m["seat"]<=layout.house+layout.senate+1 for m in roster)),
         execution=(r["active"]==any(e["state"]=="active" for e in recorded["execution"])
-                   and rent_aid_balances(r)
+                   and rent_aid_balances(r) and application_balances(previous,r)
                    and sum(b["amount"] for b in r["benefits"].values())<=r["aid"]),
     )
     for v,key in ((recorded,"yes"),(recorded["initiative"],"initiative")):

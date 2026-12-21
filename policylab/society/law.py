@@ -3,7 +3,7 @@ from decimal import Decimal
 import numpy as np
 
 from ..state.library import LANDING
-from .bills import CATALOG, description, factor, referendum, sources, value_error
+from .bills import APPLICATIONS, CATALOG, description, factor, referendum, sources, value_error
 from .property import FREE, SELF
 
 BENEFITS = ("child","senior","dividend","rent_aid")
@@ -24,7 +24,7 @@ def catalog(layout):
     return dict(instruments={k:dict(label=v.label,unit=v.unit,domain=v.domain,
                 min=v.minimum/factor(k),max=v.maximum/factor(k),step=1/factor(k),
                 base=None if v.base is None else v.base/factor(k),benefit=k in BENEFITS)
-                for k,v in CATALOG.items()},metrics=METRICS,operators=OPERATORS,
+                for k,v in CATALOG.items()},metrics=METRICS,operators=OPERATORS,applications=APPLICATIONS.copy(),
                 districts={d.code:d.local for d in layout.districts})
 
 
@@ -52,8 +52,16 @@ def validate(row,layout):
         allowed.update(("below","taper","district","tenure"))
     if key=="rent_aid":
         allowed.remove("tenure")
-        allowed.add("burden")
+        allowed.update(("burden","applications"))
         integer(row.get("burden",DEFAULT_BURDEN),0,100,"Доля дохода семьи в процентах")
+        if "applications" in row:
+            p = row["applications"]
+            if not isinstance(p,dict) or set(p)!=set(APPLICATIONS):
+                raise ValueError("Для заявлений укажите долю подающих, срок, число проверок и полноту документов.")
+            integer(p["takeup"],0,100,"Доля подающих заявление, %")
+            integer(p["delay"],0,10,"Минимальный срок в годах")
+            integer(p["capacity"],0,1000,"Проверки на 1 000 исходных семей")
+            integer(p["documents"],0,100,"Полные комплекты документов, %")
     if key=="cap":
         allowed.update(("phase","basis"))
     if set(row)-allowed:
@@ -104,6 +112,8 @@ def settings(c):
     target = {k:c[k] for k in ("district","tenure","taper") if k in c}
     if key=="rent_aid":
         target["burden"] = c.get("burden",DEFAULT_BURDEN)
+        if "applications" in c:
+            target["applications"] = c["applications"].copy()
     if target:
         rules[key+"_target"] = target
     return rules
@@ -163,7 +173,7 @@ def from_text(proposal):
         if k+"_below" in proposal["rules"]:
             c["below"] = proposal["rules"][k+"_below"]
         if k=="rent_aid":
-            c["burden"] = proposal["rules"]["rent_aid_target"]["burden"]
+            c.update(proposal["rules"]["rent_aid_target"])
         if k=="cap" and proposal["rules"].get("consolidated"):
             c["basis"] = "controller"
         if k=="cap" and "phase" in proposal["rules"]:

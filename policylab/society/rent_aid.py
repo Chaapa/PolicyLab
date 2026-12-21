@@ -4,6 +4,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from .law import DEFAULT_BURDEN, awards
+from .applications import Decisions
 from .property import FREE, SELF
 
 TOTALS = ("rentEligible","rentFunded","rentClaim","rentAid","rentDenied","rentCovered")
@@ -19,11 +20,13 @@ class Assessment:
     gap: np.ndarray
     ceiling: np.ndarray
     claim: np.ndarray
+    decisions: Decisions | None = None
 
     def record(self,index,paid):
         return dict(home=int(index+1),tenant=bool(self.tenant[index]),share=self.share,
                     annual=int(self.annual[index]),gross=int(self.gross[index]),gap=int(self.gap[index]),
-                    ceiling=int(self.ceiling[index]),claim=int(self.claim[index]),paid=int(paid[index]))
+                    ceiling=int(self.ceiling[index]),claim=int(self.claim[index]),paid=int(paid[index]),
+                    **({"application":self.decisions.record(index)} if self.decisions else {}))
 
     def settle(self,paid):
         if np.any((paid<0)|(paid>self.claim)):

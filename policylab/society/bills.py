@@ -119,9 +119,11 @@ TO = r"(?: до| на уровне| в размере| at| of| to| =)? "
 USD = r"\$? ?#(?: ?(?:доллар(?:ов|а)?|usd|\$|dollars?))?"
 MONTH = r"(?: (?:в месяц|ежемесячно|per month|monthly|a month)|/мес|/month)?"
 PAY = r"(?:(?:ввести |установить )?(?:выплату |пособие )?|выплачивать |платить |pay |give )"
+APPLICATIONS = dict(takeup=80,delay=1,capacity=150,documents=95)
 RENT_AID = re.compile(
     r"(?:компенсировать аренду сверх|cover rent above) (\d+) ?% "
-    r"(?:дохода семьи до|of household income up to) \$?(\d+) (?:в месяц|per month)")
+    r"(?:дохода семьи до|of household income up to) \$?(\d+) (?:в месяц|per month)"
+    r"( по заявлению| on application)?")
 PATTERNS = {
     "crosscheck": (RATE+r"(?:сверку доходов и закупок|cross-check rate)"+TO+r"# ?%",),
     "debar": (r"(?:отстранить подрядчиков от госзакупок на|exclude contractors from procurement for) # (?:лет|года?|years?)",),
@@ -303,7 +305,7 @@ def analyze(text):
         group = re.fullmatch(r"(.+?) (?:с учетом общего контроля|under common control)",core)
         relief = RENT_AID.fullmatch(core)
         if relief:
-            share,value = map(int,relief.groups())
+            share,value = int(relief[1]),int(relief[2])
             error = value_error("rent_aid",value)
             if share>100:
                 key,value = None,"Доля дохода семьи должна быть от 0 до 100%."
@@ -312,6 +314,8 @@ def analyze(text):
             else:
                 key = "rent_aid"
                 modifiers["rent_aid_target"] = {"burden":share}
+                if relief[3]:
+                    modifiers["rent_aid_target"]["applications"] = APPLICATIONS.copy()
         else:
             key, value = recognize(group[1] if group else core)
         if group:
