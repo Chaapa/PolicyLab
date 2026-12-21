@@ -109,6 +109,8 @@ function socParameters(s){
  return `<h3>Начальные условия</h3><div class="socExamples">${Object.entries({...socPresets,...socLongPresets}).map(([k,[name]])=>`<button onclick="socPreset('${k}')">${name}</button>`).join('')}</div>
  <p>Выбор сценария заменяет значения ниже для всех четырёх траекторий. Нажмите «Рассчитать». Для проверки отдельной реформы оставьте здесь исходные значения и измените текст закона.</p>
  ${debateSettings()}
+ <div class="spread"><h3>Компенсация аренды</h3><button type="button" onclick="reliefPreset()">Общий эксперимент 0.36</button></div>
+ <small>Загрузить пример на шесть лет в условиях 0.35. Заменит текущий проект. Семья может получить до $300 в месяц на часть аренды сверх 30% дохода.</small>
  ${courtSettings(s,item)}
  ${outlookSettings(s,item)}
  ${typeof careSettings==='function'?careSettings(s,item):''}
@@ -144,7 +146,7 @@ const socCompact=n=>n==null?'—':Intl.NumberFormat('ru-RU',{notation:'compact',
 const socRow=cells=>'<tr>'+cells.map(c=>'<td>'+c+'</td>').join('')+'</tr>'
 const socCard=(title,n,sub)=>`<div class="socK"><span>${title}</span><b>${n}</b><small>${sub}</small></div>`
 const socLine=(t,c)=>`<div class="socLine"><span>${t}</span><strong>${c}</strong></div>`
-const socSpecial=t=>/сверку доходов|отстранить подрядчиков|cross-check rate|exclude contractors|расследован|выявление нарушений|отстранение за коррупцию|незаконное обогащение|investigation budget|illegal gain fine|detection rate|corruption disqualification|пакет:|package:|не более .*квартир|владеть|владение жиль|лимит .*(?:жил|квартир)|налог на наслед|расходы на агитацию|финансирование избирательных|corporate ownership|own(?:ing)? (?:over|more than)|inheritance tax|estate tax|campaign spending|residential (?:units|properties)/i.test(t)
+const socSpecial=t=>/компенсировать аренду|cover rent above|сверку доходов|отстранить подрядчиков|cross-check rate|exclude contractors|расследован|выявление нарушений|отстранение за коррупцию|незаконное обогащение|investigation budget|illegal gain fine|detection rate|corruption disqualification|пакет:|package:|не более .*квартир|владеть|владение жиль|лимит .*(?:жил|квартир)|налог на наслед|расходы на агитацию|финансирование избирательных|corporate ownership|own(?:ing)? (?:over|more than)|inheritance tax|estate tax|campaign spending|residential (?:units|properties)/i.test(t)
 let socState=null
 function socInit(){
  if(!socState||data.serial!==socState.serial){
@@ -247,8 +249,8 @@ function socLawFields(s){
   <button class="link" aria-label="${label('Убрать')}" onclick="socChangeList(${i},'remove')" ${s.law.clauses.length===1?'disabled':''}>Убрать</button></div></div>
   <div class="socClauseRow">${field('key','Механизм',layout)}${number('value','Значение, '+m.unit,m.min,m.max,m.step,c.value,m.min+'–'+m.max)}
   ${number('start','С года',2027,2076,1,c.start??2027)}${number('end','По год включительно',2027,2076,1,c.end,'Без срока')}</div>
-  ${m.benefit?`<div class="socClauseRow">${field('district','Район',{'':'Весь штат',...cat.districts})}${field('tenure','Жильё',{'':'Любое',tenant:'В аренде',owner:'Собственное'})}${number('below','Доход ниже, $/мес.',1,1000000,1,c.below,'Без порога')}${number('taper','Снижать с, $/мес.',0,999999,1,c.taper,'Без снижения')}</div>
-  <small>При плавном снижении выплата уменьшается по прямой от полной суммы до нуля у порога дохода семьи.</small>`:''}
+  ${m.benefit?`<div class="socClauseRow">${field('district','Район',{'':'Весь штат',...cat.districts})}${c.key==='rent_aid'?number('burden','Доля дохода, %',0,100,1,c.burden??30):field('tenure','Жильё',{'':'Любое',tenant:'В аренде',owner:'Собственное'})}${number('below','Доход ниже, $/мес.',1,1000000,1,c.below,'Без порога')}${number('taper','Снижать с, $/мес.',0,999999,1,c.taper,'Без снижения')}</div>
+  <small>${c.key==='rent_aid'?'Лимит задаётся на семью арендаторов. Доля дохода определяет часть аренды, которую семья оплачивает сама. При снижении уменьшается лимит компенсации.':'При плавном снижении выплата уменьшается по прямой от полной суммы до нуля у порога дохода семьи.'}</small>`:''}
   <div class="socClauseRow">${field('metric','Условие за прошлый год',{'':'Без условия',...metrics},when?.metric)}
   ${when?field('op','Сравнение',cat.operators,when.op)+number('threshold','Порог, '+cat.metrics[when.metric][1],when.metric==='budget'?-1e14:0,percent?100:1e14,percent ? .01 : 1,when.value):''}
   ${c.key==='cap'?number('phase','Срок продажи, лет',1,25,1,c.phase,'Из условий')+field('basis','Применять лимит',{company:'К каждой компании',controller:'К группе под общим контролем'},c.basis??'company'):''}</div></section>`
@@ -260,6 +262,7 @@ function socLawFields(s){
 function socClauseNotes(c,cat){
  const when=c.when
  return [(c.end?`${c.start??2027}–${c.end}`:`с ${c.start??2027} года без срока`),c.district&&esc(cat.districts[c.district]),
+  c.key==='rent_aid'?'превышение над '+(c.burden??30)+'% дохода семьи':'',
   c.tenure==='tenant'?'арендаторы':c.tenure==='owner'?'собственники':'',
   c.below&&'доход семьи ниже '+socCash(c.below)+'/мес.',c.taper!=null?'снижение с '+socCash(c.taper)+'/мес.':'',
   c.key==='cap'?(c.basis==='controller'?'общий контроль':'по каждой компании'):'',
@@ -268,6 +271,89 @@ function socClauseNotes(c,cat){
 }
 function socCapIndex(o){
  return o.paths.law.rows.findIndex(r=>r.politics.execution.some(e=>e.state==='active'&&o.proposal.law.clauses[e.index].key==='cap'))
+}
+function reliefPreset(){
+ const s=socInit()
+ if(s.loading||fixed)return
+ s.conditions={...socInitial(),...foundationPreset,incomeLink:100,careMode:4,outlook:2,courtMode:2}
+ s.editor='text';s.text=socExamples.find(([name])=>name==='Компенсация аренды')[1];s.law=null
+ s.debateSettings=null;s.years=6;s.dirty=true;s.out=null;s.error='';s.open=false
+ socView()
+}
+function rentBreakdown(r){
+ const a=r.rentAssessment
+ if(!a)return ''
+ const gap=a.gap
+ const parts=[
+  ['Выплачено',r.rentAid],
+  ['Сокращено бюджетом',r.rentDenied],
+  ['Сверх лимита или вне условий',gap-r.rentClaim]
+ ]
+ const examples=[r.profile?.rentAid,a.example].filter((v,j,all)=>v&&(!j||v.home!==all[0]?.home))
+ const family=x=>{
+  const label=x.home===r.profile?.household?'Выбранная семья':'Пример с наибольшим начислением'
+  const why=!x.tenant?'Нет договора платной аренды':!x.gap?'Нет превышения в целых долларах':!x.ceiling?'Не проходит отбор или лимит снижен до нуля':x.paid<x.claim?'Бюджет сократил выплату':x.claim<x.gap?'Сработал лимит выплаты':'Превышение покрыто полностью'
+  return `<div class="socNorm"><h3>${label} №${x.home}</h3>
+   ${socLine('Аренда по договору за год',socCash(x.annual))}
+   ${socLine('Годовой доход до налогов',socCash(x.gross))}
+   ${socLine('Превышение над '+x.share+'% дохода',socCash(x.gap))}
+   ${x.tenant?socLine('Годовой лимит после отбора',socCash(x.ceiling)):''}
+   ${socLine('Начислено / выплачено',socCash(x.claim)+' / '+socCash(x.paid))}
+   <small>${why}</small></div>`
+ }
+ return `<div class="socStats">
+  ${socCard('Платят аренду',socNum(a.tenants),'До сделок с жильём')}
+  ${socCard('Сверх '+a.share+'% дохода',socNum(a.burdened),'По договору за год')}
+  ${socCard('Получили выплату',socNum(r.rentFunded),'Из '+socNum(r.rentEligible)+' семей с начислением')}
+  ${socCard('Полное покрытие',socNum(r.rentCovered),'Превышение погашено целиком')}
+ </div>
+ <div class="rentSplit">
+  ${socLine('Превышение у всех арендаторов',socCash(gap))}
+  ${gap?`<div class="rentBar" aria-hidden="true">${parts.map(([,v])=>`<span style="width:${100*v/gap}%"></span>`).join('')}</div>`:''}
+  ${parts.map(([name,v])=>socLine(name,socCash(v)+(gap?' · '+socNum(100*v/gap,1)+'%':''))).join('')}
+ </div>
+ <p>Платим один раз на семью. Из годовой аренды вычитаем ${a.share}% дохода до налогов и округляем превышение вниз до целых долларов. До отбора годовой лимит равен ${socCash(a.maximum)}. Семья получает деньги до покупок жилья. Договор и последующие расходы могут измениться.</p>
+ <div class="socGrid">${examples.map(family).join('')}</div>`
+}
+function rentPanel(o,i){
+ const s=socState,r=o.paths[s.track].rows[i]
+ const compare=Object.entries(socBranches).map(([k,label])=>{
+  const v=o.paths[k].rows[i]
+  return socRow([label,v.rentAssessment?'Действует':'—',socNum(v.rentFunded),socCash(v.rentAid),socNum(v.stressed),socCash(v.budget)])
+ }).join('')
+ const article=o.proposal.law.clauses[0],ceiling=article.value===300?600:300
+ const actions=fixed||s.dirty||s.loading||typeof repEnter!=='function'||repWorking()||repState.busy||o.proposal.law.clauses.length!==1?'':`<div class="socExamples">
+ <button onclick="rentCompare('ceiling')">Сравнить ${socCash(article.value)} и ${socCash(ceiling)}</button>
+ <button onclick="rentCompare('targeting')">Сравнить ${article.below?'без отбора':'с отбором'} по доходу</button></div>
+ <small>В серии А — текущий проект, Б — изменённая копия в конструкторе. ${article.below?'При отмене отбора убираем оба порога дохода.':'При отборе лимит снижается с дохода $2 500 до нуля при $4 500 в месяц.'}</small>`
+ return `<section class="card"><div class="spread"><h2>Компенсация аренды · ${r.year}</h2>
+ <button onclick="rentFile()">Все ветки · CSV</button></div>
+ ${r.rentAssessment?rentBreakdown(r):'<p>В выбранной ветке за этот год компенсация не начисляется. Срок и статус нормы указаны в календаре.</p>'}
+ ${table(['Ветка','Норма','Получили, семей','Выплачено, $','С недоплатой','Бюджет, $'],compare)}
+ <small>Недоплата учитывает все обязательные расходы семьи. Получение компенсации не гарантирует, что семья закроет все счета.</small>
+ ${actions}</section>`
+}
+function rentFile(){
+ const o=socState.out
+ const rows=[['path','year','active','share','maximum','tenants','burdened','gap','rentEligible','rentFunded','rentClaim','rentAid','rentDenied','rentCovered','stressed','budget']]
+ for(const [path,panel] of Object.entries(o.paths))for(const r of panel.rows.slice(1)){
+  const a=r.rentAssessment
+  rows.push([path,r.year,!!a,a?.share,a?.maximum,a?.tenants,a?.burdened,a?.gap,r.rentEligible,r.rentFunded,r.rentClaim,r.rentAid,r.rentDenied,r.rentCovered,r.stressed,r.budget])
+ }
+ saveText('PolicyLab-036-rent.csv',rows.map(r=>r.join(',')).join('\r\n'),'text/csv')
+}
+async function rentCompare(key){
+ const s=socState
+ if(fixed||s.loading||s.dirty||repState.busy||repWorking())return
+ s.law=socCopy(s.out.proposal.law)
+ s.editor='form'
+ repPin('laws')
+ const c=s.law.clauses[0]
+ if(key==='ceiling')c.value=c.value===300?600:300
+ else if(c.below){delete c.below;delete c.taper}
+ else{c.below=4500;c.taper=2500}
+ s.dirty=true;s.out=null;s.error='';s.open=false
+ await repEnter('many')
 }
 function socSchedule(o,i){
  const s=socState,path=o.paths[s.track],rows=path.rows,r=rows[i],clauses=o.proposal.law.clauses,cat=o.catalog
@@ -280,7 +366,7 @@ function socSchedule(o,i){
   return `<div class="socNorm"><div class="spread"><h3>${j+1}. ${esc(m.label)} · ${socNum(c.value,2)} ${esc(m.unit)}</h3><span class="${x.state==='active'?'socTag':'socPending'}">${socStates[x.state]}</span></div>
    <p>${socClauseNotes(c,cat)}</p>
    ${c.when?socLine('Наблюдение за '+(r.year-1)+' год',obs):''}
-   ${a?socLine('Получатели / семьи',socNum(a.people)+' / '+socNum(a.homes))+socLine('Выплачено за год',socCash(a.amount)):''}
+   ${a?socLine('Жителей / семей с начислением',socNum(a.people)+' / '+socNum(a.homes))+socLine('Получили деньги, семей',socNum(a.fundedHomes))+socLine('Начислено / выплачено за год',socCash(a.requested)+' / '+socCash(a.amount)):''}
    ${x.state==='active'&&c.key==='cap'?socLine('Выставлено / осталось без сделки',socNum(r.forced)+' / '+socNum(r.unsold)):''}
    <div class="socCalendar">${rows.slice(1).map((v,n)=>{
     const state=v.politics.execution[j].state
@@ -292,6 +378,7 @@ function socSchedule(o,i){
  ${socCard('Первое применение',path.firstApplied??'—','В выбранной ветке')}
  ${socCard('После голосования',first??'—',o.effective?'Одобрено для введения с '+o.effective:'Проект не принят')}
  ${socCard('Бюджет, $',socCompact(r.budget),'На конец года')}</div>
+ ${clauses.some(c=>c.key==='rent_aid')?rentPanel(o,i):''}
  <section class="card"><div class="spread"><h2>Календарь норм</h2>${socGoto('legal',i,'Правовая карта')}</div>
  <p>Зелёный год означает применение нормы, янтарный — паузу из-за условия или отсутствия наблюдения. Серые годы вне срока или без введения закона. Выберите год, чтобы увидеть расчёт.</p>
  ${clauses.map(entry).join('')}
@@ -384,7 +471,11 @@ async function socRun(preview=false,parliament=false,convert=false,stress=false,
    s.planMetric='learnedChoices'
    s.crimeMetric='illegalNet'
    s.debateKind='repeat';s.debatePositions=false;s.debatePerson=null
-   if(s.debateSettings===s.conditions){
+   if(out.proposal.terms.some(t=>t.key==='rent_aid')&&s.debateSettings!==s.conditions){
+    s.tab='execution';s.track='law'
+    const first=out.paths.law.rows.findIndex(v=>v.rentAssessment)
+    s.index=first>0?first:Math.min(s.years,Math.min(...out.proposal.law.clauses.filter(c=>c.key==='rent_aid').map(c=>c.start??2027))-2026)
+   }else if(s.debateSettings===s.conditions){
     s.tab='debate';s.track='voted';s.index=(out.debate[0]?.year||2026)-2026
    }else if(s.conditions.courtMode){
     s.tab='justice';s.track='absent';s.index=Math.min(s.conditions.courtMode===2?3:2,s.years);s.crimeMetric='finalCases'
@@ -397,7 +488,7 @@ async function socRun(preview=false,parliament=false,convert=false,stress=false,
   s.member=null;s.division='initiative'
   s.dealType='all';s.deal=0;s.shadowMetric=out.proposal.rules.crosscheck!=null?'payrollTax':'favoredOrders'
   s.productionMetric=({business:'corporateTax',sharing:'profitSharing',hiring:'newFirms'})[out.proposal.terms[0]?.key]||'domesticJobs'
-  s.field=({campaign:'campaign',income:'budget',child:'budget',dividend:'budget',senior:'budget',inherit:'budget',rent_growth:'stressed',wage:'employees'})[out.proposal.terms[0]?.key]||'owners'
+  s.field=({campaign:'campaign',income:'budget',child:'budget',dividend:'budget',senior:'budget',inherit:'budget',rent_growth:'stressed',rent_aid:'stressed',wage:'employees'})[out.proposal.terms[0]?.key]||'owners'
  }catch(e){if(ticket===s.ticket)s.error=e.message}
  finally{if(s.ticket===ticket){s.loading=false;if(page===23&&s===socState)socView()}}
 }
@@ -423,7 +514,7 @@ function socView(){
  <label>Баланс на декабрь<select onchange="socState.branch=Number(this.value);socChanged()">${options(hasLaw()?{0:'Исходные правила',1:'После поправок 2026'}:{0:'Исходные правила'},s.branch)}</select></label></div>
  <div class="wrap">${Object.entries(socChannels).map(([k,label])=>`<label><input type="checkbox" ${s.channels[k]?'checked':''} onchange="socState.channels['${k}']=this.checked;socChanged()"> ${label}</label>`).join('')}</div>${socParameters(s)}</details>
  </fieldset></section>`
- $('#stage').innerHTML=`<div class="socBody" lang="ru"><div class="spread socHeading"><div><div class="eyebrow">${esc(s.out?.scope?.name||'Colorado')} · PolicyLab ${typeof repNav==='function'?(typeof foundationView==='function'?'0.35':typeof recoveryView==='function'?'0.29':typeof lifeView==='function'?'0.28':typeof walletView==='function'?'0.27':typeof crisisView==='function'?'0.26':typeof workView==='function'?'0.25':typeof titleView==='function'?'0.24':'0.23'):'· Перезапустите сервер для новых функций'}</div><h1>Общество и законы</h1></div>
+ $('#stage').innerHTML=`<div class="socBody" lang="ru"><div class="spread socHeading"><div><div class="eyebrow">${esc(s.out?.scope?.name||'Colorado')} · PolicyLab ${typeof repNav==='function'?(typeof foundationView==='function'?'0.36':typeof recoveryView==='function'?'0.29':typeof lifeView==='function'?'0.28':typeof walletView==='function'?'0.27':typeof crisisView==='function'?'0.26':typeof workView==='function'?'0.25':typeof titleView==='function'?'0.24':'0.23'):'· Перезапустите сервер для новых функций'}</div><h1>Общество и законы</h1></div>
  <div class="socCaption"><b>${socNum(run.config.households)} семей · seed ${run.config.seed}</b><small>${saved} · 2026–${last}</small></div></div>
  ${typeof repNav==='function'?repNav():''}${socMode()==='history'||(fixed&&socMode()==='many')?'':editor}
  <div id="repPane"></div><div id="socResults" aria-live="polite"></div></div>`
@@ -1418,6 +1509,7 @@ function socExport(){
  const o=socState.out
  const entries=['<button onclick="socFile(false)">Проект, источники и результаты · JSON</button>']
  if(o.proposal.law)entries.push('<button onclick="socLawFile()">Проект для конструктора · JSON</button>')
+ if(o.paths&&o.proposal.terms.some(t=>t.key==='rent_aid'))entries.push('<button onclick="rentFile()">Компенсация аренды · CSV</button>')
  if(o.paths?.law.titles)entries.push('<button onclick="titleExport()">Переходы собственности · CSV</button>','<button onclick="incomeExport()">Доходы 2026–2027 · CSV</button>')
  if(o.paths&&o.scope.conditions.hiringCycle!=null)entries.push('<button onclick="workExport(\'banks\')">Банки и кредиты · CSV</button>','<button onclick="workExport(\'budget\')">Финансирование штата · CSV</button>')
  if(o.paths)entries.push('<button onclick="socFamilyFile()">Семейные события · выборка CSV</button>','<button onclick="socComparisonFile()">Сравнения по годам · CSV</button>','<button onclick="socExecutionFile()">Исполнение по нормам · CSV</button>','<button onclick="socFile(true)">Все годы и ветки · CSV</button>','<button onclick="socMonthsFile()">Все месяцы и ветки · CSV</button>','<button onclick="socDealsFile()">Выборка сделок · CSV</button>','<button onclick="socRollFile()">Парламент и голоса · CSV</button>')

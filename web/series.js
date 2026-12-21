@@ -6,6 +6,8 @@ const repMetrics={...courtMetrics,...outlookMetrics,trainees:'Оплатили �
  pensions:'Пенсии, $',continuedOther:'Прочие поступления из 2026 года, $',
  employees:'Занятые',domesticJobs:'Рабочие места в компаниях',plantsOpen:'Предприятия',corporate:'Жильё у компаний',
  debt:'Ипотечный долг, $',publicDebt:'Долг бюджета, $',rentMean:'Средняя аренда, $',aid:'Выплаты, $',tax:'Подоходный налог, $',
+ rentClaim:'Компенсация аренды начислена, $',rentAid:'Компенсация аренды выплачена, $',rentDenied:'Сокращение компенсации бюджетом, $',
+ rentEligible:'Семьи с начислением за аренду',rentFunded:'Получили компенсацию аренды',rentCovered:'Покрыто всё превышение, семей',
  divorces:'Разводы',supportPaid:'Алименты, $',careCost:'Опека, $',crimes:'Нарушения',defaults:'Взыскания жилья',built:'Построено за год',
  investorDebt:'Долг жилищных компаний, $',investorIssued:'Кредиты под залог, $',investorLoss:'Потери фонда компаний, $',
  investorSeized:'Взыскано у компаний',newSold:'Продано новостроек',housingGain:'Переоценка жилья, $',
@@ -56,7 +58,11 @@ function repNav(){
 const repAPI=(action,body={})=>request('series',{action,...body})
 const repWorking=()=>['running','pausing'].includes(repState.task?.status)
 const repHere=()=>page===23&&repState.view!=='one'&&$('#repPane')
-const repName=d=>'text' in d?(d.text||'Текст не задан'):d.law.clauses.map(c=>`${socState.catalog?.instruments?.[c.key]?.label||c.key} ${c.value}${c.phase?' · '+c.phase+' '+socYears(c.phase):''}${c.start?' с '+c.start:''}${c.end?' до '+c.end:''}`).join(' + ')
+function repRentTerms(c){
+ if(c.key!=='rent_aid')return ''
+ return ' $/мес. сверх '+(c.burden??30)+'%'+(c.below?' · доход ниже $'+c.below:'')+(c.taper!=null?' · снижение с $'+c.taper:'')
+}
+const repName=d=>'text' in d?(d.text||'Текст не задан'):d.law.clauses.map(c=>`${socState.catalog?.instruments?.[c.key]?.label||c.key} ${c.value}${repRentTerms(c)}${c.phase?' · '+c.phase+' '+socYears(c.phase):''}${c.start?' с '+c.start:''}${c.end?' до '+c.end:''}`).join(' + ')
 async function repEnter(view){
  const x=repState
  x.view=view;x.message=''
@@ -200,6 +206,7 @@ function repSetResult(out){
  const x=repState
  x.result=out;x.pair=out.spec.mode==='single'?'A.process':'BA.law';x.filter='all';x.year=out.spec.years
  x.metric='tenants';x.seedDetail=out.rows[0]?.seed;x.focus=out.spec.follow;x.detail=out.detail||null
+ if(out.spec.mode==='laws'&&out.spec.plans.every(p=>p.draft.law?.clauses.some(c=>c.key==='rent_aid')))x.metric='rentAid'
  if(out.spec.mode==='assumptions'&&out.spec.plans[0].conditions.careMode!==out.spec.plans[1].conditions.careMode){
   x.pair='BA.absent';x.metric='timeShort';x.year=1
  }
