@@ -131,6 +131,10 @@ function lifeMoney(o,r,rows){
  ${pick!=='focus'&&b?lookup(b.household,'Закрепить бюджет №'+b.household+' за все годы'):''}
  </section>
  ${b?lifeBridge(b):'<section class="card">У выбранной семьи в этом году нет отдельного бюджета. Ниже показаны доступные годы.</section>'}
+ ${pick==='focus'&&lifeTarget(r)?.rentAid?`<section class="card"><div class="spread"><h3>Компенсация аренды в составе выплат</h3>${socGoto('execution',s.index,'К расчёту компенсации')}</div>
+ ${socLine('Начислено',socCash(lifeTarget(r).rentAid.claim))}
+ ${socLine('Выплачено семье',socCash(lifeTarget(r).rentAid.paid))}
+ <small>Эта сумма уже входит в строку «Выплаты штата».</small></section>`:''}
  <section class="card"><h3>История ${s.lifeUseID?'бюджета №'+id:'выбранной семьи'}</h3>
  ${list.length?table(['Год','Семья','В начале, $','В конце, $','Изменение, $'],list.map(([year,a])=>
  socRow([`<button class="link" onclick="socState.lifePick='focus';socYear(${year-2026})">${year}</button>`,a.household,socNum(a.opening),socNum(a.closing),socDiff(a.change)])).join('')):'<p>В выбранной ветке такой бюджет не зарегистрирован.</p>'}
@@ -244,6 +248,7 @@ function lifeExport(mode){
     }
    }else{
     const row={...head,household:b?.household,active:b?.active,opening:b?.opening,change:b?.change,closing:b?.closing}
+    if(t?.rentAid)Object.assign(row,{rentContract:t.rentAid.annual,rentGap:t.rentAid.gap,rentClaim:t.rentAid.claim,rentAid:t.rentAid.paid})
     for(const field of ['start','end','flows'])for(const [k,v] of Object.entries(b?.[field]||{}))row[field+'_'+k]=v
     rows.push(row)
    }

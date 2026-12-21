@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "clauses": [
+    {
+      "key": "rent_aid",
+      "value": 300,
+      "burden": 30,
+      "start": 2027,
+      "below": 4500,
+      "taper": 2500
+    }
+  ]
+}

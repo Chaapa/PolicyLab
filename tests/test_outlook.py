@@ -21,7 +21,7 @@ from tools import society_outlook as study
 from tools.society_families import opening
 from tools.society_recovery import BILL
 
-PUBLISHED = Path(__file__).resolve().parents[1]/"docs/review-0.35/outlook"
+PUBLISHED = Path(__file__).resolve().parents[1]/"docs/review-0.36/outlook"
 
 
 @pytest.mark.parametrize("name,value",[("outlook",True),("outlook",-1),("outlook",3),

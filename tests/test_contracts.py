@@ -20,7 +20,7 @@ from tools.contract_horizon import verify as verify_horizon
 from tools.care_access import MODES, observe, plan as capacity_plan, verify as verify_access
 from tools.society_families import opening
 
-PUBLISHED = Path(__file__).resolve().parents[1]/"docs/review-0.35/income"
+PUBLISHED = Path(__file__).resolve().parents[1]/"docs/review-0.36/income"
 
 
 @pytest.mark.parametrize("bad",[-1,4,True,2.0,"3"])

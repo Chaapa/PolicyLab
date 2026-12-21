@@ -110,7 +110,7 @@ def aggregate(rows):
                 or r["stressedAfter"]+r["relieved"]>r["matchedPaid"]):
             raise ValueError("Unbalanced matched outcomes")
         if year==YEARS.start:
-            t = tuple(r[k] for k in ("tenants","burdened","gap","homes","baseStressed","baseBudget"))
+            t = tuple(r[k] for k in ("tenants","burdened","gap","homes"))
             if opening.setdefault(seed,t)!=t:
                 raise ValueError("Initial tenant populations differ")
         group = next(k for k,v in GROUPS.items() if seed in v)
@@ -123,15 +123,62 @@ def aggregate(rows):
             t["closingBase"] += r["baseBudget"]
     return {k:dict(v) for k,v in totals.items()}
 
+def divergent_controls(rows):
+    # The proposal can change who is elected before the first payment.
+    scenarios = {}
+    for r in rows:
+        if r["year"]==YEARS.start:
+            scenarios.setdefault(r["seed"],set()).add((r["baseBudget"],r["baseStressed"]))
+    return [seed for seed,pairs in scenarios.items() if len(pairs)>1]
+
+
+CONTROL_FIELDS = ("budget","stressed","publicLoss","embezzlement","corruption","tax","aid","rentAid")
+
+
+def trace_controls(seed):
+    """Repeat the opening year, holding the no-proposal branch fixed across drafts."""
+    run = opening(SIZE,seed)
+    data = {}
+    for case in CASES:
+        out = calculate(run,compile_law(bill(case),run.layout),years=1,follow=1,branch=0,
+                        conditions=BASE,channels=DEFAULTS["channels"],details=False)
+        data[case] = {}
+        for path in ("base","absent"):
+            row = out["paths"][path]["rows"][1]
+            data[case][path] = {k:row[k] for k in CONTROL_FIELDS}
+    return dict(seed=seed,year=YEARS.start,paths=data)
+
+
+def check_controls(rows,controls):
+    if [v["seed"] for v in controls]!=divergent_controls(rows):
+        raise ValueError("Missing discussion control")
+    opening = {(r["seed"],r["case"]):r for r in rows if r["year"]==YEARS.start}
+    for v in controls:
+        if v["year"]!=YEARS.start or set(v["paths"])!=set(CASES):
+            raise ValueError("Missing draft or year in discussion control")
+        for case,paths in v["paths"].items():
+            row = opening[v["seed"],case]
+            if (set(paths)!={"base","absent"} or any(set(p)!=set(CONTROL_FIELDS) or p["rentAid"]
+                                                    for p in paths.values())
+                    or paths["absent"]!=v["paths"]["standard"]["absent"]
+                    or paths["base"]["budget"]!=row["baseBudget"]
+                    or paths["base"]["stressed"]!=row["baseStressed"]):
+                raise ValueError("Different no-proposal history or wrong discussion control")
+
+
 def read(folder):
     with (folder/"relief.csv").open(newline="",encoding="utf-8") as f:
         return [{k:v if k=="case" else int(v) for k,v in row.items()} for row in csv.DictReader(f)]
 
 
 def report(folder):
+    rows = read(folder)
+    controls = json.loads((folder/"controls.json").read_text(encoding="utf-8"))
+    check_controls(rows,controls)
     return dict(model=model_id(),generator=digest(Path(__file__)),csv=digest(folder/"relief.csv"),
+                controls=digest(folder/"controls.json"),differentControls=divergent_controls(rows),
                 groups={k:list(v) for k,v in GROUPS.items()},size=SIZE,years=list(YEARS),
-                conditions=asdict(BASE),cases=CASES,results=aggregate(read(folder)))
+                conditions=asdict(BASE),cases=CASES,results=aggregate(rows))
 
 
 def verify(folder):
@@ -159,6 +206,7 @@ def build(folder,jobs):
         writer = csv.DictWriter(stream,list(rows[0]))
         writer.writeheader()
         writer.writerows(rows)
+    write_json(folder/"controls.json",[trace_controls(seed) for seed in divergent_controls(rows)])
     write_json(folder/"relief.json",report(folder))
     for name,spec in plans().items():
         write_json(folder/f"{name}.json",spec)

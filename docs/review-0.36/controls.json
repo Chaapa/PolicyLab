@@ -1,0 +1,146 @@
+[
+  {
+    "paths": {
+      "higher": {
+        "absent": {
+          "aid": 5262840,
+          "budget": 54392154,
+          "corruption": 16,
+          "embezzlement": 45926,
+          "publicLoss": 168953,
+          "rentAid": 0,
+          "stressed": 1557,
+          "tax": 35370386
+        },
+        "base": {
+          "aid": 0,
+          "budget": 59654994,
+          "corruption": 16,
+          "embezzlement": 45926,
+          "publicLoss": 168953,
+          "rentAid": 0,
+          "stressed": 1574,
+          "tax": 35370386
+        }
+      },
+      "standard": {
+        "absent": {
+          "aid": 5262840,
+          "budget": 54392154,
+          "corruption": 16,
+          "embezzlement": 45926,
+          "publicLoss": 168953,
+          "rentAid": 0,
+          "stressed": 1557,
+          "tax": 35370386
+        },
+        "base": {
+          "aid": 0,
+          "budget": 59654994,
+          "corruption": 16,
+          "embezzlement": 45926,
+          "publicLoss": 168953,
+          "rentAid": 0,
+          "stressed": 1574,
+          "tax": 35370386
+        }
+      },
+      "targeted": {
+        "absent": {
+          "aid": 5262840,
+          "budget": 54392154,
+          "corruption": 16,
+          "embezzlement": 45926,
+          "publicLoss": 168953,
+          "rentAid": 0,
+          "stressed": 1557,
+          "tax": 35370386
+        },
+        "base": {
+          "aid": 0,
+          "budget": 59662931,
+          "corruption": 15,
+          "embezzlement": 37989,
+          "publicLoss": 161016,
+          "rentAid": 0,
+          "stressed": 1573,
+          "tax": 35370386
+        }
+      }
+    },
+    "seed": 659,
+    "year": 2027
+  },
+  {
+    "paths": {
+      "higher": {
+        "absent": {
+          "aid": 5325480,
+          "budget": 55729891,
+          "corruption": 18,
+          "embezzlement": 78253,
+          "publicLoss": 213789,
+          "rentAid": 0,
+          "stressed": 1547,
+          "tax": 35975640
+        },
+        "base": {
+          "aid": 5325480,
+          "budget": 55729891,
+          "corruption": 18,
+          "embezzlement": 78253,
+          "publicLoss": 213789,
+          "rentAid": 0,
+          "stressed": 1547,
+          "tax": 35975640
+        }
+      },
+      "standard": {
+        "absent": {
+          "aid": 5325480,
+          "budget": 55729891,
+          "corruption": 18,
+          "embezzlement": 78253,
+          "publicLoss": 213789,
+          "rentAid": 0,
+          "stressed": 1547,
+          "tax": 35975640
+        },
+        "base": {
+          "aid": 5325480,
+          "budget": 55729891,
+          "corruption": 18,
+          "embezzlement": 78253,
+          "publicLoss": 213789,
+          "rentAid": 0,
+          "stressed": 1547,
+          "tax": 35975640
+        }
+      },
+      "targeted": {
+        "absent": {
+          "aid": 5325480,
+          "budget": 55729891,
+          "corruption": 18,
+          "embezzlement": 78253,
+          "publicLoss": 213789,
+          "rentAid": 0,
+          "stressed": 1547,
+          "tax": 35975640
+        },
+        "base": {
+          "aid": 5325480,
+          "budget": 55692493,
+          "corruption": 18,
+          "embezzlement": 116642,
+          "publicLoss": 251187,
+          "rentAid": 0,
+          "stressed": 1547,
+          "tax": 35975640
+        }
+      }
+    },
+    "seed": 754,
+    "year": 2027
+  }
+]

@@ -289,9 +289,10 @@ function rentBreakdown(r){
   ['Сокращено бюджетом',r.rentDenied],
   ['Сверх лимита или вне условий',gap-r.rentClaim]
  ]
- const examples=[r.profile?.rentAid,a.example].filter((v,j,all)=>v&&(!j||v.home!==all[0]?.home))
+ const selected=socState.lifeUseID?r.inspected?.rentAid:r.profile?.rentAid
+ const examples=[selected,a.example].filter((v,j,all)=>v&&(!j||v.home!==all[0]?.home))
  const family=x=>{
-  const label=x.home===r.profile?.household?'Выбранная семья':'Пример с наибольшим начислением'
+  const label=x.home===selected?.home?'Выбранная семья':'Пример с наибольшим начислением'
   const why=!x.tenant?'Нет договора платной аренды':!x.gap?'Нет превышения в целых долларах':!x.ceiling?'Не проходит отбор или лимит снижен до нуля':x.paid<x.claim?'Бюджет сократил выплату':x.claim<x.gap?'Сработал лимит выплаты':'Превышение покрыто полностью'
   return `<div class="socNorm"><h3>${label} №${x.home}</h3>
    ${socLine('Аренда по договору за год',socCash(x.annual))}
@@ -299,7 +300,8 @@ function rentBreakdown(r){
    ${socLine('Превышение над '+x.share+'% дохода',socCash(x.gap))}
    ${x.tenant?socLine('Годовой лимит после отбора',socCash(x.ceiling)):''}
    ${socLine('Начислено / выплачено',socCash(x.claim)+' / '+socCash(x.paid))}
-   <small>${why}</small></div>`
+   <small>${why}</small>
+   ${fixed||socState.dirty||typeof lifeRun!=='function'?'':`<div><button class="link" onclick="lifeRun('inspect',${x.home})">Бюджет семьи №${x.home} по годам →</button></div>`}</div>`
  }
  return `<div class="socStats">
   ${socCard('Платят аренду',socNum(a.tenants),'До сделок с жильём')}

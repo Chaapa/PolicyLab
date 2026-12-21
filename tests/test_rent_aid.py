@@ -158,6 +158,14 @@ def test_published_relief_comparisons_and_plans():
     assert len(data["results"])==6 and data["size"]==10000
     rows = study.read(PUBLISHED)
     assert len(rows)==40*3*6
+    controls = json.loads((PUBLISHED/"controls.json").read_text(encoding="utf-8"))
+    study.check_controls(rows,controls)
+    case = next(v for v in controls if v["seed"]==659)
+    old,new = [case["paths"][k]["base"] for k in ("standard","targeted")]
+    assert new["budget"]-old["budget"]==old["embezzlement"]-new["embezzlement"]==7937
+    case["paths"]["targeted"]["absent"]["budget"] += 1
+    with pytest.raises(ValueError,match="no-proposal"):
+        study.check_controls(rows,controls)
     wrong = [dict(rows[0],rentClaim=rows[0]["rentClaim"]+1),*rows[1:]]
     with pytest.raises(ValueError,match="Unbalanced"):
         study.aggregate(wrong)
